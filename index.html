@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 370 -->
+<!-- Van Dash rev 371 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r370</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r371</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,8 +1027,8 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 370) */
-  /* ===== Part 2: speed limit + weather favorites ===== */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 371) */
+/* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
 (function () {
@@ -1275,7 +1275,7 @@ function decorateResults() {
     '<circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-width="3"/>' +
     '<text x="50" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="#e53935">N</text>' +
     '<g id="wxWindArrow" style="transform-origin:50px 50px">' +
-    '<path d="M50 80 L50 30" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+    '<path d="M50 72 L50 30" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
     '<path d="M33 47 L50 28 L67 47" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
     '</g></g></svg>' +
     '<div id="wxWindSpd" style="font-size:12px;color:#9fb0c3;margin-top:3px">--</div>';
@@ -1363,7 +1363,7 @@ function decorateResults() {
       '<g id="wBoxRing" style="transform-origin:50px 50px;transition:transform 0.25s linear">' +
         '<circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-width="3"/>' +
         '<g id="wBoxArrow" style="transform-origin:50px 50px">' +
-          '<path d="M50 80 L50 30" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+          '<path d="M50 72 L50 30" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
           '<path d="M33 47 L50 28 L67 47" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
         '</g>' +
       '</g>' +
@@ -2072,7 +2072,7 @@ function decorateResults() {
       '<circle cx="50" cy="50" r="46" fill="rgba(21,28,37,0.85)" stroke="#ffffff" stroke-width="3"/>' +
       '<text x="50" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="#e53935">N</text>' +
       '<g class="mwArrow" style="transform-origin:50px 50px">' +
-      '<path d="M50 80 L50 30" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '<path d="M50 72 L50 30" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
       '<path d="M33 47 L50 28 L67 47" stroke="#ff8a2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
       '</g></g></svg>' +
       '<div class="mwSpd" style="font-size:11px;color:#cfd8e3;text-align:center;margin-top:2px;line-height:1">--</div>';
@@ -4260,7 +4260,7 @@ if (D.readyState === 'complete') setTimeout(go, 0); else W.addEventListener('loa
     };
   }
 })();
-  /* ===== Part 5 (rev 274): radar-based rain status and faster weather refresh ===== */
+/* ===== Part 5 (rev 274): radar-based rain status and faster weather refresh ===== */
 (function () {
   var W = window, D = document;
   var pl = D.getElementById('wxPlace'), sc = D.getElementById('weatherScreen');
@@ -5232,7 +5232,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
       '<g class="wpRing" style="transform-origin:50px 50px;transform:rotate(' + (-hd) + 'deg)">' +
       '<circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-width="4"/>' +
       '<g style="transform-origin:50px 50px;transform:rotate(' + ((from + 180) % 360) + 'deg)">' +
-      '<path d="M50 80 L50 30" stroke="#ff8a2b" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<path d="M50 72 L50 30" stroke="#ff8a2b" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<path d="M33 47 L50 28 L67 47" stroke="#ff8a2b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
       '</g></g></svg>';
   }
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-  /* ===== Part 6 (rev 370): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 371): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 370): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 371): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -6943,8 +6943,6 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
   };
 })();
 </script>
-</body>
-</html>
 <script>
 /* ===== Part 8 (rev 340): golden hour on the Sunrise & sunset page, weather heads-up. Paste at the very end of index.html, after Part 7 (after its closing tags is fine). ===== */
 (function () {
@@ -7775,8 +7773,6 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
 
 })();
 </script>
-</body>
-</html>
 <script>
 /* ===== PART 9 (rev 362): square Spotify art; play never moves to a device that is not this phone ===== */
 (function () {
@@ -8075,7 +8071,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     if (!camp() || !pills()) return;
     var v = gx.v, bw = gx.w;
     if (bw == null && gx.a != null && v != null) bw = gx.a * v;
-    var e0 = bw != null && vb != null ? Math.max(0, bw - vb, pv.w || 0) : pv.w, w = e0 != null && e0 >= 20 ? e0 + Math.min(150, e0 * 0.4) : e0, a = w != null && v > 0 ? w / v : null;
+    var raw = bw != null && vb != null ? bw - vb : null, p0 = pv.w || 0, w = raw == null ? pv.w : ((p0 >= 1 || raw > 20) ? Math.max(p0, raw + 165) : p0), a = w != null && v > 0 ? w / v : null;
     if (bw == null && gx.a != null && v != null) bw = gx.a * v;
     setT("vdSW", w == null ? "--" : "~" + Math.round(w)); setT("vdSA", a == null ? "--" : String(Math.round(a)));
     var lw = w != null && bw != null ? Math.max(0, w - bw) : null;
@@ -8215,3 +8211,5 @@ async function checkForUpdate() {
 checkForUpdate();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
 </script>
+</body>
+</html>
