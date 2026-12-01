@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 396 -->
+<!-- Van Dash rev 397 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r396</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r397</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 396) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 397) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 396): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 397): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 396): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 397): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,7 +8210,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 396): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 397): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8827,7 +8827,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
       return null;
     }
     function mi(a, b) { var r = 3958.8, p = Math.PI / 180, x = Math.sin((b.lat - a.lat) * p / 2), y = Math.sin((b.lon - a.lon) * p / 2), h = x * x + Math.cos(a.lat * p) * Math.cos(b.lat * p) * y * y; return 2 * r * Math.asin(Math.sqrt(h)); }
-    function jg(u) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000); return fetch(u, { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw 0; return r.json(); }).catch(function () { clearTimeout(t); return null; }); }
+    function jg(u, ms) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 8000); return fetch(u, { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw 0; return r.json(); }).catch(function () { clearTimeout(t); return null; }); }
     function addCss() { if (D.getElementById("vdSrchCss")) return; var s = D.createElement("style"); s.id = "vdSrchCss"; s.textContent = "#fSrchList [data-d]::after{content:attr(data-d);display:block;font-size:13px;color:#9fb0c3;margin-top:2px}"; D.head.appendChild(s); }
     function expand(q) { return q.replace(/,?\s+([A-Za-z]{2})\s*$/, function (m, a) { var f = FULL[a.toUpperCase()]; return f && a === a.toUpperCase() ? ", " + f : m; }); }
     function fromPhoton(j) {
@@ -8852,14 +8852,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var diag = [], seq = 0, lastQ = "", lastText = null, view = null, mine = false;
     function say(html) { view = function () { say(html); }; mine = true; sL.style.display = "block"; sL.innerHTML = html; lastText = sL.textContent; mine = false; }
     function lab(r) { return [r.n, r.c && r.c.toLowerCase() !== r.n.toLowerCase() ? r.c : "", r.t && r.t.toLowerCase() !== r.n.toLowerCase() ? r.t : "", r.s].filter(Boolean).join(", "); }
-    function ov(qq) { var h = "?data=" + encodeURIComponent(qq); return jg("https://overpass-api.de/api/interpreter" + h).then(function (j) { return j || jg("https://overpass.kumi.systems/api/interpreter" + h); }); }
+    function ov(qq) { var h = "?data=" + encodeURIComponent(qq), S = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]; return new Promise(function (ok) { var n = 0, dn = 0; S.forEach(function (u) { jg(u + h, 20000).then(function (j) { n++; if (!dn && j && j.elements) { dn = 1; ok(j); } else if (n === S.length && !dn) ok(null); }); }); }); }
     function park(list, id) {
       list.slice(0, 5).forEach(function (r, i) {
         if (r.c) return;
         setTimeout(function () {
           if (id !== seq) return;
           ov("[out:json][timeout:12];is_in(" + r.lat.toFixed(5) + "," + r.lon.toFixed(5) + ")->.a;(area.a[boundary=national_park][name];area.a[boundary=protected_area][name];area.a[leisure=nature_reserve][name];);out tags;").then(function (j) {
-            if (id !== seq || !j) return;
+            if (id !== seq) return; var dg = D.getElementById("vdDiag"); if (dg) { mine = true; dg.textContent += " O" + (j ? (j.elements || []).length : "x"); lastText = sL.textContent; mine = false; } if (!j) return;
             var best = null; (j.elements || []).forEach(function (x) { var tg = x.tags || {}, s = tg.boundary === "national_park" ? 3 : /state|national|forest|recreation/i.test(tg.name || "") ? 2 : 1; if (tg.name && (!best || s > best.s)) best = { s: s, n: tg.name }; });
             if (best && best.n.toLowerCase() !== r.n.toLowerCase() && r.el) { r.c = best.n; mine = true; r.el.textContent = lab(r); lastText = sL.textContent; mine = false; }
           });
@@ -8882,7 +8882,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
       });
       var g = el("div", "padding:10px 14px;font-size:14px;color:#ff8a2b", list.length ? "Not here? Search in Google Maps" : "No match. Add the town or state, or search in Google Maps");
       g.setAttribute("data-g", q); sL.appendChild(g);
-      sL.appendChild(el("div", "padding:4px 14px 8px;font-size:11px;color:#5f6f82", "Checked: " + diag.join(" ")));
+      var dgE = el("div", "padding:4px 14px 8px;font-size:11px;color:#5f6f82", "Checked: " + diag.join(" ")); dgE.id = "vdDiag"; sL.appendChild(dgE);
       lastText = sL.textContent; mine = false;
     }
     function nj(qq, ms) { return new Promise(function (ok) { setTimeout(ok, ms); }).then(function () { var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=" + qq; return jg(u).then(function (r) { return r || new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return jg(u); }); }); }); }
