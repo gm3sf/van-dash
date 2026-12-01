@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 390 -->
+<!-- Van Dash rev 391 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r390</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r391</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 390) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 391) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 390): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 391): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 390): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 391): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,7 +8210,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 390): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 391): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8813,6 +8813,96 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     D.getElementById("vdTrkDot").style.animation = rec && !open ? "vdPulse 1.2s infinite" : "none";
     pill.style.bottom = open ? (box.offsetHeight + 22) + "px" : "calc(env(safe-area-inset-bottom) + 14px)";
   }, 400);
+  /* ---- r391: one search for everything. Names, addresses, towns and zips are looked up in several map databases at once and merged, anywhere in the country ---- */
+  (function () {
+    var sI = D.getElementById("fSrchIn"), sL = D.getElementById("fSrchList"), sG = D.getElementById("fSrchGo"), sXb = D.getElementById("fSrchX");
+    if (!sI || !sL) return;
+    var ST = "Alabama:AL,Alaska:AK,Arizona:AZ,Arkansas:AR,California:CA,Colorado:CO,Connecticut:CT,Delaware:DE,Florida:FL,Georgia:GA,Hawaii:HI,Idaho:ID,Illinois:IL,Indiana:IN,Iowa:IA,Kansas:KS,Kentucky:KY,Louisiana:LA,Maine:ME,Maryland:MD,Massachusetts:MA,Michigan:MI,Minnesota:MN,Mississippi:MS,Missouri:MO,Montana:MT,Nebraska:NE,Nevada:NV,New Hampshire:NH,New Jersey:NJ,New Mexico:NM,New York:NY,North Carolina:NC,North Dakota:ND,Ohio:OH,Oklahoma:OK,Oregon:OR,Pennsylvania:PA,Rhode Island:RI,South Carolina:SC,South Dakota:SD,Tennessee:TN,Texas:TX,Utah:UT,Vermont:VT,Virginia:VA,Washington:WA,West Virginia:WV,Wisconsin:WI,Wyoming:WY,District of Columbia:DC".split(","), AB = {}, FULL = {};
+    ST.forEach(function (s) { var a = s.split(":"); AB[a[0]] = a[1]; FULL[a[1]] = a[0]; });
+    var CAT = /\b(gas|fuel|petrol|diesel|restaurants?|food|eat|lunch|dinner|breakfast|diner|coffee|cafe|espresso|grocery|groceries|supermarket|hardware|camp|campgrounds?|camping|hospital|emergency room|rest area|rest stop)\b/g, FIL = /\b(find|me|the|a|an|next|nearest|closest|nearby|near|please|show|where|where's|is|are|for|to|go|navigate|take|get|some|any|i|need|want|station|stations|stop|stops|area|areas|places|place|spot|spots|open|in|at)\b/g;
+    function pureCat(q) { var n = q.toLowerCase(); if (!CAT.test(n)) { CAT.lastIndex = 0; return false; } CAT.lastIndex = 0; return n.replace(CAT, " ").replace(FIL, " ").replace(/[^a-z0-9]/g, "").length === 0; }
+    function myPos() {
+      try { if (typeof lastWeatherPos !== "undefined" && lastWeatherPos && lastWeatherPos.latitude != null) return { lat: lastWeatherPos.latitude, lon: lastWeatherPos.longitude }; } catch (e) {}
+      try { var a = W.__fCen && W.__fCen(); if (a && a[0] != null) return { lat: a[0], lon: a[1] }; } catch (e) {}
+      return null;
+    }
+    function mi(a, b) { var r = 3958.8, p = Math.PI / 180, x = Math.sin((b.lat - a.lat) * p / 2), y = Math.sin((b.lon - a.lon) * p / 2), h = x * x + Math.cos(a.lat * p) * Math.cos(b.lat * p) * y * y; return 2 * r * Math.asin(Math.sqrt(h)); }
+    function jg(u) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000); return fetch(u, { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw 0; return r.json(); }).catch(function () { clearTimeout(t); return null; }); }
+    function addCss() { if (D.getElementById("vdSrchCss")) return; var s = D.createElement("style"); s.id = "vdSrchCss"; s.textContent = "#fSrchList [data-d]::after{content:attr(data-d);display:block;font-size:13px;color:#9fb0c3;margin-top:2px}"; D.head.appendChild(s); }
+    function expand(q) { return q.replace(/,?\s+([A-Za-z]{2})\s*$/, function (m, a) { var f = FULL[a.toUpperCase()]; return f && a === a.toUpperCase() ? ", " + f : m; }); }
+    function fromPhoton(j) {
+      return ((j && j.features) || []).map(function (f) {
+        var g = f.geometry && f.geometry.coordinates, p = f.properties || {}; if (!g) return null;
+        var adr = !!p.housenumber, nm = p.name || (p.housenumber ? p.housenumber + " " + (p.street || "") : p.street || "");
+        return { n: nm.trim(), t: p.city || p.town || p.village || p.district || p.locality || p.county || "", s: AB[p.state] || (p.country && p.countrycode !== "US" ? p.country : ""), lat: g[1], lon: g[0], z: adr ? 17 : (/^(place|boundary)$/.test(p.osm_key || "") ? 11 : 15) };
+      });
+    }
+    function fromNom(j) {
+      return (j || []).map(function (r) {
+        var a = r.address || {}, iso = a["ISO3166-2-lvl4"] || "", adr = !!a.house_number, nm = r.name || (adr ? a.house_number + " " + (a.road || "") : a.road || (r.display_name || "").split(",")[0]);
+        return { n: nm.trim(), t: a.city || a.town || a.village || a.hamlet || a.suburb || a.county || "", s: /^US-/.test(iso) ? iso.slice(3) : (AB[a.state] || (a.country_code && a.country_code !== "us" ? a.country : "")), lat: +r.lat, lon: +r.lon, z: adr ? 17 : (/^(place|boundary)$/.test(r.class || "") ? 11 : 15) };
+      });
+    }
+    function fromMeteo(j) { return ((j && j.results) || []).map(function (r) { return { n: r.name, t: "", s: r.country_code === "US" ? (AB[r.admin1] || r.admin1 || "") : (r.admin1 ? r.admin1 + ", " : "") + (r.country || ""), lat: r.latitude, lon: r.longitude, z: 11 }; }); }
+    var seq = 0, lastQ = "", lastText = null, view = null, mine = false;
+    function say(html) { view = function () { say(html); }; mine = true; sL.style.display = "block"; sL.innerHTML = html; lastText = sL.textContent; mine = false; }
+    function show(list, q) {
+      view = function () { show(list, q); }; sL.style.display = "block"; sL.innerHTML = "";
+      mine = true;
+      list.forEach(function (r, i) {
+        var d = el("div", "padding:12px 14px;font-size:16px;color:#fff;border-bottom:0.5px solid #2a3442", [r.n, r.t && r.t.toLowerCase() !== r.n.toLowerCase() ? r.t : "", r.s].filter(Boolean).join(", "));
+        if (r.d != null) d.setAttribute("data-d", (r.d < 10 ? r.d.toFixed(1) : Math.round(r.d).toLocaleString()) + " mi");
+        d.onclick = function () {
+          var s = D.getElementById("fSrch"), b = D.getElementById("fSrchBar");
+          if (b && b.style.display === "block" && s) s.click();
+          W.__fSetCenter(r.lat, r.lon);
+          if (W.__fSetZoom) { W.__fSetZoom(r.z); if (W.__fDraw) W.__fDraw(); }
+        };
+        sL.appendChild(d);
+      });
+      var g = el("div", "padding:10px 14px;font-size:14px;color:#ff8a2b", list.length ? "Not here? Search in Google Maps" : "No match. Add the town or state, or search in Google Maps");
+      g.setAttribute("data-g", q); sL.appendChild(g);
+      lastText = sL.textContent; mine = false;
+    }
+    async function go(q) {
+      var id = ++seq; lastQ = q; addCss();
+      say('<div style="padding:12px;color:#7f8fa3">Searching...</div>');
+      var p = myPos(), e = encodeURIComponent, q2 = expand(q), us = [
+        jg("https://photon.komoot.io/api/?limit=10&lang=en&q=" + e(q2) + (p ? "&lat=" + p.lat.toFixed(3) + "&lon=" + p.lon.toFixed(3) : "")).then(fromPhoton),
+        jg("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=" + e(q)).then(fromNom)
+      ];
+      if (p) us.push(jg("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&bounded=1&viewbox=" + (p.lon - 1.5).toFixed(3) + "," + (p.lat + 1.5).toFixed(3) + "," + (p.lon + 1.5).toFixed(3) + "," + (p.lat - 1.5).toFixed(3) + "&q=" + e(q)).then(fromNom));
+      if (/^\d{5}$/.test(q)) us.push(jg("https://api.zippopotam.us/us/" + q).then(function (z) { var pl = z && z.places && z.places[0]; return pl ? [{ n: pl["place name"], t: "", s: pl["state abbreviation"] || "", lat: +pl.latitude, lon: +pl.longitude, z: 12 }] : []; }));
+      else if (!/\d/.test(q)) us.push(jg("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=" + e(q.split(",")[0].trim())).then(fromMeteo));
+      var all = await Promise.all(us);
+      if (id !== seq) return;
+      var toks = q.toLowerCase().split(/[^a-z0-9']+/).filter(function (x) { return x.length > 1 && !FULL[x.toUpperCase()]; }), seen = {}, out = [];
+      [].concat.apply([], all).forEach(function (r) {
+        if (!r || !r.n || isNaN(r.lat) || isNaN(r.lon)) return;
+        var k1 = (r.n + "|" + r.t).toLowerCase(), k2 = r.lat.toFixed(3) + "|" + r.lon.toFixed(3) + "|" + r.n.toLowerCase();
+        if (seen[k1] || seen[k2]) return; seen[k1] = seen[k2] = 1;
+        var hay = (r.n + " " + r.t + " " + r.s).toLowerCase();
+        r.sc = toks.filter(function (t) { return hay.indexOf(t) >= 0; }).length; r.d = p ? mi(p, r) : null; out.push(r);
+      });
+      var top = out.reduce(function (m, r) { return Math.max(m, r.sc); }, 0);
+      out = out.filter(function (r) { return r.sc >= Math.min(top, Math.max(1, toks.length)); });
+      out.sort(function (a, b) { return b.sc - a.sc || (a.d == null ? 0 : a.d - b.d); });
+      show(out.slice(0, 8), q);
+    }
+    var tm = 0;
+    function mineQ() { var q = sI.value.trim(); return q.length >= 3 && !pureCat(q) ? q : null; }
+    sI.addEventListener("input", function (e) {
+      var q = mineQ(); if (!q) return;
+      e.stopImmediatePropagation(); if (sXb) sXb.style.display = "block";
+      clearTimeout(tm); tm = setTimeout(function () { go(q); }, 700);
+    }, true);
+    sI.addEventListener("keydown", function (e) { if (e.key !== "Enter") return; var q = mineQ(); if (!q) return; e.stopImmediatePropagation(); e.preventDefault(); clearTimeout(tm); go(q); }, true);
+    if (sG) sG.addEventListener("click", function (e) { var q = mineQ(); if (!q) return; e.stopImmediatePropagation(); e.preventDefault(); clearTimeout(tm); go(q); }, true);
+    new MutationObserver(function () {
+      if (mine || !view || sI.value.trim() !== lastQ || !mineQ() || sL.textContent === lastText) return;
+      view();
+    }).observe(sL, { childList: true, subtree: true, characterData: true });
+  })();
   var wv0 = $$("vdWV"), wa0 = $$("vdWA"), wp0 = $$("vdWP"), rg0 = $$("vdBigRing");
   if (wv0 && wa0 && wp0 && rg0) {
     var rw = el("div", "display:flex;align-items:center;justify-content:center;gap:9px"), ar = el("div", "width:46px;height:46px;flex:none;display:none;transition:transform .25s linear"), p2;
