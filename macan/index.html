@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 11 -->
+<!-- Macan Dash rev 13 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -142,6 +142,7 @@ input{font:inherit;letter-spacing:inherit}
 .cm svg{width:22px;height:22px}.cm .t{color:var(--g);font-size:13px}.cm .p{text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm .r{font-size:12px;color:#9fc4e8;text-align:right}.cm .w{font-size:15px;color:var(--w);display:flex;align-items:center;gap:5px;padding-left:4px;white-space:nowrap}.cm .w svg{width:20px;height:20px;flex:none;color:var(--w)}.cm .w b{font-weight:400}.cm .w i{font-style:normal;font-size:12px;margin-left:-4px}.cm .w.bad svg{color:var(--red)}.cm .bad{color:var(--red)!important}
 #kRain{color:var(--w)}#kCond span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kRain b{font-weight:400;color:var(--red)}
 .qb i .inf{width:11px;height:11px;margin-left:4px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#navS .shC{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}.navX{border-top:1px solid var(--line2);padding-top:10px;margin-top:10px}.navX .navIn{margin-top:6px}.navXh{display:flex;align-items:center;gap:6px}.navXh .navIn{flex:1}.navDel{flex:none;width:40px;height:44px;margin-top:6px;display:flex;align-items:center;justify-content:center}.navDel svg{width:16px;height:16px;fill:none;stroke:#ff5a6e;stroke-width:2;stroke-linecap:round}
 #cmS{font-size:14px;margin:10px 2px 0;text-transform:uppercase;letter-spacing:.06em}
 #wUpd{font-size:12px;color:#5d6168;text-align:center;margin-top:14px;text-transform:uppercase;letter-spacing:.1em}
 /* maps */
@@ -266,7 +267,7 @@ body.night #app,body.night .pg,body.night .shC{filter:brightness(.72)}
 </div>
 <div class="gr g4"></div><div id="msg">
 <a class="qb" id="openSp" href="spotify:"><span class="rb"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><i>Spotify</i></a>
-<button class="qb" id="openCm"><span class="rb" id="cmRing"><svg viewBox="0 0 24 24"><path d="M5 21L10 3M19 21L14 3"/><path d="M12 19v-2.5M12 12.5v-2M12 7V5.5"/></svg><b id="cmDot"></b></span><i>Commute<svg class="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.3" r=".9" fill="currentColor" stroke="none"/></svg></i></button>
+<button class="qb" id="openCm"><span class="rb" id="cmRing"><svg viewBox="0 0 24 24" style="overflow:visible"><g transform="translate(0 8.2)"><path d="M5 21L10 3M19 21L14 3"/><path d="M12 19v-2.5M12 12.5v-2M12 7V5.5"/></g><g transform="translate(1.53 -11.26) scale(0.88)"><circle cx="9" cy="9" r="3"/><path d="M9 3.5v1M4.6 5.2l.7.7M3.5 9h1M13.4 5.2l-.7.7"/><path d="M8 17h9a3 3 0 0 0 .3-6 4.2 4.2 0 0 0-8-1A3.6 3.6 0 0 0 8 17z" fill="#0a0a0a"/></g></svg><b id="cmDot"></b></span><i>Commute</i></button>
 <button class="qb" id="openNav"><span class="rb"><svg viewBox="0 0 24 24"><path d="M12 3l7 18-7-4-7 4z"/></svg></span><i id="navT">To work</i></button>
 <button class="qb" id="openCam"><span class="rb"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><i>Camera</i></button>
 </div>
@@ -339,9 +340,10 @@ body.night #app,body.night .pg,body.night .shC{filter:brightness(.72)}
 <div class="pg" id="pvPg"><div class="pgH"><button class="pgB" id="pvBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="pvT"></span><span></span></div><div id="pvW"><img id="pvI" alt=""></div><div id="pvInfo"></div><div id="pvA"><button class="obtn" id="pvShare">Share</button><button class="obtn" id="pvLoc">See location</button><button class="obtn" id="pvEd">Edit description</button><button class="obtn" id="pvDel">Delete</button></div></div>
 <div class="sheet" id="capS"><div class="shC"><img id="capI" alt=""><div class="lab" style="margin-top:12px"><span>Description</span></div><div id="capChips"></div><input id="capT" placeholder="Type a description" autocomplete="off" enterkeyhint="done" maxlength="40"><div class="shB"><button id="capX">Cancel</button><button id="capOk" class="obtn">Save photo</button></div></div></div>
 <div class="sheet" id="navS"><div class="shC"><div style="font-size:19px;text-transform:uppercase;letter-spacing:.06em">Navigate</div>
-<div id="navGo" style="margin-top:6px"><button class="navRow" data-to="w"><b>To work</b><span id="navWs"></span></button><button class="navRow" data-to="h"><b>To home</b><span id="navHs"></span></button></div>
+<div id="navGo" style="margin-top:6px"><button class="navRow" data-to="w"><b>To work</b><span id="navWs"></span></button><button class="navRow" data-to="h"><b>To home</b><span id="navHs"></span></button><div id="navXs"></div></div>
 <div id="navEd"><div class="lab" style="margin-top:16px"><span>Home address</span></div><div class="navF"><input class="navIn" id="navH" placeholder="Street and city" autocomplete="off"><button class="navClr" data-f="navH" aria-label="Clear home address"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="navSgH"></div>
 <div class="lab" style="margin-top:12px"><span>Work address</span></div><div class="navF"><input class="navIn" id="navW" placeholder="Street and city, or place name" autocomplete="off"><button class="navClr" data-f="navW" aria-label="Clear work address"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="navSgW"></div>
+<div class="lab" style="margin-top:16px"><span>Other places</span></div><div id="navXe"></div><button id="navAdd" class="mut" style="display:block;margin:10px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--w)">+ Add a place</button>
 <div class="mut" style="font-size:13px;margin-top:8px;line-height:1.4">Saved only on this phone. Hold the Navigate button any time to see or change these.</div></div>
 <div class="shB"><button id="navX">Close</button><button class="obtn" id="navSave">Save</button></div></div></div>
 <div class="pg" id="stPg"><div class="pgH"><button class="pgB" id="stX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Spotify status</span><span></span></div><div class="pgC"><div id="stB"></div><div style="display:flex;gap:10px;margin-top:16px"><button class="obtn" id="stRe" style="font-size:13px">Check again</button><button class="obtn" id="stOut" style="font-size:13px;border-color:#5d6168">Switch account</button></div></div></div>
@@ -381,7 +383,7 @@ function show(id, back) {
 MD.show = show;
 Array.prototype.forEach.call(tabs, function (b) { b.onclick = function () { show(b.dataset.s); }; });
 $("topT").onclick = function () { if (MD.wxHome) MD.wxHome(); show("sWx"); };
-var t0 = lsGet("mdTab", "sNow"); if (t0 !== "sNow" && $(t0)) show(t0);
+/* the app always opens on Home */
 var wl = null;
 function awake() { if (navigator.wakeLock && !D.hidden && !(wl && !wl.released)) navigator.wakeLock.request("screen").then(function (l) { wl = l; }).catch(function () {}); }
 awake(); D.addEventListener("visibilitychange", awake); D.addEventListener("touchstart", awake, { passive: true });
@@ -466,20 +468,117 @@ function look(lat, lon, hd) {
 }
 var KC = {};
 function look2(lat, lon, hd) { var k = Math.floor(lat / 0.002) + "," + Math.floor(lon / 0.002) + "," + (Math.round(hd / 90) % 4); return k in KC ? Promise.resolve(KC[k]) : look(lat, lon, hd).then(function (r) { if (r != null) KC[k] = r; return r; }); }
-var lBusy = false, lLast = 0, cand = null, cnt = 0;
+var lBusy = false, lLast = 0, cand = null, cnt = 0, miss = 0;
 MD.onPos(function (p) {
   paintSpeed();
   var hd = MD.heading;
   if (hd == null || !(p.mph > 5) || lBusy || Date.now() - lLast < 10000) return;
   lLast = Date.now(); lBusy = true;
   look2(p.lat, p.lon, hd).then(function (b) {
-    if (b == null) { cand = null; cnt = 0; return; }
+    if (b == null) { cand = null; cnt = 0; miss++; if (limShown != null && miss >= 6) showLimit(null); return; }
+    miss = 0;
     if (b === limShown) { cand = null; cnt = 0; return; }
     if (b === cand) cnt++; else { cand = b; cnt = 1; }
-    if (cnt >= 2 || limShown == null) { showLimit(b); cand = null; cnt = 0; }
+    if (cnt >= 2) { showLimit(b); cand = null; cnt = 0; }
   }).catch(function () {}).then(function () { lBusy = false; });
 });
 setInterval(function () { if (MD.pos && Date.now() - MD.pos.t > 8000) { MD.mph = null; paintSpeed(); } }, 4000);
+/* speed limit lookup copied as-is from Van Dash (its rev 288 layer: looks ahead along the road, races the map servers, falls back to Valhalla) */
+/* rev 288 */
+(function () {
+  var W = window, F = W.fetch, D = document;
+  var S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'], N = ['de', 'ku', 'pc', 'fr'];
+  var cache = [], inflight = null, head = null, backoff = 0, rad = Math.PI / 180, diag = {}, vhd = '', dg = D.createElement('div'), sr = D.querySelector('.speedrow'), dst = D.createElement('style');
+  dg.id = 'vdDg'; dst.textContent = '#vdDg{position:absolute;left:6px;width:88px;bottom:8px;text-align:left;font-size:8px;line-height:1.2;color:#56697f;pointer-events:none}'; D.head.appendChild(dst); if (sr) sr.appendChild(dg);
+  function paint() { dg.textContent = 'OP ' + N.map(function (n) { return n + ':' + (diag[n] || '-'); }).join(' ') + (vhd ? ' VH ' + vhd : ''); }
+  function dm(a, b, c, d) { var dl = (c - a) * rad, dn = (d - b) * rad, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin(dn / 2) * Math.sin(dn / 2); return 12742000 * Math.asin(Math.sqrt(x)); }
+  function segd(lat, lon, a, b) {
+    var k = Math.cos(lat * rad), px = (lon - a.lon) * 111320 * k, py = (lat - a.lat) * 110540, bx = (b.lon - a.lon) * 111320 * k, by = (b.lat - a.lat) * 110540, l2 = bx * bx + by * by, t = l2 ? Math.max(0, Math.min(1, (px * bx + py * by) / l2)) : 0, dx = px - t * bx, dy = py - t * by;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function ahead(lat, lon, m) {
+    if (head == null) return { lat: lat, lon: lon };
+    var d = m / 6371000, h = head * rad, la = lat * rad, lo = lon * rad, la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(h));
+    return { lat: la2 / rad, lon: (lo + Math.atan2(Math.sin(h) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2))) / rad };
+  }
+  function cov(lat, lon) {
+    var now = Date.now();
+    for (var i = 0; i < cache.length; i++) { var e = cache[i]; if (now - e.t < 6 * 3600000 && dm(e.lat, e.lon, lat, lon) <= e.r - 300) return e; }
+    return null;
+  }
+  function oneOp(i, q) {
+    var n = N[i], c = new AbortController(), t0 = Date.now(), t = setTimeout(function () { c.abort(); }, 14000);
+    return F.call(W, S[i], { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q), signal: c.signal })
+      .then(function (r) { if (!r.ok) throw { st: r.status }; return r.json(); })
+      .then(function (j) { clearTimeout(t); diag[n] = 'ok' + (j.elements || []).length + '/' + Math.round((Date.now() - t0) / 1000) + 's'; paint(); return j; },
+        function (e) { clearTimeout(t); diag[n] = e && e.st ? e.st : (e && e.name === 'AbortError' ? 't/o' : 'err'); paint(); throw e; });
+  }
+  function load(lat, lon, r) {
+    var q = '[out:json][timeout:12];way(around:' + r + ',' + lat.toFixed(5) + ',' + lon.toFixed(5) + ')[highway][maxspeed];out geom tags;';
+    return new Promise(function (res) {
+      var left = S.length;
+      S.forEach(function (u, i) { oneOp(i, q).then(function (j) { res((j.elements || []).filter(function (w) { return w.geometry && w.geometry.length > 1; }).map(function (w) { return { tags: w.tags, geometry: w.geometry }; })); }, function () { if (--left === 0) res(null); }); });
+    });
+  }
+  function valhalla(lat, lon) {
+    var bad = function () { return new Response('x', { status: 503 }); };
+    if (head == null) return Promise.resolve(bad());
+    var a = ahead(lat, lon, -15), b = ahead(lat, lon, 15), c = new AbortController(), t = setTimeout(function () { c.abort(); }, 10000);
+    return F.call(W, 'https://valhalla1.openstreetmap.de/trace_attributes', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ shape: [a, b], costing: 'auto', shape_match: 'map_snap', filters: { attributes: ['edge.speed_limit'], action: 'include' } }), signal: c.signal })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (j) {
+        clearTimeout(t); var e = j.edges && j.edges[0], l = e && e.speed_limit; vhd = l ? l + 'kmh' : 'none'; paint();
+        var out = l ? [{ type: 'way', tags: { highway: 'road', maxspeed: l + ' km/h' }, geometry: [a, b] }] : [];
+        return new Response(JSON.stringify({ elements: out }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }).catch(function (e) { clearTimeout(t); vhd = e && e.name === 'AbortError' ? 't/o' : (typeof e === 'number' ? e : 'err'); paint(); return bad(); });
+  }
+  function ensure(lat, lon) {
+    if (cov(lat, lon)) return Promise.resolve(true);
+    if (Date.now() < backoff) return Promise.resolve(false);
+    if (inflight) return inflight.then(function () { return !!cov(lat, lon); });
+    var c = ahead(lat, lon, 500), r = 1500;
+    inflight = load(c.lat, c.lon, r).then(function (ways) {
+      inflight = null;
+      if (!ways) { backoff = Date.now() + 20000; return false; }
+      cache.unshift({ lat: c.lat, lon: c.lon, r: r, t: Date.now(), ways: ways }); if (cache.length > 6) cache.pop();
+      return !!cov(lat, lon);
+    });
+    return inflight;
+  }
+  function build(lat, lon, rr) {
+    var e = cov(lat, lon), out = [];
+    e.ways.forEach(function (w) {
+      var g = w.geometry;
+      for (var i = 0; i < g.length - 1; i++) if (segd(lat, lon, g[i], g[i + 1]) <= rr) { out.push(w); break; }
+    });
+    return new Response(JSON.stringify({ elements: out }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+  W.fetch = function (u, o) {
+    try {
+      var s = String(u && u.url || u);
+      if (o && o.method === 'POST' && /overpass/.test(s) && o.body) {
+        var m = decodeURIComponent(String(o.body)).match(/way\(around:(\d+),([-\d.]+),([-\d.]+)\)\[highway\]\[maxspeed\]/);
+        if (m && +m[1] <= 60) {
+          var rr = +m[1], lat = +m[2], lon = +m[3], args = arguments, self = this;
+          return ensure(lat, lon).then(function (ok) { return ok ? build(lat, lon, rr) : valhalla(lat, lon); });
+        }
+      }
+    } catch (e) {}
+    return F.apply(this, arguments);
+  };
+  //
+  try {
+    var lastP = null;
+    navigator.geolocation.watchPosition(function (p) {
+      var c = p.coords, mph = c.speed != null ? c.speed * 2.23694 : 0;
+      if (c.heading != null && !isNaN(c.heading) && mph > 5) head = c.heading;
+      lastP = c;
+      if (mph < 5 || head == null || inflight || Date.now() < backoff) return;
+      var a = ahead(c.latitude, c.longitude, 1200);
+      if (!cov(a.lat, a.lon)) ensure(a.lat, a.lon);
+    }, function () {}, { enableHighAccuracy: true, maximumAge: 2000 });
+  } catch (e) {}
+})();
 /* swipe right from the left edge to go back (closes whatever page is on top) */
 (function () {
   var sx = 0, sy = 0, el = null, go = false;
@@ -1228,6 +1327,8 @@ D.querySelector('#tabs [data-s="sWx"]').addEventListener("click", startCompass);
 D.querySelector('#tabs [data-s="sCm"]').addEventListener("click", startCompass);
 $("openCm").addEventListener("click", startCompass); $("kDial").addEventListener("click", startCompass);
 $("topT").addEventListener("click", startCompass);
+/* and once on her first tap anywhere, so it is settled from Home */
+if (!MD.lsGet("mdCmp", 0)) D.addEventListener("click", function f() { D.removeEventListener("click", f, true); startCompass(); }, true);
 if (MD.lsGet("mdCmp", 0)) { try { window.addEventListener("deviceorientation", onOri); } catch (e) {} }
 function rainLine(d) {
   var m = d.minutely_15;
@@ -1601,6 +1702,34 @@ $("camIn").onchange = function () {
 function capClose() { $("capS").style.display = "none"; var u = $("capI").src; $("capI").removeAttribute("src"); if (u) URL.revokeObjectURL(u); }
 $("capX").onclick = function () { pend = null; capClose(); };
 $("capT").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+/* put the spot and time inside the photo file (EXIF), so the iPhone Photos map shows it where it was taken */
+function withGps(url, lat, lon, t) {
+  try {
+    var b = atob(url.split(",")[1]), j = []; for (var i = 0; i < b.length; i++) j.push(b.charCodeAt(i));
+    if (j[0] !== 0xFF || j[1] !== 0xD8) return url;
+    var d = new Date(t), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var ds = d.getFullYear() + ":" + p2(d.getMonth() + 1) + ":" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+    var T = [], u16 = function (a, v) { a.push(v & 255, (v >> 8) & 255); }, u32 = function (a, v) { a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); };
+    function dms(x) { x = Math.abs(x); var dg = Math.floor(x), m = Math.floor((x - dg) * 60), s = Math.round(((x - dg) * 60 - m) * 60 * 100); return [dg, 1, m, 1, s, 100]; }
+    function ascii(s) { var a = []; for (var i = 0; i < s.length; i++) a.push(s.charCodeAt(i)); a.push(0); return a; }
+    /* layout: header 8 | IFD0 (3 entries) | Exif IFD (1) | GPS IFD (5) | data */
+    var o0 = 8, oE = o0 + 2 + 3 * 12 + 4, oG = oE + 2 + 12 + 4, oD = oG + 2 + 5 * 12 + 4, data = [], ents;
+    function put(bytes) { var at = oD + data.length; data = data.concat(bytes); if (data.length % 2) data.push(0); return at; }
+    var dsB = ascii(ds), dt1 = put(dsB), dt2 = put(dsB), la = dms(lat), lo = dms(lon), laB = [], loB = [];
+    la.forEach(function (v) { u32(laB, v); }); lo.forEach(function (v) { u32(loB, v); });
+    var laO = put(laB), loO = put(loB);
+    function ifd(list, next) { var a = []; u16(a, list.length); list.forEach(function (e) { u16(a, e[0]); u16(a, e[1]); u32(a, e[2]); if (e[1] === 1 || e[1] === 2 && e[2] <= 4) { var v = e[3].slice(0, 4); while (v.length < 4) v.push(0); a.push.apply(a, v); } else u32(a, e[3]); }); u32(a, next); return a; }
+    T = [0x49, 0x49, 0x2A, 0, 8, 0, 0, 0];
+    T = T.concat(ifd([[0x0132, 2, 20, dt1], [0x8769, 4, 1, oE], [0x8825, 4, 1, oG]], 0));
+    T = T.concat(ifd([[0x9003, 2, 20, dt2]], 0));
+    T = T.concat(ifd([[0x0000, 1, 4, [2, 3, 0, 0]], [0x0001, 2, 2, ascii(lat >= 0 ? "N" : "S")], [0x0002, 5, 3, laO], [0x0003, 2, 2, ascii(lon >= 0 ? "E" : "W")], [0x0004, 5, 3, loO]], 0));
+    T = T.concat(data);
+    var seg = [0xFF, 0xE1], len = T.length + 8; seg.push((len >> 8) & 255, len & 255); seg = seg.concat(ascii("Exif"), [0], T);
+    var out = [0xFF, 0xD8].concat(seg, j.slice(2)), s = "";
+    for (var k = 0; k < out.length; k += 8192) s += String.fromCharCode.apply(null, out.slice(k, k + 8192));
+    return "data:image/jpeg;base64," + btoa(s);
+  } catch (e) { return url; }
+}
 function stamp(p) {
   return new Promise(function (res, rej) {
     var u = URL.createObjectURL(p.f), im = new Image();
@@ -1620,7 +1749,7 @@ function stamp(p) {
       x.fillStyle = "#d5001c"; x.fillRect(pad, top + 0.6 * s, 0.9 * s, tall - 1.4 * s);
       var y = top; x.textBaseline = "top";
       lines.forEach(function (l) { x.font = l[1]; x.fillStyle = l[2]; x.fillText(l[0], pad + 2.6 * s, y + 0.3 * s, W - pad * 2 - 2.6 * s); y += l[3]; });
-      res(c.toDataURL("image/jpeg", 0.82));
+      res(withGps(c.toDataURL("image/jpeg", 0.82), p.lat, p.lon, p.t));
     };
     im.onerror = rej; im.src = u;
   });
@@ -1806,16 +1935,40 @@ $("openCm").onclick = function () { MD.show("sCm"); $("sCm").scrollTop = 0; };
 /* Navigate: one tap to Google Maps, direction by her schedule; hold for both choices and addresses */
 function navLabel() { $("navT").textContent = dir === "w" ? "To work" : "To home"; }
 function addr(k) { return MD.lsGet("mdNav", {})[k] || ""; }
+function go2(a) { location.href = "comgooglemaps://?daddr=" + encodeURIComponent(a) + "&directionsmode=driving"; }
 function nav(k) {
   var a = addr(k); if (!a) return navOpen(true);
-  location.href = "comgooglemaps://?daddr=" + encodeURIComponent(a) + "&directionsmode=driving";
+  go2(a);
 }
+/* her own extra places (gym, a friend's house...), shown under To work / To home */
+function extras() { return MD.lsGet("mdNav", {}).x || []; }
+var XS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function xRow(p) {
+  var d = D.createElement("div"); d.className = "navX";
+  d.innerHTML = '<div class="navXh"><input class="navIn xn" placeholder="Name, like Gym" autocomplete="off" maxlength="30"><button class="navDel" aria-label="Remove place">' + XS + '</button></div><div class="navF"><input class="navIn xa" placeholder="Street and city, or place name" autocomplete="off"><button class="navClr" aria-label="Clear address">' + XS + '</button></div><div class="xs"></div>';
+  var n = d.querySelector(".xn"), a = d.querySelector(".xa"), sg = d.querySelector(".xs");
+  n.value = p.n || ""; a.value = p.a || "";
+  d.querySelector(".navDel").onclick = function () { d.remove(); };
+  d.querySelector(".navClr").onclick = function () { a.value = ""; sg.innerHTML = ""; a.focus(); };
+  auto(a, sg); $("navXe").appendChild(d); return d;
+}
+$("navAdd").onclick = function () { xRow({}).querySelector(".xn").focus(); };
+/* straight from the hold menu: add a new place without hunting for Edit first */
+(function () { var b = D.createElement("button"); b.className = "navRow"; b.id = "navAddV"; b.innerHTML = '<b style="color:var(--red)">+ Add a place</b><span>Give it a name and an address</span>'; $("navXs").after(b);
+  b.onclick = function () { $("navEdB").click(); xRow({}).querySelector(".xn").focus(); }; })();
 function navOpen(edit) {
   $("navH").value = addr("h"); $("navW").value = addr("w");
   var need = !!edit; $("navSgH").innerHTML = ""; $("navSgW").innerHTML = "";
   $("navEd").style.display = need ? "" : "none"; $("navSave").style.display = need ? "" : "none";
   $("navGo").style.display = need ? "none" : ""; $("navEdB").style.display = need ? "none" : "";
   $("navHs").textContent = addr("h") || "Not set"; $("navWs").textContent = addr("w") || "Not set";
+  var xs = $("navXs"); xs.innerHTML = ""; $("navXe").innerHTML = "";
+  extras().forEach(function (p) {
+    var b = D.createElement("button"); b.className = "navRow"; b.innerHTML = "<b></b><span></span>";
+    b.querySelector("b").textContent = p.n; b.querySelector("span").textContent = p.a;
+    b.onclick = function () { $("navS").style.display = "none"; go2(p.a); }; xs.appendChild(b);
+    xRow(p);
+  });
   $("navS").style.display = "flex";
 }
 var hold = null, held = false;
@@ -1823,11 +1976,12 @@ $("openNav").addEventListener("pointerdown", function () { held = false; hold = 
 ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { $("openNav").addEventListener(ev, function () { clearTimeout(hold); }); });
 $("openNav").addEventListener("contextmenu", function (e) { e.preventDefault(); });
 $("openNav").onclick = function () { if (held) return; nav(dir); };
-Array.prototype.forEach.call(D.querySelectorAll("#navGo button"), function (b) { b.onclick = function () { $("navS").style.display = "none"; nav(b.dataset.to); }; });
+Array.prototype.forEach.call(D.querySelectorAll("#navGo button[data-to]"), function (b) { b.onclick = function () { $("navS").style.display = "none"; nav(b.dataset.to); }; });
 $("navX").onclick = function () { $("navS").style.display = "none"; };
 $("navSave").onclick = function () {
-  var h = $("navH").value.trim(), w = $("navW").value.trim();
-  MD.lsSet("mdNav", { h: h, w: w });
+  var h = $("navH").value.trim(), w = $("navW").value.trim(), x = [];
+  Array.prototype.forEach.call(D.querySelectorAll("#navXe .navX"), function (d) { var a = d.querySelector(".xa").value.trim(), n = d.querySelector(".xn").value.trim(); if (a) x.push({ n: n || a.split(",")[0], a: a }); });
+  MD.lsSet("mdNav", { h: h, w: w, x: x });
   if (!h || !w) { MD.toast("Saved. Still need the " + (!h && !w ? "home and work addresses" : !h ? "home address" : "work address") + ".", 4000); return; }
   $("navS").style.display = "none"; MD.toast("Saved on this phone.");
 };
@@ -1836,8 +1990,8 @@ function fmt(p) {
   var st = [p.housenumber, p.street].filter(Boolean).join(" "), nm = p.name && p.name !== p.street ? p.name : "";
   return [nm, st, p.city || p.town || p.village || p.county, p.state === "California" ? "CA" : p.state].filter(Boolean).join(", ");
 }
-["navH", "navW"].forEach(function (id) {
-  var inp = $(id), box = $(id === "navH" ? "navSgH" : "navSgW"), t = null, n = 0;
+function auto(inp, box) {
+  var t = null, n = 0;
   inp.addEventListener("input", function () {
     clearTimeout(t); var q = inp.value.trim(); if (q.length < 3) { box.innerHTML = ""; return; }
     t = setTimeout(function () {
@@ -1854,8 +2008,9 @@ function fmt(p) {
       }).catch(function () {});
     }, 350);
   });
-});
-Array.prototype.forEach.call(D.querySelectorAll(".navClr"), function (b) { b.onclick = function () { var i = $(b.dataset.f); i.value = ""; $(b.dataset.f === "navH" ? "navSgH" : "navSgW").innerHTML = ""; i.focus(); }; });
+}
+auto($("navH"), $("navSgH")); auto($("navW"), $("navSgW"));
+Array.prototype.forEach.call(D.querySelectorAll(".navClr[data-f]"), function (b) { b.onclick = function () { var i = $(b.dataset.f); i.value = ""; $(b.dataset.f === "navH" ? "navSgH" : "navSgW").innerHTML = ""; i.focus(); }; });
 (function () { var e = D.createElement("button"); e.id = "navEdB"; e.className = "mut"; e.style.cssText = "display:block;margin:14px auto 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase"; e.textContent = "Edit addresses"; $("navGo").after(e); e.onclick = function () { $("navEd").style.display = ""; $("navSave").style.display = ""; $("navGo").style.display = "none"; e.style.display = "none"; }; })();
 var SRISE = '<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 8V5M9.5 10.5 8 9M14.5 10.5 16 9M12 3l-1.5 1.5M12 3l1.5 1.5"/>', SSET = '<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v3M9.5 10.5 8 9M14.5 10.5 16 9M12 9l-1.5-1.5M12 9l1.5-1.5"/>';
 var WIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg>';
