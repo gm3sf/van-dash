@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 386 -->
+<!-- Van Dash rev 387 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r386</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r387</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 386) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 387) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 386): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 387): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -5824,8 +5824,8 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
   //
   function openUrl(u) { var a = D.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; D.body.appendChild(a); a.click(); a.remove(); }
   var dbar = null;
-  window.__vdPinHide = function () { if (dbar) dbar.style.display = "none"; };
-  function drawPin(ctx, left, top, z) {
+  W.__vdPinHide = function () { if (dbar) dbar.style.display = "none"; };
+  function drawPin(ctx, left, top, z) { W.__vdPin = pin;
     if (!pin || typeof vWorld !== 'function') return;
     var w = vWorld(pin.lat, pin.lon, z), x = w.x - left, y = w.y - top;
     ctx.save(); ctx.translate(x, y); ctx.rotate((W.__mapHead || 0) * Math.PI / 180);
@@ -5838,7 +5838,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
   function redraw() { try { W.dispatchEvent(new Event('resize')); } catch (e) {} }
   function setPin(lat, lon, name, sub) {
     pin = { lat: lat, lon: lon, name: name };
-    if (window.__vdTrHide) window.__vdTrHide();
+    if (W.__vdTrHide) W.__vdTrHide();
     if (!dbar) {
       dbar = D.createElement('div');
       dbar.style.cssText = 'position:absolute;left:12px;right:70px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:6;display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(21,28,37,0.97);border:0.5px solid #ff8a2b;border-radius:12px';
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 386): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 387): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,7 +8210,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 386): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 387): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8287,6 +8287,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var f = W.__fDot;
     if (typeof f !== "function" || f.__vr) return;
     W.__fDot = function (c, x, y, k) {
+      if (c === vctx && W.__vdPin && vLat != null && vW) { try { var pw = vWorld(vLat, vLon, vZoom), pq = pinXY(vZoom, pw.x - vW / 2, pw.y - vH / 2); if (pq) { c.beginPath(); c.arc(pq.x, pq.y, 14, 0, 6.2832); c.fillStyle = "rgba(229,57,53,0.25)"; c.fill(); teardrop(c, pq.x, pq.y, 0.7); } } catch (e) {} }
       if (c === vctx && (route || alts) && vLat != null && vW) { try { var w = vWorld(vLat, vLon, vZoom); drawRoute(c, w.x - vW / 2, w.y - vH / 2, vZoom, vW, vH, true); } catch (e) {} }
       var r = f.apply(this, arguments); if (r) lastDot = { c: c, x: x, y: y, k: k, t: Date.now(), f: f }; return r;
     };
@@ -8297,6 +8298,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   W.__fOver = function (ctx, l, t, z) {
     try { if (route || alts) { drawRoute(ctx, l, t, z, W.innerWidth, W.innerHeight, false); redot(ctx); } } catch (e) {}
     if (po) po.apply(this, arguments);
+    try { pinExtra(ctx, l, t, z); } catch (e) {}
   };
   function showFull() {
     if (fullOpen()) return;
@@ -8497,7 +8499,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function btns() { var c = route || alts ? LEAD : "#ff8a2b"; [sb, fb].forEach(function (b) { if (b) { b.innerHTML = ICON(c); b.style.borderColor = route || alts ? LEAD : "#8a96a6"; } }); }
   var vm = $$("vmap");
   if (vm) {
-    sb = el("button", "position:absolute;right:12px;bottom:6px;width:38px;height:38px;margin:0;padding:0;background:rgba(21,28,37,0.92);border:0.5px solid #8a96a6;border-radius:10px;display:flex;align-items:center;justify-content:center;z-index:3"); sb.type = "button"; sb.id = "vdRtBtn"; sb.setAttribute("aria-label", "Route");
+    sb = el("button", "position:absolute;right:15px;bottom:4px;width:40px;height:40px;margin:0;padding:0;background:rgba(21,28,37,0.92);border:0.5px solid #8a96a6;border-radius:10px;display:flex;align-items:center;justify-content:center;z-index:3"); sb.type = "button"; sb.id = "vdRtBtn"; sb.setAttribute("aria-label", "Route");
     ["pointerdown", "pointerup"].forEach(function (ev) { sb.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     sb.onclick = open; vm.appendChild(sb);
   }
@@ -8673,6 +8675,58 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     ["wxIcon", "wBoxIcon"].forEach(function (id) { var e = D.getElementById(id); if (e) new MutationObserver(run).observe(e, { childList: true, characterData: true, subtree: true }); });
     setInterval(run, 1000); run();
   })();
+  /* ---- r387: Find on map / Show route / Google Maps on a searched place and on saved places; pin shows on both maps ---- */
+  window.vdRouteTo = function (lat, lon, name) {
+    if (!panel) build();
+    alts = null; sel = 0; busy = false;
+    F.f.i.value = curTxt; F.f.ll = "cur"; F.t.i.value = name || "Dropped pin"; F.t.ll = [lat, lon]; F.v.i.value = ""; F.v.ll = null;
+    open(); msg(""); find();
+  };
+  function pinXY(z, l, t) { var p = W.__vdPin, w; if (!p || typeof vWorld !== "function") return null; w = vWorld(p.lat, p.lon, z); return { x: w.x - l, y: w.y - t, n: p.name }; }
+  function teardrop(ctx, x, y, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-19, -20, -17, -44, 0, -44); ctx.bezierCurveTo(17, -44, 19, -20, 0, 0);
+    ctx.fillStyle = "#e53935"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.beginPath(); ctx.arc(0, -28, 6.5, 0, 6.2832); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore();
+  }
+  function pinExtra(ctx, l, t, z) {
+    var q = pinXY(z, l, t), s, tw;
+    if (!q) return;
+    ctx.save(); ctx.beginPath(); ctx.arc(q.x, q.y, 22, 0, 6.2832); ctx.fillStyle = "rgba(229,57,53,0.22)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(229,57,53,0.7)"; ctx.stroke();
+    s = String(q.n || "").split(",")[0].slice(0, 24);
+    if (s) { ctx.font = "600 15px -apple-system, sans-serif"; tw = ctx.measureText(s).width; ctx.fillStyle = "rgba(21,28,37,0.92)"; ctx.beginPath(); ctx.rect(q.x + 16, q.y - 58, tw + 16, 26); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "#e53935"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(s, q.x + 24, q.y - 45); }
+    ctx.restore(); teardrop(ctx, q.x, q.y, 1);
+  }
+  var sc = W.__fSetCenter;
+  if (typeof sc === "function") W.__fSetCenter = function (a, o) {
+    var r = sc.apply(this, arguments), p = W.__vdPin;
+    try { if (p && Math.abs(p.lat - a) < 1e-6 && W.__fGetZoom && W.__fGetZoom() < 10) { W.__fSetZoom(11); if (W.__fDraw) W.__fDraw(); } } catch (e) {}
+    return r;
+  };
+  setInterval(function () {
+    var go = D.getElementById("vdDGo"), ds = D.getElementById("vdDS");
+    if (ds && ds.textContent === "Tap Directions to navigate") ds.textContent = "See it on the map, route there, or open Google Maps";
+    if (go && !go.getAttribute("data-vdr")) {
+      go.setAttribute("data-vdr", "1"); go.textContent = "Google Maps"; go.style.padding = "0 6px"; go.style.flex = "1.6"; go.style.fontSize = "13px"; go.style.whiteSpace = "nowrap";
+      var bar = go.parentNode, nm = D.getElementById("vdDN").parentNode, bs = "margin:0;padding:0 6px;height:40px;font-size:13px;font-weight:600;border:0;border-radius:8px;flex:1;min-width:0;white-space:nowrap;",
+        rt = el("button", bs + "background:#3da5ff;color:#06121f", "Route"), fb = el("button", bs + "background:#26303c;color:#e8eef5", "On map");
+      rt.type = "button"; rt.id = "vdDRt"; fb.type = "button"; fb.id = "vdDFd"; bar.style.flexWrap = "wrap"; nm.style.flex = "1 0 100%"; bar.insertBefore(rt, go); bar.insertBefore(fb, rt);
+      fb.onclick = function () { var p = W.__vdPin; if (p && W.__fGo) W.__fGo(p.lat, p.lon, 15); };
+      rt.onclick = function () {
+        var h = function (e) {
+          var a = e.target, m = a && a.href && /destination=(-?[\d.]+),(-?[\d.]+)/.exec(a.href);
+          if (!m) return;
+          e.preventDefault(); e.stopPropagation(); D.removeEventListener("click", h, true);
+          window.vdRouteTo(+m[1], +m[2], D.getElementById("vdDN").textContent);
+        };
+        D.addEventListener("click", h, true); go.onclick(); setTimeout(function () { D.removeEventListener("click", h, true); }, 600);
+      };
+    }
+    D.querySelectorAll('button[data-a="nav"]').forEach(function (b) {
+      if (b.getAttribute("data-vdr")) return; b.setAttribute("data-vdr", "1"); b.textContent = "Maps";
+      var r = el("button", "margin:0;padding:10px 12px;font-size:14px;font-weight:600;background:#3da5ff;color:#06121f", "Route"); r.type = "button";
+      r.onclick = function (ev) { ev.stopPropagation(); var p = (W.__vdPins || [])[+b.getAttribute("data-i")], bk = D.getElementById("pnBack"); if (!p) return; if (bk) bk.click(); window.vdRouteTo(p.lat, p.lon, p.name); };
+      b.parentNode.insertBefore(r, b);
+    });
+  }, 800);
   var wv0 = $$("vdWV"), wa0 = $$("vdWA"), wp0 = $$("vdWP"), rg0 = $$("vdBigRing");
   if (wv0 && wa0 && wp0 && rg0) {
     var rw = el("div", "display:flex;align-items:center;justify-content:center;gap:9px"), ar = el("div", "width:46px;height:46px;flex:none;display:none;transition:transform .25s linear"), p2;
