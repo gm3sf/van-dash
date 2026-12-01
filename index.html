@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 389 -->
+<!-- Van Dash rev 390 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r389</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r390</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 389) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 390) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 389): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 390): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 389): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 390): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,7 +8210,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 389): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 390): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8757,6 +8757,62 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
       xb.insertBefore(xr, xg);
     }
   }, 800);
+  /* ---- r390: tidier big map. Route lives in the search panel, RAD sits inside Layers, Measure and the track controls live behind a Track pill ---- */
+  setInterval(function () {
+    var fm1 = D.getElementById("fullMap"), fs = D.getElementById("fStats"), sat = D.getElementById("fSat"), rad = fm1 && fm1.querySelector(".mapRad");
+    if (!fm1 || !fs || !sat || !rad) return;
+    if (!D.getElementById("vdX2Style")) { var s2 = D.createElement("style"); s2.id = "vdX2Style"; s2.textContent = "#vdRtBtn2,#fullMap .mapRad,#fullMap button[aria-label=Measure]{display:none!important}.vdTrkHid{display:none!important}@keyframes vdPulse{50%{opacity:.35}}"; D.head.appendChild(s2); }
+    var so = D.getElementById("vdSrchOpts");
+    if (so && !D.getElementById("vdSrchRt")) {
+      var ob2 = so.firstChild.style.cssText, rt2 = el("button", ob2, "Route"); rt2.id = "vdSrchRt"; rt2.type = "button"; so.lastChild.textContent = "Saved";
+      rt2.onclick = function (e) { e.stopPropagation(); var s = D.getElementById("fSrch"), sb2 = D.getElementById("fSrchBar"), r = D.getElementById("vdRtBtn2"); if (sb2 && sb2.style.display === "block" && s) s.click(); if (r) setTimeout(function () { r.click(); }, 60); };
+      so.appendChild(rt2);
+    }
+    if (!sat.getAttribute("data-vdr")) {
+      sat.setAttribute("data-vdr", "1");
+      var so2 = sat.onclick, pop = el("div", "position:absolute;z-index:7;display:none;background:rgba(21,28,37,0.97);border:0.5px solid #ff8a2b;border-radius:12px;padding:8px;gap:8px;flex-direction:column"), pb = "margin:0;padding:0 14px;height:40px;font-size:15px;font-weight:600;border-radius:8px;white-space:nowrap;text-align:left;";
+      pop.id = "vdLayPop";
+      var bS = el("button", pb, "Satellite"), bR = el("button", pb, "Radar");
+      bS.type = bR.type = "button";
+      function paint() {
+        var s = sat.style.borderColor !== "" && sat.style.borderColor !== "rgb(138, 150, 166)", r = rad.style.borderColor === "rgb(255, 138, 43)" || rad.style.borderColor === "#ff8a2b";
+        bS.style.cssText = pb + (s ? "background:#c9651a;color:#fff;border:0" : "background:#26303c;color:#e8eef5;border:0");
+        bR.style.cssText = pb + (r ? "background:#c9651a;color:#fff;border:0" : "background:#26303c;color:#e8eef5;border:0");
+      }
+      [bS, bR, pop].forEach(function (b) { ["pointerdown", "pointerup", "click"].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); }); });
+      bS.onclick = function () { if (so2) so2.call(sat); setTimeout(paint, 80); };
+      bR.onclick = function () { rad.click(); setTimeout(paint, 80); };
+      pop.appendChild(bS); pop.appendChild(bR); fm1.appendChild(pop);
+      sat.addEventListener("click", function (e) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        if (pop.style.display === "flex") { pop.style.display = "none"; return; }
+        var a = sat.getBoundingClientRect(), f = fm1.getBoundingClientRect();
+        paint(); pop.style.right = (f.right - a.left + 8) + "px"; pop.style.top = (a.top - f.top) + "px"; pop.style.display = "flex";
+      }, true);
+      D.addEventListener("click", function (e) { if (pop.style.display === "flex" && e.target !== sat && e.target !== rad && !pop.contains(e.target)) pop.style.display = "none"; }, true);
+    }
+    var box = fs.parentNode, pill = D.getElementById("vdTrkPill"), fh = D.getElementById("fHide"), ms = fm1.querySelector('button[aria-label="Measure"]');
+    if (!pill) {
+      pill = el("button", "position:absolute;left:12px;z-index:5;margin:0;padding:0 14px;height:44px;font-size:15px;font-weight:600;color:#e8eef5;background:rgba(21,28,37,0.95);border:0.5px solid #8a96a6;border-radius:12px;display:flex;align-items:center;gap:8px;white-space:nowrap");
+      pill.id = "vdTrkPill"; pill.type = "button";
+      pill.innerHTML = '<span id="vdTrkDot" style="width:10px;height:10px;border-radius:50%;background:#ff3b30;display:none"></span><span id="vdTrkTx"></span>';
+      ["pointerdown", "pointerup"].forEach(function (ev) { pill.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      pill.onclick = function (e) { e.stopPropagation(); LS.setItem("vdTrkOpen", LS.getItem("vdTrkOpen") === "1" ? "0" : "1"); };
+      fm1.appendChild(pill);
+      if (fh && ms && !D.getElementById("vdMeasBtn")) { var mb = fh.cloneNode(false); mb.id = "vdMeasBtn"; mb.textContent = "Measure"; mb.onclick = function (e) { e.stopPropagation(); LS.setItem("vdTrkOpen", "0"); ms.click(); }; fh.parentNode.insertBefore(mb, fh.nextSibling); }
+    }
+    pill.__box = box;
+  }, 800);
+  setInterval(function () {
+    var pill = D.getElementById("vdTrkPill"); if (!pill || !pill.__box) return;
+    var box = pill.__box, open = LS.getItem("vdTrkOpen") === "1", d = D.getElementById("fsDist"), stop = D.getElementById("fStop"), rec = false;
+    rec = !!stop && stop.style.opacity === "1";
+    box.classList.toggle("vdTrkHid", !open);
+    D.getElementById("vdTrkTx").textContent = open ? "Track  ▾" : "Track · " + (d ? d.textContent : "0.00 mi");
+    D.getElementById("vdTrkDot").style.display = rec ? "inline-block" : "none";
+    D.getElementById("vdTrkDot").style.animation = rec && !open ? "vdPulse 1.2s infinite" : "none";
+    pill.style.bottom = open ? (box.offsetHeight + 22) + "px" : "calc(env(safe-area-inset-bottom) + 14px)";
+  }, 400);
   var wv0 = $$("vdWV"), wa0 = $$("vdWA"), wp0 = $$("vdWP"), rg0 = $$("vdBigRing");
   if (wv0 && wa0 && wp0 && rg0) {
     var rw = el("div", "display:flex;align-items:center;justify-content:center;gap:9px"), ar = el("div", "width:46px;height:46px;flex:none;display:none;transition:transform .25s linear"), p2;
