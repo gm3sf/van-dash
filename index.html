@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 380 -->
+<!-- Van Dash rev 384 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r380</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r384</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 380) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 384) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 380): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 384): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 380): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 384): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,7 +8210,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 380): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 384): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8266,14 +8266,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = rad > 4 ? 2 : 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
   }
   function drawRoute(ctx, left, top, z, w, h, small) {
-    var list = alts || (route ? [route] : []), i, order = [], r, on, cw = small ? 5.8 : 8.6, lw = small ? 3.5 : 5, pad = Math.max(w, h);
+    var list = alts || (route ? [route] : []), i, order = [], r, on, cw = 8, lw = 5, pad = Math.max(w, h);
     for (i = 0; i < list.length; i++) if (!alts || i !== sel) order.push(i);
     if (alts) order.push(sel);
     ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
     order.forEach(function (j) {
       r = list[j]; on = !alts || j === sel;
-      line(ctx, r.m, z, left, top, w, h, pad);
-      ctx.globalAlpha = on ? 0.92 : 0.6; ctx.strokeStyle = "#fff"; ctx.lineWidth = on ? cw : cw * 0.75; ctx.stroke();
+      if (!alts && r.mp) { line(ctx, r.mp, z, left, top, w, h, pad); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = "rgba(61,165,255,0.4)"; ctx.lineWidth = 4.5; ctx.stroke(); } line(ctx, (!alts && r.mf) ? r.mf : r.m, z, left, top, w, h, pad);
+      ctx.globalAlpha = on ? 1 : 0.7; ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = on ? cw : cw * 0.75; ctx.stroke();
       ctx.globalAlpha = on ? 1 : 0.85; ctx.strokeStyle = alts ? COL[j % 3] : LEAD; ctx.lineWidth = on ? lw : lw * 0.7; ctx.stroke();
     });
     r = list[alts ? sel : 0];
@@ -8420,6 +8420,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     p.msg = el("div", "margin-top:8px;font-size:14px;color:#9fb0c3;min-height:18px"); p.appendChild(p.msg);
     p.res = el("div", "margin-top:4px"); p.appendChild(p.res); p.use = btn("Use this route", "margin-top:10px;width:100%;background:#3da5ff;border-color:#3da5ff;color:#06121f;font-weight:600;font-size:16px;display:none", use); p.appendChild(p.use);
     p.chg = btn("Change places", "margin-top:8px;width:100%;display:none", function () { alts = null; redraw(); res(); msg(""); }); p.appendChild(p.chg);
+        var vv = W.visualViewport, typing = false;
+    function pin() { if (!typing) { p.style.top = ""; p.style.bottom = "0"; p.style.maxHeight = "78vh"; p.style.borderRadius = "16px 16px 0 0"; return; } var t = vv ? vv.offsetTop : 0, h = vv ? vv.height : innerHeight; p.style.bottom = "auto"; p.style.top = (t + 6) + "px"; p.style.maxHeight = Math.max(160, h - 12) + "px"; p.style.borderRadius = "16px"; }
+    p.addEventListener("focusin", function (e) { if (e.target && e.target.tagName === "INPUT") { typing = true; pin(); } });
+    p.addEventListener("focusout", function () { setTimeout(function () { var a = D.activeElement; if (!a || a.tagName !== "INPUT") { typing = false; pin(); } }, 250); });
+    if (vv) { vv.addEventListener("resize", pin); vv.addEventListener("scroll", pin); }
     D.body.appendChild(p); panel = p; return p;
   }
   function curBox() {
@@ -8513,6 +8518,101 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function first() { try { if (LS.getItem("compassOK") === "1" && !compassOn) startCompass(false); else { D.removeEventListener("touchend", first, true); D.removeEventListener("click", first, true); } } catch (e) {} }
   D.addEventListener("touchend", first, true); D.addEventListener("click", first, true);
   setTimeout(back, 900);
+  var nt = el("button", "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:98000;display:none;margin:0;padding:10px 18px;font-size:16px;font-weight:600;white-space:nowrap;border-radius:22px;border:1.5px solid #3da5ff;background:rgba(21,28,37,0.96);color:#e8eef5", "Compass waiting - tap to start"); nt.type = "button"; D.body.appendChild(nt);
+  nt.onclick = function () { try { LS.setItem("compassOK", "1"); startCompass(true); } catch (e) {} nt.style.display = "none"; };
+  var t0 = Date.now(), touch = navigator.maxTouchPoints > 0 && "DeviceOrientationEvent" in W;
+  setInterval(function () { if (!touch) return; var stale = Date.now() - Math.max(lastOri, t0) > 5000; nt.style.display = (stale && !D.hidden) ? "block" : "none"; if (!stale) nt.style.display = "none"; }, 1500);
+  addEventListener("deviceorientation", function () { nt.style.display = "none"; }, true);
+  D.addEventListener("visibilitychange", function () { if (!D.hidden) t0 = Date.now(); });
+  /* ---- r383: the part of the route behind you fades; next rest area banner ---- */
+  var pg = { i: 0, t: 0, d: 0, fails: 5, sig: "", rd: -9 }, RS = { sig: "", list: [], to: -1, busy: false, err: 0 }, dismissed = {}, RB = null, rbOn = false, rbKey = "";
+  function hav(a, b) { var k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) * k / 2), y = (b[0] - a[0]) * k; return Math.sqrt(x * x + y * y) * 3958.8; }
+  function cumOf(r) { if (r.cu) return r.cu; var c = [0], i; for (i = 1; i < r.p.length; i++) c.push(c[i - 1] + hav(r.p[i - 1], r.p[i])); r.cu = c; return c; }
+  function proj(r, i, la, lo) {
+    var a = r.p[i], b = r.p[i + 1], k = Math.cos(la * Math.PI / 180), dx = (b[1] - a[1]) * k, dy = b[0] - a[0], px = (lo - a[1]) * k, py = la - a[0], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0, ex = px - t * dx, ey = py - t * dy;
+    return { d: Math.sqrt(ex * ex + ey * ey) * 69.17, t: t, i: i };
+  }
+  function nearest(r, la, lo, from, to) { var best = null, i, q; for (i = from; i < to; i++) { q = proj(r, i, la, lo); if (!best || q.d < best.d) best = q; } return best; }
+  function advance(la, lo) {
+    var r = route, cu, n, sig, lim, b, a, c, pt;
+    if (!r || alts) return false;
+    cu = cumOf(r); n = r.p.length - 1; sig = r.t + "|" + r.p.length + "|" + r.mi;
+    if (pg.sig !== sig) { pg = { i: 0, t: 0, d: 0, fails: 5, sig: sig, rd: -9 }; r.mp = r.mf = null; }
+    lim = pg.i; while (lim < n && cu[lim] < cu[pg.i] + 4) lim++;
+    b = pg.fails >= 4 ? nearest(r, la, lo, 0, n) : nearest(r, la, lo, pg.i, Math.min(n, lim + 1));
+    if (!b || b.d > 0.2) { pg.fails++; return false; }
+    if (pg.fails < 4 && b.i === pg.i && b.t < pg.t) return true;
+    pg.fails = 0; pg.i = b.i; pg.t = b.t; pg.d = cu[b.i] + b.t * (cu[b.i + 1] - cu[b.i]);
+    if (Math.abs(pg.d - pg.rd) >= 0.05) {
+      pg.rd = pg.d;
+      if (pg.d > 0.05) { a = r.p[b.i]; c = r.p[b.i + 1]; pt = mer(a[0] + (c[0] - a[0]) * b.t, a[1] + (c[1] - a[1]) * b.t); r.mp = r.m.slice(0, b.i + 1).concat([pt]); r.mf = [pt].concat(r.m.slice(b.i + 1)); } else r.mp = r.mf = null;
+      redraw();
+    }
+    return true;
+  }
+  var OV = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  function fetchRest(r, d0) {
+    var cu = cumOf(r), pts = [], last = -9, i, ar, q, sig = pg.sig;
+    if (RS.busy || Date.now() - RS.err < 60000) return;
+    if (RS.sig !== sig) { RS.sig = sig; RS.list = []; RS.to = -1; }
+    for (i = 0; i < r.p.length && pts.length < 140; i++) if (cu[i] >= d0 - 1 && cu[i] <= d0 + 45 && (cu[i] - last >= 0.5 || !pts.length)) { pts.push(r.p[i][0].toFixed(4) + "," + r.p[i][1].toFixed(4)); last = cu[i]; }
+    if (pts.length < 2) { RS.to = cu[cu.length - 1] + 99; return; }
+    ar = "(around:1500," + pts.join(",") + ")";
+    q = "[out:json][timeout:25];(node[\"highway\"=\"rest_area\"]" + ar + ";way[\"highway\"=\"rest_area\"]" + ar + ";node[\"amenity\"=\"rest_area\"]" + ar + ";);out center tags 80;";
+    RS.busy = true;
+    function go(k) {
+      fetch(OV[k], { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q) }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (j) {
+        var out = RS.list.filter(function (s) { return s.d < d0 - 1; }), n = r.p.length - 1;
+        (j.elements || []).forEach(function (e) {
+          var la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon, b, dd, tg = e.tags || {};
+          if (la == null || lo == null) return;
+          b = nearest(r, la, lo, 0, n); if (!b || b.d > 0.95) return;
+          dd = cu[b.i] + b.t * (cu[b.i + 1] - cu[b.i]);
+          if (out.some(function (s) { return Math.abs(s.d - dd) < 0.15; })) return;
+          out.push({ n: tg.name || "", d: dd, k: la.toFixed(4) + "," + lo.toFixed(4) });
+        });
+        out.sort(function (a, b) { return a.d - b.d; });
+        if (RS.sig === sig) { RS.list = out; RS.to = d0 + 45; RS.err = 0; }
+        RS.busy = false;
+      }).catch(function () { if (k + 1 < OV.length) go(k + 1); else { RS.busy = false; RS.err = Date.now(); } });
+    }
+    go(0);
+  }
+  function restIcon() { return '<svg viewBox="0 0 48 48" width="46" height="46"><rect x="1" y="1" width="46" height="46" rx="10" fill="#1f6fe0" stroke="#fff" stroke-width="2"/><g transform="translate(2.8,-2) scale(.9)"><rect x="3" y="20" width="23" height="4" rx="1.2" fill="#fff"/><path d="M7 24l-2.5 11M22 24l2.5 11M9 30h13M6 35h5M18 35h5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></g><g fill="#fff" transform="translate(0,1)"><ellipse cx="34" cy="33" rx="5.2" ry="4.4"/><ellipse cx="27.5" cy="27" rx="2.1" ry="2.8"/><ellipse cx="32" cy="24" rx="2.1" ry="2.8"/><ellipse cx="37.5" cy="24" rx="2.1" ry="2.8"/><ellipse cx="42" cy="28" rx="2.1" ry="2.8"/></g></svg>'; }
+  function restBox() {
+    if (RB) return RB;
+    var st = D.createElement("style");
+    st.textContent = "#vdRest{position:fixed;left:10px;right:10px;top:58px;z-index:8990;display:none;gap:12px;align-items:center;background:rgba(20,28,38,.96);border:1px solid #3da5ff;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:-apple-system,sans-serif;transition:opacity .35s,transform .35s;opacity:0;transform:translateY(-14px)}#vdRest.on{opacity:1;transform:none}#vdRest .fl{flex:none;line-height:0}#vdRest .tx{flex:1;min-width:0}#vdRest .t1{font-size:22px;font-weight:700;color:#e8eef5;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vdRest .t2{font-size:15px;font-weight:600;white-space:nowrap;color:#3da5ff;margin-top:3px;line-height:1.15}#vdRest .t3{font-size:12px;color:#9fb0c3;margin-top:2px}";
+    D.head.appendChild(st);
+    RB = el("div", ""); RB.id = "vdRest"; RB.innerHTML = '<div class="fl">' + restIcon() + '</div><div class="tx"><div class="t1"></div><div class="t2"></div><div class="t3">Tap to hide</div></div>';
+    RB.addEventListener("click", function () { if (rbKey) dismissed[rbKey] = 1; hideRest(); });
+    D.body.appendChild(RB); return RB;
+  }
+  function showRest(s, a) {
+    var b = restBox(), v = $$("vdBan"), top = 58;
+    if (v && v.style.display === "flex") top = 58 + v.offsetHeight + 8;
+    b.style.top = top + "px"; rbKey = s.k;
+    b.querySelector(".t1").textContent = s.n || "Rest area";
+    b.querySelector(".t2").textContent = a < 0.1 ? "Rest area ahead" : (s.n ? "Rest area in " : "In ") + a.toFixed(1) + (a >= 0.95 && a < 1.05 ? " mile" : " miles");
+    if (!rbOn) { rbOn = true; b.style.display = "flex"; void b.offsetWidth; b.classList.add("on"); }
+  }
+  function hideRest() {
+    if (!rbOn || !RB) return; rbOn = false; RB.classList.remove("on");
+    setTimeout(function () { if (!rbOn && RB) RB.style.display = "none"; }, 400);
+  }
+  function restTick(d) {
+    var best = null;
+    if (d == null) { hideRest(); return; }
+    if (RS.sig !== pg.sig || d > RS.to - 20) fetchRest(route, d);
+    if (RS.sig === pg.sig) RS.list.forEach(function (s) { var a = s.d - d; if (a > -0.05 && a <= 15 && !dismissed[s.k] && (!best || a < best.a)) best = { s: s, a: a }; });
+    if (best) showRest(best.s, best.a); else hideRest();
+  }
+  function tick() {
+    var ok;
+    if (!route || alts || vGLat == null) { hideRest(); return; }
+    ok = advance(vGLat, vGLon); restTick(ok ? pg.d : null);
+  }
+  setInterval(function () { try { tick(); } catch (e) {} }, 1500);
   var wv0 = $$("vdWV"), wa0 = $$("vdWA"), wp0 = $$("vdWP"), rg0 = $$("vdBigRing");
   if (wv0 && wa0 && wp0 && rg0) {
     var rw = el("div", "display:flex;align-items:center;justify-content:center;gap:9px"), ar = el("div", "width:46px;height:46px;flex:none;display:none;transition:transform .25s linear"), p2;
