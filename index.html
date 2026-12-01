@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 379 -->
+<!-- Van Dash rev 380 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r379</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r380</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 379) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 380) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 379): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 380): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 379): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 380): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,9 +8210,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 379): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 380): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
-  var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#c026d3", "#0d9488", "#4f46e5"], LEAD = "#c026d3";
+  var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
   function $$(i) { return D.getElementById(i); }
   function mer(lat, lon) { var s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; }
@@ -8266,7 +8266,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = rad > 4 ? 2 : 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
   }
   function drawRoute(ctx, left, top, z, w, h, small) {
-    var list = alts || (route ? [route] : []), i, order = [], r, on, cw = small ? 4.6 : 8.6, lw = small ? 2.4 : 5, pad = Math.max(w, h);
+    var list = alts || (route ? [route] : []), i, order = [], r, on, cw = small ? 5.8 : 8.6, lw = small ? 3.5 : 5, pad = Math.max(w, h);
     for (i = 0; i < list.length; i++) if (!alts || i !== sel) order.push(i);
     if (alts) order.push(sel);
     ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -8382,7 +8382,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function btn(txt, css, fn) { var b = el("button", "margin:0;padding:10px 14px;font-size:15px;border-radius:10px;border:0.5px solid #8a96a6;background:#26303c;color:#e8eef5;" + (css || ""), txt); b.type = "button"; b.onclick = fn; return b; }
   var F = {}, sug = null, sugFor = null, sTimer = 0, curTxt = "Current location";
   function field(key, lab, ph, val) {
-    var w = el("div", "margin-top:10px"), l = el("div", "font-size:12px;letter-spacing:1px;color:#7f8fa3;text-transform:uppercase;margin-bottom:4px", lab), i = el("input", cs + "width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px");
+    var w = el("div", "margin-top:10px;position:relative"), l = el("div", "font-size:12px;letter-spacing:1px;color:#7f8fa3;text-transform:uppercase;margin-bottom:4px", lab), i = el("input", cs + "width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px");
     i.type = "text"; i.placeholder = ph; i.value = val || ""; i.autocomplete = "off"; i.setAttribute("autocapitalize", "words"); i.setAttribute("autocorrect", "off");
     i.addEventListener("focus", function () { sugFor = key; list(key); });
     i.addEventListener("input", function () { F[key].ll = null; clearTimeout(sTimer); sTimer = setTimeout(function () { list(key); }, 350); });
@@ -8392,7 +8392,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function pick(key, t, ll) { F[key].i.value = t; F[key].ll = ll; if (sug) sug.style.display = "none"; msg(""); }
   function list(key) {
     var f = F[key], q = f.i.value.trim(), items = [], pins = W.__vdPins || [], ql = q.toLowerCase();
-    if (!sug) { sug = el("div", "margin-top:6px;border:0.5px solid #3a4658;border-radius:10px;overflow:hidden;background:#101820"); }
+    if (!sug) { sug = el("div", "position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;max-height:36vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:0.5px solid #3a4658;border-radius:10px;background:#101820;box-shadow:0 8px 20px rgba(0,0,0,.6)"); }
     f.w.appendChild(sug); sug.style.display = "block"; sug.innerHTML = "";
     function add(t, sub, fn) {
       var b = el("button", "display:block;width:100%;margin:0;padding:11px 12px;text-align:left;background:none;border:0;border-bottom:1px solid #1d2630;border-radius:0;color:#e8eef5;font-size:15px");
@@ -8418,7 +8418,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     p.form = el("div", ""); p.form.appendChild(field("f", "From", "Current location", curTxt)); F.f.ll = "cur"; p.form.appendChild(field("t", "To", "Address or place")); p.form.appendChild(field("v", "Via (optional)", "A town on the road you want to take"));
     p.go = btn("Find routes", "margin-top:12px;width:100%;background:#c9651a;border-color:#c9651a;font-weight:600;font-size:16px", find); p.form.appendChild(p.go); p.appendChild(p.form);
     p.msg = el("div", "margin-top:8px;font-size:14px;color:#9fb0c3;min-height:18px"); p.appendChild(p.msg);
-    p.res = el("div", "margin-top:4px"); p.appendChild(p.res); p.use = btn("Use this route", "margin-top:10px;width:100%;background:#c026d3;border-color:#c026d3;font-weight:600;font-size:16px;display:none", use); p.appendChild(p.use);
+    p.res = el("div", "margin-top:4px"); p.appendChild(p.res); p.use = btn("Use this route", "margin-top:10px;width:100%;background:#3da5ff;border-color:#3da5ff;color:#06121f;font-weight:600;font-size:16px;display:none", use); p.appendChild(p.use);
     p.chg = btn("Change places", "margin-top:8px;width:100%;display:none", function () { alts = null; redraw(); res(); msg(""); }); p.appendChild(p.chg);
     D.body.appendChild(p); panel = p; return p;
   }
@@ -8513,6 +8513,17 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function first() { try { if (LS.getItem("compassOK") === "1" && !compassOn) startCompass(false); else { D.removeEventListener("touchend", first, true); D.removeEventListener("click", first, true); } } catch (e) {} }
   D.addEventListener("touchend", first, true); D.addEventListener("click", first, true);
   setTimeout(back, 900);
+  var wv0 = $$("vdWV"), wa0 = $$("vdWA"), wp0 = $$("vdWP"), rg0 = $$("vdBigRing");
+  if (wv0 && wa0 && wp0 && rg0) {
+    var rw = el("div", "display:flex;align-items:center;justify-content:center;gap:9px"), ar = el("div", "width:46px;height:46px;flex:none;display:none;transition:transform .25s linear"), p2;
+    ar.innerHTML = '<svg viewBox="0 0 100 100" style="width:46px;height:46px;display:block"><polygon points="50,78 25.2,22 50,36.2 74.8,22" fill="#d6e8ff" stroke="#0b0f14" stroke-width="3" stroke-linejoin="round"/></svg>';
+    wv0.parentNode.insertBefore(rw, wv0); rw.appendChild(ar); rw.appendChild(wv0); p2 = ar.querySelector("polygon");
+    setInterval(function () {
+      var m = /rotate\((-?[\d.]+)/.exec(wa0.getAttribute("transform") || ""), r = /rotate\((-?[\d.]+)/.exec(rg0.style.transform || "");
+      if (wa0.style.display === "none" || !m) { ar.style.display = "none"; return; }
+      ar.style.display = "block"; ar.style.transform = "rotate(" + (parseFloat(m[1]) + (r ? parseFloat(r[1]) : 0)).toFixed(1) + "deg)"; p2.setAttribute("fill", wp0.getAttribute("fill") || "#d6e8ff");
+    }, 250);
+  }
 })();
 
 </script>
