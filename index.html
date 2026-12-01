@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 392 -->
+<!-- Van Dash rev 395 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r392</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r395</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 392) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 395) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 392): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 395): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 392): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 395): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8210,7 +8210,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 392): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 395): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8831,26 +8831,31 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     function addCss() { if (D.getElementById("vdSrchCss")) return; var s = D.createElement("style"); s.id = "vdSrchCss"; s.textContent = "#fSrchList [data-d]::after{content:attr(data-d);display:block;font-size:13px;color:#9fb0c3;margin-top:2px}"; D.head.appendChild(s); }
     function expand(q) { return q.replace(/,?\s+([A-Za-z]{2})\s*$/, function (m, a) { var f = FULL[a.toUpperCase()]; return f && a === a.toUpperCase() ? ", " + f : m; }); }
     function fromPhoton(j) {
+      diag.push("P" + (j ? (j.features || []).length : "x"));
       return ((j && j.features) || []).map(function (f) {
         var g = f.geometry && f.geometry.coordinates, p = f.properties || {}; if (!g) return null;
         var adr = !!p.housenumber, nm = p.name || (p.housenumber ? p.housenumber + " " + (p.street || "") : p.street || "");
         return { n: nm.trim(), t: p.city || p.town || p.village || p.district || p.locality || p.county || "", s: AB[p.state] || (p.country && p.countrycode !== "US" ? p.country : ""), h: [p.name, p.street, p.county, p.state].join(" "), lat: g[1], lon: g[0], z: adr ? 17 : (/^(place|boundary)$/.test(p.osm_key || "") ? 11 : 15) };
       });
     }
+    var RD = /\s(road|rd|street|st|drive|dr|lane|ln|way|trail|avenue|ave)$/i, NC = /county|parish|borough|census|united states|^\d|\b(road|rd|street|st|drive|dr|lane|ln|way|avenue|ave|highway|hwy|trail|boulevard|blvd)\b/i;
+    function ctxOf(r, town) { var dp = (r.display_name || "").split(", "), i, s; for (i = 1; i < dp.length - 1; i++) { s = dp[i]; if (NC.test(s) || s === town || AB[s]) continue; return s; } return ""; }
     function fromNom(j) {
+      diag.push("N" + (j ? j.length : "x"));
       return (j || []).map(function (r) {
         var a = r.address || {}, iso = a["ISO3166-2-lvl4"] || "", adr = !!a.house_number, nm = r.name || (adr ? a.house_number + " " + (a.road || "") : a.road || (r.display_name || "").split(",")[0]);
-        return { n: nm.trim(), t: a.city || a.town || a.village || a.hamlet || a.suburb || a.county || "", s: /^US-/.test(iso) ? iso.slice(3) : (AB[a.state] || (a.country_code && a.country_code !== "us" ? a.country : "")), h: r.display_name || "", lat: +r.lat, lon: +r.lon, z: adr ? 17 : (/^(place|boundary)$/.test(r.class || "") ? 11 : 15) };
+        var tw = a.city || a.town || a.village || a.hamlet || a.suburb || a.county || "";
+        return { n: nm.trim(), c: ctxOf(r, tw), t: tw, s: /^US-/.test(iso) ? iso.slice(3) : (AB[a.state] || (a.country_code && a.country_code !== "us" ? a.country : "")), h: r.display_name || "", lat: +r.lat, lon: +r.lon, z: adr ? 17 : (/^(place|boundary)$/.test(r.class || "") ? 11 : 15) };
       });
     }
-    function fromMeteo(j) { return ((j && j.results) || []).map(function (r) { return { n: r.name, t: "", s: r.country_code === "US" ? (AB[r.admin1] || r.admin1 || "") : (r.admin1 ? r.admin1 + ", " : "") + (r.country || ""), lat: r.latitude, lon: r.longitude, z: 11 }; }); }
-    var seq = 0, lastQ = "", lastText = null, view = null, mine = false;
+    function fromMeteo(j) { diag.push("M" + (j ? (j.results || []).length : "x")); return ((j && j.results) || []).map(function (r) { return { n: r.name, t: "", s: r.country_code === "US" ? (AB[r.admin1] || r.admin1 || "") : (r.admin1 ? r.admin1 + ", " : "") + (r.country || ""), lat: r.latitude, lon: r.longitude, z: 11 }; }); }
+    var diag = [], seq = 0, lastQ = "", lastText = null, view = null, mine = false;
     function say(html) { view = function () { say(html); }; mine = true; sL.style.display = "block"; sL.innerHTML = html; lastText = sL.textContent; mine = false; }
     function show(list, q) {
       view = function () { show(list, q); }; sL.style.display = "block"; sL.innerHTML = "";
       mine = true;
       list.forEach(function (r, i) {
-        var d = el("div", "padding:12px 14px;font-size:16px;color:#fff;border-bottom:0.5px solid #2a3442", [r.n, r.t && r.t.toLowerCase() !== r.n.toLowerCase() ? r.t : "", r.s].filter(Boolean).join(", "));
+        var d = el("div", "padding:12px 14px;font-size:16px;color:#fff;border-bottom:0.5px solid #2a3442", [r.n, r.c && r.c.toLowerCase() !== r.n.toLowerCase() ? r.c : "", r.t && r.t.toLowerCase() !== r.n.toLowerCase() ? r.t : "", r.s].filter(Boolean).join(", "));
         if (r.d != null) d.setAttribute("data-d", (r.d < 10 ? r.d.toFixed(1) : Math.round(r.d).toLocaleString()) + " mi");
         d.onclick = function () {
           var s = D.getElementById("fSrch"), b = D.getElementById("fSrchBar");
@@ -8862,17 +8867,19 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
       });
       var g = el("div", "padding:10px 14px;font-size:14px;color:#ff8a2b", list.length ? "Not here? Search in Google Maps" : "No match. Add the town or state, or search in Google Maps");
       g.setAttribute("data-g", q); sL.appendChild(g);
+      sL.appendChild(el("div", "padding:4px 14px 8px;font-size:11px;color:#5f6f82", "Checked: " + diag.join(" ")));
       lastText = sL.textContent; mine = false;
     }
-    function nj(qq, ms) { return new Promise(function (ok) { setTimeout(ok, ms); }).then(function () { return jg("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=" + qq); }); }
+    function nj(qq, ms) { return new Promise(function (ok) { setTimeout(ok, ms); }).then(function () { var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=" + qq; return jg(u).then(function (r) { return r || new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return jg(u); }); }); }); }
     async function go(q) {
-      var id = ++seq; lastQ = q; addCss();
+      var id = ++seq; lastQ = q; diag = []; addCss();
       say('<div style="padding:12px;color:#7f8fa3">Searching...</div>');
       var p = myPos(), e = encodeURIComponent, q2 = expand(q), us = [
         jg("https://photon.komoot.io/api/?limit=10&lang=en&q=" + e(q2) + (p ? "&lat=" + p.lat.toFixed(3) + "&lon=" + p.lon.toFixed(3) : "")).then(fromPhoton),
         nj(e(q), 0).then(fromNom)
       ];
       if (p) us.push(jg("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&bounded=1&viewbox=" + (p.lon - 1.5).toFixed(3) + "," + (p.lat + 1.5).toFixed(3) + "," + (p.lon + 1.5).toFixed(3) + "," + (p.lat - 1.5).toFixed(3) + "&q=" + e(q)).then(fromNom));
+      us.push(jg("https://photon.komoot.io/api/?limit=10&lang=en&q=" + e(q2)).then(fromPhoton));
       var wd = q.split(/\s+/);
       if (wd.length >= 3) { var qv = wd.slice(0, -1).join(" "); us.push(nj(e(qv), 500).then(fromNom)); us.push(jg("https://photon.komoot.io/api/?limit=10&lang=en&q=" + e(expand(qv)) + (p ? "&lat=" + p.lat.toFixed(3) + "&lon=" + p.lon.toFixed(3) : "")).then(fromPhoton)); }
       if (/^\d{5}$/.test(q)) us.push(jg("https://api.zippopotam.us/us/" + q).then(function (z) { var pl = z && z.places && z.places[0]; return pl ? [{ n: pl["place name"], t: "", s: pl["state abbreviation"] || "", lat: +pl.latitude, lon: +pl.longitude, z: 12 }] : []; }));
@@ -8883,9 +8890,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
       [].concat.apply([], all).forEach(function (r) {
         if (!r || !r.n || isNaN(r.lat) || isNaN(r.lon)) return;
         var k1 = (r.n + "|" + r.t).toLowerCase(), k2 = r.lat.toFixed(3) + "|" + r.lon.toFixed(3) + "|" + r.n.toLowerCase();
-        if (seen[k1] || seen[k2]) return; seen[k1] = seen[k2] = 1;
+        var ex = seen[k1] || seen[k2]; if (ex) { if (!ex.c && r.c) ex.c = r.c; return; } seen[k1] = seen[k2] = r;
         var hay = (r.n + " " + r.t + " " + r.s + " " + (r.h || "")).toLowerCase();
-        r.sc = toks.filter(function (t) { return new RegExp("(^|[^a-z0-9])" + t).test(hay); }).length + (r.n.toLowerCase().indexOf(toks.slice(0, 2).join(" ")) >= 0 ? 0.5 : 0); r.d = p ? mi(p, r) : null; out.push(r);
+        r.sc = toks.filter(function (t) { return new RegExp("(^|[^a-z0-9])" + t).test(hay); }).length + (r.n.toLowerCase().indexOf(toks.slice(0, 2).join(" ")) >= 0 ? 0.5 : 0) + (r.n.toLowerCase() === q.toLowerCase() ? 1 : 0) - (RD.test(r.n) && !RD.test(q) ? 0.3 : 0); r.d = p ? mi(p, r) : null; out.push(r);
       });
       var top = out.reduce(function (m, r) { return Math.max(m, r.sc); }, 0);
       out = out.filter(function (r) { return r.sc >= Math.min(top, Math.max(1, toks.length)); });
