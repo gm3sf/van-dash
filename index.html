@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 403 -->
+<!-- Van Dash rev 402 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@
     <div class="attr">&copy; OpenStreetMap</div>
   </div>
 
-  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r403</div>
+  <div style="text-align:center;font-size:10px;line-height:1;color:#5f7288;padding:2px 0 0">r402</div>
   <div id="status">Waiting for GPS...</div>
   
 </div>
@@ -1027,7 +1027,7 @@ window.addEventListener("orientationchange", () => setTimeout(vResize, 300));
 vResize();
 setTimeout(vResize, 500);
 
-/* keepAwake and checkForUpdate moved to PART 9 (rev 403) */
+/* keepAwake and checkForUpdate moved to PART 9 (rev 402) */
 /* ===== Part 2: speed limit + weather favorites ===== */
 
 /* ---------- Speed limit sign ---------- */
@@ -5346,7 +5346,7 @@ R.last = now; R.i = (R.i + 1) % R.frames.length; draw(); label();
   box.style.cursor = 'pointer';
   box.addEventListener('click', function (e) { e.stopPropagation(); open(); });
 })();
-/* ===== Part 6 (rev 403): 10-day forecast, device pick, song lists, speed limit fix ===== */
+/* ===== Part 6 (rev 402): 10-day forecast, device pick, song lists, speed limit fix ===== */
 (function () {
 const W = window, D = document, F = W.fetch, Q = i => D.getElementById(i);
 const M = ['ncep_nbm_conus', 'ecmwf_ifs', 'gfs_seamless'], K = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'weather_code'];
@@ -6172,7 +6172,7 @@ D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
     });
   };
 })();
-/* ===== Part 7 (rev 403): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
+/* ===== Part 7 (rev 402): city name, GPS map heading, smooth big map, round speedometer on the big map ===== */
 (function () { /* rev 301: Overpass mirrors race (park lookup) + city name that prefers the real city */
   var W = window, bo = 0, S = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter'];
   W.__vdOv = function (q) {
@@ -8235,7 +8235,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 10 (rev 403): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
+/* ===== PART 10 (rev 402): route planner (pick a start and end, choose a route, it stays outlined on both maps); compass and GX come back on their own when you return ===== */
 (function () {
   var W = window, D = document, LS = localStorage, KEY = "vdRoute", COL = ["#3da5ff", "#9ad4ff", "#1f6fe0"], LEAD = "#3da5ff";
   var route = null, alts = null, sel = 0, lastDot = null, panel = null, busy = false;
@@ -8981,7 +8981,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 </script>
 <script>
-/* ===== PART 11 (rev 403): big map route icon under Layers, icon in the route pill, Pick on map inside the route panel, steadier keyboard on the route screen ===== */
+/* ===== PART 11 (rev 402): big map route icon under Layers, icon in the route pill, Pick on map inside the route panel, steadier keyboard on the route screen ===== */
 (function () {
   var D = document, W = window, typing = false, raf = 0, locked = 0, sy = 0, sv = [];
   function $(i) { return D.getElementById(i); }
@@ -9026,33 +9026,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
       go.parentNode.insertBefore(pb, go);
     }
   }, 600);
-})();
-
-</script>
-<script>
-/* ===== PART 12 (rev 403): phone first page: slimmer location line, Temperature joins Weather, slim Battery when no GX, taller map (271px, was 225) ===== */
-(function () {
-  var D = document;
-  var st = D.createElement("style"); st.id = "vdP12Css";
-  st.textContent =
-    "html:not(.camp) #mainScreen .locrow{padding:2px 14px!important;min-height:0!important;gap:10px}" +
-    "html:not(.camp) #mainScreen .locrow .loclabel{display:none}" +
-    "html:not(.camp) #mainScreen .locrow #city{font-size:19px}" +
-    "html:not(.camp) #tempCard{display:none!important}" +
-    "html:not(.camp) #wxCard{grid-column:1/-1!important}" +
-    "html:not(.camp) #vdTempIn{position:absolute;left:50%;top:30px;transform:translateX(-46%);display:flex;align-items:center;gap:8px}" +
-    "html:not(.camp) #vdTempIn .thermo{width:20px;height:58px;flex:none}" +
-    "html:not(.camp) #vdTempIn #temp{font-size:34px;line-height:1}" +
-    "html:not(.camp) #vdTempIn #hilo{font-size:12px;margin-top:2px;white-space:nowrap}" +
-    "html:not(.camp) #mainScreen .battcard.gxoff{padding:4px 12px!important;min-height:44px!important;display:flex;align-items:center}" +
-    "html:not(.camp) #mainScreen .battcard.gxoff button:not(.bset){position:absolute!important;right:10px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;padding:6px 16px!important;font-size:15px!important}" +
-    "html:not(.camp) #mainScreen .vmap{height:271px!important}" +
-    "html:not(.camp) #mainScreen .battcard.gxoff .batt-row,html:not(.camp) #mainScreen .battcard.gxoff .bstat{display:none!important}";
-  D.head.appendChild(st);
-  setInterval(function () {
-    var tc = D.getElementById("tempCard"), wx = D.getElementById("wxCard"), tw = tc && tc.querySelector(".temp-wrap");
-    if (tw && wx && !D.getElementById("vdTempIn")) { tw.id = "vdTempIn"; wx.appendChild(tw); }
-  }, 500);
 })();
 
 </script>
