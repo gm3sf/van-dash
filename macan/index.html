@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 13 -->
+<!-- Macan Dash rev 14 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -143,6 +143,10 @@ input{font:inherit;letter-spacing:inherit}
 #kRain{color:var(--w)}#kCond span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kRain b{font-weight:400;color:var(--red)}
 .qb i .inf{width:11px;height:11px;margin-left:4px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #navS .shC{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}.navX{border-top:1px solid var(--line2);padding-top:10px;margin-top:10px}.navX .navIn{margin-top:6px}.navXh{display:flex;align-items:center;gap:6px}.navXh .navIn{flex:1}.navDel{flex:none;width:40px;height:44px;margin-top:6px;display:flex;align-items:center;justify-content:center}.navDel svg{width:16px;height:16px;fill:none;stroke:#ff5a6e;stroke-width:2;stroke-linecap:round}
+#sosB{position:relative;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--red);color:#ff5a6e;font-size:13px;letter-spacing:.08em;font-weight:600;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}#sosB svg{position:absolute;inset:-1.5px;width:48px;height:48px;pointer-events:none}#sosB span{position:relative;padding-left:.08em}#sosB.held{background:rgba(213,0,28,.18)}
+#sosInfo{margin-top:12px;font-size:14px;line-height:1.5;color:var(--g);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}#sosInfo b{display:block;font-weight:400;color:var(--w);font-size:16px}
+.sosBig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;height:58px;border-radius:14px;background:#d5001c;color:#fff;font-size:18px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.sosBig svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sosBig.alt{background:transparent;border:1.5px solid var(--red);color:var(--w)}
 #cmS{font-size:14px;margin:10px 2px 0;text-transform:uppercase;letter-spacing:.06em}
 #wUpd{font-size:12px;color:#5d6168;text-align:center;margin-top:14px;text-transform:uppercase;letter-spacing:.1em}
 /* maps */
@@ -241,7 +245,7 @@ body.night #app,body.night .pg,body.night .shC{filter:brightness(.72)}
 
 <div class="scr on" id="sNow">
 <div id="band"><div id="spdW"><span id="spd">--</span><span id="mph">mph</span></div>
-<div id="lim" class="none"><span>Limit</span><span id="limN">--</span></div></div>
+<div style="display:flex;align-items:center;gap:12px"><button id="sosB" aria-label="Emergency: hold for one second"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="none" stroke="#3a1015" stroke-width="3"/><circle id="sosRing" cx="24" cy="24" r="21.5" fill="none" stroke="#ff2a44" stroke-width="3" stroke-linecap="round" stroke-dasharray="135.1" stroke-dashoffset="135.1" transform="rotate(-90 24 24)"/></svg><span>SOS</span></button><div id="lim" class="none"><span>Limit</span><span id="limN">--</span></div></div></div>
 <div class="gr g1"></div><div id="dialW"><svg id="dial" viewBox="0 0 268 268">
 <defs><filter id="ng" x="-2" y="-1" width="5" height="3"><feGaussianBlur stdDeviation="2.2"/></filter><clipPath id="artC"><circle cx="134" cy="134" r="62"/></clipPath></defs>
 <circle cx="134" cy="134" r="130" fill="#0a0a0a" stroke="#f2f2f2" stroke-width="2.5"/>
@@ -339,6 +343,12 @@ body.night #app,body.night .pg,body.night .shC{filter:brightness(.72)}
 <div class="pg" id="phPg"><div class="pgH"><button class="pgB" id="phBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Photos</span><button class="rb" id="phCam" aria-label="Take photo" style="justify-self:end;width:40px;height:40px"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div class="pgC" id="phL"></div></div>
 <div class="pg" id="pvPg"><div class="pgH"><button class="pgB" id="pvBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="pvT"></span><span></span></div><div id="pvW"><img id="pvI" alt=""></div><div id="pvInfo"></div><div id="pvA"><button class="obtn" id="pvShare">Share</button><button class="obtn" id="pvLoc">See location</button><button class="obtn" id="pvEd">Edit description</button><button class="obtn" id="pvDel">Delete</button></div></div>
 <div class="sheet" id="capS"><div class="shC"><img id="capI" alt=""><div class="lab" style="margin-top:12px"><span>Description</span></div><div id="capChips"></div><input id="capT" placeholder="Type a description" autocomplete="off" enterkeyhint="done" maxlength="40"><div class="shB"><button id="capX">Cancel</button><button id="capOk" class="obtn">Save photo</button></div></div></div>
+<div class="sheet" id="sosS"><div class="shC"><div style="font-size:19px;text-transform:uppercase;letter-spacing:.06em;color:#ff5a6e">Emergency</div>
+<div id="sosInfo"></div>
+<a id="sos911" class="sosBig" href="tel:911"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call 911</a>
+<button id="sosTx" class="sosBig alt"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><span id="sosTxL">Text my location</span></button>
+<div id="sosSet" style="display:none"><div class="lab" style="margin-top:14px"><span>Who gets the text?</span></div><input class="navIn" id="sosN" placeholder="Name" autocomplete="off" maxlength="20"><input class="navIn" id="sosP" type="tel" placeholder="Mobile number" autocomplete="off" style="margin-top:8px"><div class="mut" style="font-size:13px;margin-top:8px;line-height:1.4">Saved only on this phone.</div><button class="obtn" id="sosSave" style="margin-top:10px">Save</button></div>
+<div class="shB"><button id="sosX">Close</button><button id="sosEd" class="mut" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase">Change contact</button></div></div></div>
 <div class="sheet" id="navS"><div class="shC"><div style="font-size:19px;text-transform:uppercase;letter-spacing:.06em">Navigate</div>
 <div id="navGo" style="margin-top:6px"><button class="navRow" data-to="w"><b>To work</b><span id="navWs"></span></button><button class="navRow" data-to="h"><b>To home</b><span id="navHs"></span></button><div id="navXs"></div></div>
 <div id="navEd"><div class="lab" style="margin-top:16px"><span>Home address</span></div><div class="navF"><input class="navIn" id="navH" placeholder="Street and city" autocomplete="off"><button class="navClr" data-f="navH" aria-label="Clear home address"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="navSgH"></div>
@@ -1904,11 +1914,59 @@ MD.routeDraw = function (c, m) {
     if (hot || end) lbl(c, (p[0] + (hot ? " · " + hot : "")).toUpperCase(), i === 0 ? q[0] - 11 : q[0] + 10, q[1] + (i === ROUTE.length - 1 ? 14 : 4), hot ? "#ff5a6e" : "#fff", i === 0 ? "right" : "left");
   });
 };
-function load() {
-  if (data && Date.now() - at < 900000) return Promise.resolve(data);
+/* route forecast: Open-Meteo first (tried twice), then the National Weather Service, then the last good forecast saved on the phone */
+var src = "", savedAt = 0;
+function omFetch() {
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + ROUTE.map(function (p) { return p[1]; }).join(",") + "&longitude=" + ROUTE.map(function (p) { return p[2]; }).join(",") +
     "&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&timeformat=unixtime";
-  return fetch(u, { signal: MD.timeout(10000) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { data = Array.isArray(j) ? j : [j]; at = Date.now(); return data; });
+  return fetch(u, { signal: MD.timeout(15000) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { var a = Array.isArray(j) ? j : [j]; if (a.length !== ROUTE.length || !a[0].hourly) throw 0; return a; });
+}
+var NWD = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
+function nwCode(t) {
+  t = (t || "").toLowerCase();
+  if (/thunder/.test(t)) return 95;
+  if (/snow|flurr|blizzard/.test(t)) return /heavy|blizzard/.test(t) ? 75 : /light|flurr/.test(t) ? 71 : 73;
+  if (/sleet|freezing|ice/.test(t)) return 67;
+  if (/shower/.test(t)) return 80;
+  if (/drizzle/.test(t)) return 51;
+  if (/rain/.test(t)) return /heavy/.test(t) ? 65 : /light|slight/.test(t) ? 61 : 63;
+  if (/fog/.test(t)) return 45;
+  if (/mostly cloudy|overcast/.test(t) || t === "cloudy") return 3;
+  if (/partly|cloudy/.test(t)) return 2;
+  if (/mostly (sunny|clear)/.test(t)) return 1;
+  return 0;
+}
+function nwJ(u) { return fetch(u, { signal: MD.timeout(12000) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); }
+function nwOne(p) {
+  var k = "mdNwPt" + p[0], hu = MD.lsGet(k, "");
+  var gu = hu ? Promise.resolve(hu) : nwJ("https://api.weather.gov/points/" + p[1].toFixed(4) + "," + p[2].toFixed(4)).then(function (j) { var u = j.properties.forecastHourly; MD.lsSet(k, u); return u; });
+  return gu.then(nwJ).then(function (j) {
+    var h = { time: [], temperature_2m: [], weather_code: [], precipitation_probability: [], wind_speed_10m: [], wind_gusts_10m: [], wind_direction_10m: [], visibility: [] };
+    j.properties.periods.slice(0, 48).forEach(function (q) {
+      var ws = (q.windSpeed || "").match(/\d+/g), w = ws ? +ws[ws.length - 1] : 0;
+      h.time.push(Date.parse(q.startTime) / 1000); h.temperature_2m.push(q.temperatureUnit === "C" ? q.temperature * 1.8 + 32 : q.temperature);
+      h.weather_code.push(nwCode(q.shortForecast)); h.precipitation_probability.push((q.probabilityOfPrecipitation && q.probabilityOfPrecipitation.value) || 0);
+      h.wind_speed_10m.push(w); h.wind_gusts_10m.push(w); h.wind_direction_10m.push(NWD[q.windDirection] || 0); h.visibility.push(null);
+    });
+    return { hourly: h };
+  });
+}
+function nwFetch() { return Promise.all(ROUTE.map(nwOne)); }
+var loading = null;
+function load() {
+  if (data && Date.now() - at < 900000) return Promise.resolve(data);
+  if (loading) return loading;
+  var keep = function (d, s) { data = d; at = Date.now(); src = s; savedAt = 0; try { MD.lsSet("mdRouteWx", { t: at, s: s, d: d }); } catch (e) {} return d; };
+  loading = omFetch().catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(omFetch); })
+    .then(function (d) { return keep(d, "OPEN-METEO"); })
+    .catch(function () { return nwFetch().then(function (d) { return keep(d, "NATIONAL WEATHER SERVICE"); }); })
+    .catch(function () {
+      var c = MD.lsGet("mdRouteWx", null);
+      if (c && c.d && Date.now() - c.t < 24 * 3600000) { data = c.d; at = Date.now() - 600000; src = c.s; savedAt = c.t; return data; }
+      throw 0;
+    });
+  var done = function () { loading = null; }; loading.then(done, done);
+  return loading;
 }
 function hourAt(loc, t) {
   var h = loc.hourly, best = 0;
@@ -1921,10 +1979,36 @@ function warn() {
   n.textContent = f.length ? "Route: " + f.slice(0, 2).join(" · ").replace(/:/g, "") + (f.length > 2 ? " +" + (f.length - 2) + " more" : "") : "";
 }
 $("cmNote").onclick = function () { $("openCm").onclick(); };
+/* where she is on the route right now, as minutes into this trip (null when she isn't on it, or still at the start) */
+var KM = Math.PI / 180;
+function xy(la, lo) { return [lo * 111.32 * Math.cos(37.9 * KM), la * 110.57]; }
+function proj(pt, path) {
+  var best = null, acc = 0, P = path.map(function (q) { return xy(q[0], q[1]); }), p = xy(pt[0], pt[1]);
+  for (var i = 0; i < P.length - 1; i++) {
+    var a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (L * L))) : 0;
+    var x = a[0] + t * dx - p[0], y = a[1] + t * dy - p[1], d = Math.sqrt(x * x + y * y);
+    if (!best || d < best.d) best = { d: d, s: acc + t * L };
+    acc += L;
+  }
+  return best;
+}
+var STOPS = ROUTE.map(function (p) { return proj([p[1], p[2]], PATH).s; });
+function here() {
+  var p = MD.pos; if (!p) return null;
+  var o = proj([p.lat, p.lon], PATH); if (!o || o.d > 4) return null;
+  var m = null;
+  for (var i = 0; i < STOPS.length - 1; i++) if (o.s >= STOPS[i] && o.s <= STOPS[i + 1]) { var f = (o.s - STOPS[i]) / ((STOPS[i + 1] - STOPS[i]) || 1); m = ROUTE[i][3] + f * (ROUTE[i + 1][3] - ROUTE[i][3]); }
+  if (m == null) m = o.s < STOPS[0] ? 0 : ROUTE[ROUTE.length - 1][3];
+  var tot = ROUTE[ROUTE.length - 1][3], mm = dir === "w" ? m : tot - m;
+  if (mm < 4 || mm > tot - 4) return null;
+  var near = ROUTE.reduce(function (b, q) { var dd = Math.abs(q[3] - m); return !b || dd < b.dd ? { n: q[0], dd: dd } : b; }, null);
+  return { m: mm, near: near.n };
+}
+MD.onPos(function () { var h = here(), k = h ? Math.round(h.m / 3) : -1; if (k !== MD.cmHereK) { MD.cmHereK = k; if ($("sCm").classList.contains("on")) paint(); } });
 function check() {
   load().then(function (d) {
-    var start = Date.now(), tot = ROUTE[ROUTE.length - 1][3], f = [];
-    ROUTE.forEach(function (p, i) { var m = dir === "w" ? p[3] : tot - p[3], w = hourAt(d[i], start + m * 60000), snow = w.c >= 71 && w.c <= 77 || w.c === 85 || w.c === 86, fog = w.c === 45 || w.c === 48, wet = w.pp >= 40 || (w.c >= 51 && w.c < 100); if (wet || fog || snow || w.wg >= 30) f.push(p[0] + ": " + (snow ? "snow" : fog ? "fog" : wet ? "rain " + w.pp + "%" : "gusts " + Math.round(w.wg))); });
+    var start = Date.now(), tot = ROUTE[ROUTE.length - 1][3], f = [], me = lead ? null : here(), m0 = me ? me.m : 0;
+    ROUTE.forEach(function (p, i) { var m = (dir === "w" ? p[3] : tot - p[3]) - m0; if (m < -2) return; var w = hourAt(d[i], start + Math.max(0, m) * 60000), snow = w.c >= 71 && w.c <= 77 || w.c === 85 || w.c === 86, fog = w.c === 45 || w.c === 48, wet = w.pp >= 40 || (w.c >= 51 && w.c < 100); if (wet || fog || snow || w.wg >= 30) f.push(p[0] + ": " + (snow ? "snow" : fog ? "fog" : wet ? "rain " + w.pp + "%" : "gusts " + Math.round(w.wg))); });
     MD.cmFlags = f; warn();
   }).catch(function () {});
 }
@@ -2022,6 +2106,9 @@ function paint() {
   load().then(function (d) {
     var start = Date.now() + lead * 60000, tot = ROUTE[ROUTE.length - 1][3], pts = ROUTE.map(function (p, i) { return { p: p, d: d[i], m: dir === "w" ? p[3] : tot - p[3] }; });
     if (dir === "h") pts.reverse();
+    /* already on the road? start from where she is: stops behind her drop off, times count from now */
+    var me = lead ? null : here();
+    if (me) { pts = pts.filter(function (x) { return x.m >= me.m - 2; }).map(function (x) { return { p: x.p, d: x.d, m: Math.max(0, x.m - me.m) }; }); $("kName").textContent = "Near " + me.near + " → " + to; }
     L.innerHTML = ""; var flags = [], lo = null, hi = null, gw = null, worst = null, end = null; bad = {};
     pts.forEach(function (x) {
       var t = start + x.m * 60000, w = hourAt(x.d, t), wet = w.pp >= 40 || (w.c >= 51 && w.c < 100), fog = w.c === 45 || w.c === 48 || (w.vis != null && w.vis < 1000), windy = w.wg >= 30, snow = (w.c >= 71 && w.c <= 77) || w.c === 85 || w.c === 86;
@@ -2039,9 +2126,9 @@ function paint() {
       L.appendChild(r);
     });
     MD.cmFlags = flags; warn(); if (MD.mapRedraw) MD.mapRedraw();
-    var n = D.createElement("div"); n.className = "mut"; n.style.cssText = "font-size:11px;margin-top:8px;letter-spacing:.08em"; n.textContent = "TIMES ARE ESTIMATES · WIND MPH / GUSTS · OPEN-METEO"; L.appendChild(n);
+    var n = D.createElement("div"); n.className = "mut"; n.style.cssText = "font-size:11px;margin-top:8px;letter-spacing:.08em"; n.textContent = (savedAt ? "SAVED FORECAST FROM " + hm(savedAt).toUpperCase() + " · " : "") + "TIMES ARE ESTIMATES · WIND MPH / GUSTS · " + (src || "OPEN-METEO"); L.appendChild(n);
     /* top of the page: the whole drive at a glance */
-    $("kSub").textContent = (dir === "w" ? "To work" : "To home") + " · " + (lead ? "leave in " + lead + " min" : "leave now") + " · " + sh(start) + " – " + sh(end.t);
+    $("kSub").textContent = (dir === "w" ? "To work" : "To home") + " · " + (lead ? "leave in " + lead + " min" : me ? "on the way" : "leave now") + " · " + sh(start) + " – " + sh(end.t);
     $("kTemp").textContent = Math.round(lo.w.tp) + "°";
     $("kCond").innerHTML = MD.wxIcon(worst.w.c) + "<span></span>";
     $("kCond").querySelector("span").textContent = worst.s ? worst.why + " at " + worst.n : MD.wxText[worst.w.c] || "Clear";
@@ -2072,6 +2159,53 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) { autoDir();
 D.addEventListener("md:screen", function (e) { if (e.detail === "sCm") paint(); });
 setInterval(function () { if ($("sCm").classList.contains("on") && !D.hidden) paint(); }, 300000);
 if ($("sCm").classList.contains("on")) paint();
+/* SOS: one tap to call 911, or a ready-to-send text with where she is */
+var CMP = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], road = "";
+function contact() { return MD.lsGet("mdSos", {}); }
+function sosLabel() { var c = contact(); $("sosTxL").textContent = c.p ? "Text " + (c.n || "contact") + " my location" : "Text my location"; }
+function sosLines() {
+  var p = MD.pos, mph = MD.mph, h = MD.heading, me = here(), L = [];
+  if (!p) return { html: "<b>Finding your location…</b>Keep this open a moment.", txt: "" };
+  var hd = h != null && mph > 3 ? CMP[Math.round(h / 45) % 8] : "", sp = mph != null ? Math.round(mph) + " mph" : "";
+  var at = [road, MD.cityName].filter(Boolean).join(", ");
+  var ml = "https://maps.google.com/?q=" + p.lat.toFixed(5) + "," + p.lon.toFixed(5);
+  var mv = [hd ? "heading " + hd : "", sp && mph > 3 ? sp : "stopped"].filter(Boolean).join(", ");
+  var cm = me ? "On my commute, about " + Math.round((dir === "w" ? ROUTE[ROUTE.length - 1][3] : ROUTE[ROUTE.length - 1][3]) - me.m) + " min from " + (dir === "w" ? "Fremont" : "Jackson") : "";
+  var t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  var txt = "SOS - I need help.\nLocation: " + ml + (at ? "\nNear: " + at : "") + "\n" + mv.charAt(0).toUpperCase() + mv.slice(1) + (cm ? "\n" + cm : "") + "\nSent " + t;
+  var html = "<b>" + MD.esc(at || "Your location") + "</b>" + MD.esc(p.lat.toFixed(5) + ", " + p.lon.toFixed(5)) + "<br>" + MD.esc(mv) + (cm ? "<br>" + MD.esc(cm) : "");
+  return { html: html, txt: txt };
+}
+function sosPaint() { $("sosInfo").innerHTML = sosLines().html; }
+function sosOpen() {
+  road = ""; sosLabel(); sosPaint(); $("sosSet").style.display = "none"; $("sosS").style.display = "flex";
+  var p = MD.pos;
+  if (p) fetch("https://photon.komoot.io/reverse?lang=en&lat=" + p.lat.toFixed(5) + "&lon=" + p.lon.toFixed(5), { signal: MD.timeout(5000) }).then(function (r) { return r.json(); }).then(function (j) {
+    var q = (j.features || [])[0], pr = q && q.properties; if (pr) { road = pr.street || pr.name || ""; sosPaint(); }
+  }).catch(function () {});
+}
+function sosSetup() { var c = contact(); $("sosN").value = c.n || ""; $("sosP").value = c.p || ""; $("sosSet").style.display = ""; $("sosN").focus(); }
+/* hold about a second to open (a bump or quick tap does nothing); the red ring fills while she holds */
+(function () {
+  var b = $("sosB"), ring = $("sosRing"), C = 135.1, t0 = 0, raf = 0, HOLD = 1000;
+  function reset() { cancelAnimationFrame(raf); raf = 0; t0 = 0; ring.style.strokeDashoffset = C; b.classList.remove("held"); }
+  function step(t) { if (!t0) return; var k = Math.min(1, (t - t0) / HOLD); ring.style.strokeDashoffset = C * (1 - k); if (k >= 1) { reset(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} sosOpen(); return; } raf = requestAnimationFrame(step); }
+  b.addEventListener("pointerdown", function (e) { e.preventDefault(); t0 = performance.now(); b.classList.add("held"); raf = requestAnimationFrame(step); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { b.addEventListener(ev, function () { if (t0 && performance.now() - t0 < 400) MD.toast("Hold SOS for a second to open it."); reset(); }); });
+  b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+})();
+$("sosX").onclick = function () { $("sosS").style.display = "none"; };
+$("sosEd").onclick = sosSetup;
+$("sosSave").onclick = function () {
+  var n = $("sosN").value.trim(), ph = $("sosP").value.replace(/[^\d+]/g, "");
+  if (ph.replace(/\D/g, "").length < 10) { MD.toast("Enter a full mobile number."); return; }
+  MD.lsSet("mdSos", { n: n, p: ph }); $("sosSet").style.display = "none"; sosLabel(); MD.toast("Saved on this phone.");
+};
+$("sosTx").onclick = function () {
+  var c = contact(); if (!c.p) { sosSetup(); return; }
+  location.href = "sms:" + c.p + "&body=" + encodeURIComponent(sosLines().txt);
+};
+MD.onPos(function () { if ($("sosS").style.display === "flex") sosPaint(); });
 })();
 
 </script>
