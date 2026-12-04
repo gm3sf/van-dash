@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 21 -->
+<!-- Macan Dash rev 22 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +62,7 @@ input{font:inherit;letter-spacing:inherit}
 #cmDot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #000;display:none}
 #cmRing.warn{border-color:var(--red)}
 /* lists */
-#mini{display:flex;align-items:center;gap:14px;margin:8px 0 14px}
+#mini{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
 #miniW{position:relative;flex:none;width:76px;height:76px}#mini svg.md{display:block;width:76px;height:76px}
 #miniArt{position:absolute;left:14px;top:14px;width:48px;height:48px;border-radius:50%;object-fit:cover;display:none;pointer-events:none}
 #mini{cursor:pointer}
@@ -293,11 +293,13 @@ body.printing #recC .rcHd img{width:240px}
 .vdN{font-size:11.5px;line-height:1.45;color:var(--g);letter-spacing:.03em;margin:8px 0 0}
 .nw{white-space:nowrap}
 #carSw button[data-c="z3"]{color:#2e8fd6}
-body.cz3{--red:#2e8fd6;--bez:#2e8fd6}body.cz3 #sosB{border-color:#d5001c;color:#ff5a6e}body.cz3 #sosRing{stroke:#ff2a44}
+body.cz3{--red:#2e8fd6;--bez:#d9dce0}body.cz3 #sosB{border-color:#d5001c;color:#ff5a6e}body.cz3 #sosRing{stroke:#ff2a44}
 body.cz3 #bPlay{box-shadow:0 0 0 2.5px #000,0 0 0 3.5px #e2001a}body.cz3 #tabs button.on{box-shadow:0 3px 0 -1px #e2001a}
 body.cz3 .svH,body.cz3 .rcH{border-bottom-color:#2e8fd6;box-shadow:0 1px 0 #e2001a}
-body.cz3 #art{box-shadow:0 0 0 1.6px #2e8fd6}
-body.cz3 .rb:not(#ctl .rb),body.cz3 .mb{border-color:#2e8fd6}body.cz3 #miniP{box-shadow:0 0 0 2.5px #000,0 0 0 3.5px #e2001a}
+body.cz3 #art{box-shadow:0 0 0 1.6px #d9dce0}
+body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9dce0}body.cz3 #miniP{box-shadow:0 0 0 2.5px #000,0 0 0 3.5px #e2001a}
+.mtg{position:relative;flex:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--g)}.mtg svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mtg.on{color:var(--red)}.mtg.on:after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}.mtg b{display:none;position:absolute;top:8px;right:6px;font-size:9px;font-weight:600}.mtg.one b{display:block}
+.mCol{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}.mTg{display:flex;gap:2px}.mTg .mtg{width:26px;height:24px}.mTg .mtg svg{width:16px;height:16px}.mTg .mtg.on:after{bottom:-1px;width:3px;height:3px;margin-left:-1.5px}.mTg .mtg b{top:1px;right:1px;font-size:8px}
 </style>
 </head>
 <body>
@@ -344,7 +346,7 @@ body.cz3 .rb:not(#ctl .rb),body.cz3 .mb{border-color:#2e8fd6}body.cz3 #miniP{box
 <div class="scr" id="sList">
 <div id="mini"><span id="miniW"><svg class="md" viewBox="0 0 76 76"><defs><clipPath id="artC2"><circle cx="38" cy="38" r="24"/></clipPath></defs><circle cx="38" cy="38" r="36" fill="#0a0a0a" stroke="#9ba0a6" stroke-width="1.5"/><circle cx="38" cy="38" r="30" fill="none" stroke="#1f1f21" stroke-width="3.5"/><circle id="miniArc" cx="38" cy="38" r="30" fill="none" stroke="#d5001c" stroke-width="3.5" stroke-dasharray="0 189" transform="rotate(-90 38 38)"/><circle cx="38" cy="38" r="24" fill="#141416"/></svg><img id="miniArt" alt=""></span>
 <div style="flex:1;min-width:0"><div id="miniT">Spotify</div><div id="miniA">&nbsp;</div></div>
-<button class="rb" id="miniP" aria-label="Play"><svg viewBox="0 0 24 24" style="width:22px;height:22px"><path id="pIc2" d="M8 5v14l11-7z"/></svg></button></div>
+<div class="mCol"><button class="rb" id="miniP" aria-label="Play"><svg viewBox="0 0 24 24" style="width:22px;height:22px"><path id="pIc2" d="M8 5v14l11-7z"/></svg></button><div class="mTg"><button class="mtg" id="miniSh" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 3.8 1.2 5.5 5s3 5 5.5 5H21M18 14l3 3-3 3M3 17h3.5c1.4 0 2.4-.4 3.3-1.3M14.2 8.3c.9-.9 1.9-1.3 3.3-1.3H21M18 4l3 3-3 3"/></svg></button><button class="mtg" id="miniRp" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg><b>1</b></button></div></div></div>
 <div id="plV"><div class="lab"><span>Playlists</span><button id="plRef" class="mut" style="font-size:12px;letter-spacing:.14em">Refresh</button></div><div id="plL"><div class="note">Loading…</div></div></div>
 <div id="trV" style="display:none"><button id="trBack"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span id="trBackT">Playlists</span></button>
 <div class="lab"><span id="trN"></span></div><div id="trL"></div></div>
@@ -885,6 +887,7 @@ function paint() {
   $("tT").textContent = S.name; $("tA").textContent = S.artist || " "; $("tC").textContent = S.ctxName || "";
   $("miniT").textContent = S.name; $("miniA").textContent = S.artist || " ";
   $("pIc").setAttribute("d", S.playing ? PAUSE : PLAY); $("pIc2").setAttribute("d", S.playing ? PAUSE : PLAY);
+  $("miniSh").classList.toggle("on", !!S.shuffle); $("miniRp").classList.toggle("on", !!S.repeat && S.repeat !== "off"); $("miniRp").classList.toggle("one", S.repeat === "track");
   if (artNow !== S.art) { artNow = S.art; ["art", "miniArt"].forEach(function (i) { var e = $(i); if (S.art) e.src = S.art; else e.removeAttribute("src"); e.style.display = S.art ? "block" : "none"; }); }
   $("artTx").style.display = S.art ? "none" : "";
   $("artTx").textContent = tok ? "SPOTIFY" : "CONNECT";
@@ -907,7 +910,7 @@ function poll() {
     return r.json().then(function (j) {
       var it = j.item;
       if (!it) return S.uri ? hold() : idle();
-      S.playing = !!j.is_playing; S.shuffle = !!j.shuffle_state; S.prog = j.progress_ms || 0; S.dur = it.duration_ms || 0; S.at = Date.now();
+      S.playing = !!j.is_playing; S.shuffle = !!j.shuffle_state; S.repeat = j.repeat_state || "off"; S.prog = j.progress_ms || 0; S.dur = it.duration_ms || 0; S.at = Date.now();
       S.uri = it.uri; S.ctx = j.context ? j.context.uri : ""; S.lost = false; if (j.device && j.device.id) MD.lsSet("mdDev", j.device.id);
       if (S.ctx) MD.lsSet("mdLast", { c: S.ctx, n: ctxNames[S.ctx] || MD.lsGet("mdLast", {}).n || "", u: it.uri, p: j.progress_ms || 0 });
       S.name = it.name; S.artist = it.artists ? it.artists.map(function (x) { return x.name; }).join(", ") : (it.show ? it.show.name : "");
@@ -941,7 +944,9 @@ function playPause() {
   }
 }
 $("bPlay").onclick = playPause; $("miniP").onclick = function (e) { e.stopPropagation(); playPause(); };
-$("mini").addEventListener("click", function (e) { if (!e.target.closest("#miniP")) MD.show("sNow"); });
+$("mini").addEventListener("click", function (e) { if (!e.target.closest("#miniP,#miniSh,#miniRp")) MD.show("sNow"); });
+$("miniSh").onclick = function (e) { e.stopPropagation(); S.shuffle = !S.shuffle; paint(); act("PUT", "/me/player/shuffle?state=" + S.shuffle); MD.toast(S.shuffle ? "Shuffle on" : "Shuffle off", 1200); };
+$("miniRp").onclick = function (e) { e.stopPropagation(); var n = { off: "context", context: "track", track: "off" }[S.repeat || "off"] || "context"; S.repeat = n; paint(); act("PUT", "/me/player/repeat?state=" + n); MD.toast(n === "off" ? "Repeat off" : n === "track" ? "Repeat this song" : "Repeat on", 1200); };
 $("bList").onclick = function () { if (MD.openCurrent) MD.openCurrent(); };
 $("bPrev").onclick = function () { act("POST", "/me/player/previous"); };
 $("bNext").onclick = function () { act("POST", "/me/player/next"); };
@@ -2377,7 +2382,7 @@ function paintCar() {
   D.body.classList.toggle("c911", car !== "macan"); D.body.classList.toggle("cz3", car === "z3");
   var z = car === "z3", n = D.querySelectorAll("#needle path"), arc = $("arcOn"), rim = D.querySelector('#dial circle[r="62"][stroke]');
   if (n.length === 3) { n[0].setAttribute("fill", z ? "#ff2236" : "#ff1a35"); n[1].setAttribute("fill", z ? "#e2001a" : "#d5001c"); n[2].setAttribute("fill", z ? "#ff9aa4" : "#ff8a96"); }
-  if (arc) arc.setAttribute("stroke", z ? "#2e8fd6" : "#d5001c"); if (rim) { rim.setAttribute("stroke", z ? "#2e8fd6" : "#9ba0a6"); rim.setAttribute("stroke-width", z ? "1.6" : "1.5"); } if ($("artRed")) $("artRed").setAttribute("display", z ? "inline" : "none"); if ($("miniArc")) $("miniArc").setAttribute("stroke", z ? "#2e8fd6" : "#d5001c");
+  if (arc) arc.setAttribute("stroke", z ? "#2e8fd6" : "#d5001c"); if (rim) { rim.setAttribute("stroke", z ? "#d9dce0" : "#9ba0a6"); rim.setAttribute("stroke-width", z ? "1.6" : "1.5"); } if ($("artRed")) $("artRed").setAttribute("display", "none"); if ($("miniArc")) $("miniArc").setAttribute("stroke", z ? "#2e8fd6" : "#d5001c");
   Array.prototype.forEach.call(D.querySelectorAll("#carSw button"), function (b) { b.classList.toggle("on", b.dataset.c === car); });
   var t = D.querySelector('#tabs button[data-s="sCm"]'); if (t) t.textContent = car !== "macan" ? "Service" : "Commute";
 }
