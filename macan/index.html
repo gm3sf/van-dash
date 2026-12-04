@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 14 -->
+<!-- Macan Dash rev 15 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,8 +54,8 @@ input{font:inherit;letter-spacing:inherit}
 .rb:active{background:#1c1c1e}
 #bPlay{width:78px;height:78px;border:2px solid var(--red)}
 #bPlay svg{width:34px;height:34px}
-#msg{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -6px;flex:none}#msg .qb i{white-space:nowrap}
-#sNow.on{display:flex;flex-direction:column}#sNow>#band,#sNow>#trk,#sNow>#ctl,#sNow>#cmNote{flex:none}.gr{flex:none}.g1,.g5{flex:1 1 0;min-height:14px}.g2{height:12px}.g3{height:16px}.g4{height:30px}
+#msg{display:grid;grid-template-columns:repeat(4,1fr);margin:0 14px;flex:none}#msg .qb i{white-space:nowrap}
+#sNow.on{display:flex;flex-direction:column}#sNow>#band,#sNow>#trk,#sNow>#ctl,#sNow>#cmNote{flex:none}.gr{flex:none}.g1{flex:.3 1 0;min-height:2px}.g5{flex:1 1 0;min-height:14px}.g2{height:12px}.g3{height:16px}.g4{flex:.7 1 0;min-height:42px}
 .qb{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--g)}
 .qb .rb{width:54px;height:54px;border:1.5px solid var(--bez);background:#0a0a0a}
 .qb i{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
@@ -626,8 +626,8 @@ setInterval(function () { if (MD.pos && Date.now() - MD.pos.t > 8000) { MD.mph =
   function fit() {
     var s = $("sNow"), d = $("dialW"); if (!s.classList.contains("on")) return;
     var cur = d.offsetWidth, rest = 0;
-    Array.prototype.forEach.call(s.children, function (c) { if (c !== d && !c.classList.contains("g1") && !c.classList.contains("g5")) rest += c.offsetHeight + (parseFloat(getComputedStyle(c).marginTop) || 0) + (parseFloat(getComputedStyle(c).marginBottom) || 0); });
-    var avail = s.clientHeight - rest - 28 - (cur - d.offsetHeight);
+    Array.prototype.forEach.call(s.children, function (c) { if (c !== d && !c.classList.contains("g1") && !c.classList.contains("g4") && !c.classList.contains("g5")) rest += c.offsetHeight + (parseFloat(getComputedStyle(c).marginTop) || 0) + (parseFloat(getComputedStyle(c).marginBottom) || 0); });
+    var avail = s.clientHeight - rest - 42 - 16 - (cur - d.offsetHeight);
     var w = Math.max(230, Math.min(s.clientWidth * 0.9, 340, avail));
     if (Math.abs(w - cur) > 1) d.style.setProperty("--dw", Math.round(w) + "px");
   }
