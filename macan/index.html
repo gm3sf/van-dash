@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 20 -->
+<!-- Macan Dash rev 21 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -293,9 +293,11 @@ body.printing #recC .rcHd img{width:240px}
 .vdN{font-size:11.5px;line-height:1.45;color:var(--g);letter-spacing:.03em;margin:8px 0 0}
 .nw{white-space:nowrap}
 #carSw button[data-c="z3"]{color:#2e8fd6}
-body.cz3{--red:#2e8fd6;--bez:#2b4a8c}body.cz3 #sosB{border-color:#d5001c;color:#ff5a6e}body.cz3 #sosRing{stroke:#ff2a44}
+body.cz3{--red:#2e8fd6;--bez:#2e8fd6}body.cz3 #sosB{border-color:#d5001c;color:#ff5a6e}body.cz3 #sosRing{stroke:#ff2a44}
 body.cz3 #bPlay{box-shadow:0 0 0 2.5px #000,0 0 0 3.5px #e2001a}body.cz3 #tabs button.on{box-shadow:0 3px 0 -1px #e2001a}
 body.cz3 .svH,body.cz3 .rcH{border-bottom-color:#2e8fd6;box-shadow:0 1px 0 #e2001a}
+body.cz3 #art{box-shadow:0 0 0 1.6px #2e8fd6}
+body.cz3 .rb:not(#ctl .rb),body.cz3 .mb{border-color:#2e8fd6}body.cz3 #miniP{box-shadow:0 0 0 2.5px #000,0 0 0 3.5px #e2001a}
 </style>
 </head>
 <body>
@@ -314,7 +316,7 @@ body.cz3 .svH,body.cz3 .rcH{border-bottom-color:#2e8fd6;box-shadow:0 1px 0 #e200
 <path id="arcOn" fill="none" stroke="#d5001c" stroke-width="5"/>
 <circle cx="134" cy="134" r="62" fill="#141416"/>
 <text id="artTx" x="134" y="139" text-anchor="middle" font-size="15" fill="#8b9098" letter-spacing="2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif">SPOTIFY</text>
-<circle cx="134" cy="134" r="62" fill="none" stroke="#9ba0a6" stroke-width="1.5"/>
+<circle cx="134" cy="134" r="62" fill="none" stroke="#9ba0a6" stroke-width="1.5"/><circle id="artRed" cx="134" cy="134" r="65" fill="none" stroke="#e2001a" stroke-width="1" display="none"/>
 <g id="needle"><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#ff1a35" filter="url(#ng)" opacity=".7"/><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#d5001c"/><path d="M133.6 66L134.4 66L134.2 12L133.8 12Z" fill="#ff8a96"/></g>
 <circle id="knob" r="7" fill="#d5001c" opacity="0"/>
 <path d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238" fill="none" stroke="#8b9098" stroke-width="1.4"/>
@@ -1794,7 +1796,7 @@ $("camIn").onchange = function () {
   var f = this.files && this.files[0]; this.value = ""; if (!f) return;
   var p = MD.pos; if (!p) { MD.toast("Waiting for your location. Try again in a moment."); return; }
   pend = { f: f, lat: p.lat, lon: p.lon, t: Date.now(), city: MD.cityName || "" };
-  var pn = MD.lsGet("mdPhN", 0) + 1; MD.lsSet("mdPhN", pn); pend.nm = "Macan-dash-photo-" + ("000" + pn).slice(-4);
+  var pn = MD.lsGet("mdPhN", 0) + 1; MD.lsSet("mdPhN", pn); pend.nm = ({ "911": "911-dash-photo-", z3: "M-Coupe-dash-photo-" }[MD.car && MD.car()] || "Macan-dash-photo-") + ("000" + pn).slice(-4);
   $("capI").src = URL.createObjectURL(f); $("capT").value = "";
   var b = $("capChips"); b.innerHTML = "";
   CAPS.forEach(function (c) { var e = D.createElement("button"); e.className = "chip"; e.textContent = c; e.onclick = function () { $("capT").value = c; Array.prototype.forEach.call(b.children, function (x) { x.classList.toggle("on", x === e); }); }; b.appendChild(e); });
@@ -1831,6 +1833,7 @@ function withGps(url, lat, lon, t) {
     return "data:image/jpeg;base64," + btoa(s);
   } catch (e) { return url; }
 }
+MD.stampPhoto = function (p) { return stamp(p); };
 function stamp(p) {
   return new Promise(function (res, rej) {
     var u = URL.createObjectURL(p.f), im = new Image();
@@ -1847,9 +1850,11 @@ function stamp(p) {
       var tall = lines.reduce(function (a, l) { return a + l[3]; }, 0), top = H - pad - tall;
       var g = x.createLinearGradient(0, top - 10 * s, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.45, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,.8)");
       x.fillStyle = g; x.fillRect(0, top - 10 * s, W, H - top + 10 * s);
-      x.fillStyle = "#d5001c"; x.fillRect(pad, top + 0.6 * s, 0.9 * s, tall - 1.4 * s);
+      var mc = MD.car && MD.car() === "z3", tx = 2.6 * s + (mc ? 1.5 * s : 0);
+      if (mc) { x.fillStyle = "#2e8fd6"; x.fillRect(pad, top + 0.6 * s, 0.9 * s, tall - 1.4 * s); x.fillStyle = "#e2001a"; x.fillRect(pad + 1.5 * s, top + 0.6 * s, 0.9 * s, tall - 1.4 * s); }
+      else { x.fillStyle = "#d5001c"; x.fillRect(pad, top + 0.6 * s, 0.9 * s, tall - 1.4 * s); }
       var y = top; x.textBaseline = "top";
-      lines.forEach(function (l) { x.font = l[1]; x.fillStyle = l[2]; x.fillText(l[0], pad + 2.6 * s, y + 0.3 * s, W - pad * 2 - 2.6 * s); y += l[3]; });
+      lines.forEach(function (l) { x.font = l[1]; x.fillStyle = l[2]; x.fillText(l[0], pad + tx, y + 0.3 * s, W - pad * 2 - tx); y += l[3]; });
       res(withGps(c.toDataURL("image/jpeg", 0.82), p.lat, p.lon, p.t));
     };
     im.onerror = rej; im.src = u;
@@ -2372,7 +2377,7 @@ function paintCar() {
   D.body.classList.toggle("c911", car !== "macan"); D.body.classList.toggle("cz3", car === "z3");
   var z = car === "z3", n = D.querySelectorAll("#needle path"), arc = $("arcOn"), rim = D.querySelector('#dial circle[r="62"][stroke]');
   if (n.length === 3) { n[0].setAttribute("fill", z ? "#ff2236" : "#ff1a35"); n[1].setAttribute("fill", z ? "#e2001a" : "#d5001c"); n[2].setAttribute("fill", z ? "#ff9aa4" : "#ff8a96"); }
-  if (arc) arc.setAttribute("stroke", z ? "#2e8fd6" : "#d5001c"); if (rim) rim.setAttribute("stroke", z ? "#2b4a8c" : "#9ba0a6");
+  if (arc) arc.setAttribute("stroke", z ? "#2e8fd6" : "#d5001c"); if (rim) { rim.setAttribute("stroke", z ? "#2e8fd6" : "#9ba0a6"); rim.setAttribute("stroke-width", z ? "1.6" : "1.5"); } if ($("artRed")) $("artRed").setAttribute("display", z ? "inline" : "none"); if ($("miniArc")) $("miniArc").setAttribute("stroke", z ? "#2e8fd6" : "#d5001c");
   Array.prototype.forEach.call(D.querySelectorAll("#carSw button"), function (b) { b.classList.toggle("on", b.dataset.c === car); });
   var t = D.querySelector('#tabs button[data-s="sCm"]'); if (t) t.textContent = car !== "macan" ? "Service" : "Commute";
 }
