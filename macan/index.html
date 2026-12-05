@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 24 -->
+<!-- Macan Dash rev 25 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -302,6 +302,7 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 .mCol{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}.mTg{display:flex;gap:2px}.mTg .mtg{width:26px;height:24px}.mTg .mtg svg{width:16px;height:16px}.mTg .mtg.on:after{bottom:-1px;width:3px;height:3px;margin-left:-1.5px}.mTg .mtg b{top:1px;right:1px;font-size:8px}
 #wSun{gap:7px}
 .pg.tb{bottom:calc(var(--tabH,0px) + env(safe-area-inset-bottom));padding-bottom:0}
+body.c911 #dSeg [data-m="route"]{display:none}
 #drvPg.on{display:flex;flex-direction:column;padding-bottom:0}
 </style>
 </head>
@@ -389,7 +390,7 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 <div id="tabs"><button class="on" data-s="sNow">Home</button><button data-s="sList">Playlists</button><button data-s="sCm">Commute</button><button data-s="sWx">Weather</button></div>
 </div>
 <div id="ph"><div class="bar2"><span id="phD"></span><button id="phX">Close</button></div><img id="phI" alt=""><div class="bar2"><button id="phS">Share</button><button id="phDel">Delete</button></div></div>
-<div class="pg" id="drvPg"><div class="pgH"><button class="pgB" id="drvX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Map</span><span></span></div><iframe id="drvF" title="Map" allow="geolocation" style="flex:1;width:100%;border:0;display:block;background:#000"></iframe></div>
+<div class="pg" id="drvPg"><div class="pgH"><button class="pgB" id="drvX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="seg" id="dSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div><iframe id="drvF" title="Map" allow="geolocation" style="flex:1;width:100%;border:0;display:block;background:#000"></iframe></div>
 <div class="pg" id="mapPg"><div class="pgH"><button class="pgB" id="mapX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="seg" id="mSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div>
 <div class="mapc" id="bigMap"><canvas class="base"></canvas><canvas class="ov"></canvas><div class="attr" id="mAttr">© OpenStreetMap</div>
 <div class="mtag" id="mTag"></div>
@@ -2002,6 +2003,8 @@ var ROUTE = [
 var PATH = [[38.3488,-120.7741],[38.3600,-120.8050],[38.3330,-120.8700],[38.2900,-120.9300],[38.2400,-121.0000],[38.1910,-121.0880],[38.1590,-121.1630],[38.1150,-121.2200],[38.0300,-121.2600],[37.9577,-121.2908],
   [37.9000,-121.3100],[37.8300,-121.2900],[37.7700,-121.3400],[37.7397,-121.4252],[37.7350,-121.5300],[37.7400,-121.6500],[37.7000,-121.7700],[37.7000,-121.9250],[37.6600,-121.9000],[37.5949,-121.8885],[37.5600,-121.9300],[37.5485,-121.9886]];
 var dir = "w", lead = 0, data = null, at = 0, bad = {};
+/* the commute for the 3D map: road path and stops, with any bad weather found along it */
+MD.commute = function () { return { path: PATH, pts: ROUTE.map(function (p) { return { n: p[0], lat: p[1], lon: p[2], hot: bad[p[0]] || "" }; }) }; };
 /* fit the whole route on a map */
 MD.routeFit = function (m) {
   if (!m.W) return;
@@ -2404,14 +2407,18 @@ if (cmTab) { var orig = cmTab.onclick; cmTab.onclick = function () { if (car !==
 $("openSv").onclick = function () { svOpen(); };
 /* the drive map (3D map, routes, chase / bird's-eye views) lives in drive.html, shown in a frame */
 var drvCar = null;
-MD.openDrive = function () {
-  var f = $("drvF");
-  if (drvCar !== car || !f.getAttribute("src")) { drvCar = car; f.setAttribute("src", "drive.html?v=24&c=" + car); }
+MD.openDrive = function (m) {
+  var f = $("drvF"); m = m || "map";
+  if (car !== "macan" && m === "route") m = "map";
+  Array.prototype.forEach.call(D.querySelectorAll("#dSeg button"), function (b) { b.classList.toggle("on", b.dataset.m === m); });
   $("drvPg").classList.add("on");
+  if (drvCar !== car || !f.getAttribute("src")) { drvCar = car; f.setAttribute("src", "drive.html?v=25&c=" + car + "&m=" + m); return; }
+  try { f.contentWindow.__mode(m); } catch (e) {}
 };
+Array.prototype.forEach.call(D.querySelectorAll("#dSeg button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
 $("drvX").onclick = function () { $("drvPg").classList.remove("on"); };
 $("openMp").onclick = function () { MD.openDrive(); };
-Array.prototype.forEach.call(D.querySelectorAll('#mapsRow button[data-m="map"]'), function (b) { b.onclick = function () { MD.openDrive(); }; });
+Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
 paintCar();
 
 /* ---- service log page ---- */

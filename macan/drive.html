@@ -35,12 +35,14 @@ html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"DIN Al
 .alt{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #2c2c2e;border-radius:12px;background:none;color:#f2f2f2;font:inherit;text-align:left}
 .alt.on{border-color:var(--ac,#d5001c)}.alt s{width:14px;height:4px;border-radius:2px;flex:none}.alt b{font-weight:400;font-size:15px;letter-spacing:.06em}.alt small{display:block;color:#8b9098;font-size:12px;margin-top:2px}
 .car{width:200px;height:200px;pointer-events:none}.car svg{width:200px;height:200px;display:block}
+#rvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);border:1px solid #3a3d42;border-radius:16px;padding:5px 14px 5px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;white-space:nowrap}#rvBar button{width:28px;height:28px;border-radius:50%;border:1px solid #3a3d42;background:#111;display:grid;place-items:center;padding:0}#rvBar svg{width:14px;height:14px;fill:#fff}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
 <div id="map"></div>
 <div id="top"><span id="ttl">Liberty · 3D</span><div id="views"><button data-v="chase" class="on">Chase</button><button data-v="bird">Bird's-eye</button><button data-v="all">Whole trip</button></div></div>
 <div id="side"><button id="rtB">Route</button><button id="tilt" style="background:rgba(0,0,0,.72);border:1px solid #3a3d42;color:#f2f2f2;border-radius:14px;padding:7px 11px;font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase">Follow</button></div>
+<div id="rvBar"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
 <div id="rtInfo"><b id="rtT"></b><span id="rtS"></span></div>
 <div id="pan"><h3>Route<button id="pX">Close</button></h3>
 <div id="pCur" style="display:none"></div>
@@ -134,7 +136,7 @@ function addRoute(k){
     if (!has && map.getSource("openmaptiles")) map.addLayer({id:"b3d",type:"fill-extrusion",source:"openmaptiles","source-layer":"building",minzoom:14,paint:{"fill-extrusion-color":"#c9c4bb","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-opacity":0.85}});
   }
 }
-map.on("style.load", () => { tint(cur); addRoute(cur); document.getElementById("msg").style.display = "none"; });
+map.on("style.load", () => { tint(cur); addRoute(cur); rvAdd(); cmtDraw(); document.getElementById("msg").style.display = "none"; });
 map.on("error", e => { const m = document.getElementById("msg"); if (m.style.display !== "none") m.textContent = "Map couldn't load. Check the connection."; });
 const me = document.createElement("div"); me.className = "me";
 function setSty(k, move) {
@@ -300,6 +302,69 @@ map.on("style.load", () => { setTimeout(() => { draw(); }, 50); });
 curBox();
 if (!route) { document.querySelector("#rtInfo").style.display = "none"; }
 
+/* ---- modes from the app: map, radar (animated rain), route (the Macan's commute with its weather) ---- */
+let mode = "map", RV = null, rI = 0, rPlay = true, rLast = 0;
+function topSym() { const l = map.getStyle().layers.find(x => x.type === "symbol"); return l ? l.id : undefined; }
+function rvLoad() {
+  if (RV && Date.now() - RV.at < 600000) return Promise.resolve(RV);
+  return fetch("https://api.rainviewer.com/public/weather-maps.json").then(r => r.json()).then(j => {
+    rvDrop(); RV = { host: j.host || "https://tilecache.rainviewer.com", fr: (j.radar && j.radar.past || []).slice(-7), at: Date.now() }; rI = RV.fr.length - 1; rvAdd(); return RV;
+  }).catch(() => { $("rvT").textContent = "Radar offline"; });
+}
+function rvDrop() { for (let i = 0; i < 9; i++) { try { if (map.getLayer("rv" + i)) map.removeLayer("rv" + i); if (map.getSource("rv" + i)) map.removeSource("rv" + i); } catch (e) {} } }
+function rvAdd() {
+  if (mode !== "radar" || !RV) return;
+  RV.fr.forEach((f, i) => {
+    const id = "rv" + i; if (map.getSource(id)) return;
+    try { map.addSource(id, { type:"raster", tiles:[RV.host + f.path + "/256/{z}/{x}/{y}/2/1_1.png"], tileSize:256, maxzoom:7, attribution:"RainViewer" });
+      map.addLayer({ id:id, type:"raster", source:id, paint:{ "raster-opacity":0, "raster-opacity-transition":{ duration:0, delay:0 }, "raster-fade-duration":0 } }, topSym()); } catch (e) {}
+  });
+  rvShow();
+}
+function rvShow() {
+  if (!RV || !RV.fr.length) return;
+  RV.fr.forEach((f, i) => { try { map.setPaintProperty("rv" + i, "raster-opacity", i === rI ? 0.7 : 0); } catch (e) {} });
+  const f = RV.fr[rI], ago = Math.round((Date.now() / 1000 - f.time) / 60);
+  $("rvT").textContent = rI === RV.fr.length - 1 ? "Radar now" : "Radar -" + ago + " min";
+}
+setInterval(() => {
+  if (mode !== "radar" || !RV || !rPlay || document.hidden) return;
+  const now = Date.now(), last = rI === RV.fr.length - 1;
+  if (now - rLast >= (last ? 1600 : 650)) { rLast = now; rI = (rI + 1) % RV.fr.length; rvShow(); }
+}, 200);
+setInterval(() => { if (mode === "radar") rvLoad(); }, 120000);
+$("rvP").onclick = () => { rPlay = !rPlay; $("rvP").querySelector("path").setAttribute("d", rPlay ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"); };
+function cmt() { try { return parent.MD && parent.MD.commute ? parent.MD.commute() : null; } catch (e) { return null; } }
+function cmtDraw() {
+  const ids = ["cmtCase", "cmtLine", "cmtPt", "cmtLbl"];
+  const c = mode === "route" ? cmt() : null;
+  if (!c) { ids.forEach(i => { try { if (map.getLayer(i)) map.removeLayer(i); } catch (e) {} }); ["cmt", "cmtP"].forEach(s => { try { if (map.getSource(s)) map.removeSource(s); } catch (e) {} }); return; }
+  const line = { type:"Feature", properties:{}, geometry:{ type:"LineString", coordinates:c.path.map(p => [p[1], p[0]]) } };
+  const pts = { type:"FeatureCollection", features:c.pts.map((p, i) => ({ type:"Feature", properties:{ hot:p.hot ? 1 : 0, end:i === 0 || i === c.pts.length - 1 ? 1 : 0, t:(p.hot || i === 0 || i === c.pts.length - 1) ? (p.n + (p.hot ? " · " + p.hot : "")).toUpperCase() : "" }, geometry:{ type:"Point", coordinates:[p.lon, p.lat] } })) };
+  if (map.getSource("cmt")) { map.getSource("cmt").setData(line); map.getSource("cmtP").setData(pts); return; }
+  try {
+    map.addSource("cmt", { type:"geojson", data:line }); map.addSource("cmtP", { type:"geojson", data:pts });
+    map.addLayer({ id:"cmtCase", type:"line", source:"cmt", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#000", "line-opacity":0.55, "line-width":["interpolate", ["linear"], ["zoom"], 7, 7, 14, 13] } });
+    map.addLayer({ id:"cmtLine", type:"line", source:"cmt", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":LEAD, "line-width":["interpolate", ["linear"], ["zoom"], 7, 3.5, 14, 8] } });
+    map.addLayer({ id:"cmtPt", type:"circle", source:"cmtP", paint:{ "circle-radius":["case", ["==", ["get", "hot"], 1], 7, ["==", ["get", "end"], 1], 6, 4], "circle-color":["case", ["==", ["get", "hot"], 1], "#d5001c", "#ffffff"], "circle-stroke-width":2, "circle-stroke-color":["case", ["==", ["get", "hot"], 1], "#ffffff", "#000000"] } });
+    map.addLayer({ id:"cmtLbl", type:"symbol", source:"cmtP", layout:{ "text-field":["get", "t"], "text-font":["Noto Sans Bold"], "text-size":12, "text-letter-spacing":0.12, "text-anchor":"left", "text-offset":[0.9, 0], "text-allow-overlap":true }, paint:{ "text-color":["case", ["==", ["get", "hot"], 1], "#d5001c", "#1c1f24"], "text-halo-color":"#ffffff", "text-halo-width":1.6 } });
+  } catch (e) {}
+}
+setInterval(() => { if (mode === "route") cmtDraw(); }, 30000);
+function setMode(m) {
+  mode = m === "radar" || m === "route" ? m : "map";
+  $("rvBar").style.display = mode === "radar" ? "flex" : "none";
+  if (mode !== "map" && $("pan").classList.contains("on")) closePan();
+  if (mode !== "radar") rvDrop();
+  cmtDraw();
+  if (mode === "map") { follow = true; view = "chase"; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); return; }
+  follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on"));
+  if (mode === "radar") { const c = pos || HOME; map.stop(); map.easeTo({ center:c, zoom:6.6, pitch:0, bearing:0, duration:900 }); rvLoad().then(() => rvAdd()); }
+  else { const c = cmt(); if (c) { setSty("pd", false); fitList([c.path.map(p => [p[1], p[0]])]); } }
+}
+window.__mode = setMode;
+const qm = new URLSearchParams(location.search).get("m");
+if (qm && qm !== "map") map.once ? map.once("style.load", () => setMode(qm)) : setTimeout(() => setMode(qm), 300);
 }
 </script>
 </body></html>
