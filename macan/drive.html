@@ -37,10 +37,15 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 .car{width:200px;height:200px;pointer-events:none}.car svg{width:200px;height:200px;display:block}
 #rvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);border:1px solid #3a3d42;border-radius:16px;padding:5px 14px 5px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;white-space:nowrap}#rvBar button{width:28px;height:28px;border-radius:50%;border:1px solid #3a3d42;background:#111;display:grid;place-items:center;padding:0}#rvBar svg{width:14px;height:14px;fill:#fff}
 #pan,#pan *{box-sizing:border-box;max-width:100%}#pan input{width:100%}#rtInfo{max-width:calc(100vw - 130px)}
+#hdr{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid #2a2a2c;padding:calc(env(safe-area-inset-top) + 6px) 12px 0;height:calc(58px + env(safe-area-inset-top));box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#hdB{justify-self:start;background:none;border:0;color:#8b9098;font:inherit;font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:6px;padding:8px 4px}#hdB svg{width:18px;height:18px;fill:none;stroke:#8b9098;stroke-width:2}
+#mSeg{display:flex;border:1px solid #3a3a3c;border-radius:17px;overflow:hidden}#mSeg button{background:none;border:0;padding:8px 12px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8b9098}#mSeg button.on{background:#1c1c1e;color:#fff;box-shadow:inset 0 -2px 0 var(--ac,#d5001c)}
+#top{top:calc(58px + env(safe-area-inset-top));padding-top:10px;background:none}#side,#rtInfo{top:calc(114px + env(safe-area-inset-top))}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
 <div id="map"></div>
+<div id="hdr"><button id="hdB"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div id="mSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div>
 <div id="top"><span id="ttl">Liberty · 3D</span><div id="views"><button data-v="chase" class="on">Chase</button><button data-v="bird">Bird's-eye</button><button data-v="all">Whole trip</button></div></div>
 <div id="side"><button id="rtB">Route</button><button id="tilt" style="background:rgba(0,0,0,.72);border:1px solid #3a3d42;color:#f2f2f2;border-radius:14px;padding:7px 11px;font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase">Follow</button></div>
 <div id="rvBar"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
@@ -343,7 +348,7 @@ setInterval(() => {
 }, 200);
 setInterval(() => { if (mode === "radar") rvLoad(); }, 120000);
 $("rvP").onclick = () => { rPlay = !rPlay; $("rvP").querySelector("path").setAttribute("d", rPlay ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"); };
-function cmt() { if (CAR !== "macan") return null; try { return parent.MD && parent.MD.commute ? parent.MD.commute() : null; } catch (e) { return null; } }
+function cmt() { if (CAR !== "macan") return null; const c = LS.get("mdCmt", null); return c && c.path && c.pts ? c : null; }
 function cmtDraw() {
   const ids = ["cmtCase", "cmtLine", "cmtPt", "cmtLbl"];
   const c = (mode === "route" || (cmtOn && !route)) ? cmt() : null;
@@ -362,6 +367,7 @@ function cmtDraw() {
 setInterval(() => { if (mode === "route") cmtDraw(); }, 30000);
 function setMode(m) {
   mode = m === "radar" || m === "route" ? m : "map";
+  document.querySelectorAll("#mSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
   $("rvBar").style.display = mode === "radar" ? "flex" : "none";
   if (mode !== "map" && $("pan").classList.contains("on")) closePan();
   if (mode !== "radar") rvDrop();
@@ -373,8 +379,11 @@ function setMode(m) {
   curBox();
 }
 window.__mode = setMode;
+document.querySelectorAll("#mSeg button").forEach(b => { if (b.dataset.m === "route" && CAR !== "macan") b.style.display = "none"; b.onclick = () => setMode(b.dataset.m); });
+$("hdB").onclick = () => { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) history.back(); else location.href = "./"; };
 window.__sty = k => setSty(k, false);
 const qm = new URLSearchParams(location.search).get("m");
+document.querySelectorAll("#mSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === (qm || "map")));
 if (qm && qm !== "map") map.once ? map.once("style.load", () => setMode(qm)) : setTimeout(() => setMode(qm), 300);
 }
 </script>
