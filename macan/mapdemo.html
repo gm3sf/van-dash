@@ -87,6 +87,7 @@ function tint(k){
   const MAJ = /motorway|trunk|primary/;
   for (const l of map.getStyle().layers) {
     const id = l.id, t = l.type;
+    if (/_ol$/.test(id)) { set(id, "line-color", MAJ.test(id) ? s.majOut : s.out); continue; }
     if (t === "background") set(id, "background-color", s.land);
     else if (t === "raster") set(id, "raster-opacity", 0.25);
     else if (t === "fill") {
@@ -140,7 +141,7 @@ document.querySelectorAll("#bar button").forEach(b => b.onclick = () => {
   document.documentElement.style.setProperty("--ac", S[k].ac);
   document.getElementById("ttl").textContent = S[k].t;
   try { map.setTerrain(null); } catch (e) {}
-  map.setStyle(S[k].style);
+  map.setStyle(S[k].style, {diff:false});
   tilted = true;
   map.easeTo({pitch:S[k].pitch, bearing:k === "sat" ? 25 : -35, zoom:k === "sat" ? 12 : k === "lib" ? 15.2 : 12.6, center:k === "lib" ? [-120.7738, 38.3493] : HOME, duration:1200});
 });
