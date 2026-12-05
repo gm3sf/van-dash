@@ -39,8 +39,10 @@ const SAT = {version:8, glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/
   layers:[{id:"sat",type:"raster",source:"sat",paint:{"raster-saturation":-0.15,"raster-contrast":0.08}},
     {id:"hill",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.35,"hillshade-shadow-color":"#000","hillshade-highlight-color":"#fff"}}]};
 const S = {
-  pd:{t:"Light grey",style:"https://tiles.openfreemap.org/styles/positron",ac:"#d5001c",pitch:50},
-  md:{t:"Slate blue",style:"https://tiles.openfreemap.org/styles/fiord",ac:"#2e8fd6",pitch:50},
+  pd:{t:"Light grey",style:"https://tiles.openfreemap.org/styles/positron",ac:"#d5001c",pitch:50,
+      land:"#f1f0ec",res:"#e7e5e0",park:"#cfe3bf",wood:"#bcd8a8",water:"#a9cbe6",bld:"#d9d6cf",road:"#7d8188",major:"#3b3f46",casing:"#ffffff",label:"#2b2e33",halo:"#ffffff"},
+  md:{t:"Slate blue",style:"https://tiles.openfreemap.org/styles/fiord",ac:"#e2001a",pitch:50,
+      land:"#46576b",res:"#4d5f74",park:"#5d7a5f",wood:"#567458",water:"#6f9cc4",bld:"#5a6b80",road:"#e3e8ee",major:"#ffffff",casing:"#2e3b4a",label:"#ffffff",halo:"#2e3b4a"},
   lib:{t:"Liberty · 3D",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:60},
   sat:{t:"Satellite · terrain",style:SAT,ac:"#d5001c",pitch:65,terrain:true}
 };
@@ -48,19 +50,25 @@ let cur = "pd", tilted = true;
 const map = new maplibregl.Map({container:"map",style:S.pd.style,center:HOME,zoom:12.6,pitch:55,bearing:-35,attributionControl:{compact:true},maxPitch:75});
 function tint(k){
   const s = S[k]; if (!s.road) return;
+  const set = (id, p, v) => { try { map.setPaintProperty(id, p, v); } catch (e) {} };
   for (const l of map.getStyle().layers) {
-    const id = l.id;
-    try {
-      if (l.type === "background") map.setPaintProperty(id, "background-color", s.land);
-      else if (l.type === "fill" && /water/.test(id)) map.setPaintProperty(id, "fill-color", s.water);
-      else if (l.type === "fill" && /landuse|landcover|park|wood|grass/.test(id)) map.setPaintProperty(id, "fill-color", s.land);
-      else if (l.type === "fill" && /building/.test(id)) map.setPaintProperty(id, "fill-color", "#131418");
-      else if (l.type === "line" && /motorway|trunk|primary/.test(id) && !/casing/.test(id)) map.setPaintProperty(id, "line-color", s.major);
-      else if (l.type === "line" && /road|street|secondary|tertiary|minor|service|path|track/.test(id) && !/casing/.test(id)) map.setPaintProperty(id, "line-color", s.road);
-      else if (l.type === "line" && /casing/.test(id)) map.setPaintProperty(id, "line-color", "#000");
-      else if (l.type === "line" && /water|river|stream/.test(id)) map.setPaintProperty(id, "line-color", s.water);
-      else if (l.type === "symbol") { map.setPaintProperty(id, "text-color", s.label); map.setPaintProperty(id, "text-halo-color", "#000"); }
-    } catch (e) {}
+    const id = l.id, t = l.type;
+    if (t === "background") set(id, "background-color", s.land);
+    else if (t === "fill") {
+      if (/water|ocean|lake/.test(id)) set(id, "fill-color", s.water);
+      else if (/wood|forest/.test(id)) set(id, "fill-color", s.wood);
+      else if (/park|grass|garden|golf|meadow|wetland|landcover|cemetery|pitch/.test(id)) set(id, "fill-color", s.park);
+      else if (/building/.test(id)) set(id, "fill-color", s.bld);
+      else if (/residential|landuse/.test(id)) set(id, "fill-color", s.res);
+      set(id, "fill-opacity", 1);
+    }
+    else if (t === "line") {
+      if (/water|river|stream|canal/.test(id)) set(id, "line-color", s.water);
+      else if (/casing|outline/.test(id)) set(id, "line-color", s.casing);
+      else if (/motorway|trunk|primary|major/.test(id)) set(id, "line-color", s.major);
+      else if (/road|highway|street|secondary|tertiary|minor|service|path|track|link/.test(id)) set(id, "line-color", s.road);
+    }
+    else if (t === "symbol") { set(id, "text-color", s.label); set(id, "text-halo-color", s.halo); }
   }
 }
 function addRoute(k){
@@ -68,7 +76,7 @@ function addRoute(k){
   if (!map.getSource("rt")) map.addSource("rt",{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:PATH}}});
   if (!map.getLayer("rtGlow")) map.addLayer({id:"rtGlow",type:"line",source:"rt",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":ac,"line-width":12,"line-opacity":0.25,"line-blur":6}});
   if (!map.getLayer("rtLine")) map.addLayer({id:"rtLine",type:"line",source:"rt",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":ac,"line-width":4}});
-  if (k === "md" && !map.getLayer("rtRed")) map.addLayer({id:"rtRed",type:"line",source:"rt",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e2001a","line-width":1.2,"line-offset":4}});
+  if (false && !map.getLayer("rtRed")) map.addLayer({id:"rtRed",type:"line",source:"rt",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e2001a","line-width":1.2,"line-offset":4}});
   if (S[k].terrain) { try { map.setTerrain({source:"dem",exaggeration:1.4}); } catch (e) {} map.setSky && map.setSky({"sky-color":"#0b1a2e","horizon-color":"#2a3a52","fog-color":"#0b0d12","sky-horizon-blend":0.5,"horizon-fog-blend":0.6,"fog-ground-blend":0.4}); }
   if (k === "lib") {
     const has = map.getStyle().layers.some(l => l.type === "fill-extrusion");
