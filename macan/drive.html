@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"DIN Al
 #views button.on{border-color:var(--ac,#d5001c);box-shadow:0 0 0 1px var(--ac,#d5001c)}
 #side{position:fixed;right:10px;top:calc(56px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:5}
 #rtInfo{position:fixed;left:10px;top:calc(56px + env(safe-area-inset-top));z-index:5;background:rgba(0,0,0,.78);border:1px solid #3a3d42;border-left:3px solid var(--ac,#d5001c);border-radius:10px;padding:7px 10px;font-size:12px;letter-spacing:.08em;display:none;max-width:58%}
-#rtInfo b{display:block;font-weight:400;font-size:14px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rtInfo{cursor:pointer}#rtInfo b{display:block;font-weight:400;font-size:14px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pan{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b0b0c;border-top:2px solid var(--ac,#d5001c);border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));display:none;max-height:80vh;overflow-y:auto;letter-spacing:.06em}
 #pan.on{display:block}
 #pan h3{margin:0 0 8px;font-weight:400;font-size:15px;letter-spacing:.18em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"DIN Al
 #pMsg{margin-top:8px;font-size:13px;color:#8b9098;min-height:16px}
 .alt{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #2c2c2e;border-radius:12px;background:none;color:#f2f2f2;font:inherit;text-align:left}
 .alt.on{border-color:var(--ac,#d5001c)}.alt s{width:14px;height:4px;border-radius:2px;flex:none}.alt b{font-weight:400;font-size:15px;letter-spacing:.06em}.alt small{display:block;color:#8b9098;font-size:12px;margin-top:2px}
-.car{width:22px;height:22px;position:relative}.car .me{position:absolute;left:3px;top:3px}.car svg{position:absolute;left:-9px;top:-9px;width:40px;height:40px;pointer-events:none}
+.car{width:200px;height:200px;pointer-events:none}.car svg{width:200px;height:200px;display:block}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
@@ -50,9 +50,9 @@ html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"DIN Al
 <button class="pb fill" id="pGo">Find routes</button></div>
 <div id="pMsg"></div><div id="pAlts"></div><button class="pb fill" id="pUse" style="display:none">Use this route</button><button class="pb" id="pChg" style="display:none">Change places</button></div>
 <div id="bar">
-<button data-k="pd">Light<br>grey</button>
+<button data-k="pd" class="on">Light<br>grey</button>
 <button data-k="md">Slate<br>blue</button>
-<button data-k="lib" class="on">Liberty<br>3D</button>
+<button data-k="lib">Liberty<br>3D</button>
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -71,17 +71,19 @@ const SAT = {version:8, glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/
 const S = {
   pd:{t:"Light grey",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:50,
       land:"#f0efeb",res:"#e6e4df",park:"#cfe6bd",grass:"#d9ecc9",wood:"#b5d8a0",water:"#a3caea",bld:"#d6d2ca",bld3:"#dcd8cf",
-      road:"#ffffff",out:"#7b8088",major:"#f0a032",majOut:"#8a5a12",label:"#25282d",halo:"#ffffff"},
+      road:"#ffffff",out:"#a9aeb5",major:"#f7cf8f",majOut:"#d6ad6a",label:"#25282d",halo:"#ffffff",ow:0.75,mw:0.9},
   md:{t:"Slate blue",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#e2001a",pitch:50,
       land:"#34445a",res:"#3a4b62",park:"#557a5c",grass:"#5b8062",wood:"#4d7253",water:"#6c9fcf",bld:"#4a5c74",bld3:"#5b6d86",
-      road:"#ffffff",out:"#0d1218",major:"#f2a93b",majOut:"#0d1218",label:"#ffffff",halo:"#18212c"},
-  lib:{t:"Liberty · 3D",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:60},
+      road:"#ffffff",out:"#0d1218",major:"#f2a93b",majOut:"#0d1218",label:"#ffffff",halo:"#18212c",ow:1.1,mw:1.4},
+  lib:{t:"Liberty · 3D",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:60,soft:true},
   sat:{t:"Satellite · terrain",style:SAT,ac:"#d5001c",pitch:65,terrain:true}
 };
-let cur = "lib", tilted = true;
-const map = new maplibregl.Map({container:"map",style:S.lib.style,center:HOME,zoom:15.2,pitch:60,bearing:-35,attributionControl:{compact:true},maxPitch:75});
+let cur = "pd", tilted = true;
+const map = new maplibregl.Map({container:"map",style:S.pd.style,center:HOME,zoom:14,pitch:50,bearing:-35,attributionControl:{compact:true},maxPitch:75});
 function tint(k){
-  const s = S[k]; if (!s.road) return;
+  const s = S[k];
+  if (s.soft) { for (const l of map.getStyle().layers) { if (l.type !== "line" || !/motorway|trunk|primary/.test(l.id) || /label|shield/.test(l.id)) continue; try { map.setPaintProperty(l.id, "line-color", /casing/.test(l.id) ? "#d6ad6a" : "#f7cf8f"); } catch (e) {} } return; }
+  if (!s.road) return;
   const set = (id, p, v) => { try { map.setPaintProperty(id, p, v); } catch (e) {} };
   const ROAD = /road|highway|street|bridge|tunnel/, SKIP = /rail|path|pier|area|track|ferry|aeroway|label|shield|oneway|transit|cable/;
   const MAJ = /motorway|trunk|primary/;
@@ -108,7 +110,7 @@ function tint(k){
         const maj = MAJ.test(id), w = l.paint && l.paint["line-width"];
         set(id, "line-color", maj ? s.major : s.road); set(id, "line-opacity", 1);
         if (w != null && !map.getLayer(id + "_ol")) {
-          const o = { id: id + "_ol", type: "line", source: l.source, paint: { "line-color": maj ? s.majOut : s.out, "line-width": maj ? 1.6 : 1.3, "line-gap-width": w } };
+          const o = { id: id + "_ol", type: "line", source: l.source, paint: { "line-color": maj ? s.majOut : s.out, "line-width": maj ? s.mw : s.ow, "line-gap-width": w } };
           if (l["source-layer"]) o["source-layer"] = l["source-layer"];
           if (l.filter) o.filter = l.filter; if (l.minzoom != null) o.minzoom = l.minzoom; if (l.maxzoom != null) o.maxzoom = l.maxzoom;
           o.layout = { "line-cap": "butt", "line-join": "round" };
@@ -135,16 +137,17 @@ function addRoute(k){
 map.on("style.load", () => { tint(cur); addRoute(cur); document.getElementById("msg").style.display = "none"; });
 map.on("error", e => { const m = document.getElementById("msg"); if (m.style.display !== "none") m.textContent = "Map couldn't load. Check the connection."; });
 const me = document.createElement("div"); me.className = "me";
-document.querySelectorAll("#bar button").forEach(b => b.onclick = () => {
-  const k = b.dataset.k; if (k === cur) return; cur = k;
-  document.querySelectorAll("#bar button").forEach(x => x.classList.toggle("on", x === b));
-  document.documentElement.style.setProperty("--ac", S[k].ac);
+function setSty(k, move) {
+  if (k === cur) return; cur = k;
+  document.querySelectorAll("#bar button").forEach(x => x.classList.toggle("on", x.dataset.k === k));
+  
   document.getElementById("ttl").textContent = S[k].t;
   try { map.setTerrain(null); } catch (e) {}
   map.setStyle(S[k].style, {diff:false});
   tilted = true;
-  map.easeTo({pitch:S[k].pitch, bearing:k === "sat" ? 25 : -35, zoom:k === "sat" ? 12 : k === "lib" ? 15.2 : 12.6, center:k === "lib" ? [-120.7738, 38.3493] : HOME, duration:1200});
-});
+  if (move !== false && typeof cam === "function") cam(false);
+}
+document.querySelectorAll("#bar button").forEach(b => b.onclick = () => setSty(b.dataset.k));
 
 const $ = i => document.getElementById(i);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -153,8 +156,9 @@ for (const k in S) S[k].ac = LEAD; document.documentElement.style.setProperty("-
 /* ---- GPS: position, heading, speed ---- */
 let pos = null, head = 0, mph = 0, view = "chase", follow = true, last = null;
 const carEl = document.createElement("div"); carEl.className = "car";
-carEl.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 2 L27 14 L20 11 L13 14 Z" fill="#fff" stroke="#000" stroke-width=".8"/></svg>';
-carEl.appendChild(me);
+carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + LEAD + '" stop-opacity=".6"/><stop offset="1" stop-color="' + LEAD + '" stop-opacity="0"/></radialGradient></defs>' +
+  '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
+  '<path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + LEAD + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
 const carMk = new maplibregl.Marker({element:carEl, rotationAlignment:"map"}).setLngLat(HOME).addTo(map);
 function brg(a, b) { const R = Math.PI / 180, y = Math.sin((b[0] - a[0]) * R) * Math.cos(b[1] * R), x = Math.cos(a[1] * R) * Math.sin(b[1] * R) - Math.sin(a[1] * R) * Math.cos(b[1] * R) * Math.cos((b[0] - a[0]) * R); return (Math.atan2(y, x) / R + 360) % 360; }
 function distM(a, b) { const R = Math.PI / 180, dLa = (b[1] - a[1]) * R, dLo = (b[0] - a[0]) * R, s = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * R) * Math.cos(b[1] * R) * Math.sin(dLo / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(s)); }
@@ -165,6 +169,7 @@ if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
   pos = c; carMk.setLngLat(c); carMk.setRotation(head);
+  if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(driven());
   if (follow) cam(true);
 }, () => {}, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
 function cam(soft) {
@@ -185,11 +190,22 @@ let route = LS.get("mdMapRoute", null), alts = null, sel = 0;
 const F = { f:{i:$("fF"), s:$("sF"), ll:"cur"}, t:{i:$("fT"), s:$("sT"), ll:null}, v:{i:$("fV"), s:$("sV"), ll:null} };
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function search(q) {
-  const c = pos || HOME;
-  return fetch("https://photon.komoot.io/api/?limit=5&q=" + encodeURIComponent(q) + "&lat=" + c[1] + "&lon=" + c[0]).then(r => r.json()).then(j => (j.features || []).map(f => {
-    const p = f.properties || {}, t = [p.name, p.housenumber ? p.housenumber + " " + (p.street || "") : p.street, p.city || p.county, p.state].filter(Boolean).join(", ");
-    return { t: t, ll: f.geometry.coordinates };
-  }));
+  const c = pos || HOME, num = (q.match(/^\s*(\d+[a-z]?)\s+/i) || [])[1];
+  const ph = fetch("https://photon.komoot.io/api/?limit=5&q=" + encodeURIComponent(q) + "&lat=" + c[1] + "&lon=" + c[0]).then(r => r.json()).then(j => (j.features || []).map(f => {
+    const p = f.properties || {}, hn = p.housenumber || (num && p.street ? null : null);
+    const street = p.street ? (p.housenumber ? p.housenumber + " " + p.street : p.street) : "";
+    const t = [p.name && p.name !== p.street ? p.name : "", street || p.name, p.city || p.county, p.state].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", ");
+    return { t: t, ll: f.geometry.coordinates, hn: !!p.housenumber };
+  })).catch(() => []);
+  const nm = !num ? Promise.resolve([]) : fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=4&countrycodes=us&q=" + encodeURIComponent(q)).then(r => r.json()).then(j => (j || []).map(x => {
+    const a = x.address || {}, st = [a.house_number, a.road].filter(Boolean).join(" ");
+    return { t: [st || x.name, a.city || a.town || a.village || a.hamlet || a.county, a.state].filter(Boolean).join(", "), ll: [+x.lon, +x.lat], hn: !!a.house_number };
+  })).catch(() => []);
+  return Promise.all([nm, ph]).then(([n, p]) => {
+    let all = n.filter(x => x.hn).concat(p.filter(x => x.hn), p.filter(x => !x.hn), n.filter(x => !x.hn));
+    if (num) all = all.map(x => x.hn || /^\d/.test(x.t) ? x : { t: num + " " + x.t, ll: x.ll, hn: false, approx: true });
+    const seen = {}; return all.filter(x => { const k = x.t.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+  });
 }
 let sT = 0;
 Object.keys(F).forEach(k => {
@@ -199,7 +215,7 @@ Object.keys(F).forEach(k => {
     if (q.length < 3) { f.s.style.display = "none"; return; }
     sT = setTimeout(() => search(q).then(r => {
       if (f.i.value.trim() !== q) return;
-      f.s.innerHTML = r.map((x, n) => '<button data-n="' + n + '">' + esc(x.t) + "</button>").join("");
+      f.s.innerHTML = r.map((x, n) => '<button data-n="' + n + '">' + esc(x.t) + (x.approx ? '<small style="display:block;color:#8b9098;font-size:11px">street located, number from what you typed</small>' : "") + "</button>").join("");
       f.s.style.display = r.length ? "block" : "none";
       f.s.querySelectorAll("button").forEach(b => b.onmousedown = b.ontouchstart = e => { e.preventDefault(); const x = r[+b.dataset.n]; f.i.value = x.t; f.ll = x.ll; f.s.style.display = "none"; });
     }).catch(() => {}), 350);
@@ -218,7 +234,8 @@ function find() {
     if (!j.routes || !j.routes.length) throw 0;
     alts = j.routes.slice(0, 3).map((r, n) => ({ c: r.geometry.coordinates, mi: Math.round(r.distance / 160.934) / 10, mn: r.duration / 60, t: F.t.i.value.split(",")[0], n: n }));
     sel = 0; $("pMsg").textContent = alts.length > 1 ? "Tap a route to compare, then Use this route." : "";
-    showAlts(); draw(); fitList(alts.map(a => a.c));
+    follow = false; showAlts(); setSty("pd", false); draw();
+    requestAnimationFrame(() => fitList(alts.map(a => a.c), true));
   }).catch(() => { $("pMsg").textContent = "Couldn't find a route. Check the places and the signal."; });
 }
 function showAlts() {
@@ -232,32 +249,51 @@ function curBox() {
   c.style.display = "block";
   c.innerHTML = '<div style="font-size:10.5px;letter-spacing:.16em;color:#8b9098;text-transform:uppercase">Showing on the map</div><div style="font-size:16px;margin-top:3px;text-transform:uppercase;letter-spacing:.08em">' + esc(route.t || "Route") + '</div><div style="font-size:13px;color:#8b9098;margin-top:2px">' + route.mi + " mi · " + dur(route.mn) + '</div><button class="pb" id="pAll">Show whole route</button><button class="pb" id="pClr">Clear route</button>';
   $("pAll").onclick = () => { closePan(); document.querySelector('#views button[data-v="all"]').click(); };
-  $("pClr").onclick = () => { route = null; LS.set("mdMapRoute", null); draw(); curBox(); };
+  $("pClr").onclick = () => { doneIdx = 0; route = null; LS.set("mdMapRoute", null); draw(); curBox(); };
   $("rtInfo").style.display = "block"; $("rtT").textContent = route.t || "Route"; $("rtS").textContent = route.mi + " mi · " + dur(route.mn);
 }
 $("pGo").onclick = find;
-$("pUse").onclick = () => { route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
+$("pUse").onclick = () => { doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
 $("pChg").onclick = () => { alts = null; showAlts(); draw(); $("pMsg").textContent = ""; };
+$("pan").addEventListener("transitionend", () => {});
 function openPan() { curBox(); showAlts(); $("pan").classList.add("on"); }
 function closePan() { $("pan").classList.remove("on"); }
-$("rtB").onclick = openPan; $("pX").onclick = closePan;
-function fitList(lists) {
+$("rtB").onclick = openPan; $("pX").onclick = closePan; $("rtInfo").onclick = openPan;
+function fitList(lists, now) {
   let a = [180, 90, -180, -90]; lists.forEach(l => l.forEach(p => { a = [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])]; }));
-  if (a[0] > a[2]) return; map.fitBounds([[a[0], a[1]], [a[2], a[3]]], {padding:{top:110, bottom:$("pan").classList.contains("on") ? innerHeight * 0.5 : 110, left:40, right:40}, pitch:0, bearing:0, duration:1200});
+  if (a[0] > a[2]) return;
+  const top = ($("top").getBoundingClientRect().bottom || 60) + 24, pan = $("pan").classList.contains("on") ? $("pan").offsetHeight : 0, bot = Math.max(pan, $("bar").offsetHeight + 20) + 28;
+  map.stop(); map.fitBounds([[a[0], a[1]], [a[2], a[3]]], {padding:{top:top, bottom:Math.min(bot, innerHeight - top - 120), left:36, right:60}, pitch:0, bearing:0, duration:now ? 0 : 1000, maxZoom:16});
 }
 function fitRoute() { if (route) fitList([route.c.concat(pos ? [pos] : [])]); }
 /* drawn as map layers, so it stays sharp and tilts with the 3D view */
 function fc(list) { return { type:"FeatureCollection", features:list.map((r, n) => ({ type:"Feature", properties:{ k:r.k, col:r.col }, geometry:{ type:"LineString", coordinates:r.c } })) }; }
+/* the part of the route already driven gets washed out, like Van Dash */
+let doneIdx = 0;
+function driven() {
+  const e = { type:"FeatureCollection", features:[] };
+  if (alts || !route || !pos) return e;
+  const c = route.c; let best = 1e18, bi = -1;
+  const lo = Math.max(0, doneIdx - 5);
+  for (let i = lo; i < c.length; i++) { const d = distM(pos, c[i]); if (d < best) { best = d; bi = i; } if (d > best + 3000 && i > bi + 40) break; }
+  if (bi < 0 || best > 400) return e;
+  doneIdx = bi;
+  e.features.push({ type:"Feature", properties:{}, geometry:{ type:"LineString", coordinates:c.slice(0, bi + 1).concat([pos]) } });
+  return e;
+}
 function draw() {
   if (!map.isStyleLoaded()) return;
   const list = alts ? alts.map((a, n) => ({ c:a.c, k:n === sel ? 1 : 0, col:n === sel ? LEAD : ALT[(n + 1) % 2] })).sort((x, y) => x.k - y.k) : route ? [{ c:route.c, k:1, col:LEAD }] : [];
   const data = fc(list), ends = { type:"FeatureCollection", features:[] };
   const main = alts ? alts[sel] : route;
   if (main) { ends.features.push({ type:"Feature", properties:{ e:0 }, geometry:{ type:"Point", coordinates:main.c[0] } }, { type:"Feature", properties:{ e:1 }, geometry:{ type:"Point", coordinates:main.c[main.c.length - 1] } }); }
-  if (map.getSource("nav")) { map.getSource("nav").setData(data); map.getSource("navE").setData(ends); return; }
+  const dv = driven();
+  if (map.getSource("nav")) { map.getSource("nav").setData(data); map.getSource("navE").setData(ends); map.getSource("navD").setData(dv); return; }
+  map.addSource("navD", { type:"geojson", data:dv });
   map.addSource("nav", { type:"geojson", data:data }); map.addSource("navE", { type:"geojson", data:ends });
   map.addLayer({ id:"navCase", type:"line", source:"nav", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#000", "line-opacity":0.55, "line-width":["interpolate", ["linear"], ["zoom"], 8, 6, 16, 16] } });
   map.addLayer({ id:"navLine", type:"line", source:"nav", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":["get", "col"], "line-opacity":["case", ["==", ["get", "k"], 1], 1, 0.85], "line-width":["interpolate", ["linear"], ["zoom"], 8, ["case", ["==", ["get", "k"], 1], 4, 3], 16, ["case", ["==", ["get", "k"], 1], 10, 7]] } });
+  map.addLayer({ id:"navDone", type:"line", source:"navD", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#ffffff", "line-opacity":0.62, "line-width":["interpolate", ["linear"], ["zoom"], 8, 3, 16, 8] } });
   map.addLayer({ id:"navEnd", type:"circle", source:"navE", paint:{ "circle-radius":["case", ["==", ["get", "e"], 1], 7, 5.5], "circle-color":["case", ["==", ["get", "e"], 1], LEAD, "#fff"], "circle-stroke-color":"#fff", "circle-stroke-width":2 } });
 }
 map.on("style.load", () => { setTimeout(() => { draw(); }, 50); });
