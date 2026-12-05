@@ -37,17 +37,27 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 .car{width:200px;height:200px;pointer-events:none}.car svg{width:200px;height:200px;display:block}
 #rvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);border:1px solid #3a3d42;border-radius:16px;padding:5px 14px 5px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;white-space:nowrap}#rvBar button{width:28px;height:28px;border-radius:50%;border:1px solid #3a3d42;background:#111;display:grid;place-items:center;padding:0}#rvBar svg{width:14px;height:14px;fill:#fff}
 #pan,#pan *{box-sizing:border-box;max-width:100%}#pan input{width:100%}#rtInfo{max-width:calc(100vw - 130px)}
-#hdr{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid #2a2a2c;padding:calc(env(safe-area-inset-top) + 6px) 12px 0;height:calc(58px + env(safe-area-inset-top));box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#hdr{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid #2a2a2c;padding:calc(env(safe-area-inset-top) + 16px) 12px 0;height:calc(68px + env(safe-area-inset-top));box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 #hdB{justify-self:start;background:none;border:0;color:#8b9098;font:inherit;font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:6px;padding:8px 4px}#hdB svg{width:18px;height:18px;fill:none;stroke:#8b9098;stroke-width:2}
 #mSeg{display:flex;border:1px solid #3a3a3c;border-radius:17px;overflow:hidden}#mSeg button{background:none;border:0;padding:8px 12px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8b9098}#mSeg button.on{background:#1c1c1e;color:#fff;box-shadow:inset 0 -2px 0 var(--ac,#d5001c)}
-#top{top:calc(58px + env(safe-area-inset-top));padding-top:10px;background:none}#side,#rtInfo{top:calc(114px + env(safe-area-inset-top))}
+#top{top:calc(68px + env(safe-area-inset-top));padding-top:10px;background:none}#side,#rtInfo{top:calc(124px + env(safe-area-inset-top))}
+.rnd{width:50px;height:50px;border-radius:50%;border:1.5px solid #d9dce0;background:rgba(10,10,10,.86);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.rnd svg{width:24px;height:24px;fill:none;stroke:#f2f2f2;stroke-width:1.8;stroke-linecap:round}
+#side{gap:12px}#rdB svg{width:32px;height:32px}
+.scope circle:first-child{stroke:#9ba0a6;stroke-width:1.3}.scope .ring{stroke:#5a5f66;stroke-width:.7}
+.scope .wedge{fill:var(--ac,#d5001c);fill-opacity:.35;stroke:none}.scope .arm{stroke:var(--ac,#d5001c);stroke-width:1.6}
+.scope .sw{transform-origin:12px 12px;animation:sweep 3.2s linear infinite;animation-play-state:paused}
+.scope .blip{fill:#fff;stroke:none;opacity:.15}
+#rdB.on{border-color:var(--ac,#d5001c);box-shadow:0 0 0 1px var(--ac,#d5001c),0 2px 8px rgba(0,0,0,.35)}
+#rdB.on .sw{animation-play-state:running}#rdB.on .blip{animation:blip 3.2s linear infinite}#rdB.on .b2{animation-delay:-1.4s}
+@keyframes sweep{to{transform:rotate(360deg)}}@keyframes blip{0%{opacity:.15}8%{opacity:1}40%{opacity:.2}100%{opacity:.15}}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
 <div id="map"></div>
 <div id="hdr"><button id="hdB"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div id="mSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div>
 <div id="top"><span id="ttl">Liberty · 3D</span><div id="views"><button data-v="chase" class="on">Chase</button><button data-v="bird">Bird's-eye</button><button data-v="all">Whole trip</button></div></div>
-<div id="side"><button id="rtB">Route</button><button id="tilt" style="background:rgba(0,0,0,.72);border:1px solid #3a3d42;color:#f2f2f2;border-radius:14px;padding:7px 11px;font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase">Follow</button></div>
+<div id="side"><button class="rnd" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button class="rnd" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="rnd" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24" class="scope"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6" class="ring"/><path d="M12 2.8v18.4M2.8 12h18.4" class="ring"/><g class="sw"><path d="M12 12L12 2.8A9.2 9.2 0 0 1 18.5 5.5Z" class="wedge"/><path d="M12 12L12 2.8" class="arm"/></g><circle cx="16.2" cy="8.6" r="1" class="blip"/><circle cx="8" cy="15" r=".8" class="blip b2"/></svg></button></div>
 <div id="rvBar"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
 <div id="rtInfo"><b id="rtT"></b><span id="rtS"></span></div>
 <div id="pan"><h3>Route<button id="pX">Close</button></h3>
@@ -187,8 +197,9 @@ function cam(soft) {
   const z = view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22));
   map.easeTo({center:c, bearing:head, pitch:view === "bird" ? 0 : (S[cur].pitch || 60), zoom:z, duration:soft ? 900 : 1300, padding:view === "chase" ? {top:innerHeight * 0.35, bottom:0, left:0, right:0} : {top:0, bottom:0, left:0, right:0}});
 }
-map.on("dragstart", () => { follow = false; $("tilt").textContent = "Follow"; });
-$("tilt").onclick = () => { follow = true; cam(false); };
+map.on("dragstart", () => { follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on")); });
+$("zIn").onclick = () => { follow = false; map.zoomIn({duration:300}); };
+$("zOut").onclick = () => { follow = false; map.zoomOut({duration:300}); };
 document.querySelectorAll("#views button").forEach(b => b.onclick = () => {
   view = b.dataset.v; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x === b));
   if (view === "all" && !route && cmt()) { cmtOn = true; cmtDraw(); curBox(); follow = false; fitList([cmt().path.map(p => [p[1], p[0]])]); return; }
@@ -274,7 +285,7 @@ $("pChg").onclick = () => { alts = null; showAlts(); draw(); $("pMsg").textConte
 $("pan").addEventListener("transitionend", () => {});
 function openPan() { curBox(); showAlts(); $("pan").classList.add("on"); }
 function closePan() { $("pan").classList.remove("on"); }
-$("rtB").onclick = openPan; $("pX").onclick = closePan; $("rtInfo").onclick = openPan;
+$("pX").onclick = closePan; $("rtInfo").onclick = openPan;
 function fitList(lists, now) {
   let a = [180, 90, -180, -90]; lists.forEach(l => l.forEach(p => { a = [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])]; }));
   if (a[0] > a[2]) return;
@@ -317,7 +328,7 @@ curBox();
 if (!route) { document.querySelector("#rtInfo").style.display = "none"; }
 
 /* ---- modes from the app: map, radar (animated rain), route (the Macan's commute with its weather) ---- */
-let RV = null, rI = 0, rPlay = true, rLast = 0;
+let rdOn = false, RV = null, rI = 0, rPlay = true, rLast = 0;
 function topSym() { const l = map.getStyle().layers.find(x => x.type === "symbol"); return l ? l.id : undefined; }
 function rvLoad() {
   if (RV && Date.now() - RV.at < 600000) return Promise.resolve(RV);
@@ -327,7 +338,7 @@ function rvLoad() {
 }
 function rvDrop() { for (let i = 0; i < 9; i++) { try { if (map.getLayer("rv" + i)) map.removeLayer("rv" + i); if (map.getSource("rv" + i)) map.removeSource("rv" + i); } catch (e) {} } }
 function rvAdd() {
-  if (mode !== "radar" || !RV) return;
+  if (!radarOn() || !RV) return;
   RV.fr.forEach((f, i) => {
     const id = "rv" + i; if (map.getSource(id)) return;
     try { map.addSource(id, { type:"raster", tiles:[RV.host + f.path + "/256/{z}/{x}/{y}/2/1_1.png"], tileSize:256, maxzoom:7, attribution:"RainViewer" });
@@ -342,11 +353,14 @@ function rvShow() {
   $("rvT").textContent = rI === RV.fr.length - 1 ? "Radar now" : "Radar -" + ago + " min";
 }
 setInterval(() => {
-  if (mode !== "radar" || !RV || !rPlay || document.hidden) return;
+  if (!radarOn() || !RV || !rPlay || document.hidden) return;
   const now = Date.now(), last = rI === RV.fr.length - 1;
   if (now - rLast >= (last ? 1600 : 650)) { rLast = now; rI = (rI + 1) % RV.fr.length; rvShow(); }
 }, 200);
-setInterval(() => { if (mode === "radar") rvLoad(); }, 120000);
+setInterval(() => { if (radarOn()) rvLoad(); }, 120000);
+function radarOn() { return mode === "radar" || rdOn; }
+function rvSync() { $("rdB").classList.toggle("on", radarOn()); $("rvBar").style.display = radarOn() ? "flex" : "none"; if (radarOn()) rvLoad().then(() => rvAdd()); else rvDrop(); }
+$("rdB").onclick = () => { if (mode === "radar") { setMode("map"); rdOn = false; } else rdOn = !rdOn; rvSync(); };
 $("rvP").onclick = () => { rPlay = !rPlay; $("rvP").querySelector("path").setAttribute("d", rPlay ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"); };
 function cmt() { if (CAR !== "macan") return null; const c = LS.get("mdCmt", null); return c && c.path && c.pts ? c : null; }
 function cmtDraw() {
@@ -368,17 +382,22 @@ setInterval(() => { if (mode === "route") cmtDraw(); }, 30000);
 function setMode(m) {
   mode = m === "radar" || m === "route" ? m : "map";
   document.querySelectorAll("#mSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
-  $("rvBar").style.display = mode === "radar" ? "flex" : "none";
+
   if (mode !== "map" && $("pan").classList.contains("on")) closePan();
-  if (mode !== "radar") rvDrop();
+  rvSync();
   cmtDraw();
   if (mode === "map") { follow = true; view = "chase"; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); return; }
   follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on"));
-  if (mode === "radar") { const c = pos || HOME; map.stop(); map.easeTo({ center:c, zoom:6.6, pitch:0, bearing:0, duration:900 }); rvLoad().then(() => rvAdd()); }
+  if (mode === "radar") { const c = pos || HOME; map.stop(); map.easeTo({ center:c, zoom:6.6, pitch:0, bearing:0, duration:900 }); }
   else { const c = cmt(); if (c) { setSty("pd", false); requestAnimationFrame(() => fitList([c.path.map(p => [p[1], p[0]])])); } }
   curBox();
 }
 window.__mode = setMode;
+(function () { /* swipe in from the left edge = Back */
+  let sx = 0, sy = 0, on = false;
+  document.addEventListener("touchstart", e => { const t = e.touches[0]; on = e.touches.length === 1 && t.clientX < 28; sx = t.clientX; sy = t.clientY; }, { capture:true, passive:true });
+  document.addEventListener("touchmove", e => { if (!on) return; const t = e.touches[0]; if (Math.abs(t.clientY - sy) > 60) on = false; else if (t.clientX - sx > 70) { on = false; $("hdB").click(); } }, { capture:true, passive:true });
+})();
 document.querySelectorAll("#mSeg button").forEach(b => { if (b.dataset.m === "route" && CAR !== "macan") b.style.display = "none"; b.onclick = () => setMode(b.dataset.m); });
 $("hdB").onclick = () => { if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) history.back(); else location.href = "./"; };
 window.__sty = k => setSty(k, false);

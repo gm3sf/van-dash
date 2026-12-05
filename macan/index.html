@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 27 -->
+<!-- Macan Dash rev 28 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;text-transform:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;letter-spacing:inherit}
 input{font:inherit;letter-spacing:inherit}
 .cap{text-transform:uppercase}.mut{color:var(--g)}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 0 env(safe-area-inset-bottom)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 0 env(safe-area-inset-bottom)}
 #top{flex:none;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;padding:10px 16px 6px;font-size:15px;text-transform:uppercase}
 #clock{color:var(--g)}
 #city{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
@@ -184,7 +184,7 @@ input{font:inherit;letter-spacing:inherit}
 #ph .bar2{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:14px;text-transform:uppercase}
 #ph .bar2 button{border:1px solid var(--btn);border-radius:16px;padding:7px 14px;font-size:14px;text-transform:uppercase}
 #mapsRow,#kMaps{display:flex;justify-content:space-around;margin-top:14px}
-.pg{position:fixed;inset:0;z-index:60;overflow-x:hidden;background:#000;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 0 env(safe-area-inset-bottom)}
+.pg{position:fixed;inset:0;z-index:60;overflow-x:hidden;background:#000;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 0 env(safe-area-inset-bottom)}
 .pg.on{display:flex}
 .pgH{flex:none;display:grid;grid-template-columns:76px minmax(0,1fr) 76px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2)}
 .pgB{display:flex;align-items:center;gap:4px;font-size:13px;letter-spacing:.14em;color:var(--g);text-transform:uppercase;padding:8px 2px}
@@ -302,6 +302,7 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 .mCol{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}.mTg{display:flex;gap:2px}.mTg .mtg{width:26px;height:24px}.mTg .mtg svg{width:16px;height:16px}.mTg .mtg.on:after{bottom:-1px;width:3px;height:3px;margin-left:-1.5px}.mTg .mtg b{top:1px;right:1px;font-size:8px}
 #wSun{gap:7px}
 .pg.tb{bottom:calc(var(--tabH,0px) + env(safe-area-inset-bottom));padding-bottom:0}
+#trL{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -1187,7 +1188,7 @@ function fetchSongs(id) {
       if (!r || !r.ok) { if (i) return; throw r ? r.status : 0; }
       return r.json().then(function (j) {
         (j.items || []).forEach(function (x) { var t = x.item || x.track; if (t && t.uri) out.push([t.name, (t.artists || []).map(function (a) { return a.name; }).join(", ") || (t.show && t.show.name) || "", t.uri]); });
-        if (j.next && i < (liked ? 5 : 4)) { u = j.next.replace("https://api.spotify.com/v1", ""); return step(i + 1); }
+        if (j.next && i < 40) { u = j.next.replace("https://api.spotify.com/v1", ""); return step(i + 1); }
       });
     });
   }
@@ -2425,7 +2426,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=27&m=" + m;
+  location.href = "drive.html?v=28&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
