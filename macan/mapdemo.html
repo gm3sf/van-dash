@@ -68,7 +68,8 @@ function tint(k){
       else if (/motorway|trunk|primary|major/.test(id)) set(id, "line-color", s.major);
       else if (/road|highway|street|secondary|tertiary|minor|service|path|track|link/.test(id)) set(id, "line-color", s.road);
     }
-    else if (t === "symbol") { set(id, "text-color", s.label); set(id, "text-halo-color", s.halo); }
+    else if (t === "symbol") { set(id, "text-color", s.label); set(id, "text-halo-color", s.halo); set(id, "text-halo-width", 1.4); }
+    if (t === "symbol" && l.layout && l.layout["text-field"]) { try { map.setLayoutProperty(id, "text-transform", "uppercase"); map.setLayoutProperty(id, "text-letter-spacing", 0.12); } catch (e) {} }
   }
 }
 function addRoute(k){
