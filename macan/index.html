@@ -2413,7 +2413,7 @@ MD.openDrive = function (m) {
   Array.prototype.forEach.call(D.querySelectorAll("#dSeg button"), function (b) { b.classList.toggle("on", b.dataset.m === m); });
   var was = $("drvPg").classList.contains("on");
   $("drvPg").classList.add("on");
-  if (drvCar !== car || !f.getAttribute("src")) { drvCar = car; f.setAttribute("src", "drive.html?v=25&c=" + car + "&m=" + m); return; }
+  if (drvCar !== car || !f.getAttribute("src")) { drvCar = car; f.setAttribute("src", "drive.html?v=26&c=" + car + "&m=" + m); return; }
   try { if (!was) f.contentWindow.__sty("pd"); f.contentWindow.__mode(m); } catch (e) {}
 };
 Array.prototype.forEach.call(D.querySelectorAll("#dSeg button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
