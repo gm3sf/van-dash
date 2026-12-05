@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 25 -->
+<!-- Macan Dash rev 26 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -303,7 +303,7 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 #wSun{gap:7px}
 .pg.tb{bottom:calc(var(--tabH,0px) + env(safe-area-inset-bottom));padding-bottom:0}
 body.c911 #dSeg [data-m="route"]{display:none}
-#drvPg.on{display:flex;flex-direction:column;padding-bottom:0}
+#drvPg.on{display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}#drvPg{overflow:hidden}
 </style>
 </head>
 <body>
@@ -390,7 +390,7 @@ body.c911 #dSeg [data-m="route"]{display:none}
 <div id="tabs"><button class="on" data-s="sNow">Home</button><button data-s="sList">Playlists</button><button data-s="sCm">Commute</button><button data-s="sWx">Weather</button></div>
 </div>
 <div id="ph"><div class="bar2"><span id="phD"></span><button id="phX">Close</button></div><img id="phI" alt=""><div class="bar2"><button id="phS">Share</button><button id="phDel">Delete</button></div></div>
-<div class="pg" id="drvPg"><div class="pgH"><button class="pgB" id="drvX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="seg" id="dSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div><iframe id="drvF" title="Map" allow="geolocation" style="flex:1;width:100%;border:0;display:block;background:#000"></iframe></div>
+<div class="pg" id="drvPg"><div class="pgH"><button class="pgB" id="drvX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="seg" id="dSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div><iframe id="drvF" title="Map" allow="geolocation" scrolling="no" style="flex:1;width:1px;min-width:100%;max-width:100%;border:0;display:block;background:#000"></iframe></div>
 <div class="pg" id="mapPg"><div class="pgH"><button class="pgB" id="mapX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="seg" id="mSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div>
 <div class="mapc" id="bigMap"><canvas class="base"></canvas><canvas class="ov"></canvas><div class="attr" id="mAttr">© OpenStreetMap</div>
 <div class="mtag" id="mTag"></div>
@@ -2411,9 +2411,10 @@ MD.openDrive = function (m) {
   var f = $("drvF"); m = m || "map";
   if (car !== "macan" && m === "route") m = "map";
   Array.prototype.forEach.call(D.querySelectorAll("#dSeg button"), function (b) { b.classList.toggle("on", b.dataset.m === m); });
+  var was = $("drvPg").classList.contains("on");
   $("drvPg").classList.add("on");
   if (drvCar !== car || !f.getAttribute("src")) { drvCar = car; f.setAttribute("src", "drive.html?v=25&c=" + car + "&m=" + m); return; }
-  try { f.contentWindow.__mode(m); } catch (e) {}
+  try { if (!was) f.contentWindow.__sty("pd"); f.contentWindow.__mode(m); } catch (e) {}
 };
 Array.prototype.forEach.call(D.querySelectorAll("#dSeg button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
 $("drvX").onclick = function () { $("drvPg").classList.remove("on"); };

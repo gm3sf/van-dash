@@ -4,7 +4,7 @@
 <title>Map samples</title><!-- map demo v2: routes + driving views -->
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"DIN Alternate","Barlow Semi Condensed","Arial Narrow",sans-serif;letter-spacing:.06em}
+html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0;background:#000;color:#f2f2f2;font-family:"DIN Alternate","Barlow Semi Condensed","Arial Narrow",sans-serif;letter-spacing:.06em}
 #map{position:fixed;inset:0}
 #bar{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:5}
 #bar button{background:rgba(0,0,0,.78);color:#cfd2d6;border:1px solid #3a3d42;border-radius:14px;padding:9px 4px;font:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;line-height:1.25}
@@ -36,6 +36,7 @@ html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"DIN Al
 .alt.on{border-color:var(--ac,#d5001c)}.alt s{width:14px;height:4px;border-radius:2px;flex:none}.alt b{font-weight:400;font-size:15px;letter-spacing:.06em}.alt small{display:block;color:#8b9098;font-size:12px;margin-top:2px}
 .car{width:200px;height:200px;pointer-events:none}.car svg{width:200px;height:200px;display:block}
 #rvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);border:1px solid #3a3d42;border-radius:16px;padding:5px 14px 5px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;white-space:nowrap}#rvBar button{width:28px;height:28px;border-radius:50%;border:1px solid #3a3d42;background:#111;display:grid;place-items:center;padding:0}#rvBar svg{width:14px;height:14px;fill:#fff}
+#pan,#pan *{box-sizing:border-box;max-width:100%}#pan input{width:100%}#rtInfo{max-width:calc(100vw - 130px)}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
@@ -153,6 +154,7 @@ document.querySelectorAll("#bar button").forEach(b => b.onclick = () => setSty(b
 
 const $ = i => document.getElementById(i);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let cmtOn = false, mode = "map";
 const CAR = LS.get("mdCar", "macan"), LEAD = CAR === "z3" ? "#2e8fd6" : "#d5001c", ALT = ["#9aa3ad", "#b48ead"];
 for (const k in S) S[k].ac = LEAD; document.documentElement.style.setProperty("--ac", LEAD);
 /* ---- GPS: position, heading, speed ---- */
@@ -184,6 +186,7 @@ map.on("dragstart", () => { follow = false; $("tilt").textContent = "Follow"; })
 $("tilt").onclick = () => { follow = true; cam(false); };
 document.querySelectorAll("#views button").forEach(b => b.onclick = () => {
   view = b.dataset.v; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x === b));
+  if (view === "all" && !route && cmt()) { cmtOn = true; cmtDraw(); curBox(); follow = false; fitList([cmt().path.map(p => [p[1], p[0]])]); return; }
   if (view === "all" && !route) { $("pMsg").textContent = ""; openPan(); return; }
   follow = view !== "all"; cam(false);
 });
@@ -247,7 +250,13 @@ function showAlts() {
 }
 function curBox() {
   const c = $("pCur");
-  if (!route) { c.style.display = "none"; $("rtInfo").style.display = "none"; return; }
+  if (!route) {
+    c.style.display = "none";
+    const k = (cmtOn || mode === "route") && cmt();
+    $("rtInfo").style.display = k ? "block" : "none";
+    if (k) { $("rtT").textContent = "Work commute"; $("rtS").textContent = "Jackson → Fremont · tap to change"; }
+    return;
+  }
   c.style.display = "block";
   c.innerHTML = '<div style="font-size:10.5px;letter-spacing:.16em;color:#8b9098;text-transform:uppercase">Showing on the map</div><div style="font-size:16px;margin-top:3px;text-transform:uppercase;letter-spacing:.08em">' + esc(route.t || "Route") + '</div><div style="font-size:13px;color:#8b9098;margin-top:2px">' + route.mi + " mi · " + dur(route.mn) + '</div><button class="pb" id="pAll">Show whole route</button><button class="pb" id="pClr">Clear route</button>';
   $("pAll").onclick = () => { closePan(); document.querySelector('#views button[data-v="all"]').click(); };
@@ -255,7 +264,7 @@ function curBox() {
   $("rtInfo").style.display = "block"; $("rtT").textContent = route.t || "Route"; $("rtS").textContent = route.mi + " mi · " + dur(route.mn);
 }
 $("pGo").onclick = find;
-$("pUse").onclick = () => { doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
+$("pUse").onclick = () => { cmtOn = false; cmtDraw(); doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
 $("pChg").onclick = () => { alts = null; showAlts(); draw(); $("pMsg").textContent = ""; };
 $("pan").addEventListener("transitionend", () => {});
 function openPan() { curBox(); showAlts(); $("pan").classList.add("on"); }
@@ -303,7 +312,7 @@ curBox();
 if (!route) { document.querySelector("#rtInfo").style.display = "none"; }
 
 /* ---- modes from the app: map, radar (animated rain), route (the Macan's commute with its weather) ---- */
-let mode = "map", RV = null, rI = 0, rPlay = true, rLast = 0;
+let RV = null, rI = 0, rPlay = true, rLast = 0;
 function topSym() { const l = map.getStyle().layers.find(x => x.type === "symbol"); return l ? l.id : undefined; }
 function rvLoad() {
   if (RV && Date.now() - RV.at < 600000) return Promise.resolve(RV);
@@ -334,10 +343,10 @@ setInterval(() => {
 }, 200);
 setInterval(() => { if (mode === "radar") rvLoad(); }, 120000);
 $("rvP").onclick = () => { rPlay = !rPlay; $("rvP").querySelector("path").setAttribute("d", rPlay ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"); };
-function cmt() { try { return parent.MD && parent.MD.commute ? parent.MD.commute() : null; } catch (e) { return null; } }
+function cmt() { if (CAR !== "macan") return null; try { return parent.MD && parent.MD.commute ? parent.MD.commute() : null; } catch (e) { return null; } }
 function cmtDraw() {
   const ids = ["cmtCase", "cmtLine", "cmtPt", "cmtLbl"];
-  const c = mode === "route" ? cmt() : null;
+  const c = (mode === "route" || (cmtOn && !route)) ? cmt() : null;
   if (!c) { ids.forEach(i => { try { if (map.getLayer(i)) map.removeLayer(i); } catch (e) {} }); ["cmt", "cmtP"].forEach(s => { try { if (map.getSource(s)) map.removeSource(s); } catch (e) {} }); return; }
   const line = { type:"Feature", properties:{}, geometry:{ type:"LineString", coordinates:c.path.map(p => [p[1], p[0]]) } };
   const pts = { type:"FeatureCollection", features:c.pts.map((p, i) => ({ type:"Feature", properties:{ hot:p.hot ? 1 : 0, end:i === 0 || i === c.pts.length - 1 ? 1 : 0, t:(p.hot || i === 0 || i === c.pts.length - 1) ? (p.n + (p.hot ? " · " + p.hot : "")).toUpperCase() : "" }, geometry:{ type:"Point", coordinates:[p.lon, p.lat] } })) };
@@ -360,9 +369,11 @@ function setMode(m) {
   if (mode === "map") { follow = true; view = "chase"; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); return; }
   follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on"));
   if (mode === "radar") { const c = pos || HOME; map.stop(); map.easeTo({ center:c, zoom:6.6, pitch:0, bearing:0, duration:900 }); rvLoad().then(() => rvAdd()); }
-  else { const c = cmt(); if (c) { setSty("pd", false); fitList([c.path.map(p => [p[1], p[0]])]); } }
+  else { const c = cmt(); if (c) { setSty("pd", false); requestAnimationFrame(() => fitList([c.path.map(p => [p[1], p[0]])])); } }
+  curBox();
 }
 window.__mode = setMode;
+window.__sty = k => setSty(k, false);
 const qm = new URLSearchParams(location.search).get("m");
 if (qm && qm !== "map") map.once ? map.once("style.load", () => setMode(qm)) : setTimeout(() => setMode(qm), 300);
 }
