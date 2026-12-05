@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 22 -->
+<!-- Macan Dash rev 23 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -300,6 +300,8 @@ body.cz3 #art{box-shadow:0 0 0 1.6px #d9dce0}
 body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9dce0}body.cz3 #miniP{box-shadow:0 0 0 2.5px #000,0 0 0 3.5px #e2001a}
 .mtg{position:relative;flex:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--g)}.mtg svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mtg.on{color:var(--red)}.mtg.on:after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}.mtg b{display:none;position:absolute;top:8px;right:6px;font-size:9px;font-weight:600}.mtg.one b{display:block}
 .mCol{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}.mTg{display:flex;gap:2px}.mTg .mtg{width:26px;height:24px}.mTg .mtg svg{width:16px;height:16px}.mTg .mtg.on:after{bottom:-1px;width:3px;height:3px;margin-left:-1.5px}.mTg .mtg b{top:1px;right:1px;font-size:8px}
+#wSun{gap:7px}
+.pg.tb{bottom:calc(var(--tabH,0px) + env(safe-area-inset-bottom));padding-bottom:0}
 </style>
 </head>
 <body>
@@ -361,7 +363,7 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 <text x="50" y="27" text-anchor="middle" font-size="11" fill="#f2f2f2" font-family="DIN Alternate,sans-serif">N</text><text x="77" y="54" text-anchor="middle" font-size="11" fill="#8b9098" font-family="DIN Alternate,sans-serif">E</text><text x="50" y="81" text-anchor="middle" font-size="11" fill="#8b9098" font-family="DIN Alternate,sans-serif">S</text><text x="23" y="54" text-anchor="middle" font-size="11" fill="#8b9098" font-family="DIN Alternate,sans-serif">W</text></g>
 <g id="wNd"><g fill="none" stroke="#d5001c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="wc" d="M40 34L50 44L60 34" opacity=".25"/><path class="wc" d="M40 45L50 55L60 45" opacity=".55"/><path class="wc" d="M40 56L50 66L60 56"/></g></g></svg>
 <div><div class="lab" style="margin:0;border:0;padding:0">Wind</div><div id="wsN">-- <span class="mut cap" style="font-size:13px;letter-spacing:.14em">mph</span></div><div id="wsD" class="cap" style="font-size:15px;margin-top:2px"></div><div id="wsG" class="mut cap" style="font-size:12px;margin-top:3px"></div></div>
-<div id="wSun" role="button" aria-label="Sunrise and sunset, next 7 days"><div><svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 8V5M9.5 10.5 8 9M14.5 10.5 16 9M12 3l-1.5 1.5M12 3l1.5 1.5"/></svg><span id="sRise">--</span><i>Sunrise</i></div><div><svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v3M9.5 10.5 8 9M14.5 10.5 16 9M12 9l-1.5-1.5M12 9l1.5-1.5"/></svg><span id="sSet">--</span><i>Sunset</i></div></div></div>
+<div id="wSun" role="button" aria-label="Sunrise and sunset, next 7 days"><div><svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 8V5M9.5 10.5 8 9M14.5 10.5 16 9M12 3l-1.5 1.5M12 3l1.5 1.5"/></svg><span id="sRise">--</span><i>Sunrise</i></div><div><svg viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v3M9.5 10.5 8 9M14.5 10.5 16 9M12 9l-1.5-1.5M12 9l1.5-1.5"/></svg><span id="sSet">--</span><i>Sunset</i></div><div><svg viewBox="0 0 24 24"><path d="M3 16h18M7 16a5 5 0 0 1 10 0M6 20h12M18.5 4l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg><span id="sLast">--</span><i>Last light</i></div></div></div>
 <div class="lab"><span>7-day forecast · tap a day</span></div>
 <div id="fc"></div>
 <div class="lab"><span>Maps</span></div>
@@ -406,7 +408,7 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 <div id="sRes"></div><div class="lab"><span>Saved places</span></div><div id="favs"></div></div></div>
 <div class="pg" id="sunPg"><div class="pgH"><button class="pgB" id="sunX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Sunrise · Sunset</span><span></span></div><div class="pgC"><div id="sunName"></div><div id="sunTop"></div><div class="sr sh"><span></span><span>Sunrise</span><span>Sunset</span><span>Daylight</span></div><div id="sunL"></div></div></div>
 
-<div class="pg" id="svPg"><div class="pgH"><button class="pgB" id="svBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Service</span><span></span></div><div class="pgC">
+<div class="pg tb" id="svPg"><div class="pgH"><button class="pgB" id="svBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Service</span><span></span></div><div class="pgC">
 <img class="svCar" id="svImg" alt=""><div class="svSub" id="svSub"></div>
 <button class="svVd" id="svVd">Vehicle details<span>›</span></button>
 <div class="svTs" id="svTiles"></div>
@@ -414,19 +416,19 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 <h4 class="svH">Log</h4><div id="svL"></div>
 <button class="svPr" id="svPr">Print / Save PDF</button>
 <button class="svBkR" id="svBk2"><span><i>Backup</i><b id="svBkS"></b></span><em>›</em></button></div></div>
-<div class="pg" id="bkPg"><div class="pgH"><button class="pgB" id="bkX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Backup</span><span></span></div><div class="pgC">
+<div class="pg tb" id="bkPg"><div class="pgH"><button class="pgB" id="bkX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Backup</span><span></span></div><div class="pgC">
 <h4 class="svH">GitHub key</h4><p class="bkP">Paste the key you made for car-logs. It's saved only on this phone. After that, every save, edit and delete backs up both cars' logs automatically, and opening the service page brings in anything entered on another phone.</p>
 <label class="nwI"><i>Key</i><input id="bkK" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div class="bkMsg" id="bkMsg"></div><button class="svSave" id="bkSave">Save &amp; back up</button><button class="svDel" id="bkRm">Remove key from this phone</button></div></div>
-<div class="pg" id="vdPg"><div class="pgH"><button class="pgB" id="vdBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Vehicle</span><span></span></div><div class="pgC">
+<div class="pg tb" id="vdPg"><div class="pgH"><button class="pgB" id="vdBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Vehicle</span><span></span></div><div class="pgC">
 <img class="svCar sm" id="vdImg" alt=""><div class="svSub" id="vdSub"></div>
 <h4 class="svH">Specs</h4><div class="vdS" id="vdS"></div><h4 class="svH">Maintenance</h4><div class="vdS" id="vdM"></div><p class="vdN">From the manufacturer's data and parts catalogs. Check the door-jamb label and your owner's manual before relying on a value.</p><h4 class="svH">Options</h4><div class="vdO" id="vdO"></div></div></div>
-<div class="pg" id="nwPg"><div class="pgH"><button class="pgB" id="nwBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="nwT">New service</span><span></span></div><div class="pgC">
+<div class="pg tb" id="nwPg"><div class="pgH"><button class="pgB" id="nwBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="nwT">New service</span><span></span></div><div class="pgC">
 <img class="svCar sm" id="nwImg" alt=""><h4 class="svH">What did you do?</h4><div class="nwC" id="nwC"></div>
 <div class="nw2"><label class="nwI"><i>Date</i><input type="date" id="nwD"></label><label class="nwI"><i>Mileage</i><input id="nwM" inputmode="numeric"></label></div>
 <div id="nwF"></div><label class="nwI"><i>Notes</i><input id="nwN" placeholder="Anything else…"></label>
 <button class="svSave" id="nwSave">Save</button><button class="svDel" id="nwDel">Delete this entry</button></div></div>
-<div class="pg" id="recPg"><div class="pgH"><button class="pgB" id="recBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Service record</span><button class="recP" id="recP">Print</button></div><div class="pgC" id="recC"></div></div>
+<div class="pg tb" id="recPg"><div class="pgH"><button class="pgB" id="recBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Service record</span><button class="recP" id="recP">Print</button></div><div class="pgC" id="recC"></div></div>
 <div class="pg" id="phPg"><div class="pgH"><button class="pgB" id="phBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Photos</span><button class="rb" id="phCam" aria-label="Take photo" style="justify-self:end;width:40px;height:40px"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div class="pgC" id="phL"></div></div>
 <div class="pg" id="pvPg"><div class="pgH"><button class="pgB" id="pvBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="pvT"></span><span></span></div><div id="pvW"><img id="pvI" alt=""></div><div id="pvInfo"></div><div id="pvA"><button class="obtn" id="pvShare">Share</button><button class="obtn" id="pvLoc">See location</button><button class="obtn" id="pvEd">Edit description</button><button class="obtn" id="pvDel">Delete</button></div></div>
 <div class="sheet" id="capS"><div class="shC"><img id="capI" alt=""><div class="lab" style="margin-top:12px"><span>Description</span></div><div id="capChips"></div><input id="capT" placeholder="Type a description" autocomplete="off" enterkeyhint="done" maxlength="40"><div class="shB"><button id="capX">Cancel</button><button id="capOk" class="obtn">Save photo</button></div></div></div>
@@ -1370,6 +1372,7 @@ function paint() {
   var sr = y.sunrise && y.sunrise[0], ss = y.sunset && y.sunset[0];
   if (!sr && view == null && MD.pos) { var su = sunCalc(MD.pos.lat, MD.pos.lon); sr = su[0]; ss = su[1]; } else if (!sr && view) { var su2 = sunCalc(view.lat, view.lon); sr = su2[0]; ss = su2[1]; }
   $("sRise").textContent = hm(sr); $("sSet").textContent = hm(ss);
+  var lp = view || MD.pos, ll = lp ? sunCalc(lp.lat, lp.lon, null, 96)[1] : null; $("sLast").textContent = hm(ll);
   if (!view && sr && ss) { MD.sun = { r: tms(sr), s: tms(ss) }; nightCheck(); }
   forecast(d);
   $("wUpd").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " · " + d.src;
@@ -1380,11 +1383,11 @@ function hm(t) {
   var h = +t.slice(11, 13), m = t.slice(14, 16); return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM");
 }
 /* sunrise and sunset worked out on the phone when the backup weather source has none */
-function sunCalc(lat, lon, day) {
+function sunCalc(lat, lon, day, zen) {
   var now = day || new Date(), n = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 864e5), R = Math.PI / 180, g = 2 * Math.PI / 365 * (n - 1);
   var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
   var dc = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
-  var c = (Math.cos(90.833 * R) - Math.sin(lat * R) * Math.sin(dc)) / (Math.cos(lat * R) * Math.cos(dc));
+  var c = (Math.cos((zen || 90.833) * R) - Math.sin(lat * R) * Math.sin(dc)) / (Math.cos(lat * R) * Math.cos(dc));
   if (c > 1 || c < -1) return [null, null];
   var ha = Math.acos(c) / R, mid = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return [mid + (720 - 4 * (lon + ha) - eq) * 60000, mid + (720 - 4 * (lon - ha) - eq) * 60000];
@@ -2447,8 +2450,9 @@ function detail(e, i) {
   if (e.n) rows.push(["Notes", e.n]);
   return '<div class="svX"><div class="vdS">' + rows.map(function (r) { return "<i>" + esc(r[0]) + "</i><b>" + esc(r[1]) + "</b>"; }).join("") + '</div><button class="svEd">Edit</button></div>';
 }
-function svOpen() { svPaint(); $("svPg").classList.add("on"); bk.sync(true); }
-$("svBk").onclick = function () { $("svPg").classList.remove("on"); };
+function markTab(s) { Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", b.dataset.s === s); }); }
+function svOpen() { svPaint(); $("svPg").classList.add("on"); if (car !== "macan") markTab("sCm"); bk.sync(true); }
+$("svBk").onclick = function () { $("svPg").classList.remove("on"); var o = D.querySelector(".scr.on"); if (o) markTab(o.id); };
 
 /* ---- vehicle details ---- */
 function mRow(s) { return "<i>" + esc(s[0]) + "</i><b>" + s[1].split(" · ").map(function (v) { return '<span class="nw">' + esc(v) + "</span>"; }).join("<br>") + "</b>"; }
@@ -2590,6 +2594,12 @@ $("bkSave").onclick = function () {
 $("bkRm").onclick = function () { MD.lsSet("mdGhTok", ""); MD.lsSet("mdGhAt", 0); bk.paint(); $("bkPg").classList.remove("on"); MD.toast("Key removed from this phone", 1800); };
 bk.paint();
 D.addEventListener("visibilitychange", function () { if (!D.hidden && bk.tok()) bk.sync(true); });
+/* service pages stop above the tab bar so the tabs stay usable */
+function tabH() { var t = $("tabs"); if (t && t.offsetHeight) D.documentElement.style.setProperty("--tabH", t.offsetHeight + "px"); }
+tabH(); window.addEventListener("resize", tabH); setTimeout(tabH, 500);
+Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
+  b.addEventListener("click", function () { if (car !== "macan" && b.dataset.s === "sCm") { ["vdPg", "nwPg", "bkPg", "recPg"].forEach(function (i) { $(i).classList.remove("on"); }); return; } ["svPg", "vdPg", "nwPg", "bkPg", "recPg"].forEach(function (i) { $(i).classList.remove("on"); }); }, true);
+});
 MD.car = function () { return car; };
 })();
 
