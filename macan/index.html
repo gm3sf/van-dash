@@ -848,24 +848,35 @@ MD.spApi = api;
 var YC = MD.lsGet("mdYr", {});
 function nz(s) { return (s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, ""); }
 function yearFor(it) {
-  var id = it.id || it.uri, art = (it.artists && it.artists[0] && it.artists[0].name) || "", ry = parseInt(((it.album && it.album.release_date) || "").slice(0, 4), 10) || 0;
-  if (!it.album) return;
+  var id = it.id || it.uri, art = (it.artists && it.artists[0] && it.artists[0].name) || "";
+  if (!it.album || !it.name) return;
+  function yr(d) { return parseInt(String(d || "").slice(0, 4), 10) || 0; }
+  function set(y, why) { if (S.tid === id && y && (!S.yr || y < S.yr)) { S.yr = y; paint(); } if (why) note("GET", "year: " + why, y || "none"); }
   if (YC[id] > 0) { S.yr = YC[id]; return; }
-  if (YC[id] === -1 || !art) { S.yr = ry; return; }
-  setTimeout(function () { if (S.tid === id && !S.yr && ry) { S.yr = ry; paint(); } }, 4000);
+  /* the album year right away (if Spotify gives it), then the original year from MusicBrainz if it's earlier */
+  var ry = yr(it.album.release_date);
+  if (ry) set(ry);
+  else if (it.id) api("GET", "/tracks/" + it.id).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) { var y = j && j.album && yr(j.album.release_date); if (y) { ry = y; set(y, "album date"); } }).catch(function () {});
+  if (!art) return;
   var t = it.name.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "").replace(/\s+-\s+.*$/, "").trim() || it.name;
   var q = 'recording:"' + t.replace(/"/g, "") + '" AND artist:"' + art.replace(/"/g, "") + '"';
-  fetch("https://musicbrainz.org/ws/2/recording?fmt=json&limit=25&query=" + encodeURIComponent(q)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  fetch("https://musicbrainz.org/ws/2/recording?fmt=json&limit=25&query=" + encodeURIComponent(q), { headers: { Accept: "application/json" } }).then(function (r) {
+    if (!r.ok) { note("GET", "year: musicbrainz", r.status); return null; }
+    return r.json();
+  }).then(function (j) {
+    if (!j) return 0;
     var best = 0;
-    ((j && j.recordings) || []).forEach(function (x) {
-      var y = parseInt((x["first-release-date"] || "").slice(0, 4), 10), ac = (x["artist-credit"] || []).map(function (a) { return a.name; }).join(" ");
-      if (!y || y < 1900 || (x.score || 0) < 90 || nz(x.title) !== nz(t) || nz(ac).indexOf(nz(art)) < 0) return;
+    (j.recordings || []).forEach(function (x) {
+      var y = yr(x["first-release-date"]), ac = (x["artist-credit"] || []).map(function (a) { return a.name || (a.artist && a.artist.name) || ""; }).join(" ");
+      if (!y || y < 1900 || (x.score || 0) < 80 || nz(x.title) !== nz(t) || nz(ac).indexOf(nz(art)) < 0) return;
       if (!best || y < best) best = y;
     });
+    note("GET", "year: musicbrainz " + (j.recordings || []).length + " found", best || "no match");
     return best;
-  }).catch(function () { return 0; }).then(function (y) {
-    YC[id] = y || -1; var k = Object.keys(YC); if (k.length > 400) k.slice(0, 150).forEach(function (x) { delete YC[x]; }); MD.lsSet("mdYr", YC);
-    if (S.tid === id) { S.yr = y || ry; paint(); }
+  }).catch(function (e) { note("GET", "year: musicbrainz", "no answer"); return 0; }).then(function (y) {
+    var v = y && (!ry || y <= ry) ? y : ry;
+    if (v) { YC[id] = v; var k = Object.keys(YC); if (k.length > 400) k.slice(0, 150).forEach(function (x) { delete YC[x]; }); MD.lsSet("mdYr", YC); }
+    set(v);
   });
 }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
