@@ -843,6 +843,31 @@ function note(m, p, s, txt) {
   if (txt) txt.then(function (x) { try { var j = JSON.parse(x); e.why = (j.error && (j.error.reason || j.error.message)) || ""; } catch (z) { e.why = String(x).slice(0, 80); } }).catch(function () {});
 }
 MD.spApi = api;
+/* ---- the year a song first came out: MusicBrainz knows the original release even when Spotify plays a remaster or
+   greatest-hits copy; if it doesn't know, the album's year is used ---- */
+var YC = MD.lsGet("mdYr", {});
+function nz(s) { return (s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, ""); }
+function yearFor(it) {
+  var id = it.id || it.uri, art = (it.artists && it.artists[0] && it.artists[0].name) || "", ry = parseInt(((it.album && it.album.release_date) || "").slice(0, 4), 10) || 0;
+  if (!it.album) return;
+  if (YC[id] > 0) { S.yr = YC[id]; return; }
+  if (YC[id] === -1 || !art) { S.yr = ry; return; }
+  setTimeout(function () { if (S.tid === id && !S.yr && ry) { S.yr = ry; paint(); } }, 4000);
+  var t = it.name.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "").replace(/\s+-\s+.*$/, "").trim() || it.name;
+  var q = 'recording:"' + t.replace(/"/g, "") + '" AND artist:"' + art.replace(/"/g, "") + '"';
+  fetch("https://musicbrainz.org/ws/2/recording?fmt=json&limit=25&query=" + encodeURIComponent(q)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var best = 0;
+    ((j && j.recordings) || []).forEach(function (x) {
+      var y = parseInt((x["first-release-date"] || "").slice(0, 4), 10), ac = (x["artist-credit"] || []).map(function (a) { return a.name; }).join(" ");
+      if (!y || y < 1900 || (x.score || 0) < 90 || nz(x.title) !== nz(t) || nz(ac).indexOf(nz(art)) < 0) return;
+      if (!best || y < best) best = y;
+    });
+    return best;
+  }).catch(function () { return 0; }).then(function (y) {
+    YC[id] = y || -1; var k = Object.keys(YC); if (k.length > 400) k.slice(0, 150).forEach(function (x) { delete YC[x]; }); MD.lsSet("mdYr", YC);
+    if (S.tid === id) { S.yr = y || ry; paint(); }
+  });
+}
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 /* ---- pick this phone in Spotify's device list ---- */
@@ -892,7 +917,7 @@ function target(d) {
 function go(body, quiet) {
   return api("GET", "/me/player/devices").then(function (r) { return r && r.ok ? r.json() : { devices: [] }; }).then(function (j) {
     var d = j.devices || [], t = target(d);
-    if (!t) { wake(body); return { ok: false, status: 409 }; }
+    if (!t) { wake(quiet ? null : body); return { ok: false, status: 409 }; }
     var on = d.filter(function (x) { return x.is_active; })[0];
     if (on && on.id === t.id) return api("PUT", "/me/player/play?device_id=" + t.id, body);
     /* hand playback to the chosen device first, then start what was asked for */
@@ -913,7 +938,7 @@ function go(body, quiet) {
    this phone to appear and start the music on it. */
 var pend = null;
 function wake(body) {
-  if (pend && Date.now() - pend.t < 5000) { if (body) pend.b = body; return; }
+  if (pend && Date.now() - pend.t < 5000) { if (body && !pend.b) pend.b = body; return; }
   pend = { b: body, t: Date.now() };
   MD.toast("Waking Spotify on this phone. Come back here and the music starts on the phone.", 4500);
   setTimeout(function () { location.href = "spotify:"; }, 400);
@@ -1022,8 +1047,9 @@ svg.addEventListener("pointercancel", function () { artX = null; });
 /* ---- now playing ---- */
 var artNow = null, PLAY = "M8 5v14l11-7z", PAUSE = "M8 5v14M16 5v14";
 function paint() {
-  $("tT").textContent = S.name; $("tA").textContent = S.artist || " "; $("tC").textContent = S.ctxName || "";
-  $("miniT").textContent = S.name; $("miniA").textContent = S.artist || " ";
+  var yr = S.uri && S.yr ? " (" + S.yr + ")" : "";
+  $("tT").textContent = S.name; $("tA").textContent = (S.artist || " ") + yr; $("tC").textContent = S.ctxName || "";
+  $("miniT").textContent = S.name + yr; $("miniA").textContent = S.artist || " ";
   $("pIc").setAttribute("d", S.playing ? PAUSE : PLAY); $("pIc2").setAttribute("d", S.playing ? PAUSE : PLAY);
   $("miniSh").classList.toggle("on", !!S.shuffle); $("miniRp").classList.toggle("on", !!S.repeat && S.repeat !== "off"); $("miniRp").classList.toggle("one", S.repeat === "track");
   if (artNow !== S.art) { artNow = S.art; ["art", "miniArt"].forEach(function (i) { var e = $(i); if (S.art) e.src = S.art; else e.removeAttribute("src"); e.style.display = S.art ? "block" : "none"; }); }
@@ -1051,6 +1077,7 @@ function poll() {
       S.playing = !!j.is_playing; S.shuffle = !!j.shuffle_state; S.repeat = j.repeat_state || "off"; S.prog = j.progress_ms || 0; S.dur = it.duration_ms || 0; S.at = Date.now();
       S.uri = it.uri; S.ctx = j.context ? j.context.uri : ""; S.lost = false; if (j.device && j.device.id) MD.lsSet("mdDev", j.device.id);
       if (S.ctx) MD.lsSet("mdLast", { c: S.ctx, n: ctxNames[S.ctx] || MD.lsGet("mdLast", {}).n || "", u: it.uri, p: j.progress_ms || 0 });
+      if (S.tid !== (it.id || it.uri)) { S.tid = it.id || it.uri; S.yr = 0; yearFor(it); }
       S.name = it.name; S.artist = it.artists ? it.artists.map(function (x) { return x.name; }).join(", ") : (it.show ? it.show.name : "");
       var im = (it.album && it.album.images) || it.images || [];
       S.art = im.length ? (im[1] || im[0]).url : "";
@@ -2332,11 +2359,13 @@ function hourAt(loc, t) {
   return { tp: h.temperature_2m[best], c: h.weather_code[best], pp: h.precipitation_probability[best] || 0, ws: h.wind_speed_10m[best], wg: h.wind_gusts_10m[best], wd: h.wind_direction_10m ? h.wind_direction_10m[best] : 0, vis: h.visibility ? h.visibility[best] : null };
 }
 function warn() {
-  var f = MD.cmFlags || []; $("cmRing").classList.toggle("warn", f.length > 0); $("cmDot").style.display = f.length ? "block" : "none";
+  /* the commute warnings are Stephanie's (Macan) only */
+  var f = MD.car && MD.car() !== "macan" ? [] : MD.cmFlags || []; $("cmRing").classList.toggle("warn", f.length > 0); $("cmDot").style.display = f.length ? "block" : "none";
   var n = $("cmNote"); n.style.display = f.length ? "block" : "none";
   n.textContent = f.length ? "Route: " + f.slice(0, 2).join(" · ").replace(/:/g, "") + (f.length > 2 ? " +" + (f.length - 2) + " more" : "") : "";
 }
 $("cmNote").onclick = function () { $("openCm").onclick(); };
+MD.cmWarn = warn;
 /* where she is on the route right now, as minutes into this trip (null when she isn't on it, or still at the start) */
 var KM = Math.PI / 180;
 function xy(la, lo) { return [lo * 111.32 * Math.cos(37.9 * KM), la * 110.57]; }
@@ -2636,6 +2665,7 @@ function saveLog(l) { l.sort(function (a, b) { return b.d < a.d ? -1 : b.d > a.d
 /* ---- the switch ---- */
 var NAMES = { macan: "the Macan", "911": "the 911", z3: "the M Coupe" };
 function paintCar() {
+  if (MD.cmWarn) try { MD.cmWarn(); } catch (e) {}
   D.body.classList.toggle("c911", car !== "macan"); D.body.classList.toggle("cz3", car === "z3");
   var z = car === "z3", n = D.querySelectorAll("#needle path"), arc = $("arcOn"), rim = D.querySelector('#dial circle[r="62"][stroke]');
   if (n.length === 3) { n[0].setAttribute("fill", z ? "#ff2236" : "#ff1a35"); n[1].setAttribute("fill", z ? "#e2001a" : "#d5001c"); n[2].setAttribute("fill", z ? "#ff9aa4" : "#ff8a96"); }
