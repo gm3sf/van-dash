@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 28 -->
+<!-- Macan Dash rev 30 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -303,6 +303,13 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 #wSun{gap:7px}
 .pg.tb{bottom:calc(var(--tabH,0px) + env(safe-area-inset-bottom));padding-bottom:0}
 #trL{padding-bottom:90px}
+#welI{position:absolute;left:26.87%;top:26.87%;width:46.27%;height:46.27%;border-radius:50%;object-fit:cover;display:none;z-index:3;box-shadow:0 0 0 1.6px #d9dce0,0 0 0 3.5px #000,0 0 0 5px var(--red)}
+#welT{display:none;cursor:pointer}
+body.wel #welI{display:block;animation:welIn 1.2s ease}body.wel #welT{display:block;animation:welIn 1.2s ease}
+body.wel #tT,body.wel #tA,body.wel #tC{display:none}
+#welM{font-size:22px;line-height:1.1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#welS{font-size:12px;color:var(--red);margin-top:8px;letter-spacing:.16em;text-transform:uppercase}
+@keyframes welIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -326,8 +333,8 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 <circle id="knob" r="7" fill="#d5001c" opacity="0"/>
 <path d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238" fill="none" stroke="#8b9098" stroke-width="1.4"/>
 <text x="134" y="239" text-anchor="middle" font-size="16" fill="#f2f2f2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif"><tspan id="tCur">0:00</tspan> <tspan id="tDur" fill="#8b9098">/ 0:00</tspan></text>
-</svg><img id="art" alt=""></div>
-<div class="gr g2"></div><div id="trk"><span class="tsp"></span><div style="min-width:0"><div id="tT">Spotify</div><div id="tA">&nbsp;</div><div id="tC"></div></div><button class="rb" id="bList" aria-label="Song list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
+</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"></div>
+<div class="gr g2"></div><div id="trk"><span class="tsp"></span><div style="min-width:0"><div id="tT">Spotify</div><div id="tA">&nbsp;</div><div id="tC"></div><div id="welT" role="button"><div id="welM"></div><div id="welS">Tap here to dismiss</div></div></div><button class="rb" id="bList" aria-label="Song list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
 <div class="gr g3"></div><div id="ctl">
 <button class="rb" id="bPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
 <button class="rb" id="bBack" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:#8b9098;stroke-width:1.3"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4v4h4"/></svg><span class="n">15</span></button>
@@ -420,7 +427,12 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 <div class="pg tb" id="bkPg"><div class="pgH"><button class="pgB" id="bkX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Backup</span><span></span></div><div class="pgC">
 <h4 class="svH">GitHub key</h4><p class="bkP">Paste the key you made for car-logs. It's saved only on this phone. After that, every save, edit and delete backs up both cars' logs automatically, and opening the service page brings in anything entered on another phone.</p>
 <label class="nwI"><i>Key</i><input id="bkK" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-<div class="bkMsg" id="bkMsg"></div><button class="svSave" id="bkSave">Save &amp; back up</button><button class="svDel" id="bkRm">Remove key from this phone</button></div></div>
+<div class="bkMsg" id="bkMsg"></div><button class="svSave" id="bkSave">Save &amp; back up</button><button class="svDel" id="bkRm">Remove key from this phone</button>
+<h4 class="svH" style="margin-top:28px">Welcome on arrival</h4><p class="bkP">When the Macan stops within about 600 feet of Washington Hospital or the address below, the photo shows in the album-art circle once per arrival. The photo and address are kept in the private car-logs folder, not in the app.</p>
+<label class="nwI"><i>Message</i><input id="arM" value="Come home soon"></label>
+<label class="nwI"><i>Second address</i><input id="arA" placeholder="Street, city, state ZIP" autocomplete="off"></label>
+<label class="nwI"><i>Photo</i><input id="arP" type="file" accept="image/*"></label>
+<div class="bkMsg" id="arMsg"></div><button class="svSave" id="arSave">Save welcome</button><button class="svDel" id="arTry">Show it now</button></div></div>
 <div class="pg tb" id="vdPg"><div class="pgH"><button class="pgB" id="vdBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Vehicle</span><span></span></div><div class="pgC">
 <img class="svCar sm" id="vdImg" alt=""><div class="svSub" id="vdSub"></div>
 <h4 class="svH">Specs</h4><div class="vdS" id="vdS"></div><h4 class="svH">Maintenance</h4><div class="vdS" id="vdM"></div><p class="vdN">From the manufacturer's data and parts catalogs. Check the door-jamb label and your owner's manual before relying on a value.</p><h4 class="svH">Options</h4><div class="vdO" id="vdO"></div></div></div>
@@ -473,6 +485,7 @@ function clock() { var d = new Date(); $("clock").textContent = d.getHours() + "
 clock(); setInterval(clock, 5000);
 var tabs = D.querySelectorAll("#tabs button");
 var hist = [];
+MD.showScr = function (id) { show(id); };
 function show(id, back) {
   var was = D.querySelector(".scr.on"); if (!back && was && was.id !== id) { hist.push(was.id); if (hist.length > 20) hist.shift(); }
   Array.prototype.forEach.call(D.querySelectorAll(".scr"), function (s) { s.classList.toggle("on", s.id === id); });
@@ -2426,7 +2439,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=28&m=" + m;
+  location.href = "drive.html?v=29&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
@@ -2602,7 +2615,7 @@ var bk = (function () {
   }
   function soon() { clearTimeout(t); t = setTimeout(function () { sync(true); }, 800); }
   window.addEventListener("online", function () { sync(true); });
-  return { sync: sync, soon: soon, paint: paint, tok: tok };
+  return { sync: sync, soon: soon, paint: paint, tok: tok, hdr: hdr, API: API, b64e: b64e, b64d: b64d };
 })();
 $("svBk2").onclick = function () {
   $("bkK").value = ""; $("bkK").placeholder = bk.tok() ? "Key saved on this phone" : "Paste key (github_pat_…)";
@@ -2629,8 +2642,84 @@ tabH(); window.addEventListener("resize", tabH); setTimeout(tabH, 500);
 Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
   b.addEventListener("click", function () { if (car !== "macan" && b.dataset.s === "sCm") { ["vdPg", "nwPg", "bkPg", "recPg"].forEach(function (i) { $(i).classList.remove("on"); }); return; } ["svPg", "vdPg", "nwPg", "bkPg", "recPg"].forEach(function (i) { $(i).classList.remove("on"); }); }, true);
 });
+/* ---- welcome on arrival: a family photo when the Macan stops at the hospital or the Fremont place ---- */
+(function () {
+  var HOSP = { n: "Washington Hospital", a: "2000 Mowry Ave, Fremont, CA 94538" };
+  function show() {
+    var a = MD.lsGet("mdArr", null); if (!a || !a.img) return false;
+    $("welI").src = a.img; $("welM").textContent = a.msg || "Come home soon"; D.body.classList.add("wel");
+    if (MD.showScr) try { MD.showScr("sNow"); } catch (e) {}
+    return true;
+  }
+  /* the photo sits in the album-art circle and the message in place of the song title, until she taps */
+  function hide(e) { if (e) { e.stopPropagation(); e.preventDefault(); } D.body.classList.remove("wel"); }
+  $("welI").addEventListener("click", hide); $("welT").addEventListener("click", hide);
+  ["pointerdown", "touchstart"].forEach(function (t) { $("welI").addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+  function gh(path, opt) { return fetch(bk.API + path + (opt ? "" : "?t=" + Date.now()), opt || { headers: bk.hdr(), cache: "no-store" }); }
+  /* bring the photo and places down from car-logs (kept on the phone for no-signal days) */
+  function pull() {
+    if (!bk.tok()) return Promise.resolve();
+    return gh("welcome.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      var w = JSON.parse(bk.b64d(j.content)), have = MD.lsGet("mdArr", null);
+      if (have && have.t === w.t && have.img) return;
+      return fetch(bk.API + "welcome.jpg?t=" + Date.now(), { headers: { Authorization: bk.hdr().Authorization, Accept: "application/vnd.github.raw" }, cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); })
+        .then(function (img) { w.img = img; MD.lsSet("mdArr", w); });
+    }).catch(function () {});
+  }
+  setTimeout(pull, 5000); setInterval(pull, 6 * 3600000);
+  D.addEventListener("visibilitychange", function () { if (!D.hidden && Date.now() - (pull.at || 0) > 3600000) { pull.at = Date.now(); pull(); } });
+  /* once per arrival: within ~600 ft and stopped; re-arms after she's half a mile away */
+  MD.onPos(function (p) {
+    if (car !== "macan") return;
+    var a = MD.lsGet("mdArr", null); if (!a || !a.places || !a.img) return;
+    var near = false, far = true;
+    a.places.forEach(function (q) { var d = MD.dist(p.lat, p.lon, q.lat, q.lon); if (d < 185) near = true; if (d < 800) far = false; });
+    var st = MD.lsGet("mdArrSt", { armed: true });
+    if (far && !st.armed) MD.lsSet("mdArrSt", { armed: true });
+    else if (near && st.armed && !(p.mph > 3) && !D.hidden) { if (show()) MD.lsSet("mdArrSt", { armed: false, at: Date.now() }); }
+  });
+  function geo(addr) {
+    return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=" + encodeURIComponent(addr), { signal: MD.timeout(12000) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j || !j[0]) throw new Error("Couldn't find " + addr); return { lat: +j[0].lat, lon: +j[0].lon }; });
+  }
+  function put(path, b64, msg) {
+    return gh(path).then(function (r) { return r.ok ? r.json() : null; }).then(function (old) {
+      return fetch(bk.API + path, { method: "PUT", headers: bk.hdr(), body: JSON.stringify({ message: msg, content: b64, sha: old && old.sha || undefined }) });
+    }).then(function (r) { if (!r.ok) throw new Error("GitHub answered " + r.status); });
+  }
+  function square(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { var s = Math.min(im.width, im.height), c = D.createElement("canvas"); c.width = c.height = 640; c.getContext("2d").drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 640, 640); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.85)); };
+      im.onerror = function () { no(new Error("Couldn't read that photo")); }; im.src = u;
+    });
+  }
+  var cur = MD.lsGet("mdArr", null); if (cur) { if (cur.msg) $("arM").value = cur.msg; var sec = (cur.places || [])[1]; if (sec) $("arA").value = sec.a || ""; }
+  $("arSave").onclick = function () {
+    var m = $("arM").value.trim() || "Come home soon", ad = $("arA").value.trim(), f = $("arP").files[0], have = MD.lsGet("mdArr", null);
+    if (!bk.tok()) { $("arMsg").textContent = "Add the GitHub key above first."; return; }
+    if (!f && !(have && have.img)) { $("arMsg").textContent = "Pick a photo first."; return; }
+    $("arMsg").textContent = "Saving…";
+    var places = [HOSP].concat(ad ? [{ n: "Fremont place", a: ad }] : []);
+    Promise.all(places.map(function (q) { return geo(q.a).then(function (g) { return { n: q.n, a: q.a, lat: g.lat, lon: g.lon }; }); }))
+      .then(function (pl) {
+        var w = { t: Date.now(), msg: m, places: pl };
+        var img = f ? square(f) : Promise.resolve(have.img);
+        return img.then(function (d) {
+          var up = f ? put("welcome.jpg", d.split(",")[1], "Welcome photo") : Promise.resolve();
+          return up.then(function () { return put("welcome.json", bk.b64e(JSON.stringify(w, null, 1)), "Welcome places and message"); })
+            .then(function () { w.img = d; MD.lsSet("mdArr", w); MD.lsSet("mdArrSt", { armed: true }); $("arMsg").textContent = "Saved. Her phone picks it up the next time the app opens with the key in."; });
+        });
+      }).catch(function (e) { $("arMsg").textContent = e.message || "Couldn't save. Try again with signal."; });
+  };
+  $("arTry").onclick = function () { if (!show()) $("arMsg").textContent = "No photo saved yet."; else $("bkPg").classList.remove("on"); };
+  MD.welcome = show;
+})();
 MD.car = function () { return car; };
 })();
+
 
 </script>
 </body>

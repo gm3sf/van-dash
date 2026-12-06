@@ -165,7 +165,8 @@ function setSty(k, move) {
   tilted = true;
   if (move !== false && typeof cam === "function") cam(false);
 }
-document.querySelectorAll("#bar button").forEach(b => b.onclick = () => setSty(b.dataset.k));
+/* changing the colours never moves the map: the view stays as it is */
+document.querySelectorAll("#bar button").forEach(b => b.onclick = () => setSty(b.dataset.k, false));
 
 const $ = i => document.getElementById(i);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -387,7 +388,8 @@ function setMode(m) {
   rvSync();
   cmtDraw();
   if (mode === "map") { follow = true; view = "chase"; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); return; }
-  follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on"));
+  follow = false; view = mode === "route" ? "all" : view;
+  document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", mode === "route" && x.dataset.v === "all"));
   if (mode === "radar") { const c = pos || HOME; map.stop(); map.easeTo({ center:c, zoom:6.6, pitch:0, bearing:0, duration:900 }); }
   else { const c = cmt(); if (c) { setSty("pd", false); requestAnimationFrame(() => fitList([c.path.map(p => [p[1], p[0]])])); } }
   curBox();
