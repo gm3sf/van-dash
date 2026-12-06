@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 31 -->
+<!-- Macan Dash rev 32 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -310,6 +310,17 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 #welM{font-size:22px;line-height:1.1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #welS{font-size:12px;color:var(--red);margin-top:8px;letter-spacing:.16em;text-transform:uppercase}
 @keyframes welIn{from{opacity:0}to{opacity:1}}
+#pvV{max-width:100%;max-height:100%;border-radius:8px;background:#000}
+.phTh{position:relative;flex:none;display:block}.phV{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid #fff;box-sizing:border-box}
+.phV:after{content:"";position:absolute;left:8px;top:5.5px;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.cvC{display:flex;gap:10px;filter:none}.cvC .obtn{flex:1;height:56px;font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+#vrPg.on{display:flex}#vrV{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#vrW{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px}#vrC{max-width:100%;max-height:100%;border-radius:10px;background:#000}
+#vrB{display:flex;justify-content:center;padding:14px 0 18px}
+#vrGo{width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:none;display:grid;place-items:center;padding:0}
+#vrGo i{display:block;width:58px;height:58px;border-radius:50%;background:#d5001c;transition:all .2s}
+#vrGo.on i{width:30px;height:30px;border-radius:6px}
+#vrT{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -443,7 +454,9 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <button class="svSave" id="nwSave">Save</button><button class="svDel" id="nwDel">Delete this entry</button></div></div>
 <div class="pg tb" id="recPg"><div class="pgH"><button class="pgB" id="recBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Service record</span><button class="recP" id="recP">Print</button></div><div class="pgC" id="recC"></div></div>
 <div class="pg" id="phPg"><div class="pgH"><button class="pgB" id="phBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Photos</span><button class="rb" id="phCam" aria-label="Take photo" style="justify-self:end;width:40px;height:40px"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div class="pgC" id="phL"></div></div>
-<div class="pg" id="pvPg"><div class="pgH"><button class="pgB" id="pvBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="pvT"></span><span></span></div><div id="pvW"><img id="pvI" alt=""></div><div id="pvInfo"></div><div id="pvA"><button class="obtn" id="pvShare">Share</button><button class="obtn" id="pvLoc">See location</button><button class="obtn" id="pvEd">Edit description</button><button class="obtn" id="pvDel">Delete</button></div></div>
+<div class="pg" id="pvPg"><div class="pgH"><button class="pgB" id="pvBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="pvT"></span><span></span></div><div id="pvW"><img id="pvI" alt=""><video id="pvV" controls playsinline style="display:none"></video></div><div id="pvInfo"></div><div id="pvA"><button class="obtn" id="pvShare">Share</button><button class="obtn" id="pvLoc">See location</button><button class="obtn" id="pvEd">Edit description</button><button class="obtn" id="pvDel">Delete</button></div></div>
+<div class="sheet" id="cvS"><div class="shC cvC"><button class="obtn" id="cvPh">Photo</button><button class="obtn" id="cvVd">Video</button></div></div>
+<div class="pg" id="vrPg"><div class="pgH"><button class="pgB" id="vrX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="vrT">0:00</span><span></span></div><video id="vrV" playsinline muted autoplay></video><div id="vrW"><canvas id="vrC"></canvas></div><div id="vrB"><button id="vrGo" aria-label="Record"><i></i></button></div></div>
 <div class="sheet" id="capS"><div class="shC"><img id="capI" alt=""><div class="lab" style="margin-top:12px"><span>Description</span></div><div id="capChips"></div><input id="capT" placeholder="Type a description" autocomplete="off" enterkeyhint="done" maxlength="40"><div class="shB"><button id="capX">Cancel</button><button id="capOk" class="obtn">Save photo</button></div></div></div>
 <div class="sheet" id="sosS"><div class="shC"><div style="font-size:19px;text-transform:uppercase;letter-spacing:.06em;color:#ff5a6e">Emergency</div>
 <div id="sosInfo"></div>
@@ -1817,11 +1830,11 @@ function idb() {
 }
 function tx(mode2) { return idb().then(function (d) { return d.transaction("p", mode2).objectStore("p"); }); }
 function loadPhotos() {
-  tx("readonly").then(function (s) { var r = s.getAll(); r.onsuccess = function () { photos = (r.result || []).map(function (p) { return { id: p.id, t: p.t, lat: p.lat, lon: p.lon, th: p.th, d: p.d || "", nm: p.nm || "", city: p.city || "" }; }); bm.redraw(); }; }).catch(function () {});
+  tx("readonly").then(function (s) { var r = s.getAll(); r.onsuccess = function () { photos = (r.result || []).map(function (p) { return { id: p.id, t: p.t, lat: p.lat, lon: p.lon, th: p.th, d: p.d || "", nm: p.nm || "", city: p.city || "", v: !!p.vid }; }); bm.redraw(); }; }).catch(function () {});
 }
 loadPhotos();
 $("mPho").onclick = function () { showPh = !showPh; this.classList.toggle("on", showPh); if (showPh && !photos.length) MD.toast("No photos yet. Tap the camera to take one here."); bm.redraw(); };
-$("mCam").onclick = function () { $("camIn").click(); };
+$("mCam").onclick = function () { camPick(); };
 function shrink(file, max, q) {
   return new Promise(function (res, rej) {
     var u = URL.createObjectURL(file), im = new Image();
@@ -1908,7 +1921,7 @@ function savePhoto(p) {
 /* ---- Photos page: list, select, share, save to iCloud, delete ---- */
 var cur = null, selMode = false, sel = {}, X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function when(t) { var d = new Date(t); return d.toLocaleDateString([], { month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
-function fname(p) { return (p.nm || "Macan-dash-photo-" + p.id) + ".jpg"; }
+function fname(p) { return (p.nm || "Macan-dash-photo-" + p.id) + (p.vid ? (/webm/.test(p.vid.type) ? ".webm" : ".mp4") : ".jpg"); }
 function gmap(p) { return "https://maps.google.com/?q=" + p.lat.toFixed(5) + "," + p.lon.toFixed(5); }
 function line(p) { return (p.d ? p.d + " - " : "") + when(p.t).replace(" · ", " ") + " - " + p.lat.toFixed(5) + ", " + p.lon.toFixed(5) + " " + gmap(p); }
 function blob(u) { var b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
@@ -1916,7 +1929,7 @@ function full(ids) { return tx("readonly").then(function (s) { return Promise.al
 function shareThese(ids, withText) {
   if (!ids.length) return;
   full(ids).then(function (recs) {
-    var files = recs.map(function (r) { return new File([blob(r.img)], fname(r), { type: "image/jpeg" }); });
+    var files = recs.map(function (r) { return r.vid ? new File([r.vid], fname(r), { type: r.vid.type || "video/mp4" }) : new File([blob(r.img)], fname(r), { type: "image/jpeg" }); });
     var text = recs.map(function (r, i) { return (recs.length > 1 ? (i + 1) + ". " : "") + line(r); }).join("\n");
     var o = withText ? { files: files, text: text } : { files: files };
     if (navigator.canShare && navigator.canShare({ files: files })) return navigator.share(o).catch(function () {});
@@ -1935,7 +1948,7 @@ function phList() {
   if (selMode) h += '<div class="phB"><button class="obtn alt" id="phAll">' + (n === list.length ? "Select none" : "Select all") + '</button><button class="obtn alt' + (n ? "" : " off") + '" id="phDelS" style="color:#ff5a6e">Delete selected (' + n + ")</button></div>" +
     '<div class="phB"><button class="obtn alt' + (n ? "" : " off") + '" id="phIc">Save to iCloud (' + n + ")</button></div>";
   list.forEach(function (p) {
-    h += '<div class="phR' + (selMode && sel[p.id] ? " on" : "") + '" data-id="' + p.id + '">' + (selMode ? '<span class="ck">' + CK + "</span>" : "") + '<img src="' + p.th + '" alt=""><div class="tx"><b>' + MD.esc(p.d || "Photo") + '</b><div class="s">' + MD.esc((p.city ? p.city + " · " : "") + when(p.t)) + '</div><div class="s">' + p.lat.toFixed(5) + ", " + p.lon.toFixed(5) + "</div></div>" + (selMode ? "" : '<button class="x" data-del="' + p.id + '" aria-label="Delete">' + X + "</button>") + "</div>";
+    h += '<div class="phR' + (selMode && sel[p.id] ? " on" : "") + '" data-id="' + p.id + '">' + (selMode ? '<span class="ck">' + CK + "</span>" : "") + '<span class="phTh"><img src="' + p.th + '" alt="">' + (p.v ? '<i class="phV"></i>' : "") + '</span><div class="tx"><b>' + MD.esc(p.d || "Photo") + '</b><div class="s">' + MD.esc((p.city ? p.city + " · " : "") + when(p.t)) + '</div><div class="s">' + p.lat.toFixed(5) + ", " + p.lon.toFixed(5) + "</div></div>" + (selMode ? "" : '<button class="x" data-del="' + p.id + '" aria-label="Delete">' + X + "</button>") + "</div>";
   });
   L.innerHTML = h;
 }
@@ -1952,26 +1965,107 @@ $("phL").addEventListener("click", function (e) {
 });
 MD.openPhotos = function () { selMode = false; sel = {}; phList(); $("phPg").classList.add("on"); $("phL").scrollTop = 0; };
 $("phBk").onclick = function () { $("phPg").classList.remove("on"); };
-$("phCam").onclick = function () { $("camIn").click(); };
+$("phCam").onclick = function () { camPick(); };
 /* hold the camera button on Home for the Photos page; a tap still takes a photo */
 (function () {
   var b = $("openCam"), t = null, held = false;
   b.addEventListener("pointerdown", function () { held = false; t = setTimeout(function () { held = true; MD.openPhotos(); }, 600); });
   ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(t); }); });
   b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  b.onclick = function () { if (held) { held = false; return; } $("camIn").click(); };
+  b.onclick = function () { if (held) { held = false; return; } camPick(); };
 })();
+/* ---- Photo or Video ---- */
+function camPick() { $("cvS").style.display = "flex"; }
+$("cvS").onclick = function (e) { if (e.target === this) this.style.display = "none"; };
+$("cvPh").onclick = function () { $("cvS").style.display = "none"; $("camIn").click(); };
+$("cvVd").onclick = function () { $("cvS").style.display = "none"; vrOpen(); };
+/* ---- video with the same stamp as photos: city, date, time, coordinates, file name; turns with the phone ---- */
+var vr = { st: null, rec: null, chunks: [], t0: 0, raf: 0, land: false, nm: "", lat: null, lon: null, city: "", ext: ".mp4" };
+function vrLand() { return innerWidth > innerHeight; }
+function vrSize() { var c = $("vrC"), l = vrLand(); c.width = l ? 1280 : 720; c.height = l ? 720 : 1280; vr.land = l; }
+function vrName(peek) {
+  var n = MD.lsGet("mdVidN", 0) + 1; if (!peek) MD.lsSet("mdVidN", n);
+  return ({ "911": "911-dash-video-", z3: "M-Coupe-dash-video-" }[MD.car && MD.car()] || "Macan-dash-video-") + ("000" + n).slice(-4);
+}
+function vrDraw() {
+  var c = $("vrC"), x = c.getContext("2d"), v = $("vrV");
+  if (!vr.rec && vrLand() !== vr.land) vrSize();
+  var W = c.width, H = c.height;
+  x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+  if (v.videoWidth) { var k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k; x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); }
+  var p = MD.pos, s = Math.min(W, H) / 100, F = "'DIN Alternate','Barlow Semi Condensed','Helvetica Neue',sans-serif", pad = 4 * s;
+  var when = new Date().toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+  var city = MD.cityName || "", lines = [];
+  if (city) lines.push([city.toUpperCase(), "600 " + 4.4 * s + "px " + F, "#fff", 5.8 * s]);
+  lines.push([when.toUpperCase(), "500 " + 3.1 * s + "px " + F, "#e6e6e6", 4.4 * s]);
+  lines.push([p ? Math.abs(p.lat).toFixed(5) + "° " + (p.lat >= 0 ? "N" : "S") + "   " + Math.abs(p.lon).toFixed(5) + "° " + (p.lon >= 0 ? "E" : "W") : "Finding location…", "500 " + 2.6 * s + "px " + F, "#b9bcc2", 3.8 * s]);
+  lines.push([(vr.rec ? vr.nm : vrName(true)) + vr.ext, "500 " + 2.6 * s + "px " + F, "#b9bcc2", 3.8 * s]);
+  var tall = lines.reduce(function (a, l) { return a + l[3]; }, 0), top = H - pad - tall;
+  var g = x.createLinearGradient(0, top - 10 * s, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.45, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,.8)");
+  x.fillStyle = g; x.fillRect(0, top - 10 * s, W, H - top + 10 * s);
+  var mc = MD.car && MD.car() === "z3", tx2 = 2.6 * s + (mc ? 1.5 * s : 0);
+  if (mc) { x.fillStyle = "#2e8fd6"; x.fillRect(pad, top + 0.6 * s, 0.9 * s, tall - 1.4 * s); x.fillStyle = "#e2001a"; x.fillRect(pad + 1.5 * s, top + 0.6 * s, 0.9 * s, tall - 1.4 * s); }
+  else { x.fillStyle = "#d5001c"; x.fillRect(pad, top + 0.6 * s, 0.9 * s, tall - 1.4 * s); }
+  var y = top; x.textBaseline = "top";
+  lines.forEach(function (l) { x.font = l[1]; x.fillStyle = l[2]; x.fillText(l[0], pad + tx2, y + 0.3 * s, W - pad * 2 - tx2); y += l[3]; });
+  if (vr.rec) { var sec = Math.floor((Date.now() - vr.t0) / 1000); $("vrT").textContent = Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
+  vr.raf = requestAnimationFrame(vrDraw);
+}
+function vrOpen() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { MD.toast("Video recording isn't available on this phone."); return; }
+  $("vrPg").classList.add("on"); $("vrT").textContent = "0:00"; $("vrGo").classList.remove("on"); vrSize();
+  var want = { video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true };
+  navigator.mediaDevices.getUserMedia(want).catch(function () { want.audio = false; return navigator.mediaDevices.getUserMedia(want); }).then(function (st) {
+    vr.st = st; var v = $("vrV"); v.srcObject = st; v.play().catch(function () {});
+    cancelAnimationFrame(vr.raf); vrDraw();
+  }).catch(function () { MD.toast("Camera not allowed. Turn on camera access for this site in Settings."); vrClose(); });
+}
+function vrClose() {
+  if (vr.rec) vrStop();
+  cancelAnimationFrame(vr.raf); vr.raf = 0;
+  if (vr.st) vr.st.getTracks().forEach(function (t) { t.stop(); }); vr.st = null;
+  $("vrV").srcObject = null; $("vrPg").classList.remove("on");
+}
+function vrStart() {
+  var c = $("vrC"), types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"], mt = "";
+  for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { mt = types[i]; break; }
+  var out = c.captureStream(30); if (vr.st) vr.st.getAudioTracks().forEach(function (t) { out.addTrack(t); });
+  try { vr.rec = new MediaRecorder(out, mt ? { mimeType: mt, videoBitsPerSecond: 6000000 } : undefined); } catch (e) { MD.toast("Couldn't start recording."); return; }
+  vr.ext = /webm/.test(vr.rec.mimeType || mt) ? ".webm" : ".mp4";
+  vr.chunks = []; vr.nm = vrName(); vr.t0 = Date.now(); var p = MD.pos; vr.lat = p ? p.lat : 0; vr.lon = p ? p.lon : 0; vr.city = MD.cityName || "";
+  vr.rec.ondataavailable = function (e) { if (e.data && e.data.size) vr.chunks.push(e.data); };
+  vr.rec.onstop = vrSave;
+  vr.rec.start(1000); $("vrGo").classList.add("on");
+}
+function vrStop() { var r = vr.rec; if (!r) return; vr.keep = { nm: vr.nm, t: vr.t0, lat: vr.lat, lon: vr.lon, city: vr.city, type: r.mimeType || "video/mp4", chunks: vr.chunks, th: $("vrC").toDataURL("image/jpeg", 0.6) }; vr.rec = null; $("vrGo").classList.remove("on"); try { r.stop(); } catch (e) { vrSave(); } }
+function vrSave() {
+  var k = vr.keep; vr.keep = null; if (!k || !k.chunks.length) return;
+  var b = new Blob(k.chunks, { type: k.type.split(";")[0] });
+  var im = new Image(); im.onload = function () {
+    var c = D.createElement("canvas"), s = 120 / Math.max(im.width, im.height); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    var rec = { id: k.t, t: k.t, lat: k.lat, lon: k.lon, th: c.toDataURL("image/jpeg", 0.7), vid: b, d: "Video", city: k.city, nm: k.nm };
+    tx("readwrite").then(function (s2) { s2.put(rec); photos.push({ id: rec.id, t: rec.t, lat: rec.lat, lon: rec.lon, th: rec.th, d: rec.d, nm: rec.nm, city: rec.city, v: true }); bm.redraw(); MD.toast("Video saved to the Photos page.", 2000); if ($("phPg").classList.contains("on")) phList(); })
+      .catch(function () { MD.toast("Couldn't save that video."); });
+  };
+  im.src = k.th;
+}
+$("vrGo").onclick = function () { if (vr.rec) vrStop(); else vrStart(); };
+$("vrX").onclick = vrClose;
+D.addEventListener("visibilitychange", function () { if (D.hidden && $("vrPg").classList.contains("on")) vrClose(); });
 /* ---- one photo, full size ---- */
 function openPhoto(p) {
   if (!p) return; cur = p;
   full([p.id]).then(function (a) {
     var r = a[0]; if (!r) return;
-    $("pvI").src = r.img; $("pvT").textContent = p.nm || "Photo";
+    var v = $("pvV"); if (v.src) { v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute("src"); }
+    if (r.vid) { $("pvI").style.display = "none"; v.style.display = "block"; v.src = URL.createObjectURL(r.vid); $("pvEd").style.display = "none"; }
+    else { v.style.display = "none"; $("pvI").style.display = ""; $("pvI").src = r.img; $("pvEd").style.display = ""; }
+    $("pvT").textContent = p.nm || "Photo";
     $("pvInfo").innerHTML = "<b>" + MD.esc(p.d || "Photo") + "</b>" + MD.esc((p.city ? p.city + " · " : "") + when(p.t)) + "<br>" + p.lat.toFixed(5) + ", " + p.lon.toFixed(5);
     $("pvPg").classList.add("on");
   });
 }
-$("pvBk").onclick = function () { $("pvPg").classList.remove("on"); $("pvI").removeAttribute("src"); };
+$("pvBk").onclick = function () { $("pvPg").classList.remove("on"); $("pvI").removeAttribute("src"); var v = $("pvV"); if (v.src) { v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute("src"); } };
 $("pvShare").onclick = function () { if (cur) shareThese([cur.id], true); };
 $("pvDel").onclick = function () { if (cur && confirm("Delete this photo?")) delThese([cur.id]).then(function () { $("pvBk").onclick(); }); };
 /* edit the description: reprints it on the photo (photos from before this update keep their old print) */
