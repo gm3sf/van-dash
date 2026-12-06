@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 38 -->
+<!-- Macan Dash rev 39 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -321,6 +321,13 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 #vrGo i{display:block;width:58px;height:58px;border-radius:50%;background:#d5001c;transition:all .2s}
 #vrGo.on i{width:30px;height:30px;border-radius:6px}
 #vrT{font-variant-numeric:tabular-nums}
+#dvB{position:absolute;left:68.6%;top:83.4%;width:8.6%;aspect-ratio:1;border-radius:50%;border:1px solid #5a5f66;background:#0b0b0c;padding:0;display:grid;place-items:center;z-index:4}
+#dvB svg{width:62%;height:62%;fill:none;stroke:#c9ccd0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dvH{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#8b9098;margin:2px 4px 10px}
+.dvR{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid #222;color:var(--w);font:inherit;font-size:16px;text-align:left;padding:13px 6px}
+.dvR:first-child{border-top:0}.dvR svg{width:24px;height:24px;flex:none;fill:none;stroke:#c9ccd0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dvR span{flex:1;min-width:0}.dvR small{display:block;font-size:11px;color:#8b9098;letter-spacing:.06em;margin-top:2px}.dvR b{color:var(--red);font-size:18px}
+.dvR.on svg{stroke:var(--red)}.dvMsg{color:#8b9098;font-size:14px;padding:14px 6px}
 </style>
 </head>
 <body>
@@ -343,8 +350,8 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <g id="needle"><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#ff1a35" filter="url(#ng)" opacity=".7"/><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#d5001c"/><path d="M133.6 66L134.4 66L134.2 12L133.8 12Z" fill="#ff8a96"/></g>
 <circle id="knob" r="7" fill="#d5001c" opacity="0"/>
 <path d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238" fill="none" stroke="#8b9098" stroke-width="1.4"/>
-<text x="134" y="239" text-anchor="middle" font-size="16" fill="#f2f2f2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif"><tspan id="tCur">0:00</tspan> <tspan id="tDur" fill="#8b9098">/ 0:00</tspan></text>
-</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"></div>
+<text x="121" y="239" text-anchor="middle" font-size="16" fill="#f2f2f2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif"><tspan id="tCur">0:00</tspan> <tspan id="tDur" fill="#8b9098">/ 0:00</tspan></text>
+</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"><button id="dvB" aria-label="Choose speaker"><svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9z"/><path d="M17 8.5a4.5 4.5 0 010 7M19.6 6a8 8 0 010 12"/></svg></button></div>
 <div class="gr g2"></div><div id="trk"><span class="tsp"></span><div style="min-width:0"><div id="tT">Spotify</div><div id="tA">&nbsp;</div><div id="tC"></div><div id="welT" role="button"><div id="welM"></div><div id="welS">Tap here to dismiss</div></div></div><button class="rb" id="bList" aria-label="Song list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
 <div class="gr g3"></div><div id="ctl">
 <button class="rb" id="bPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
@@ -455,6 +462,7 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <div class="pg tb" id="recPg"><div class="pgH"><button class="pgB" id="recBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Service record</span><button class="recP" id="recP">Print</button></div><div class="pgC" id="recC"></div></div>
 <div class="pg" id="phPg"><div class="pgH"><button class="pgB" id="phBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Photos</span><button class="rb" id="phCam" aria-label="Take photo" style="justify-self:end;width:40px;height:40px"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div class="pgC" id="phL"></div></div>
 <div class="pg" id="pvPg"><div class="pgH"><button class="pgB" id="pvBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="pvT"></span><span></span></div><div id="pvW"><img id="pvI" alt=""><video id="pvV" controls playsinline style="display:none"></video></div><div id="pvInfo"></div><div id="pvA"><button class="obtn" id="pvShare">Share</button><button class="obtn" id="pvLoc">See location</button><button class="obtn" id="pvEd">Edit description</button><button class="obtn" id="pvDel">Delete</button></div></div>
+<div class="sheet" id="dvS"><div class="shC"><div class="dvH">Play on</div><div id="dvL"></div></div></div>
 <div class="sheet" id="cvS"><div class="shC cvC"><button class="obtn" id="cvPh">Photo</button><button class="obtn" id="cvVd">Video</button></div></div>
 <div class="pg" id="vrPg"><div class="pgH"><button class="pgB" id="vrX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT" id="vrT">0:00</span><span></span></div><video id="vrV" playsinline muted autoplay></video><div id="vrW"><canvas id="vrC"></canvas></div><div id="vrB"><button id="vrGo" aria-label="Record"><i></i></button></div></div>
 <div class="sheet" id="capS"><div class="shC"><img id="capI" alt=""><div class="lab" style="margin-top:12px"><span>Description</span></div><div id="capChips"></div><input id="capT" placeholder="Type a description" autocomplete="off" enterkeyhint="done" maxlength="40"><div class="shB"><button id="capX">Cancel</button><button id="capOk" class="obtn">Save photo</button></div></div></div>
@@ -499,6 +507,7 @@ clock(); setInterval(clock, 5000);
 var tabs = D.querySelectorAll("#tabs button");
 var hist = [];
 MD.showScr = function (id) { show(id); };
+MD.esc = esc;
 function show(id, back) {
   var was = D.querySelector(".scr.on"); if (!back && was && was.id !== id) { hist.push(was.id); if (hist.length > 20) hist.shift(); }
   Array.prototype.forEach.call(D.querySelectorAll(".scr"), function (s) { s.classList.toggle("on", s.id === id); });
@@ -864,12 +873,60 @@ function viaDevice(body) {
     });
   });
 }
+/* Where to play. Spotify on its own sends music to whichever device was used last on the account, and a
+   home speaker (like the Bluesound) stays listed even when you're far away. So the app chooses itself:
+   a device picked in the speaker list in the last 6 hours, else what's playing now if it's a phone, tablet,
+   computer or car, else this phone. It never picks a home speaker unless you chose it. */
+var MINE = { Smartphone: 1, Tablet: 1, Computer: 1, Automobile: 1 };
+function target(d) {
+  var p = MD.lsGet("mdDevPick", null);
+  if (p && Date.now() - p.t < 6 * 3600000) { var c = d.filter(function (x) { return x.id === p.id; })[0]; if (c) return c; }
+  var act = d.filter(function (x) { return x.is_active && MINE[x.type]; })[0];
+  if (act) return act;
+  var me = pick(d.filter(function (x) { return MINE[x.type]; }));
+  return me || null;
+}
 function go(body, quiet) {
-  return api("PUT", "/me/player/play", body).then(function (r) {
-    if (!r || r.status !== 404) return r;
-    return viaDevice(body).then(function (y) { if (y) return y; if (!quiet) openIn(body); return r; });
+  return api("GET", "/me/player/devices").then(function (r) { return r && r.ok ? r.json() : { devices: [] }; }).then(function (j) {
+    var d = j.devices || [], t = target(d);
+    if (!t) { if (!quiet) openIn(body); return { ok: false, status: 404 }; }
+    var on = d.filter(function (x) { return x.is_active; })[0];
+    if (on && on.id === t.id) return api("PUT", "/me/player/play?device_id=" + t.id, body);
+    /* hand playback to the chosen device first, then start what was asked for */
+    return api("PUT", "/me/player", { device_ids: [t.id], play: !body }).then(function (y) {
+      if (!y || !(y.ok || y.status === 202)) return y;
+      if (!body) return y;
+      return wait(600).then(function () { return api("PUT", "/me/player/play?device_id=" + t.id, body); }).then(function (r) {
+        return r && r.ok ? r : wait(900).then(function () { return api("PUT", "/me/player/play?device_id=" + t.id, body); });
+      });
+    });
+  }).then(function (r) {
+    if (r && r.status === 404) { return viaDevice(body).then(function (y) { if (y) return y; if (!quiet) openIn(body); return r; }); }
+    return r;
   }).then(function (r) { if (r && r.status === 403) MD.toast("Spotify Premium is needed for that."); setTimeout(poll, 700); return r; });
 }
+/* ---- speaker list: choose where Spotify plays ---- */
+var DVI = { Smartphone: "M8 2h8a1 1 0 011 1v18a1 1 0 01-1 1H8a1 1 0 01-1-1V3a1 1 0 011-1zM11 19h2", Computer: "M3 5h18v11H3zM8 20h8M12 16v4", Automobile: "M4 15l2-6h12l2 6M4 15h16v3H4zM7 18v2M17 18v2", Tablet: "M6 2h12v20H6zM11 19h2" };
+function devList() {
+  $("dvL").innerHTML = '<div class="dvMsg">Looking for speakers…</div>'; $("dvS").style.display = "flex";
+  api("GET", "/me/player/devices").then(function (r) { return r && r.ok ? r.json() : { devices: [] }; }).then(function (j) {
+    var d = j.devices || [];
+    if (!d.length) { $("dvL").innerHTML = '<div class="dvMsg">Spotify doesn\'t see any devices right now. Open Spotify on this phone once, then try again.</div>'; return; }
+    $("dvL").innerHTML = d.map(function (x, n) {
+      var ic = DVI[x.type] || "M5 9v6h4l5 4V5L9 9zM17 8a5 5 0 010 8M19.5 5.5a9 9 0 010 13";
+      return '<button class="dvR' + (x.is_active ? " on" : "") + '" data-n="' + n + '"><svg viewBox="0 0 24 24"><path d="' + ic + '"/></svg><span>' + MD.esc(x.name) + "<small>" + MD.esc(x.type) + (x.is_active ? " · playing here" : "") + "</small></span>" + (x.is_active ? "<b>✓</b>" : "") + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("dvL").querySelectorAll(".dvR"), function (b) {
+      b.onclick = function () {
+        var x = d[+b.dataset.n]; MD.lsSet("mdDevPick", { id: x.id, n: x.name, t: Date.now() }); $("dvS").style.display = "none";
+        api("PUT", "/me/player", { device_ids: [x.id], play: true }).then(function (r) { MD.toast(r && (r.ok || r.status === 202) ? "Playing on " + x.name : "Couldn't switch to " + x.name, 2200); setTimeout(poll, 900); });
+      };
+    });
+  });
+}
+$("dvB").addEventListener("click", function (e) { e.stopPropagation(); if (!tok) return login(); devList(); });
+["pointerdown", "touchstart", "mousedown"].forEach(function (t) { $("dvB").addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+$("dvS").onclick = function (e) { if (e.target === this) this.style.display = "none"; };
 MD.spGo = go;
 
 /* ---- the dial ---- */

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Van Dash rev 402 -->
+<!-- Van Dash rev 403 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3640,7 +3640,7 @@ setTimeout(()=>gx(/^GX: tap/),1500); setInterval(()=>gx(/^GX: (tap|refused|no an
 const tk=()=>{try {return JSON.parse(LS.getItem('vdSp')).a;} catch (e){return null;}};
 const sp=(m,p,b)=>{const a=tk(); return a?F(API + p,{method: m,headers: {Authorization: 'Bearer ' + a,'Content-Type': 'application/json'},body: b&&JSON.stringify(b)}):Promise.reject();};
 const tr=(body,r0)=>sp('GET','/devices').then(x=>x.json()).then(j=>{
-const d=j.devices||[],id=LS.getItem('vdSpDev'),t=(W.vdDev&&W.vdDev(d))||d.find(x=>x.id==id)||d.find(x=>x.is_active)||d[0];
+const d=j.devices||[],id=LS.getItem('vdSpDev'),t=(W.vdDev&&W.vdDev(d))||[d.find(x=>x.id==id),d.find(x=>x.is_active),d[0]].find(x=>x&&/^(Smartphone|Tablet|Computer|Automobile)$/.test(x.type));
 return t?sp('PUT','',{device_ids: [t.id],play: !body}).then(y=>y.ok?(body?sp('PUT','/play?device_id=' + t.id,body):y):r0):r0;
 }).catch(()=>r0);
 W.fetch=function(u,o){
@@ -5393,7 +5393,7 @@ const note = t => { if (!sd.parentNode) { const l = Q('vdPlW') || Q('plList'); i
 W.vdGo = b => sp('GET', '/devices').then(x => x.json()).then(j => j.devices || []).catch(() => []).then(d => {
 const t = W.vdDev(d), ls = d.map(x => x.name + (x.is_active ? '*' : '') + ' (' + x.type + ')').join(', ') || 'nothing', fin = (p, w) => p.then(r => { note((r.ok ? 'Playing on ' : 'Failed (' + r.status + ') on ') + w + '. Spotify lists: ' + ls); return r; });
 if (t) return fin(t.is_active ? sp('PUT', '/play', b) : mv(t, b), t.name);
-const f = d.find(x => x.id == LS.getItem('vdSpDev')) || d[0];
+const f = [d.find(x => x.id == LS.getItem('vdSpDev')), d[0]].find(x => x && /^(Smartphone|Tablet|Computer|Automobile)$/.test(x.type));
 return sp('PUT', '/play', b).then(r => { const g = r.status == 404 && f ? mv(f, b) : Promise.resolve(r), a = d.find(x => x.is_active) || f; return g.then(z => { note((nm ? 'No ' + nm + ' in Spotify\'s list. ' : '') + (z.ok ? 'Played on ' : 'Failed (' + z.status + ') on ') + (a ? a.name : '?') + '. Spotify lists: ' + ls); return z; }); });
 });
 const st = D.createElement('style');
@@ -9028,6 +9028,26 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   }, 600);
 })();
 
+/* rev 403: never send music to a home speaker (like the Bluesound) on its own. Spotify keeps it listed,
+   and as "active", even far from home; if it's the active device when Play is pressed, play on this phone instead. */
+(function () {
+  const W = window, F = W.fetch, MINE = { Smartphone: 1, Tablet: 1, Computer: 1, Automobile: 1 };
+  W.fetch = function (u, o) {
+    const s = String(u);
+    if (o && o.method == 'PUT' && /api\.spotify\.com\/v1\/me\/player\/play(\?|$)/.test(s) && !/device_id=/.test(s)) {
+      const base = s.replace(/\/play(\?.*)?$/, '');
+      return F(base + '/devices', { headers: o.headers }).then(r => r.json()).then(j => {
+        const d = j.devices || [], a = d.find(x => x.is_active);
+        if (!a || MINE[a.type]) return F.call(W, u, o);
+        const mine = d.filter(x => MINE[x.type]), t = (W.vdDev && W.vdDev(mine)) || mine[0];
+        if (!t) return F.call(W, u, o);
+        return F(base, { method: 'PUT', headers: o.headers, body: JSON.stringify({ device_ids: [t.id], play: !o.body }) })
+          .then(y => (!o.body || !y.ok) ? y : new Promise(z => setTimeout(z, 600)).then(() => F(base + '/play?device_id=' + t.id, o)));
+      }).catch(() => F.call(W, u, o));
+    }
+    return F.apply(this, arguments);
+  };
+})();
 </script>
 </body>
 </html>
