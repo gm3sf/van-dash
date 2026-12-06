@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 41 -->
+<!-- Macan Dash rev 42 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1077,7 +1077,7 @@ function playPause() {
     go(null, true).then(function (r) {
       if (r && (r.ok || r.status === 202)) return;
       if (!(L && L.c)) return openIn(null);
-      go({ context_uri: L.c, offset: { uri: S.uri || L.u }, position_ms: Math.round(S.uri ? cur() : L.p || 0) }, true).then(function (r2) { if (!r2 || !(r2.ok || r2.status === 202)) openIn(null); });
+      go(/^spotify:artist:/.test(L.c) ? { context_uri: L.c } : { context_uri: L.c, offset: { uri: S.uri || L.u }, position_ms: Math.round(S.uri ? cur() : L.p || 0) }, true).then(function (r2) { if (!r2 || !(r2.ok || r2.status === 202)) openIn(null); });
     });
   }
 }
@@ -1227,7 +1227,14 @@ function hl(u) {
   Array.prototype.forEach.call(D.querySelectorAll("#trL .trow"), function (r) { r.classList.toggle("on", !!MD.sp && r.dataset.u === MD.sp.uri); });
 }
 var lastUri = "";
-D.addEventListener("md:track", function () { hl(); if (openId && MD.sp && MD.sp.uri !== lastUri) { lastUri = MD.sp.uri; if (SC[openId]) fill(openId, SC[openId], openCtx); } });
+D.addEventListener("md:track", function () {
+  hl();
+  if (openId && MD.sp && MD.sp.uri !== lastUri) {
+    lastUri = MD.sp.uri; var id = openId;
+    if (!SC[id]) return;
+    if (MD.sp.shuffle) getQueue().then(function () { if (openId === id) fill(id, SC[id], openCtx); }); else fill(id, SC[id], openCtx);
+  }
+});
 function load() {
   if (!MD.lsGet("mdSp", null)) return render();
   var jobs = [];
@@ -1339,6 +1346,11 @@ function fill(id, list, ctx) {
   var L = $("trL"); L.innerHTML = "";
   if (!list.length) return msg("Spotify only shows the songs in playlists she owns or is a collaborator on. Tap the playlist name to play it.");
   var cu = MD.sp && MD.sp.uri, ci = -1, idx = list.map(function (t, i) { if (t[2] === cu) ci = i; return i; }), later = [], labTxt = "";
+  /* Spotify sometimes plays a different copy of the same song (another release): match it by name and artist */
+  if (ci < 0 && MD.sp && MD.sp.name) {
+    var sn = MD.sp.name.toLowerCase(), sa = String(MD.sp.artist || "").toLowerCase().split(",")[0].trim();
+    for (var q = 0; q < list.length; q++) if (list[q][0].toLowerCase() === sn && (!sa || list[q][1].toLowerCase().indexOf(sa) >= 0)) { ci = q; break; }
+  }
   if (ci >= 0) {
     if (MD.sp.shuffle && qU.length) {
       var first = [ci]; qU.forEach(function (u) { for (var k = 0; k < list.length; k++) if (list[k][2] === u && first.indexOf(k) < 0) { first.push(k); break; } });
@@ -1349,7 +1361,7 @@ function fill(id, list, ctx) {
     var t = list[i], e = D.createElement("div"); e.className = "trow"; e.dataset.u = t[2];
     e.innerHTML = "<div></div><div></div>"; e.firstChild.textContent = t[0]; e.lastChild.textContent = t[1];
     e.onclick = function () {
-      MD.spGo({ context_uri: ctx, offset: { uri: t[2] } }).then(function (r) {
+      (/^spotify:artist:/.test(ctx || "") ? Promise.resolve({ ok: false, status: 400 }) : MD.spGo({ context_uri: ctx, offset: { uri: t[2] } })).then(function (r) {
         if (r && !r.ok && r.status !== 403) MD.spGo({ uris: list.slice(i, i + 100).map(function (x) { return x[2]; }) });
       });
     };
