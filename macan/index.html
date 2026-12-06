@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 40 -->
+<!-- Macan Dash rev 41 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -856,6 +856,7 @@ function pick(d) {
 /* Same order as Van Dash: just play; if Spotify says no player, hand it to her phone
    (or the last phone that played); if Spotify is fully asleep, open the playlist in Spotify */
 function openIn(body) {
+  if (pend && Date.now() - pend.t < 5000) return;
   if (!body) { MD.toast("Spotify isn't playing on this phone right now. Start any song in Spotify once, then use the app.", 6000); return; }
   var u = body && (body.context_uri || (body.uris && body.uris[0]));
   var m = u && u.match(/^spotify:(\w+):(\w+)/);
@@ -864,7 +865,7 @@ function openIn(body) {
 function viaDevice(body) {
   return api("GET", "/me/player/devices").then(function (r) { return r && r.ok ? r.json() : { devices: [] }; }).then(function (j) {
     var d = j.devices || [], last = MD.lsGet("mdDev", null);
-    var t = pick(d) || d.filter(function (x) { return x.id === last; })[0] || d.filter(function (x) { return x.is_active; })[0] || d[0] || (last ? { id: last } : null);
+    var t = target(d);
     if (!t) return null;
     return api("PUT", "/me/player", { device_ids: [t.id], play: !body }).then(function (y) {
       if (!y || !(y.ok || y.status === 202)) return null;
@@ -891,7 +892,7 @@ function target(d) {
 function go(body, quiet) {
   return api("GET", "/me/player/devices").then(function (r) { return r && r.ok ? r.json() : { devices: [] }; }).then(function (j) {
     var d = j.devices || [], t = target(d);
-    if (!t) { if (!quiet) openIn(body); return { ok: false, status: 404 }; }
+    if (!t) { wake(body); return { ok: false, status: 409 }; }
     var on = d.filter(function (x) { return x.is_active; })[0];
     if (on && on.id === t.id) return api("PUT", "/me/player/play?device_id=" + t.id, body);
     /* hand playback to the chosen device first, then start what was asked for */
@@ -907,6 +908,33 @@ function go(body, quiet) {
     return r;
   }).then(function (r) { if (r && r.status === 403) MD.toast("Spotify Premium is needed for that."); setTimeout(poll, 700); return r; });
 }
+/* This phone isn't in Spotify's list when the Spotify app has been asleep. Instead of letting Spotify pick
+   (it went to the Bluesound), open the Spotify app just to wake it, and when she comes back here, wait for
+   this phone to appear and start the music on it. */
+var pend = null;
+function wake(body) {
+  if (pend && Date.now() - pend.t < 5000) { if (body) pend.b = body; return; }
+  pend = { b: body, t: Date.now() };
+  MD.toast("Waking Spotify on this phone. Come back here and the music starts on the phone.", 4500);
+  setTimeout(function () { location.href = "spotify:"; }, 400);
+}
+function onPhone() {
+  var p = pend; if (!p || Date.now() - p.t > 180000) { pend = null; return; }
+  var n = 0;
+  (function look() {
+    api("GET", "/me/player/devices").then(function (r) { return r && r.ok ? r.json() : { devices: [] }; }).then(function (j) {
+      var d = j.devices || [], me = pick(d.filter(function (x) { return MINE[x.type]; }));
+      if (!me) { if (++n < 10) return setTimeout(look, 1000); pend = null; MD.toast("Spotify still doesn't list this phone. Play any song in Spotify once, then try again.", 5000); return; }
+      pend = null; MD.lsSet("mdDevPick", null);
+      api("PUT", "/me/player", { device_ids: [me.id], play: !p.b }).then(function (y) {
+        if (p.b) return wait(600).then(function () { return api("PUT", "/me/player/play?device_id=" + me.id, p.b); });
+        return y;
+      }).then(function () { setTimeout(poll, 800); });
+    });
+  })();
+}
+D.addEventListener("visibilitychange", function () { if (!D.hidden && pend) setTimeout(onPhone, 600); });
+window.addEventListener("pageshow", function () { if (pend) setTimeout(onPhone, 600); });
 /* ---- speaker list: choose where Spotify plays ---- */
 var DVI = { Smartphone: "M8 2h8a1 1 0 011 1v18a1 1 0 01-1 1H8a1 1 0 01-1-1V3a1 1 0 011-1zM11 19h2", Computer: "M3 5h18v11H3zM8 20h8M12 16v4", Automobile: "M4 15l2-6h12l2 6M4 15h16v3H4zM7 18v2M17 18v2", Tablet: "M6 2h12v20H6zM11 19h2" };
 function devList() {
