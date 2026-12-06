@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 30 -->
+<!-- Macan Dash rev 31 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2670,15 +2670,19 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
   }
   setTimeout(pull, 5000); setInterval(pull, 6 * 3600000);
   D.addEventListener("visibilitychange", function () { if (!D.hidden && Date.now() - (pull.at || 0) > 3600000) { pull.at = Date.now(); pull(); } });
-  /* once per arrival: within ~600 ft and stopped; re-arms after she's half a mile away */
+  /* once per arrival at each place: within ~600 ft and stopped; that place re-arms once she's ~1,100 ft away from it,
+     so going from the apartment to the hospital (close together) still counts as a new arrival */
   MD.onPos(function (p) {
     if (car !== "macan") return;
     var a = MD.lsGet("mdArr", null); if (!a || !a.places || !a.img) return;
-    var near = false, far = true;
-    a.places.forEach(function (q) { var d = MD.dist(p.lat, p.lon, q.lat, q.lon); if (d < 185) near = true; if (d < 800) far = false; });
-    var st = MD.lsGet("mdArrSt", { armed: true });
-    if (far && !st.armed) MD.lsSet("mdArrSt", { armed: true });
-    else if (near && st.armed && !(p.mph > 3) && !D.hidden) { if (show()) MD.lsSet("mdArrSt", { armed: false, at: Date.now() }); }
+    var st = MD.lsGet("mdArrSt2", {}), ch = false, hit = null;
+    a.places.forEach(function (q, i) {
+      var d = MD.dist(p.lat, p.lon, q.lat, q.lon), k = "p" + i, done = st[k] === 0;
+      if (d > 340 && done) { st[k] = 1; ch = true; }
+      else if (d < 185 && !done && !hit) hit = k;
+    });
+    if (hit && !(p.mph > 3) && !D.hidden && show()) { st[hit] = 0; ch = true; }
+    if (ch) MD.lsSet("mdArrSt2", st);
   });
   function geo(addr) {
     return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=" + encodeURIComponent(addr), { signal: MD.timeout(12000) })
@@ -2710,7 +2714,7 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
         return img.then(function (d) {
           var up = f ? put("welcome.jpg", d.split(",")[1], "Welcome photo") : Promise.resolve();
           return up.then(function () { return put("welcome.json", bk.b64e(JSON.stringify(w, null, 1)), "Welcome places and message"); })
-            .then(function () { w.img = d; MD.lsSet("mdArr", w); MD.lsSet("mdArrSt", { armed: true }); $("arMsg").textContent = "Saved. Her phone picks it up the next time the app opens with the key in."; });
+            .then(function () { w.img = d; MD.lsSet("mdArr", w); MD.lsSet("mdArrSt2", {}); $("arMsg").textContent = "Saved. Her phone picks it up the next time the app opens with the key in."; });
         });
       }).catch(function (e) { $("arMsg").textContent = e.message || "Couldn't save. Try again with signal."; });
   };
