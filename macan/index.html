@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 39 -->
+<!-- Macan Dash rev 40 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,8 +42,8 @@ input{font:inherit;letter-spacing:inherit}
 #dialW{position:relative;width:var(--dw,min(86vw,340px));margin:0 auto;flex:none}
 #dial{display:block;width:100%;height:auto;touch-action:none}
 #art{position:absolute;left:26.87%;top:26.87%;width:46.27%;height:46.27%;border-radius:50%;object-fit:cover;pointer-events:none;display:none;box-shadow:0 0 0 1.5px #9ba0a6;background:#141416}
-#trk{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;text-align:center;margin-top:0}
-#bList{width:44px;height:44px}#bList svg{width:20px;height:20px}
+#trk{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;gap:6px;text-align:center;margin-top:0}
+#bList,#dvB{width:38px;height:38px;padding:0}#bList svg,#dvB svg{width:19px;height:19px}#bList svg{width:20px;height:20px}
 #tT{font-size:24px;line-height:1.1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tA{font-size:15px;margin-top:4px;color:var(--g);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tC{font-size:12px;color:var(--red);margin-top:6px;letter-spacing:.16em;text-transform:uppercase;min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -321,13 +321,15 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 #vrGo i{display:block;width:58px;height:58px;border-radius:50%;background:#d5001c;transition:all .2s}
 #vrGo.on i{width:30px;height:30px;border-radius:6px}
 #vrT{font-variant-numeric:tabular-nums}
-#dvB{position:absolute;left:68.6%;top:83.4%;width:8.6%;aspect-ratio:1;border-radius:50%;border:1px solid #5a5f66;background:#0b0b0c;padding:0;display:grid;place-items:center;z-index:4}
-#dvB svg{width:62%;height:62%;fill:none;stroke:#c9ccd0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dvH{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#8b9098;margin:2px 4px 10px}
 .dvR{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid #222;color:var(--w);font:inherit;font-size:16px;text-align:left;padding:13px 6px}
 .dvR:first-child{border-top:0}.dvR svg{width:24px;height:24px;flex:none;fill:none;stroke:#c9ccd0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dvR span{flex:1;min-width:0}.dvR small{display:block;font-size:11px;color:#8b9098;letter-spacing:.06em;margin-top:2px}.dvR b{color:var(--red);font-size:18px}
 .dvR.on svg{stroke:var(--red)}.dvMsg{color:#8b9098;font-size:14px;padding:14px 6px}
+.row .pa{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #5a5f66;background:none;display:grid;place-items:center;margin-right:10px;padding:0}
+.row .pa svg{width:16px;height:16px;fill:none;stroke:#d9dce0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row .pa.on{border-color:var(--red)}.row .pa.on svg{stroke:var(--red)}
+#plV>.lab>span{margin-right:auto}
 </style>
 </head>
 <body>
@@ -350,9 +352,9 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <g id="needle"><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#ff1a35" filter="url(#ng)" opacity=".7"/><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#d5001c"/><path d="M133.6 66L134.4 66L134.2 12L133.8 12Z" fill="#ff8a96"/></g>
 <circle id="knob" r="7" fill="#d5001c" opacity="0"/>
 <path d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238" fill="none" stroke="#8b9098" stroke-width="1.4"/>
-<text x="121" y="239" text-anchor="middle" font-size="16" fill="#f2f2f2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif"><tspan id="tCur">0:00</tspan> <tspan id="tDur" fill="#8b9098">/ 0:00</tspan></text>
-</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"><button id="dvB" aria-label="Choose speaker"><svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9z"/><path d="M17 8.5a4.5 4.5 0 010 7M19.6 6a8 8 0 010 12"/></svg></button></div>
-<div class="gr g2"></div><div id="trk"><span class="tsp"></span><div style="min-width:0"><div id="tT">Spotify</div><div id="tA">&nbsp;</div><div id="tC"></div><div id="welT" role="button"><div id="welM"></div><div id="welS">Tap here to dismiss</div></div></div><button class="rb" id="bList" aria-label="Song list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
+<text x="134" y="239" text-anchor="middle" font-size="16" fill="#f2f2f2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif"><tspan id="tCur">0:00</tspan> <tspan id="tDur" fill="#8b9098">/ 0:00</tspan></text>
+</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"></div>
+<div class="gr g2"></div><div id="trk"><button class="rb" id="dvB" aria-label="Choose speaker"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button><div style="min-width:0"><div id="tT">Spotify</div><div id="tA">&nbsp;</div><div id="tC"></div><div id="welT" role="button"><div id="welM"></div><div id="welS">Tap here to dismiss</div></div></div><button class="rb" id="bList" aria-label="Song list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
 <div class="gr g3"></div><div id="ctl">
 <button class="rb" id="bPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
 <button class="rb" id="bBack" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:#8b9098;stroke-width:1.3"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4v4h4"/></svg><span class="n">15</span></button>
@@ -375,7 +377,7 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <div id="mini"><span id="miniW"><svg class="md" viewBox="0 0 76 76"><defs><clipPath id="artC2"><circle cx="38" cy="38" r="24"/></clipPath></defs><circle cx="38" cy="38" r="36" fill="#0a0a0a" stroke="#9ba0a6" stroke-width="1.5"/><circle cx="38" cy="38" r="30" fill="none" stroke="#1f1f21" stroke-width="3.5"/><circle id="miniArc" cx="38" cy="38" r="30" fill="none" stroke="#d5001c" stroke-width="3.5" stroke-dasharray="0 189" transform="rotate(-90 38 38)"/><circle cx="38" cy="38" r="24" fill="#141416"/></svg><img id="miniArt" alt=""></span>
 <div style="flex:1;min-width:0"><div id="miniT">Spotify</div><div id="miniA">&nbsp;</div></div>
 <div class="mCol"><button class="rb" id="miniP" aria-label="Play"><svg viewBox="0 0 24 24" style="width:22px;height:22px"><path id="pIc2" d="M8 5v14l11-7z"/></svg></button><div class="mTg"><button class="mtg" id="miniSh" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 3.8 1.2 5.5 5s3 5 5.5 5H21M18 14l3 3-3 3M3 17h3.5c1.4 0 2.4-.4 3.3-1.3M14.2 8.3c.9-.9 1.9-1.3 3.3-1.3H21M18 4l3 3-3 3"/></svg></button><button class="mtg" id="miniRp" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg><b>1</b></button></div></div></div>
-<div id="plV"><div class="lab"><span>Playlists</span><button id="plRef" class="mut" style="font-size:12px;letter-spacing:.14em">Refresh</button></div><div id="plL"><div class="note">Loading…</div></div></div>
+<div id="plV"><div class="lab"><span>My playlists</span><button id="plRef" class="mut" style="font-size:12px;letter-spacing:.14em">Refresh</button></div><div id="plL"><div class="note">Loading…</div></div></div>
 <div id="trV" style="display:none"><button id="trBack"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span id="trBackT">Playlists</span></button>
 <div class="lab"><span id="trN"></span></div><div id="trL"></div></div>
 </div>
@@ -1093,9 +1095,20 @@ function saveFix() { MD.lsSet("mdFix", FIXED); }
 var names = MD.lsGet("mdPlNames", {}), mine = MD.lsGet("mdMine", null), uid = MD.lsGet("mdUid", "");
 var LIST_IC = '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>';
 function uriOf(t, id) { return "spotify:" + t + ":" + id; }
-function row(name, sub, uri, songsId, fixIdx) {
+function inList(id) { return FIXED.some(function (f) { return f[2] === id; }); }
+function row(name, sub, uri, songsId, fixIdx, add) {
   var r = D.createElement("div"); r.className = "row"; r.dataset.u = uri;
-  r.innerHTML = '<div class="nm"><div></div><div></div></div>' + (songsId ? '<button class="sb" aria-label="Songs">' + LIST_IC + "</button>" : "");
+  r.innerHTML = (add ? '<button class="pa" aria-label="Add to my playlists"></button>' : "") + '<div class="nm"><div></div><div></div></div>' + (songsId ? '<button class="sb" aria-label="Songs">' + LIST_IC + "</button>" : "");
+  if (add) {
+    var pb = r.querySelector(".pa"), mark = function () { var on = inList(add[2]); pb.classList.toggle("on", on); pb.innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'; pb.setAttribute("aria-label", on ? "Remove from my playlists" : "Add to my playlists"); };
+    mark();
+    pb.onclick = function (e) {
+      e.stopPropagation();
+      if (inList(add[2])) { FIXED = FIXED.filter(function (f) { return f[2] !== add[2]; }); MD.toast("Removed " + add[0], 1400); }
+      else { FIXED.push([add[0], add[1], add[2]]); names[add[2]] = add[0]; MD.lsSet("mdPlNames", names); MD.toast("Added " + add[0] + " to My playlists", 1600); }
+      saveFix(); mark();
+    };
+  }
   r.querySelector(".nm div").textContent = name; r.querySelector(".nm div:last-child").textContent = sub || "";
   if (fixIdx != null && editing) {
     r.classList.add("ed"); r.dataset.i = fixIdx;
@@ -1113,30 +1126,31 @@ function lab(t) { var l = D.createElement("div"); l.className = "lab"; l.innerHT
 var showAll = false, q = "", sRes = null, sTimer = 0, sN = 0;
 function results(L) {
   var ql = q.toLowerCase(), hits = [];
-  FIXED.forEach(function (p) { var n = names[p[2]] || p[0] || ""; if (n.toLowerCase().indexOf(ql) >= 0) hits.push([n, p[1] === "playlist" ? "" : p[1], uriOf(p[1], p[2]), p[1] === "playlist" ? p[2] : null]); });
-  (mine && mine.pl || []).forEach(function (p) { if (p.n && p.n.toLowerCase().indexOf(ql) >= 0 && !FIXED.some(function (f) { return f[2] === p.id; })) hits.push([p.n, p.c != null ? p.c + " songs" : "", p.uri, p.id]); });
+  FIXED.forEach(function (p) { var n = names[p[2]] || p[0] || ""; if (n.toLowerCase().indexOf(ql) >= 0) hits.push([n, p[1] === "playlist" ? "" : p[1] === "artist" ? "Artist" : p[1], uriOf(p[1], p[2]), p[1] === "playlist" ? p[2] : p[1] === "artist" ? "artist:" + p[2] : null, [n, p[1], p[2]]]); });
+  (mine && mine.pl || []).forEach(function (p) { if (p.n && p.n.toLowerCase().indexOf(ql) >= 0 && !FIXED.some(function (f) { return f[2] === p.id; })) hits.push([p.n, p.c != null ? p.c + " songs" : "", p.uri, p.id, [p.n, "playlist", p.id]]); });
   L.innerHTML = "";
   L.appendChild(lab("Your playlists"));
   if (!hits.length) { var n0 = D.createElement("div"); n0.className = "note"; n0.style.padding = "10px 4px"; n0.textContent = "No match in your playlists"; L.appendChild(n0); }
-  hits.forEach(function (h) { MD.ctxNames[h[2]] = h[0]; L.appendChild(row(h[0], h[1], h[2], h[3])); });
-  L.appendChild(lab("From Spotify"));
+  hits.forEach(function (h) { MD.ctxNames[h[2]] = h[0]; L.appendChild(row(h[0], h[1], h[2], h[3], null, h[4])); });
+  L.appendChild(lab("Artists on Spotify"));
   if (!sRes) { var n1 = D.createElement("div"); n1.className = "note"; n1.style.padding = "10px 4px"; n1.textContent = "Searching…"; L.appendChild(n1); }
-  else if (!sRes.length) { var n2 = D.createElement("div"); n2.className = "note"; n2.style.padding = "10px 4px"; n2.textContent = "Nothing found on Spotify"; L.appendChild(n2); }
-  else sRes.forEach(function (p) { MD.ctxNames[p.uri] = p.n; L.appendChild(row(p.n, p.o, p.uri, p.id)); });
+  else if (!sRes.length) { var n2 = D.createElement("div"); n2.className = "note"; n2.style.padding = "10px 4px"; n2.textContent = sRes.err ? "Spotify search didn't answer (" + sRes.err + "). Try again in a moment." : "No artists found"; L.appendChild(n2); }
+  else sRes.forEach(function (p) { MD.ctxNames[p.uri] = p.n; names[p.id] = p.n; L.appendChild(row(p.n, p.o, p.uri, "artist:" + p.id, null, [p.n, "artist", p.id])); });
   hl();
 }
 function searchSpotify() {
   var n = ++sN, term = q;
   sRes = null; render();
-  api("GET", "/search?type=playlist&limit=12&q=" + encodeURIComponent(term)).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) {
+  api("GET", "/search?type=artist&limit=10&q=" + encodeURIComponent(term)).then(function (r) { return r && r.ok ? r.json() : { _err: r ? r.status : "no answer" }; }).then(function (j) {
     if (n !== sN) return;
-    sRes = ((j && j.playlists && j.playlists.items) || []).filter(function (p) { return p && p.id; }).map(function (p) { return { id: p.id, uri: p.uri, n: p.name, o: p.owner && p.owner.display_name ? "by " + p.owner.display_name : "" }; });
+    sRes = ((j && j.artists && j.artists.items) || []).filter(function (p) { return p && p.id; }).map(function (p) { return { id: p.id, uri: p.uri, n: p.name, o: "Artist" + (p.genres && p.genres[0] ? " · " + p.genres[0] : "") }; });
+    if (j && j._err) sRes.err = j._err;
     render();
   });
 }
 (function () {
   var b = D.createElement("div"); b.id = "plS";
-  b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="Search playlists" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="Search playlists and artists" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   $("plV").insertBefore(b, $("plV").firstChild);
   var inp = b.querySelector("input");
   inp.addEventListener("input", function () { q = inp.value.trim(); clearTimeout(sTimer); if (!q) { sRes = null; render(); return; } render(); sTimer = setTimeout(searchSpotify, 500); });
@@ -1149,7 +1163,7 @@ function render() {
   FIXED.forEach(function (p, i) {
     var u = uriOf(p[1], p[2]), n = names[p[2]] || p[0] || "Playlist";
     MD.ctxNames[u] = n;
-    L.appendChild(row(n, p[1] === "artist" ? "Artist" : p[1] === "album" ? "Album" : "", u, p[1] === "playlist" ? p[2] : null, i));
+    L.appendChild(row(n, p[1] === "artist" ? "Artist" : p[1] === "album" ? "Album" : "", u, p[1] === "playlist" ? p[2] : p[1] === "artist" ? "artist:" + p[2] : null, i));
   });
   $("plEd").textContent = editing ? "Done" : "Edit";
   $("plEd").style.color = editing ? "#d5001c" : "";
@@ -1207,7 +1221,7 @@ function load() {
   Promise.all(jobs).then(function () { mine = out; MD.lsSet("mdMine", out); MD.lsSet("mdPlNames", names); render(); });
 }
 $("plRef").onclick = load;
-(function () { var b = D.createElement("button"); b.className = "mut"; b.style.cssText = "font-size:12px;letter-spacing:.14em;margin-right:18px"; b.textContent = "Status"; $("plRef").before(b); b.onclick = status; })();
+(function () { var b = D.createElement("button"); b.className = "mut"; b.style.cssText = "font-size:12px;letter-spacing:.14em;margin:0 18px 0 0"; b.textContent = "Status"; $("plRef").before(b); b.onclick = status; })();
 /* Spotify status page: what Spotify is actually answering */
 function status() {
   var B = $("stB"); $("stPg").classList.add("on"); B.innerHTML = '<div class="note">Asking Spotify…</div>';
@@ -1267,6 +1281,16 @@ function msg(t, relog) {
   L.appendChild(n);
 }
 function fetchSongs(id) {
+  if (/^artist:/.test(id)) {
+    var aid = id.slice(7), tr = function (t) { return [t.name, (t.artists || []).map(function (x) { return x.name; }).join(", "), t.uri]; };
+    return api("GET", "/artists/" + aid + "/top-tracks?market=US").then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.tracks && j.tracks.length) return j.tracks.map(tr);
+      var nm = names[aid] || "";
+      return api("GET", "/search?type=track&limit=10&q=" + encodeURIComponent('artist:"' + nm + '"')).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (k) {
+        var t = (k && k.tracks && k.tracks.items || []).map(tr); if (!t.length) throw 404; return t;
+      });
+    });
+  }
   var out = [], liked = id === "liked", u = liked ? "/me/tracks?limit=50" : "/playlists/" + id + "/items?limit=100", seg = "items";
   function step(i) {
     return api("GET", u).then(function (r) {
