@@ -432,16 +432,39 @@ $("srQ").addEventListener("input", () => {
   }).catch(() => {}), 300);
 });
 $("srQ").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("srL").querySelector("button[data-n]"); if (b) b.click(); } });
-function dropPin(x) {
+function dropPin(x, stay) {
   srClose(); pinLL = x.ll;
   if (!pin) pin = new maplibregl.Marker({ element:pinEl, anchor:"bottom" });
   pin.setLngLat(x.ll).addTo(map);
   const parts = x.t.split(", "); $("pinN").textContent = parts[0]; $("pinA").textContent = parts.slice(1).join(", ");
   $("pinC").classList.add("on");
   follow = false; document.querySelectorAll("#views button").forEach(b => b.classList.remove("on"));
-  map.stop(); map.flyTo({ center:x.ll, zoom:16, pitch:0, bearing:0, duration:1400 });
+  if (!stay) { map.stop(); map.flyTo({ center:x.ll, zoom:16, pitch:0, bearing:0, duration:1400 }); }
   pinEl.dataset.t = x.t;
 }
+/* press and hold on the map: drop a pin there (a quick tap or drag still just moves the map) */
+(function () {
+  const box = map.getContainer(); let tm = 0, sx = 0, sy = 0;
+  function stop() { clearTimeout(tm); tm = 0; }
+  box.addEventListener("touchstart", e => {
+    stop(); if (e.touches.length !== 1) return;
+    const t = e.touches[0], r = box.getBoundingClientRect(); sx = t.clientX; sy = t.clientY;
+    tm = setTimeout(() => { tm = 0; holdPin(map.unproject([sx - r.left, sy - r.top])); }, 550);
+  }, { passive:true });
+  box.addEventListener("touchmove", e => { const t = e.touches[0]; if (e.touches.length !== 1 || Math.hypot(t.clientX - sx, t.clientY - sy) > 10) stop(); }, { passive:true });
+  box.addEventListener("touchend", stop); box.addEventListener("touchcancel", stop);
+  map.on("contextmenu", e => holdPin(e.lngLat));
+  function holdPin(ll) {
+    const c = [ll.lng, ll.lat];
+    dropPin({ t:"Dropped pin, " + c[1].toFixed(5) + ", " + c[0].toFixed(5), ll:c }, true);
+    fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=" + c[1] + "&lon=" + c[0]).then(r => r.json()).then(j => {
+      if (pinLL !== c || !j || !j.address) return;
+      const a = j.address, st = [a.house_number, a.road].filter(Boolean).join(" ");
+      const t = [j.name && j.name !== a.road ? j.name : "", st, a.city || a.town || a.village || a.hamlet || a.county, a.state].filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).join(", ");
+      if (t) { const p = t.split(", "); $("pinN").textContent = p[0]; $("pinA").textContent = p.slice(1).join(", "); pinEl.dataset.t = t; }
+    }).catch(() => {});
+  }
+})();
 $("pinX").onclick = () => { if (pin) pin.remove(); pinLL = null; $("pinC").classList.remove("on"); };
 $("pinGo").onclick = () => {
   if (!pinLL) return;
