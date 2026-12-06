@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 #srL button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #1f1f22;color:#f2f2f2;font:inherit;font-size:15px;padding:12px 16px}#srL button:first-child{border-top:0}
 #srL small{display:block;color:#8b9098;font-size:11px}
 #pinC{position:fixed;left:10px;right:10px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:8px;background:rgba(10,10,10,.92);border:1px solid #3a3d42;border-radius:18px;padding:8px 8px 8px 14px}
-#pinC.on{display:flex}.pcT{flex:1;min-width:0}.pcT b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcT span{display:block;font-size:11px;color:#8b9098;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pinC.on{display:flex}#pinD{font-style:normal;color:var(--ac,#d5001c);margin-right:6px}#pinD:empty{display:none}#pinA{font-style:normal}.pcT{flex:1;min-width:0}.pcT b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcT span{display:block;font-size:11px;color:#8b9098;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pinGo{background:var(--ac,#d5001c);border:0;color:#fff;border-radius:16px;padding:10px 14px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .pin{width:34px;height:44px;pointer-events:none}.pin svg{width:34px;height:44px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
@@ -79,7 +79,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 <button class="pb fill" id="pGo">Find routes</button></div>
 <div id="pMsg"></div><div id="pAlts"></div><button class="pb fill" id="pUse" style="display:none">Use this route</button><button class="pb" id="pChg" style="display:none">Change places</button></div>
 <div id="srBox"><div class="srIn"><input id="srQ" placeholder="Search an address or place" autocomplete="off" enterkeyhint="search"><button id="srX" aria-label="Close search">✕</button></div><div id="srL"></div></div>
-<div id="pinC"><div class="pcT"><b id="pinN"></b><span id="pinA"></span></div><button id="pinGo">Route here</button><button id="pinX" aria-label="Clear pin">✕</button></div>
+<div id="pinC"><div class="pcT"><b id="pinN"></b><span><em id="pinD"></em><i id="pinA"></i></span></div><button id="pinGo">Route here</button><button id="pinX" aria-label="Clear pin">✕</button></div>
 <div id="bar">
 <button data-k="pd" class="on">Light<br>grey</button>
 <button data-k="md">Slate<br>blue</button>
@@ -207,7 +207,7 @@ if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
   if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
-  pos = c; carMk.setLngLat(c); carMk.setRotation(head);
+  pos = c; carMk.setLngLat(c); carMk.setRotation(head); if (pinLL) pinDist();
   if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(driven());
   if (follow) cam(true);
 }, () => {}, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
@@ -338,9 +338,9 @@ function draw() {
   if (map.getSource("nav")) { map.getSource("nav").setData(data); map.getSource("navE").setData(ends); map.getSource("navD").setData(dv); return; }
   map.addSource("navD", { type:"geojson", data:dv });
   map.addSource("nav", { type:"geojson", data:data }); map.addSource("navE", { type:"geojson", data:ends });
-  map.addLayer({ id:"navCase", type:"line", source:"nav", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#000", "line-opacity":0.55, "line-width":["interpolate", ["linear"], ["zoom"], 8, 6, 16, 16] } });
-  map.addLayer({ id:"navLine", type:"line", source:"nav", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":["get", "col"], "line-opacity":["case", ["==", ["get", "k"], 1], 1, 0.85], "line-width":["interpolate", ["linear"], ["zoom"], 8, ["case", ["==", ["get", "k"], 1], 4, 3], 16, ["case", ["==", ["get", "k"], 1], 10, 7]] } });
-  map.addLayer({ id:"navDone", type:"line", source:"navD", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#ffffff", "line-opacity":0.62, "line-width":["interpolate", ["linear"], ["zoom"], 8, 3, 16, 8] } });
+  map.addLayer({ id:"navCase", type:"line", source:"nav", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#000", "line-opacity":0.55, "line-width":["interpolate", ["linear"], ["zoom"], 8, 6, 12, 8, 18, 9] } });
+  map.addLayer({ id:"navLine", type:"line", source:"nav", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":["get", "col"], "line-opacity":["case", ["==", ["get", "k"], 1], 1, 0.85], "line-width":["interpolate", ["linear"], ["zoom"], 8, ["case", ["==", ["get", "k"], 1], 4, 3], 12, ["case", ["==", ["get", "k"], 1], 5, 3.5], 18, ["case", ["==", ["get", "k"], 1], 5.5, 4]] } });
+  map.addLayer({ id:"navDone", type:"line", source:"navD", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#ffffff", "line-opacity":0.62, "line-width":["interpolate", ["linear"], ["zoom"], 8, 3, 12, 4, 18, 4.5] } });
   map.addLayer({ id:"navEnd", type:"circle", source:"navE", paint:{ "circle-radius":["case", ["==", ["get", "e"], 1], 7, 5.5], "circle-color":["case", ["==", ["get", "e"], 1], LEAD, "#fff"], "circle-stroke-color":"#fff", "circle-stroke-width":2 } });
 }
 map.on("style.load", () => { setTimeout(() => { draw(); }, 50); });
@@ -440,8 +440,10 @@ function dropPin(x, stay) {
   $("pinC").classList.add("on");
   follow = false; document.querySelectorAll("#views button").forEach(b => b.classList.remove("on"));
   if (!stay) { map.stop(); map.flyTo({ center:x.ll, zoom:16, pitch:0, bearing:0, duration:1400 }); }
-  pinEl.dataset.t = x.t;
+  pinEl.dataset.t = x.t; pinDist();
 }
+/* straight-line distance from where you are to the pin, updated as you drive */
+function pinDist() { if (!pinLL || !pos) { $('pinD').textContent = ''; return; } const m = distM(pos, pinLL) / 1609.34; $('pinD').textContent = (m < 0.1 ? Math.round(m * 5280) + ' ft' : m < 10 ? m.toFixed(1) + ' mi' : Math.round(m) + ' mi') + ' away'; }
 /* press and hold on the map: drop a pin there (a quick tap or drag still just moves the map) */
 (function () {
   const box = map.getContainer(); let tm = 0, sx = 0, sy = 0;
