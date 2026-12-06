@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 35 -->
+<!-- Macan Dash rev 36 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -750,9 +750,14 @@ setInterval(function () { if (MD.pos && Date.now() - MD.pos.t > 8000) { MD.mph =
     if (!el || !go) { el = null; return; }
     var o = el, dx = e.changedTouches[0].clientX - sx; el = null;
     o.el.style.transition = "transform .18s ease";
-    if (dx > window.innerWidth * 0.22) { o.el.style.transform = "translateX(100%)"; setTimeout(function () { o.back.click(); o.el.style.transition = ""; o.el.style.transform = ""; }, 180); }
+    if (dx > window.innerWidth * 0.22) { o.el.style.transform = "translateX(100%)"; setTimeout(function () { try { o.back.click(); } finally { o.el.style.transition = ""; o.el.style.transform = ""; } }, 180); }
     else { o.el.style.transform = ""; setTimeout(function () { o.el.style.transition = ""; }, 200); }
   });
+  /* the phone can interrupt a swipe (a call, a notification, the app going to the background): put the page back */
+  D.addEventListener("touchcancel", function () { var o = el; el = null; go = false; if (o) { o.el.style.transition = ""; o.el.style.transform = ""; } });
+  function straighten() { Array.prototype.forEach.call(D.querySelectorAll(".scr,.pg,#ph,#trV"), function (x) { if (x.style.transform) { x.style.transition = ""; x.style.transform = ""; } }); }
+  D.addEventListener("visibilitychange", straighten); W.addEventListener("pageshow", straighten);
+  D.addEventListener("md:screen", straighten);
 })();
 /* Home: buttons and text keep fixed spacing; the dial takes what room is left (up to 340px) */
 (function () {
