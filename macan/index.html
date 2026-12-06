@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 34 -->
+<!-- Macan Dash rev 35 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -439,11 +439,11 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <h4 class="svH">GitHub key</h4><p class="bkP">Paste the key you made for car-logs. It's saved only on this phone. After that, every save, edit and delete backs up both cars' logs automatically, and opening the service page brings in anything entered on another phone.</p>
 <label class="nwI"><i>Key</i><input id="bkK" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div class="bkMsg" id="bkMsg"></div><button class="svSave" id="bkSave">Save &amp; back up</button><button class="svDel" id="bkRm">Remove key from this phone</button>
-<h4 class="svH" style="margin-top:28px">Welcome on arrival</h4><p class="bkP">When the Macan stops within about 600 feet of Washington Hospital or the address below, the photo shows in the album-art circle once per arrival. The photo and address are kept in the private car-logs folder, not in the app.</p>
+<h4 class="svH" style="margin-top:28px">Welcome on arrival</h4><p class="bkP">When the Macan stops within about 600 feet of Washington Hospital or the address below, one of the photos, picked at random, shows in the album-art circle once per arrival. The photo and address are kept in the private car-logs folder, not in the app.</p>
 <label class="nwI"><i>Message</i><input id="arM" value="Come home soon"></label>
 <label class="nwI"><i>Second address</i><input id="arA" placeholder="Street, city, state ZIP" autocomplete="off"></label>
-<label class="nwI"><i>Photo</i><input id="arP" type="file" accept="image/*"></label>
-<div class="bkMsg" id="arMsg"></div><button class="svSave" id="arSave">Save welcome</button><button class="svDel" id="arTry">Show it now</button></div></div>
+<label class="nwI"><i>Add photos</i><input id="arP" type="file" accept="image/*" multiple></label><div class="bkP" id="arN" style="margin:-4px 0 6px"></div>
+<div class="bkMsg" id="arMsg"></div><button class="svSave" id="arSave">Save welcome</button><button class="svDel" id="arTry">Show it now</button><button class="svDel" id="arClr">Remove all photos</button></div></div>
 <div class="pg tb" id="vdPg"><div class="pgH"><button class="pgB" id="vdBk"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="pgT">Vehicle</span><span></span></div><div class="pgC">
 <img class="svCar sm" id="vdImg" alt=""><div class="svSub" id="vdSub"></div>
 <h4 class="svH">Specs</h4><div class="vdS" id="vdS"></div><h4 class="svH">Maintenance</h4><div class="vdS" id="vdM"></div><p class="vdN">From the manufacturer's data and parts catalogs. Check the door-jamb label and your owner's manual before relying on a value.</p><h4 class="svH">Options</h4><div class="vdO" id="vdO"></div></div></div>
@@ -2736,13 +2736,36 @@ tabH(); window.addEventListener("resize", tabH); setTimeout(tabH, 500);
 Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
   b.addEventListener("click", function () { if (car !== "macan" && b.dataset.s === "sCm") { ["vdPg", "nwPg", "bkPg", "recPg"].forEach(function (i) { $(i).classList.remove("on"); }); return; } ["svPg", "vdPg", "nwPg", "bkPg", "recPg"].forEach(function (i) { $(i).classList.remove("on"); }); }, true);
 });
-/* ---- welcome on arrival: a family photo when the Macan stops at the hospital or the Fremont place ---- */
+/* ---- welcome on arrival: a random family photo when the Macan stops at the hospital or the Fremont place ---- */
 (function () {
   var HOSP = { n: "Washington Hospital", a: "2000 Mowry Ave, Fremont, CA 94538" };
+  /* photos are kept on the phone in their own small database, so they still show with no signal */
+  var dbp = null;
+  function db() {
+    if (!dbp) dbp = new Promise(function (ok, no) { var q = indexedDB.open("mdWel", 1); q.onupgradeneeded = function () { q.result.createObjectStore("i"); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; });
+    return dbp;
+  }
+  function idb(mode, fn) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction("i", mode), s = t.objectStore("i"), r = fn(s); t.oncomplete = function () { ok(r && r.result); }; t.onerror = function () { no(t.error); }; }); }); }
+  function iget(k) { return idb("readonly", function (s) { return s.get(k); }); }
+  function iput(k, v) { return idb("readwrite", function (s) { s.put(v, k); }); }
+  function idel(k) { return idb("readwrite", function (s) { s.delete(k); }); }
+  function names(w) { return w && w.imgs && w.imgs.length ? w.imgs : (w ? ["welcome.jpg"] : []); }
+  /* older single-photo saves kept the picture inside mdArr: move it into the database once */
+  (function () { var a = MD.lsGet("mdArr", null); if (a && a.img) { var d = a.img; iput("welcome.jpg", d).then(function () { delete a.img; MD.lsSet("mdArr", a); MD.lsSet("mdArrHave", ["welcome.jpg"]); }).catch(function () {}); } })();
+  var shownUrl = null;
   function show() {
-    var a = MD.lsGet("mdArr", null); if (!a || !a.img) return false;
-    $("welI").src = a.img; $("welM").textContent = a.msg || "Come home soon"; D.body.classList.add("wel");
-    if (MD.showScr) try { MD.showScr("sNow"); } catch (e) {}
+    var a = MD.lsGet("mdArr", null), have = MD.lsGet("mdArrHave", []);
+    if (!a || !have.length) return false;
+    var last = MD.lsGet("mdArrLast", ""), pool = have.length > 1 ? have.filter(function (n) { return n !== last; }) : have;
+    var pick = pool[Math.floor(Math.random() * pool.length)]; MD.lsSet("mdArrLast", pick);
+    $("welM").textContent = a.msg || "Come home soon";
+    iget(pick).then(function (v) {
+      if (!v) return;
+      if (shownUrl) { URL.revokeObjectURL(shownUrl); shownUrl = null; }
+      if (typeof v === "string") $("welI").src = v; else { shownUrl = URL.createObjectURL(v); $("welI").src = shownUrl; }
+      D.body.classList.add("wel");
+      if (MD.showScr) try { MD.showScr("sNow"); } catch (e) {}
+    }).catch(function () {});
     return true;
   }
   /* the photo sits in the album-art circle and the message in place of the song title, until she taps */
@@ -2750,16 +2773,19 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
   $("welI").addEventListener("click", hide); $("welT").addEventListener("click", hide);
   ["pointerdown", "touchstart"].forEach(function (t) { $("welI").addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
   function gh(path, opt) { return fetch(bk.API + path + (opt ? "" : "?t=" + Date.now()), opt || { headers: bk.hdr(), cache: "no-store" }); }
-  /* bring the photo and places down from car-logs (kept on the phone for no-signal days) */
+  function raw(name) { return fetch(bk.API + name + "?t=" + Date.now(), { headers: { Authorization: bk.hdr().Authorization, Accept: "application/vnd.github.raw" }, cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }); }
+  /* bring the photos and places down from car-logs; only new photos are downloaded */
   function pull() {
     if (!bk.tok()) return Promise.resolve();
     return gh("welcome.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-      var w = JSON.parse(bk.b64d(j.content)), have = MD.lsGet("mdArr", null);
-      if (have && have.t === w.t && have.img) return;
-      return fetch(bk.API + "welcome.jpg?t=" + Date.now(), { headers: { Authorization: bk.hdr().Authorization, Accept: "application/vnd.github.raw" }, cache: "no-store" })
-        .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
-        .then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); })
-        .then(function (img) { w.img = img; MD.lsSet("mdArr", w); });
+      var w = JSON.parse(bk.b64d(j.content)), list = names(w), have = MD.lsGet("mdArrHave", []);
+      var keep = have.filter(function (n) { return list.indexOf(n) >= 0; });
+      have.forEach(function (n) { if (list.indexOf(n) < 0) idel(n).catch(function () {}); });
+      MD.lsSet("mdArr", w); MD.lsSet("mdArrHave", keep);
+      var need = list.filter(function (n) { return keep.indexOf(n) < 0; });
+      return need.reduce(function (p, n) {
+        return p.then(function () { return raw(n).then(function (b) { return iput(n, b); }).then(function () { var h = MD.lsGet("mdArrHave", []); if (h.indexOf(n) < 0) { h.push(n); MD.lsSet("mdArrHave", h); } }).catch(function () {}); });
+      }, Promise.resolve());
     }).catch(function () {});
   }
   setTimeout(pull, 5000); setInterval(pull, 6 * 3600000);
@@ -2768,7 +2794,7 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
      so going from the apartment to the hospital (close together) still counts as a new arrival */
   MD.onPos(function (p) {
     if (car !== "macan") return;
-    var a = MD.lsGet("mdArr", null); if (!a || !a.places || !a.img) return;
+    var a = MD.lsGet("mdArr", null); if (!a || !a.places || !MD.lsGet("mdArrHave", []).length) return;
     var st = MD.lsGet("mdArrSt2", {}), ch = false, hit = null;
     a.places.forEach(function (q, i) {
       var d = MD.dist(p.lat, p.lon, q.lat, q.lon), k = "p" + i, done = st[k] === 0;
@@ -2794,23 +2820,44 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
       im.onerror = function () { no(new Error("Couldn't read that photo")); }; im.src = u;
     });
   }
+  function blobOf(d) { var b = atob(d.split(",")[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], { type: "image/jpeg" }); }
+  function count() { var n = names(MD.lsGet("mdArr", null)).length, a = MD.lsGet("mdArr", null); $("arN").textContent = a ? n + (n === 1 ? " photo" : " photos") + " saved" : "No photos yet"; }
   var cur = MD.lsGet("mdArr", null); if (cur) { if (cur.msg) $("arM").value = cur.msg; var sec = (cur.places || [])[1]; if (sec) $("arA").value = sec.a || ""; }
+  count();
   $("arSave").onclick = function () {
-    var m = $("arM").value.trim() || "Come home soon", ad = $("arA").value.trim(), f = $("arP").files[0], have = MD.lsGet("mdArr", null);
+    var m = $("arM").value.trim() || "Come home soon", ad = $("arA").value.trim(), fs = Array.prototype.slice.call($("arP").files || []), have = MD.lsGet("mdArr", null);
+    var old = have ? names(have) : [];
     if (!bk.tok()) { $("arMsg").textContent = "Add the GitHub key above first."; return; }
-    if (!f && !(have && have.img)) { $("arMsg").textContent = "Pick a photo first."; return; }
+    if (!fs.length && !old.length) { $("arMsg").textContent = "Pick at least one photo first."; return; }
     $("arMsg").textContent = "Saving…";
-    var places = [HOSP].concat(ad ? [{ n: "Fremont place", a: ad }] : []);
+    var places = [HOSP].concat(ad ? [{ n: "Fremont place", a: ad }] : []), added = [], base = Date.now();
     Promise.all(places.map(function (q) { return geo(q.a).then(function (g) { return { n: q.n, a: q.a, lat: g.lat, lon: g.lon }; }); }))
       .then(function (pl) {
-        var w = { t: Date.now(), msg: m, places: pl };
-        var img = f ? square(f) : Promise.resolve(have.img);
-        return img.then(function (d) {
-          var up = f ? put("welcome.jpg", d.split(",")[1], "Welcome photo") : Promise.resolve();
-          return up.then(function () { return put("welcome.json", bk.b64e(JSON.stringify(w, null, 1)), "Welcome places and message"); })
-            .then(function () { w.img = d; MD.lsSet("mdArr", w); MD.lsSet("mdArrSt2", {}); $("arMsg").textContent = "Saved. Her phone picks it up the next time the app opens with the key in."; });
+        /* new photos are added to the ones already saved, one at a time */
+        return fs.reduce(function (p, f, i) {
+          return p.then(function () {
+            $("arMsg").textContent = "Saving photo " + (i + 1) + " of " + fs.length + "…";
+            var nm = "welcome-" + base + "-" + i + ".jpg";
+            return square(f).then(function (d) { return put(nm, d.split(",")[1], "Welcome photo").then(function () { added.push(nm); return iput(nm, blobOf(d)); }); });
+          });
+        }, Promise.resolve()).then(function () {
+          var w = { t: Date.now(), msg: m, places: pl, imgs: old.concat(added) };
+          return put("welcome.json", bk.b64e(JSON.stringify(w, null, 1)), "Welcome places, message and photos").then(function () {
+            MD.lsSet("mdArr", w); var h = MD.lsGet("mdArrHave", []); added.forEach(function (n) { if (h.indexOf(n) < 0) h.push(n); }); MD.lsSet("mdArrHave", h);
+            MD.lsSet("mdArrSt2", {}); $("arP").value = ""; count();
+            $("arMsg").textContent = "Saved" + (added.length ? ", " + added.length + " photo" + (added.length > 1 ? "s" : "") + " added" : "") + ". Her phone picks it up the next time the app opens.";
+          });
         });
-      }).catch(function (e) { $("arMsg").textContent = e.message || "Couldn't save. Try again with signal."; });
+      }).catch(function (e) { $("arMsg").textContent = (e && e.message) || "Couldn't save. Try again with signal."; });
+  };
+  /* start the photo set over (the photos stay in car-logs; the list just forgets them) */
+  $("arClr").onclick = function () {
+    var a = MD.lsGet("mdArr", null); if (!a || !bk.tok()) return;
+    if (!confirm("Remove all welcome photos? You can pick new ones after.")) return;
+    a.imgs = []; a.t = Date.now();
+    put("welcome.json", bk.b64e(JSON.stringify(a, null, 1)), "Welcome photos cleared").then(function () {
+      MD.lsGet("mdArrHave", []).forEach(function (n) { idel(n).catch(function () {}); }); MD.lsSet("mdArrHave", []); MD.lsSet("mdArr", a); count(); $("arMsg").textContent = "Photos removed. Pick new ones and Save welcome.";
+    }).catch(function (e) { $("arMsg").textContent = e.message; });
   };
   $("arTry").onclick = function () { if (!show()) $("arMsg").textContent = "No photo saved yet."; else $("bkPg").classList.remove("on"); };
   MD.welcome = show;
