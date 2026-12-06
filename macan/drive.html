@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 .car{width:200px;height:200px;pointer-events:none}.car svg{width:200px;height:200px;display:block}
 #rvBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.78);border:1px solid #3a3d42;border-radius:16px;padding:5px 14px 5px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;white-space:nowrap}#rvBar button{width:28px;height:28px;border-radius:50%;border:1px solid #3a3d42;background:#111;display:grid;place-items:center;padding:0}#rvBar svg{width:14px;height:14px;fill:#fff}
 #pan,#pan *{box-sizing:border-box;max-width:100%}#pan input{width:100%}#rtInfo{max-width:calc(100vw - 130px)}
-#hdr{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid #2a2a2c;padding:calc(env(safe-area-inset-top) + 16px) 12px 0;height:calc(68px + env(safe-area-inset-top));box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#hdr{position:fixed;left:0;right:0;top:0;z-index:30;background:#000;border-bottom:1px solid #2a2a2c;padding:calc(env(safe-area-inset-top) + 16px) 12px 0;height:calc(68px + env(safe-area-inset-top));box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.hdT{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#f2f2f2}
 #hdB{justify-self:start;background:none;border:0;color:#8b9098;font:inherit;font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:6px;padding:8px 4px}#hdB svg{width:18px;height:18px;fill:none;stroke:#8b9098;stroke-width:2}
 #mSeg{display:flex;border:1px solid #3a3a3c;border-radius:17px;overflow:hidden}#mSeg button{background:none;border:0;padding:8px 12px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8b9098}#mSeg button.on{background:#1c1c1e;color:#fff;box-shadow:inset 0 -2px 0 var(--ac,#d5001c)}
 #top{top:calc(68px + env(safe-area-inset-top));padding-top:10px;background:none}#side,#rtInfo{top:calc(124px + env(safe-area-inset-top))}
@@ -51,13 +51,24 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 #rdB.on{border-color:var(--ac,#d5001c);box-shadow:0 0 0 1px var(--ac,#d5001c),0 2px 8px rgba(0,0,0,.35)}
 #rdB.on .sw{animation-play-state:running}#rdB.on .blip{animation:blip 3.2s linear infinite}#rdB.on .b2{animation-delay:-1.4s}
 @keyframes sweep{to{transform:rotate(360deg)}}@keyframes blip{0%{opacity:.15}8%{opacity:1}40%{opacity:.2}100%{opacity:.15}}
+#srBox{position:fixed;left:10px;right:10px;top:calc(76px + env(safe-area-inset-top));z-index:25;display:none}
+#srBox.on{display:block}.srIn{display:flex;gap:8px;background:#0b0b0c;border:1.5px solid #d9dce0;border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#srQ{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;font-size:16px;outline:none;padding:8px 0}
+#srX,#pinX{width:38px;height:38px;border-radius:50%;border:1px solid #3a3d42;background:#141416;color:#c9ccd0;font-size:15px;flex:none}
+#srL{margin-top:6px;background:#0b0b0c;border:1px solid #2c2c2e;border-radius:16px;overflow:hidden}#srL:empty{display:none}
+#srL button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #1f1f22;color:#f2f2f2;font:inherit;font-size:15px;padding:12px 16px}#srL button:first-child{border-top:0}
+#srL small{display:block;color:#8b9098;font-size:11px}
+#pinC{position:fixed;left:10px;right:10px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:8px;background:rgba(10,10,10,.92);border:1px solid #3a3d42;border-radius:18px;padding:8px 8px 8px 14px}
+#pinC.on{display:flex}.pcT{flex:1;min-width:0}.pcT b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcT span{display:block;font-size:11px;color:#8b9098;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pinGo{background:var(--ac,#d5001c);border:0;color:#fff;border-radius:16px;padding:10px 14px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.pin{width:34px;height:44px;pointer-events:none}.pin svg{width:34px;height:44px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
 <div id="map"></div>
-<div id="hdr"><button id="hdB"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div id="mSeg"><button data-m="radar">Radar</button><button data-m="route">Route</button><button data-m="map">Map</button></div><span></span></div>
-<div id="top"><span id="ttl">Liberty · 3D</span><div id="views"><button data-v="chase" class="on">Chase</button><button data-v="bird">Bird's-eye</button><button data-v="all">Whole trip</button></div></div>
-<div id="side"><button class="rnd" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button class="rnd" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="rnd" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24" class="scope"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6" class="ring"/><path d="M12 2.8v18.4M2.8 12h18.4" class="ring"/><g class="sw"><path d="M12 12L12 2.8A9.2 9.2 0 0 1 18.5 5.5Z" class="wedge"/><path d="M12 12L12 2.8" class="arm"/></g><circle cx="16.2" cy="8.6" r="1" class="blip"/><circle cx="8" cy="15" r=".8" class="blip b2"/></svg></button></div>
+<div id="hdr"><button id="hdB"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div id="mSeg" style="display:none"></div><span class="hdT">Map</span><span></span></div>
+<div id="top"><span id="ttl">Liberty · 3D</span><div id="views"><button data-v="chase">Chase</button><button data-v="bird" class="on">Bird's-eye</button><button data-v="all">Whole trip</button></div></div>
+<div id="side"><button class="rnd" id="srB" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="rnd" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button class="rnd" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="rnd" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24" class="scope"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6" class="ring"/><path d="M12 2.8v18.4M2.8 12h18.4" class="ring"/><g class="sw"><path d="M12 12L12 2.8A9.2 9.2 0 0 1 18.5 5.5Z" class="wedge"/><path d="M12 12L12 2.8" class="arm"/></g><circle cx="16.2" cy="8.6" r="1" class="blip"/><circle cx="8" cy="15" r=".8" class="blip b2"/></svg></button></div>
 <div id="rvBar"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
 <div id="rtInfo"><b id="rtT"></b><span id="rtS"></span></div>
 <div id="pan"><h3>Route<button id="pX">Close</button></h3>
@@ -67,10 +78,12 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 <label class="fl"><i>Via (optional)</i><input id="fV" placeholder="A stop along the way" autocomplete="off"><div class="sg" id="sV"></div></label>
 <button class="pb fill" id="pGo">Find routes</button></div>
 <div id="pMsg"></div><div id="pAlts"></div><button class="pb fill" id="pUse" style="display:none">Use this route</button><button class="pb" id="pChg" style="display:none">Change places</button></div>
+<div id="srBox"><div class="srIn"><input id="srQ" placeholder="Search an address or place" autocomplete="off" enterkeyhint="search"><button id="srX" aria-label="Close search">✕</button></div><div id="srL"></div></div>
+<div id="pinC"><div class="pcT"><b id="pinN"></b><span id="pinA"></span></div><button id="pinGo">Route here</button><button id="pinX" aria-label="Clear pin">✕</button></div>
 <div id="bar">
 <button data-k="pd" class="on">Light<br>grey</button>
 <button data-k="md">Slate<br>blue</button>
-<button data-k="lib">Liberty<br>3D</button>
+<button data-k="lib">3D<br>view</button>
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -83,9 +96,15 @@ const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery
 const DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const SAT = {version:8, glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources:{sat:{type:"raster",tiles:[ESRI],tileSize:256,maxzoom:19,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"},
-    dem:{type:"raster-dem",tiles:[DEM],tileSize:256,encoding:"terrarium",maxzoom:14,attribution:"Terrain: Mapzen / AWS"}},
+    dem:{type:"raster-dem",tiles:[DEM],tileSize:256,encoding:"terrarium",maxzoom:14,attribution:"Terrain: Mapzen / AWS"},
+    om:{type:"vector",url:"https://tiles.openfreemap.org/planet",attribution:"© OpenStreetMap"}},
   layers:[{id:"sat",type:"raster",source:"sat",paint:{"raster-saturation":-0.15,"raster-contrast":0.08}},
-    {id:"hill",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.35,"hillshade-shadow-color":"#000","hillshade-highlight-color":"#fff"}}]};
+    {id:"hill",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.35,"hillshade-shadow-color":"#000","hillshade-highlight-color":"#fff"}},
+    {id:"satRd",type:"line",source:"om","source-layer":"transportation",minzoom:13,filter:["!in","class","rail","transit","ferry"],paint:{"line-color":"#ffffff","line-opacity":["interpolate",["linear"],["zoom"],13,0.12,17,0.3],"line-width":["interpolate",["linear"],["zoom"],13,0.6,18,2.5]}},
+    {id:"satRdN",type:"symbol",source:"om","source-layer":"transportation_name",minzoom:12,layout:{"symbol-placement":"line","text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Bold"],"text-size":["interpolate",["linear"],["zoom"],12,10,17,14],"text-letter-spacing":0.06,"text-max-angle":35},paint:{"text-color":["match",["get","class"],["path","track"],"#ffe7a8","#ffffff"],"text-halo-color":"rgba(0,0,0,.85)","text-halo-width":1.6}},
+    {id:"satWater",type:"symbol",source:"om","source-layer":"water_name",layout:{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Italic"],"text-size":12},paint:{"text-color":"#cfe6ff","text-halo-color":"rgba(0,0,0,.8)","text-halo-width":1.4}},
+    {id:"satPark",type:"symbol",source:"om","source-layer":"park",minzoom:9,layout:{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Bold"],"text-size":12,"text-transform":"uppercase","text-letter-spacing":0.1},paint:{"text-color":"#d9f2c9","text-halo-color":"rgba(0,0,0,.85)","text-halo-width":1.5}},
+    {id:"satPlace",type:"symbol",source:"om","source-layer":"place",filter:["in","class","city","town","village","hamlet","suburb","neighbourhood"],layout:{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Bold"],"text-size":["match",["get","class"],"city",16,"town",14,12],"text-transform":"uppercase","text-letter-spacing":0.12},paint:{"text-color":"#ffffff","text-halo-color":"rgba(0,0,0,.85)","text-halo-width":1.8}}]};
 const S = {
   pd:{t:"Light grey",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:50,
       land:"#f0efeb",res:"#e6e4df",park:"#cfe6bd",grass:"#d9ecc9",wood:"#b5d8a0",water:"#a3caea",bld:"#d6d2ca",bld3:"#dcd8cf",
@@ -93,7 +112,7 @@ const S = {
   md:{t:"Slate blue",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#e2001a",pitch:50,
       land:"#34445a",res:"#3a4b62",park:"#557a5c",grass:"#5b8062",wood:"#4d7253",water:"#6c9fcf",bld:"#4a5c74",bld3:"#5b6d86",
       road:"#ffffff",out:"#0d1218",major:"#f2a93b",majOut:"#0d1218",label:"#ffffff",halo:"#18212c",ow:1.1,mw:1.4},
-  lib:{t:"Liberty · 3D",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:60,soft:true},
+  lib:{t:"3D view",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:60,soft:true},
   sat:{t:"Satellite · terrain",style:SAT,ac:"#d5001c",pitch:65,terrain:true}
 };
 let cur = "pd", tilted = true;
@@ -174,7 +193,7 @@ let cmtOn = false, mode = "map";
 const CAR = LS.get("mdCar", "macan"), LEAD = CAR === "z3" ? "#2e8fd6" : "#d5001c", ALT = ["#9aa3ad", "#b48ead"];
 for (const k in S) S[k].ac = LEAD; document.documentElement.style.setProperty("--ac", LEAD);
 /* ---- GPS: position, heading, speed ---- */
-let pos = null, head = 0, mph = 0, view = "chase", follow = true, last = null;
+let pos = null, head = 0, mph = 0, view = "bird", follow = true, last = null;
 const carEl = document.createElement("div"); carEl.className = "car";
 carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + LEAD + '" stop-opacity=".6"/><stop offset="1" stop-color="' + LEAD + '" stop-opacity="0"/></radialGradient></defs>' +
   '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
@@ -361,7 +380,7 @@ setInterval(() => {
 setInterval(() => { if (radarOn()) rvLoad(); }, 120000);
 function radarOn() { return mode === "radar" || rdOn; }
 function rvSync() { $("rdB").classList.toggle("on", radarOn()); $("rvBar").style.display = radarOn() ? "flex" : "none"; if (radarOn()) rvLoad().then(() => rvAdd()); else rvDrop(); }
-$("rdB").onclick = () => { if (mode === "radar") { setMode("map"); rdOn = false; } else rdOn = !rdOn; rvSync(); };
+$("rdB").onclick = () => { if (mode === "radar") { mode = "map"; rdOn = false; } else rdOn = !rdOn; rvSync(); };
 $("rvP").onclick = () => { rPlay = !rPlay; $("rvP").querySelector("path").setAttribute("d", rPlay ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"); };
 function cmt() { if (CAR !== "macan") return null; const c = LS.get("mdCmt", null); return c && c.path && c.pts ? c : null; }
 function cmtDraw() {
@@ -387,7 +406,7 @@ function setMode(m) {
   if (mode !== "map" && $("pan").classList.contains("on")) closePan();
   rvSync();
   cmtDraw();
-  if (mode === "map") { follow = true; view = "chase"; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); return; }
+  if (mode === "map") { follow = true; view = "bird"; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "bird")); cam(false); return; }
   follow = false; view = mode === "route" ? "all" : view;
   document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", mode === "route" && x.dataset.v === "all"));
   if (mode === "radar") { const c = pos || HOME; map.stop(); map.easeTo({ center:c, zoom:6.6, pitch:0, bearing:0, duration:900 }); }
@@ -395,6 +414,41 @@ function setMode(m) {
   curBox();
 }
 window.__mode = setMode;
+/* ---- search: find a place, drop a pin, look around; Route here if wanted ---- */
+let pin = null, pinLL = null, srT = 0;
+const pinEl = document.createElement("div"); pinEl.className = "pin";
+pinEl.innerHTML = '<svg viewBox="0 0 34 44"><path d="M17 1C8.2 1 1.5 7.6 1.5 16.2 1.5 27.6 17 43 17 43s15.5-15.4 15.5-26.8C32.5 7.6 25.8 1 17 1z" fill="' + LEAD + '" stroke="#fff" stroke-width="2.2"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
+function srOpen() { $("srBox").classList.add("on"); $("srQ").value = ""; $("srL").innerHTML = ""; setTimeout(() => $("srQ").focus(), 50); }
+function srClose() { $("srBox").classList.remove("on"); $("srQ").blur(); }
+$("srB").onclick = () => $("srBox").classList.contains("on") ? srClose() : srOpen();
+$("srX").onclick = srClose;
+$("srQ").addEventListener("input", () => {
+  clearTimeout(srT); const q = $("srQ").value.trim();
+  if (q.length < 3) { $("srL").innerHTML = ""; return; }
+  srT = setTimeout(() => search(q).then(r => {
+    if ($("srQ").value.trim() !== q) return;
+    $("srL").innerHTML = r.map((x, n) => '<button data-n="' + n + '">' + esc(x.t) + (x.approx ? "<small>street located, number from what you typed</small>" : "") + "</button>").join("") || '<button disabled>No matches yet. Try adding the city.</button>';
+    $("srL").querySelectorAll("button[data-n]").forEach(b => b.onclick = () => dropPin(r[+b.dataset.n]));
+  }).catch(() => {}), 300);
+});
+$("srQ").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("srL").querySelector("button[data-n]"); if (b) b.click(); } });
+function dropPin(x) {
+  srClose(); pinLL = x.ll;
+  if (!pin) pin = new maplibregl.Marker({ element:pinEl, anchor:"bottom" });
+  pin.setLngLat(x.ll).addTo(map);
+  const parts = x.t.split(", "); $("pinN").textContent = parts[0]; $("pinA").textContent = parts.slice(1).join(", ");
+  $("pinC").classList.add("on");
+  follow = false; document.querySelectorAll("#views button").forEach(b => b.classList.remove("on"));
+  map.stop(); map.flyTo({ center:x.ll, zoom:16, pitch:0, bearing:0, duration:1400 });
+  pinEl.dataset.t = x.t;
+}
+$("pinX").onclick = () => { if (pin) pin.remove(); pinLL = null; $("pinC").classList.remove("on"); };
+$("pinGo").onclick = () => {
+  if (!pinLL) return;
+  F.t.i.value = pinEl.dataset.t || $("pinN").textContent; F.t.ll = pinLL;
+  F.f.i.value = ""; F.f.ll = "cur"; F.v.i.value = ""; F.v.ll = null;
+  $("pinC").classList.remove("on"); alts = null; openPan(); find();
+};
 (function () { /* swipe in from the left edge = Back */
   let sx = 0, sy = 0, on = false;
   document.addEventListener("touchstart", e => { const t = e.touches[0]; on = e.touches.length === 1 && t.clientX < 28; sx = t.clientX; sy = t.clientY; }, { capture:true, passive:true });
