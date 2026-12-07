@@ -121,7 +121,7 @@ const S = {
 const Q = new URLSearchParams(location.search), MINI = Q.has("mini");
 function lsg(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 const KEEP = MINI || lsg("mdCar", "macan") === "911", START = KEEP && S[lsg("mdMapSty", "pd")] ? lsg("mdMapSty", "pd") : "pd";
-if (MINI) document.documentElement.classList.add("mini");
+if (MINI) { document.documentElement.classList.add("mini"); const w = +Q.get("w"), hh = +Q.get("h"); if (w && hh) { const st = document.createElement("style"); st.textContent = "html.mini,html.mini body,html.mini #map{width:" + w + "px!important;height:" + hh + "px!important;max-width:" + w + "px;overflow:hidden}"; document.head.appendChild(st); } }
 let cur = START, tilted = true;
 const map = new maplibregl.Map({container:"map",style:S[START].style,center:HOME,zoom:14,pitch:MINI ? 0 : 50,bearing:MINI ? 0 : -35,attributionControl:MINI ? false : {compact:true},maxPitch:75,interactive:!MINI});
 document.querySelectorAll("#bar button").forEach(x => x.classList.toggle("on", x.dataset.k === START));
@@ -228,12 +228,15 @@ else if (navigator.geolocation) navigator.geolocation.watchPosition(fix, () => {
 function cam(soft) {
   const c = pos || HOME;
   if (view === "all" && route) return fitRoute();
-  const z = view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22));
+  const uz = KEEP ? lsg("mdMapZoom", 0) : 0;
+  const z = uz || (view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22)));
   map.easeTo({center:c, bearing:head, pitch:view === "bird" ? 0 : (S[cur].pitch || 60), zoom:z, duration:soft ? 900 : 1300, padding:view === "chase" ? {top:innerHeight * 0.35, bottom:0, left:0, right:0} : {top:0, bottom:0, left:0, right:0}});
 }
 map.on("dragstart", () => { follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on")); });
-$("zIn").onclick = () => { follow = false; map.zoomIn({duration:300}); };
-$("zOut").onclick = () => { follow = false; map.zoomOut({duration:300}); };
+$("zIn").onclick = () => { userZ = true; map.zoomIn({duration:300}); };
+$("zOut").onclick = () => { userZ = true; map.zoomOut({duration:300}); };
+let userZ = false;
+map.on("zoomend", e => { if (KEEP && !MINI && (userZ || (e && e.originalEvent))) try { localStorage.setItem("mdMapZoom", JSON.stringify(+map.getZoom().toFixed(2))); } catch (x) {} userZ = false; });
 document.querySelectorAll("#views button").forEach(b => b.onclick = () => {
   view = b.dataset.v; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x === b));
   if (KEEP && !MINI) try { localStorage.setItem("mdMapView", JSON.stringify(view)); } catch (e) {}
