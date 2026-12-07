@@ -1160,7 +1160,8 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     if (on && !fr) {
       fr = D.createElement("iframe"); fr.title = "Map"; fr.setAttribute("scrolling", "no");
       fr.onload = function () { setTimeout(feed, 300); setTimeout(feed, 1500); };
-      fr.src = "drive.html?mini=1&v=47"; $("rMap").appendChild(fr);
+      var rb = $("rMap").getBoundingClientRect();
+      fr.src = "drive.html?mini=1&v=48&w=" + Math.round(rb.width) + "&h=" + Math.round(rb.height); $("rMap").appendChild(fr);
     } else if (!on && fr) { fr.remove(); fr = null; }
   }
   MD.rmap = set; MD.rmap.ok = ok;
@@ -2738,7 +2739,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=47&m=" + m;
+  location.href = "drive.html?v=48&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
