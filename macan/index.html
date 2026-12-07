@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 51 -->
+<!-- Macan Dash rev 52 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1176,11 +1176,11 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     gl.to(c, head);
     if (soft) return;
     var t = tgt(); gl.snap();
-    m.jumpTo({ center: c, zoom: t.z, bearing: chase ? head : 0, pitch: t.p, padding: { top: t.pad, bottom: 0, left: 0, right: 0 } });
+    m.jumpTo({ center: c, zoom: t.z, bearing: head, pitch: t.p, padding: { top: t.pad, bottom: 0, left: 0, right: 0 } });
   }
   function tgt() {
     var P = pref(), mph = MD.pos ? MD.pos.mph || 0 : 0, chase = P.v === "chase", h = m.getContainer().clientHeight;
-    return { z: P.z || (chase ? Math.max(14.4, Math.min(17, 17.2 - mph / 22)) : 15.6), p: chase ? (W.MDS.S[sty].pitch || 60) : 0, pad: chase ? h * 0.5 : 0, rotate: chase };
+    return { z: P.z || (chase ? Math.max(14.4, Math.min(17, 17.2 - mph / 22)) : 15.6), p: chase ? (W.MDS.S[sty].pitch || 60) : 0, pad: chase ? h * 0.5 : 0, rotate: true };
   }
   /* the route chosen on the big map, in red with a dark edge; the part already driven is faded */
   var rKey = "";
@@ -2799,7 +2799,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=51&m=" + m;
+  location.href = "drive.html?v=52&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });

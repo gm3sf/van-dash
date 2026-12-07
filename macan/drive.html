@@ -229,7 +229,8 @@ function fix(p) {
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
   pos = c; GL.to(c, head); if (pinLL) pinDist();
-  if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(driven());
+  const dv = driven(); if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(dv);
+  if (route && !alts) rtLine();
   if (follow) cam(true);
 }
 /* in the dial the app passes its own GPS fixes in, so there's only one GPS watch running */
@@ -340,7 +341,21 @@ function curBox() {
   c.innerHTML = '<div style="font-size:10.5px;letter-spacing:.16em;color:#8b9098;text-transform:uppercase">Showing on the map</div><div style="font-size:16px;margin-top:3px;text-transform:uppercase;letter-spacing:.08em">' + esc(route.t || "Route") + '</div><div style="font-size:13px;color:#8b9098;margin-top:2px">' + route.mi + " mi · " + dur(route.mn) + '</div><button class="pb" id="pAll">Show whole route</button><button class="pb" id="pClr">Clear route</button>';
   $("pAll").onclick = () => { closePan(); document.querySelector('#views button[data-v="all"]').click(); };
   $("pClr").onclick = () => { doneIdx = 0; route = null; LS.set("mdMapRoute", null); draw(); curBox(); };
-  $("rtInfo").style.display = "block"; $("rtT").textContent = route.t || "Route"; $("rtS").textContent = route.mi + " mi · " + dur(route.mn);
+  $("rtInfo").style.display = "block"; $("rtT").textContent = route.t || "Route"; rtLine();
+}
+/* once you're under way: miles and minutes left, from how much of the route is behind you */
+let cumR = null, cumFor = null;
+function remain() {
+  if (!route || alts || !pos || doneIdx <= 0) return null;
+  const c = route.c;
+  if (cumFor !== route) { cumFor = route; cumR = [0]; for (let i = 1; i < c.length; i++) cumR.push(cumR[i - 1] + distM(c[i - 1], c[i])); }
+  const tot = cumR[cumR.length - 1]; if (!tot || doneIdx >= c.length) return null;
+  const f = Math.max(0, (tot - cumR[doneIdx]) / tot);
+  return { mi: Math.round(route.mi * f * 10) / 10, mn: route.mn * f };
+}
+function rtLine() {
+  if (!route) return; const r = remain();
+  $("rtS").textContent = r ? r.mi + " mi · " + dur(r.mn) + " left" : route.mi + " mi · " + dur(route.mn);
 }
 $("pGo").onclick = find;
 $("pUse").onclick = () => { cmtOn = false; cmtDraw(); doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
