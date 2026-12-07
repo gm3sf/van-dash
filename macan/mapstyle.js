@@ -107,11 +107,43 @@ function glide(map, mk) {
       if (!cur || !dur) { cur = { ll: ll.slice(), h: h || 0 }; from = cur; to = cur; t0 = now; try { mk.setLngLat(ll); mk.setRotation(h || 0); } catch (e) {} kick(); return; }
       from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: ll.slice(), h: h || 0 }; t0 = now; kick();
     },
+    turn: function (h) { if (!cur) return; var now = performance.now(); from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: to ? to.ll.slice() : cur.ll.slice(), h: h }; t0 = now; dur = 300; kick(); },
     snap: function () { if (to) { cur = { ll: to.ll.slice(), h: to.h }; from = cur; try { mk.setLngLat(cur.ll); mk.setRotation(cur.h); } catch (e) {} } },
     cam: function (fn) { camFn = fn; kick(); },
     kick: kick,
     pos: function () { return cur ? cur.ll : null; }
   };
 }
-W.MDS = { S: S, tint: tint, extras: extras, glide: glide };
+/* ---- traffic (TomTom): colored slow roads, plus a halo under your route where it's slow ---- */
+var TT = "Dn5W6ZqDcAV1o6aPqLHLshz7cxIXPptx";
+function lsj(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+/* route sections TomTom marked slow: from the latest live check if fresh, else from when the route was picked */
+function halo(route) {
+  var fc = { type: "FeatureCollection", features: [] };
+  if (!route || !route.c) return fc;
+  var k = route.c[route.c.length - 1].join(","), L = lsj("mdTrLive");
+  if (L && L.k === k && Date.now() - L.at < 900000) return L.fc;
+  if (route.tr && route.at && Date.now() - route.at < 1800000) route.tr.forEach(function (x) {
+    var seg = route.c.slice(x.s, x.e + 1); if (seg.length > 1) fc.features.push({ type: "Feature", properties: { m: x.m }, geometry: { type: "LineString", coordinates: seg } });
+  });
+  return fc;
+}
+function sections(pts, secs) {
+  return { type: "FeatureCollection", features: (secs || []).filter(function (x) { return x.sectionType === "TRAFFIC"; }).map(function (x) {
+    return { type: "Feature", properties: { m: x.magnitudeOfDelay || 1 }, geometry: { type: "LineString", coordinates: pts.slice(x.startPointIndex, x.endPointIndex + 1) } };
+  }).filter(function (f) { return f.geometry.coordinates.length > 1; }) };
+}
+function traffic(map, on, fc, before) {
+  try {
+    if (!map.getSource("trf")) map.addSource("trf", { type: "raster", tileSize: 256, tiles: ["https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key=" + TT + "&thickness=8"], attribution: "Traffic \u00a9 TomTom" });
+    if (!map.getSource("trH")) map.addSource("trH", { type: "geojson", data: fc });
+    else map.getSource("trH").setData(fc);
+    var L = map.getStyle().layers, sym = L.find(function (l) { return l.type === "symbol"; }), b = before && map.getLayer(before) ? before : sym ? sym.id : undefined;
+    if (!on) { if (map.getLayer("trf")) map.removeLayer("trf"); if (map.getLayer("trHalo")) map.removeLayer("trHalo"); return; }
+    if (!map.getLayer("trf")) map.addLayer({ id: "trf", type: "raster", source: "trf", minzoom: 6, paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 } }, b);
+    /* amber where it's slow, deep purple where it's jammed; wide and soft so the red route stays on top */
+    if (!map.getLayer("trHalo")) map.addLayer({ id: "trHalo", type: "line", source: "trH", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["case", [">=", ["get", "m"], 3], "#7b2cff", "#f5a623"], "line-opacity": 0.85, "line-blur": 2, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 12, 12, 16, 18, 22] } }, b);
+  } catch (e) {}
+}
+W.MDS = { S: S, tint: tint, extras: extras, glide: glide, TT: TT, halo: halo, sections: sections, traffic: traffic };
 })(window);

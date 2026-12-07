@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 53 -->
+<!-- Macan Dash rev 55 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1160,7 +1160,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     libP = new Promise(function (res, rej) {
       if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
       function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
-      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=51"); }).then(res, rej);
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=55"); }).then(res, rej);
     });
     libP.catch(function () { libP = null; });
     return libP;
@@ -1171,8 +1171,9 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   function cam(soft) {
     if (!m || !MD.pos) return;
     var p = MD.pos, c = [p.lon, p.lat], P = pref(), mph = p.mph || 0, chase = P.v === "chase";
-    if (p.hd != null && !isNaN(p.hd) && mph > 3) head = p.hd; else if (last && dist(last, c) > 12) head = brg(last, c);
+    if (p.hd != null && !isNaN(p.hd) && mph > 3) head = p.hd; else if (mph <= 3 && MD.compass != null && Date.now() - MD.compassAt < 5000) head = MD.compass; else if (last && dist(last, c) > 12) head = brg(last, c);
     if (!last || dist(last, c) > 12) last = c;
+    MD.lsSet("mdHead", { h: head, t: Date.now() });
     gl.to(c, head);
     if (soft) return;
     var t = tgt(); gl.snap();
@@ -1184,6 +1185,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   }
   /* the route chosen on the big map, in red with a dark edge; the part already driven is faded */
   var rKey = "";
+  var trK = "";
   function routeDraw() {
     if (!m || !m.style || !m.style._loaded) return;
     var r = MD.lsGet("mdMapRoute", null), c = r && r.c && r.c.length > 1 ? r.c : null;
@@ -1194,6 +1196,8 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
       if (bi > 0 && best < 400) done.features.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c.slice(0, bi + 1).concat([[MD.pos.lon, MD.pos.lat]]) } });
     }
     try {
+      var hk = (MD.lsGet("mdTraf", true) ? 1 : 0) + "|" + (localStorage.getItem("mdTrLive") || "").length + "|" + (r && r.at || 0) + "|" + Math.floor(Date.now() / 60000);
+      if (hk !== trK || !m.getLayer("trf") === !!MD.lsGet("mdTraf", true)) { trK = hk; W.MDS.traffic(m, MD.lsGet("mdTraf", true), W.MDS.halo(r), m.getLayer("rrCase") ? "rrCase" : null); }
       if (m.getSource("rr")) { m.getSource("rr").setData(line); m.getSource("rrD").setData(done); return; }
       m.addSource("rr", { type: "geojson", data: line }); m.addSource("rrD", { type: "geojson", data: done });
       m.addLayer({ id: "rrCase", type: "line", source: "rr", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 6, 12, 8, 18, 9] } });
@@ -1224,6 +1228,9 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     else if (m) { try { gl.cam(null); m.remove(); } catch (e) {} m = null; mk = null; gl = null; $("rMap").innerHTML = ""; }
   }
   MD.rmap = set; MD.rmap.ok = ok;
+  /* parked: the arrow and map turn with the phone's compass */
+  var cT = 0;
+  MD.onCompass = function (h) { if (!on || !m || !gl || !MD.pos || (MD.pos.mph || 0) > 3) return; var n = Date.now(); if (n - cT < 120 || Math.abs(((h - head + 540) % 360) - 180) < 2) return; cT = n; head = h; gl.turn(h); MD.lsSet("mdHead", { h: h, t: n }); };
   MD.onPos(function () { if (on && m) { cam(true); routeDraw(); } });
   var t = $("rMapT");
   t.addEventListener("pointerdown", function (e) { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
@@ -1722,12 +1729,12 @@ MD.windTurn = function () { turned = null; turn(); };
 function un(prev, target) { var d = ((target - prev) % 360 + 540) % 360 - 180; return prev + d; }
 MD.onPos(function () { turn(); });
 var gotOri = false;
-function onOri(e) { gotOri = true; if (e.webkitCompassHeading != null) { compass = e.webkitCompassHeading; } else if (e.absolute && e.alpha != null) compass = 360 - e.alpha; turn(); }
+function onOri(e) { gotOri = true; if (e.webkitCompassHeading != null) { compass = e.webkitCompassHeading; } else if (e.absolute && e.alpha != null) compass = 360 - e.alpha; MD.compass = compass; MD.compassAt = Date.now(); turn(); if (MD.onCompass) MD.onCompass(compass); }
 var listening = false;
 function startCompass() {
   if (gotOri) return;
   var DO = window.DeviceOrientationEvent;
-  if (DO && typeof DO.requestPermission === "function") DO.requestPermission().then(function (r) { if (r === "granted" && !listening) { listening = true; window.addEventListener("deviceorientation", onOri); MD.lsSet("mdCmp", 1); } }).catch(function () {});
+  if (DO && typeof DO.requestPermission === "function") DO.requestPermission().then(function (r) { if (r === "granted" && !listening) { window.removeEventListener("deviceorientation", onOri); listening = true; window.addEventListener("deviceorientation", onOri); MD.lsSet("mdCmp", 1); } }).catch(function () {});
   else window.addEventListener("deviceorientationabsolute", onOri);
 }
 /* iPhone only lets a page ask for the compass on a tap, so ask on the way into Weather */
@@ -1737,7 +1744,9 @@ D.querySelector('#tabs [data-s="sCm"]').addEventListener("click", startCompass);
 $("openCm").addEventListener("click", startCompass); $("kDial").addEventListener("click", startCompass);
 $("topT").addEventListener("click", startCompass);
 /* and once on her first tap anywhere, so it is settled from Home */
-if (!MD.lsGet("mdCmp", 0)) D.addEventListener("click", function f() { D.removeEventListener("click", f, true); startCompass(); }, true);
+/* iPhone forgets the permission between sessions, so ask again on the first tap every time (no prompt if it is still allowed) */
+D.addEventListener("click", function f() { D.removeEventListener("click", f, true); startCompass(); }, true);
+D.addEventListener("touchend", function f() { D.removeEventListener("touchend", f, true); startCompass(); }, true);
 if (MD.lsGet("mdCmp", 0)) { try { window.addEventListener("deviceorientation", onOri); } catch (e) {} }
 function rainLine(d) {
   var m = d.minutely_15;
@@ -2799,7 +2808,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=53&m=" + m;
+  location.href = "drive.html?v=55&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });

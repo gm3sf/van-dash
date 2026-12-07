@@ -90,7 +90,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="mapstyle.js?v=51"></script>
+<script src="mapstyle.js?v=55"></script>
 <script src="wx.js?v=53"></script>
 <script>
 {
@@ -210,7 +210,7 @@ document.querySelectorAll("#bar button").forEach(b => b.onclick = () => setSty(b
 const $ = i => document.getElementById(i);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let cmtOn = false, mode = "map";
-const TT = "Dn5W6ZqDcAV1o6aPqLHLshz7cxIXPptx"; /* TomTom: business search, traffic; locked to gm3sf.github.io */
+const TT = window.MDS.TT; /* TomTom: business search, traffic; locked to gm3sf.github.io */
 const CAR = LS.get("mdCar", "macan"), LEAD = CAR === "z3" ? "#2e8fd6" : "#d5001c", ALT = ["#9aa3ad", "#b48ead"];
 for (const k in S) S[k].ac = LEAD; document.documentElement.style.setProperty("--ac", LEAD);
 /* ---- GPS: position, heading, speed ---- */
@@ -221,6 +221,21 @@ const carEl = document.createElement("div"); carEl.className = "car";
 carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + LEAD + '" stop-opacity=".6"/><stop offset="1" stop-color="' + LEAD + '" stop-opacity="0"/></radialGradient></defs>' +
   '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
   '<path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + LEAD + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
+/* direction: GPS while moving; parked, the phone's compass (iPhone asks once per session, on a tap) */
+var cmp = null, cmpAt = 0, cmpT = 0;
+{ const sh = lsg("mdHead", null); if (sh && Date.now() - sh.t < 6 * 3600000) head = sh.h; }
+function onCmp(e) {
+  const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null) return;
+  cmp = h; cmpAt = Date.now();
+  if (!pos || mph > 3 || Date.now() - cmpT < 120 || Math.abs(((h - head + 540) % 360) - 180) < 2) return;
+  cmpT = Date.now(); head = h; try { GL.turn(h); } catch (x) {}
+}
+function cmpStart() {
+  const DO = window.DeviceOrientationEvent;
+  if (DO && typeof DO.requestPermission === "function") DO.requestPermission().then(r => { if (r === "granted") { removeEventListener("deviceorientation", onCmp); addEventListener("deviceorientation", onCmp); } }).catch(() => {});
+  else addEventListener("deviceorientationabsolute", onCmp);
+}
+if (!MINI) { addEventListener("deviceorientation", onCmp); ["click", "touchend"].forEach(ev => document.addEventListener(ev, function f() { document.removeEventListener(ev, f, true); cmpStart(); }, true)); }
 const carMk = new maplibregl.Marker({element:carEl, rotationAlignment:"map"}).setLngLat(HOME).addTo(map);
 const GL = window.MDS.glide(map, carMk);
 function brg(a, b) { const R = Math.PI / 180, y = Math.sin((b[0] - a[0]) * R) * Math.cos(b[1] * R), x = Math.cos(a[1] * R) * Math.sin(b[1] * R) - Math.sin(a[1] * R) * Math.cos(b[1] * R) * Math.cos((b[0] - a[0]) * R); return (Math.atan2(y, x) / R + 360) % 360; }
@@ -229,6 +244,7 @@ function fix(p) {
   const c = [p.coords.longitude, p.coords.latitude];
   mph = p.coords.speed != null && p.coords.speed >= 0 ? p.coords.speed * 2.23694 : mph;
   if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
+  else if (mph <= 3 && cmp != null && Date.now() - cmpAt < 5000) head = cmp;
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
   pos = c; GL.to(c, head); if (pinLL) pinDist();
@@ -327,9 +343,9 @@ function find() {
   const pts = [from].concat(via ? [via] : [], [to]).map(p => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(";");
   const ttPts = [from].concat(via ? [via] : [], [to]).map(p => p[1].toFixed(5) + "," + p[0].toFixed(5)).join(":");
   /* TomTom: times include today's traffic; if it doesn't answer, the free OSRM router (no traffic) */
-  const ttR = fetch("https://api.tomtom.com/routing/1/calculateRoute/" + ttPts + "/json?key=" + TT + "&traffic=true&travelMode=car&routeType=fastest&maxAlternatives=" + (via ? 0 : 2)).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
+  const ttR = fetch("https://api.tomtom.com/routing/1/calculateRoute/" + ttPts + "/json?key=" + TT + "&traffic=true&travelMode=car&routeType=fastest&sectionType=traffic&maxAlternatives=" + (via ? 0 : 2)).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
     if (!j.routes || !j.routes.length) throw 0;
-    return j.routes.slice(0, 3).map((r, n) => ({ c: [].concat.apply([], r.legs.map(l => l.points.map(q => [q.longitude, q.latitude]))), mi: Math.round(r.summary.lengthInMeters / 160.934) / 10, mn: r.summary.travelTimeInSeconds / 60, dl: (r.summary.trafficDelayInSeconds || 0) / 60, tf: 1, t: F.t.i.value.split(",")[0], n: n }));
+    return j.routes.slice(0, 3).map((r, n) => ({ c: [].concat.apply([], r.legs.map(l => l.points.map(q => [q.longitude, q.latitude]))), mi: Math.round(r.summary.lengthInMeters / 160.934) / 10, mn: r.summary.travelTimeInSeconds / 60, dl: (r.summary.trafficDelayInSeconds || 0) / 60, tf: 1, at: Date.now(), tr: (r.sections || []).filter(x => x.sectionType === "TRAFFIC").map(x => ({ s: x.startPointIndex, e: x.endPointIndex, m: x.magnitudeOfDelay || 1 })), t: F.t.i.value.split(",")[0], n: n }));
   });
   const osR = () => fetch("https://router.project-osrm.org/route/v1/driving/" + pts + "?overview=full&geometries=geojson&alternatives=" + (via ? "false" : "3")).then(r => r.json()).then(j => {
     if (!j.routes || !j.routes.length) throw 0;
@@ -359,7 +375,7 @@ function curBox() {
   c.style.display = "block";
   c.innerHTML = '<div style="font-size:10.5px;letter-spacing:.16em;color:#8b9098;text-transform:uppercase">Showing on the map</div><div style="font-size:16px;margin-top:3px;text-transform:uppercase;letter-spacing:.08em">' + esc(route.t || "Route") + '</div><div style="font-size:13px;color:#8b9098;margin-top:2px">' + route.mi + " mi · " + dur(route.mn) + '</div><button class="pb" id="pAll">Show whole route</button><button class="pb" id="pClr">Clear route</button>';
   $("pAll").onclick = () => { closePan(); document.querySelector('#views button[data-v="all"]').click(); };
-  $("pClr").onclick = () => { doneIdx = 0; route = null; LS.set("mdMapRoute", null); draw(); curBox(); wxPlace(); wxGo(true); };
+  $("pClr").onclick = () => { doneIdx = 0; route = null; LS.set("mdMapRoute", null); draw(); curBox(); wxPlace(); wxGo(true); trAdd(); };
   $("rtInfo").style.display = "block"; $("rtT").textContent = route.t || "Route"; rtLine();
 }
 /* once you're under way: miles and minutes left, from how much of the route is behind you */
@@ -378,8 +394,10 @@ function liveEta() {
   if (!route || alts || !pos || doneIdx <= 0 || document.hidden || Date.now() - liveAt < 180000) return;
   liveAt = Date.now(); const R0 = route, e = route.c[route.c.length - 1], f0 = remain();
   if (!f0) return;
-  fetch("https://api.tomtom.com/routing/1/calculateRoute/" + pos[1].toFixed(5) + "," + pos[0].toFixed(5) + ":" + e[1].toFixed(5) + "," + e[0].toFixed(5) + "/json?key=" + TT + "&traffic=true&travelMode=car&routeRepresentation=summaryOnly").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+  fetch("https://api.tomtom.com/routing/1/calculateRoute/" + pos[1].toFixed(5) + "," + pos[0].toFixed(5) + ":" + e[1].toFixed(5) + "," + e[0].toFixed(5) + "/json?key=" + TT + "&traffic=true&travelMode=car&sectionType=traffic").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
     const s = j.routes && j.routes[0] && j.routes[0].summary; if (!s || route !== R0) return;
+    const P = [].concat.apply([], j.routes[0].legs.map(l => l.points.map(q => [q.longitude, q.latitude])));
+    LS.set("mdTrLive", { at: Date.now(), k: e.join(","), fc: MDS.sections(P, j.routes[0].sections) }); trAdd();
     live = { mn: s.travelTimeInSeconds / 60, dl: (s.trafficDelayInSeconds || 0) / 60, mi: f0.mi, at: Date.now(), r: R0 }; rtLine();
   }).catch(() => {});
 }
@@ -391,7 +409,7 @@ function rtLine() {
   wxPlace();
 }
 $("pGo").onclick = find;
-$("pUse").onclick = () => { cmtOn = false; cmtDraw(); doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); wxGo(true); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
+$("pUse").onclick = () => { cmtOn = false; cmtDraw(); doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); wxGo(true); trAdd(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
 $("pChg").onclick = () => { alts = null; showAlts(); draw(); $("pMsg").textContent = ""; };
 $("pan").addEventListener("transitionend", () => {});
 function openPan() { curBox(); showAlts(); $("pan").classList.add("on"); }
@@ -439,17 +457,12 @@ map.on("style.load", () => { setTimeout(() => { draw(); trAdd(); }, 50); });
 var trOn = LS.get("mdTraf", true);
 function trAdd() {
   if (!map.style || !map.style._loaded) return;
-  try {
-    if (!trOn) { if (map.getLayer("trf")) map.removeLayer("trf"); return; }
-    if (map.getLayer("trf")) return;
-    if (!map.getSource("trf")) map.addSource("trf", { type:"raster", tileSize:256, tiles:["https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key=" + TT + "&thickness=8"], attribution:"Traffic © TomTom" });
-    const L = map.getStyle().layers, sym = L.find(l => l.type === "symbol"), nav = L.find(l => l.id === "navCase");
-    map.addLayer({ id:"trf", type:"raster", source:"trf", minzoom:6, paint:{ "raster-opacity":0.9, "raster-fade-duration":0 } }, nav ? nav.id : sym ? sym.id : undefined);
-  } catch (e) {}
+  MDS.traffic(map, trOn, MDS.halo(alts ? null : route), "navCase");
 }
 $("trB").classList.toggle("on", trOn);
 $("trB").onclick = () => { trOn = !trOn; LS.set("mdTraf", trOn); $("trB").classList.toggle("on", trOn); trAdd(); };
 map.on("idle", () => { if (trOn && !map.getLayer("trf")) trAdd(); });
+setInterval(() => { if (!document.hidden) trAdd(); }, 60000);
 /* ---- weather heads-up: capsule at the top of the map, stays until tapped ---- */
 var wxCap = window.MDW ? MDW.mount(document.body, "position:fixed;left:10px;max-width:calc(100vw - 130px);top:calc(124px + env(safe-area-inset-top));white-space:normal;border-radius:16px;line-height:1.35") : null;
 function wxPlace() { if (!wxCap) return; const r = $("rtInfo"); wxCap.style.top = r.style.display === "none" || !r.offsetHeight ? "calc(124px + env(safe-area-inset-top))" : (r.getBoundingClientRect().bottom + 8) + "px"; }
