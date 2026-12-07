@@ -89,6 +89,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="mapstyle.js?v=51"></script>
 <script>
 {
 const PATH = [[38.3488,-120.7741],[38.3600,-120.8050],[38.3330,-120.8700],[38.2900,-120.9300],[38.2400,-121.0000],[38.1910,-121.0880],[38.1590,-121.1630],[38.1150,-121.2200],[38.0300,-121.2600],[37.9577,-121.2908],
@@ -218,6 +219,7 @@ carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg
   '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
   '<path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + LEAD + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
 const carMk = new maplibregl.Marker({element:carEl, rotationAlignment:"map"}).setLngLat(HOME).addTo(map);
+const GL = window.MDS.glide(map, carMk);
 function brg(a, b) { const R = Math.PI / 180, y = Math.sin((b[0] - a[0]) * R) * Math.cos(b[1] * R), x = Math.cos(a[1] * R) * Math.sin(b[1] * R) - Math.sin(a[1] * R) * Math.cos(b[1] * R) * Math.cos((b[0] - a[0]) * R); return (Math.atan2(y, x) / R + 360) % 360; }
 function distM(a, b) { const R = Math.PI / 180, dLa = (b[1] - a[1]) * R, dLo = (b[0] - a[0]) * R, s = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * R) * Math.cos(b[1] * R) * Math.sin(dLo / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(s)); }
 function fix(p) {
@@ -226,7 +228,7 @@ function fix(p) {
   if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
-  pos = c; carMk.setLngLat(c); carMk.setRotation(head); if (pinLL) pinDist();
+  pos = c; GL.to(c, head); if (pinLL) pinDist();
   if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(driven());
   if (follow) cam(true);
 }
@@ -238,8 +240,16 @@ function cam(soft) {
   if (view === "all" && route) return fitRoute();
   const uz = KEEP ? lsg("mdMapZoom", 0) : 0;
   const z = uz || (view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22)));
-  map.easeTo({center:c, bearing:head, pitch:view === "bird" ? 0 : (S[cur].pitch || 60), zoom:z, duration:soft ? 900 : 1300, padding:view === "chase" ? {top:(MINI ? map.getContainer().clientHeight * 0.5 : innerHeight * 0.35), bottom:0, left:0, right:0} : {top:0, bottom:0, left:0, right:0}});
+  const pt = view === "bird" ? 0 : (S[cur].pitch || 60), pad = view === "chase" ? (MINI ? map.getContainer().clientHeight * 0.5 : innerHeight * 0.35) : 0;
+  if (soft) { GL.kick(); return; }
+  GL.snap(); map.easeTo({center:c, bearing:head, pitch:pt, zoom:z, duration:1300, padding:{top:pad, bottom:0, left:0, right:0}});
 }
+/* each frame while following: where the camera should sit (the glide moves it there smoothly) */
+GL.cam(() => {
+  if (!follow || (view === "all" && route)) return null;
+  const uz = KEEP ? lsg("mdMapZoom", 0) : 0;
+  return { z: uz || (view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22))), p: view === "bird" ? 0 : (S[cur].pitch || 60), pad: view === "chase" ? (MINI ? map.getContainer().clientHeight * 0.5 : innerHeight * 0.35) : 0 };
+});
 map.on("dragstart", () => { follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on")); });
 $("meB").onclick = () => {
   if (view === "all") view = "bird";

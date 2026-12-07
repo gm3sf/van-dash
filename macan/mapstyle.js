@@ -74,5 +74,44 @@ function extras(map, k) {
     if (!has && map.getSource("openmaptiles")) try { map.addLayer({id:"b3d",type:"fill-extrusion",source:"openmaptiles","source-layer":"building",minzoom:14,paint:{"fill-extrusion-color":"#c9c4bb","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],"fill-extrusion-opacity":0.9}}); } catch (e) {}
   }
 }
-W.MDS = { S: S, tint: tint, extras: extras };
+/* smooth arrow: glides between GPS fixes (about 1 a second) instead of jumping, and the map follows each frame */
+function glide(map, mk) {
+  var cur = null, from = null, to = null, t0 = 0, dur = 1000, lastFix = 0, raf = 0, prev = 0, camFn = null;
+  function ang(a, b, k) { var d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; }
+  function frame(now) {
+    raf = 0; var dt = prev ? Math.min(100, now - prev) : 16, busy = false; prev = now;
+    if (to) {
+      var k = Math.min(1, (now - t0) / dur);
+      cur = { ll: [from.ll[0] + (to.ll[0] - from.ll[0]) * k, from.ll[1] + (to.ll[1] - from.ll[1]) * k], h: ang(from.h, to.h, k) };
+      if (k < 1) busy = true;
+      try { mk.setLngLat(cur.ll); mk.setRotation(cur.h); } catch (e) {}
+    }
+    var c = cur && camFn ? camFn() : null;
+    if (c && !map.isMoving()) {
+      var f = Math.min(1, dt / 350), o = { center: cur.ll, bearing: c.rotate === false ? 0 : cur.h };
+      var Z = map.getZoom(), P = map.getPitch(), pd = map.getPadding(), T = pd ? pd.top || 0 : 0;
+      if (c.z != null && Math.abs(c.z - Z) > 0.003) { o.zoom = Z + (c.z - Z) * f; busy = true; }
+      if (c.p != null && Math.abs(c.p - P) > 0.1) { o.pitch = P + (c.p - P) * f; busy = true; }
+      var tp = c.pad || 0;
+      if (Math.abs(tp - T) > 0.5) { o.padding = { top: T + (tp - T) * f, bottom: 0, left: 0, right: 0 }; busy = true; }
+      else if (T !== tp) o.padding = { top: tp, bottom: 0, left: 0, right: 0 };
+      try { map.jumpTo(o); } catch (e) {}
+    } else if (c) busy = true;
+    if (busy) raf = requestAnimationFrame(frame); else prev = 0;
+  }
+  function kick() { if (!raf) { prev = 0; raf = requestAnimationFrame(frame); } }
+  return {
+    to: function (ll, h) {
+      var now = performance.now();
+      dur = lastFix ? Math.max(250, Math.min(1600, now - lastFix)) : 0; lastFix = now;
+      if (!cur || !dur) { cur = { ll: ll.slice(), h: h || 0 }; from = cur; to = cur; t0 = now; try { mk.setLngLat(ll); mk.setRotation(h || 0); } catch (e) {} kick(); return; }
+      from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: ll.slice(), h: h || 0 }; t0 = now; kick();
+    },
+    snap: function () { if (to) { cur = { ll: to.ll.slice(), h: to.h }; from = cur; try { mk.setLngLat(cur.ll); mk.setRotation(cur.h); } catch (e) {} } },
+    cam: function (fn) { camFn = fn; kick(); },
+    kick: kick,
+    pos: function () { return cur ? cur.ll : null; }
+  };
+}
+W.MDS = { S: S, tint: tint, extras: extras, glide: glide };
 })(window);
