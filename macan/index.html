@@ -331,7 +331,7 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 .row .pa.on{border-color:var(--red)}.row .pa.on svg{stroke:var(--red)}
 #plV>.lab>span{margin-right:auto}
 #rMap,#rMapT{position:absolute;left:3.2%;top:3.2%;width:93.6%;height:93.6%;border-radius:50%;overflow:hidden;display:none}
-#rMap{z-index:0;background:#0a0a0a;-webkit-mask-image:-webkit-radial-gradient(white,black)}#rMap iframe{width:1px;min-width:100%;height:100%;border:0;display:block;pointer-events:none}
+#rMap{z-index:0;background:#0a0a0a;-webkit-mask-image:-webkit-radial-gradient(white,black)}#rMap .maplibregl-canvas{outline:none}
 #dial{position:relative;z-index:1}#rMapT{z-index:5;touch-action:none}
 body.rmap #rMap,body.rmap #rMapT{display:block}body.rmap #gauge,body.rmap #art,body.rmap #artRed,body.rmap #welI{display:none!important}
 body.rmap #dialBg{fill:none}body.rmap #odoBg{display:inline}body.rmap #dial{pointer-events:none}
@@ -1149,23 +1149,56 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
 })();
 
 /* ---- 911 (for now): swipe up on the album art and the whole dial becomes a round map that follows the car.
-   Swipe up again for the album; tap the map to open the full map page (its style and view carry over). ---- */
+   Swipe up again for the album; tap the map to open the full map page (its style, view and zoom carry over).
+   The map is drawn right here, at exactly the circle's size, so the arrow sits on the circle's center line. ---- */
 (function () {
   var D = document, $ = MD.$, W = window;
-  var on = false, fr = null, tx = 0, ty = 0, tt = 0;
+  var on = false, m = null, mk = null, sty = null, last = null, head = 0, tx = 0, ty = 0, tt = 0, libP = null;
   function ok() { return MD.car && MD.car() === "911"; }
-  function feed(p) { p = p || MD.pos; if (!on || !fr || !p) return; try { fr.contentWindow.__pos(p.lat, p.lon, p.mph != null ? p.mph / 2.23694 : null, p.hd); } catch (e) {} }
+  function lib() {
+    if (libP) return libP;
+    libP = new Promise(function (res, rej) {
+      if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
+      function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=49"); }).then(res, rej);
+    });
+    libP.catch(function () { libP = null; });
+    return libP;
+  }
+  function pref() { var k = MD.lsGet("mdMapSty", "pd"); return { k: W.MDS && W.MDS.S[k] ? k : "pd", v: MD.lsGet("mdMapView", "bird"), z: MD.lsGet("mdMapZoom", 0) }; }
+  function dist(a, b) { return MD.dist(a[1], a[0], b[1], b[0]); }
+  function brg(a, b) { var y = Math.sin((b[0] - a[0]) * Math.PI / 180) * Math.cos(b[1] * Math.PI / 180), x = Math.cos(a[1] * Math.PI / 180) * Math.sin(b[1] * Math.PI / 180) - Math.sin(a[1] * Math.PI / 180) * Math.cos(b[1] * Math.PI / 180) * Math.cos((b[0] - a[0]) * Math.PI / 180); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+  function cam(soft) {
+    if (!m || !MD.pos) return;
+    var p = MD.pos, c = [p.lon, p.lat], P = pref(), mph = p.mph || 0, chase = P.v === "chase";
+    if (p.hd != null && !isNaN(p.hd) && mph > 3) head = p.hd; else if (last && dist(last, c) > 12) head = brg(last, c);
+    if (!last || dist(last, c) > 12) last = c;
+    mk.setLngLat(c); mk.setRotation(head);
+    var z = P.z || (chase ? Math.max(14.4, Math.min(17, 17.2 - mph / 22)) : 15.6), h = m.getContainer().clientHeight;
+    m.easeTo({ center: c, zoom: z, bearing: chase ? head : 0, pitch: chase ? (W.MDS.S[sty].pitch || 60) : 0, padding: { top: chase ? h * 0.5 : 0, bottom: 0, left: 0, right: 0 }, duration: soft ? 900 : 0 });
+  }
+  function look() { if (!m) return; var P = pref(); if (P.k !== sty) { sty = P.k; m.setStyle(W.MDS.S[sty].style, { diff: false }); } cam(false); }
+  function build() {
+    lib().then(function () {
+      if (!on || m) return;
+      var box = $("rMap"), P = pref(), red = "#d5001c";
+      box.innerHTML = '<div id="rMapC" style="position:absolute;inset:0"></div>'; sty = P.k;
+      m = new W.maplibregl.Map({ container: "rMapC", style: W.MDS.S[sty].style, center: MD.pos ? [MD.pos.lon, MD.pos.lat] : [-120.7741, 38.3488], zoom: P.z || 15.6, interactive: false, attributionControl: false, fadeDuration: 0 });
+      m.on("style.load", function () { try { W.MDS.tint(m, sty); W.MDS.extras(m, sty); } catch (e) {} });
+      var el = D.createElement("div"); el.style.cssText = "width:150px;height:150px;pointer-events:none";
+      el.innerHTML = '<svg viewBox="-100 -100 200 200" width="150" height="150"><defs><radialGradient id="rmg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + red + '" stop-opacity=".6"/><stop offset="1" stop-color="' + red + '" stop-opacity="0"/></radialGradient></defs><path d="M0 0 L-43.1 -79 A90 90 0 0 1 43.1 -79 Z" fill="url(#rmg)"/><path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + red + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
+      mk = new W.maplibregl.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(MD.pos ? [MD.pos.lon, MD.pos.lat] : [-120.7741, 38.3488]).addTo(m);
+      m.on("load", function () { m.resize(); cam(false); });
+      setTimeout(function () { if (m) { m.resize(); cam(false); } }, 400);
+    }).catch(function () { MD.toast("Map couldn't load. Check the connection.", 2500); });
+  }
   function set(v) {
     on = !!v && ok(); D.body.classList.toggle("rmap", on); MD.lsSet("md911Map", on);
-    if (on && !fr) {
-      fr = D.createElement("iframe"); fr.title = "Map"; fr.setAttribute("scrolling", "no");
-      fr.onload = function () { setTimeout(feed, 300); setTimeout(feed, 1500); };
-      var rb = $("rMap").getBoundingClientRect();
-      fr.src = "drive.html?mini=1&v=48&w=" + Math.round(rb.width) + "&h=" + Math.round(rb.height); $("rMap").appendChild(fr);
-    } else if (!on && fr) { fr.remove(); fr = null; }
+    if (on) build();
+    else if (m) { try { m.remove(); } catch (e) {} m = null; mk = null; $("rMap").innerHTML = ""; }
   }
   MD.rmap = set; MD.rmap.ok = ok;
-  MD.onPos(function (p) { feed(p); });
+  MD.onPos(function () { if (on && m) cam(true); });
   var t = $("rMapT");
   t.addEventListener("pointerdown", function (e) { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
   t.addEventListener("pointerup", function (e) {
@@ -1173,10 +1206,11 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     if (dy < -50 && Math.abs(dy) > Math.abs(dx) * 1.5 && dt < 800) { set(false); return; }
     if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 500 && MD.openDrive) MD.openDrive("map");
   });
-  /* switching away from the 911 puts the album back; coming back to the 911 restores the map if it was on */
   D.addEventListener("md:car", function () { set(ok() && MD.lsGet("md911Map", false)); });
-  /* the map page may have changed the style or view: reload the round map when returning */
-  W.addEventListener("pageshow", function (e) { if (on && fr && e.persisted) fr.src = fr.src.replace(/&t=\d+/, "") + "&t=" + Date.now(); });
+  /* back from the full map page: pick up its style, view and zoom */
+  W.addEventListener("pageshow", function () { if (on) look(); });
+  D.addEventListener("visibilitychange", function () { if (!D.hidden && on) look(); });
+  W.addEventListener("resize", function () { if (m) { m.resize(); cam(false); } });
   setTimeout(function () { if (ok() && MD.lsGet("md911Map", false)) set(true); }, 300);
 })();
 
