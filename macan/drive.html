@@ -49,6 +49,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 .scope .wedge{fill:var(--ac,#d5001c);fill-opacity:.35;stroke:none}.scope .arm{stroke:var(--ac,#d5001c);stroke-width:1.6}
 .scope .sw{transform-origin:12px 12px;animation:sweep 3.2s linear infinite;animation-play-state:paused}
 .scope .blip{fill:#fff;stroke:none;opacity:.15}
+#trB.on{border-color:var(--ac,#d5001c);box-shadow:0 0 0 1px var(--ac,#d5001c),0 2px 8px rgba(0,0,0,.35)}#trB circle{stroke:none;fill:#5a5e64}#trB.on .t1{fill:#e5322d}#trB.on .t2{fill:#f5a623}#trB.on .t3{fill:#3bb54a}
 #rdB.on{border-color:var(--ac,#d5001c);box-shadow:0 0 0 1px var(--ac,#d5001c),0 2px 8px rgba(0,0,0,.35)}
 #rdB.on .sw{animation-play-state:running}#rdB.on .blip{animation:blip 3.2s linear infinite}#rdB.on .b2{animation-delay:-1.4s}
 @keyframes sweep{to{transform:rotate(360deg)}}@keyframes blip{0%{opacity:.15}8%{opacity:1}40%{opacity:.2}100%{opacity:.15}}
@@ -70,7 +71,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <div id="map"></div>
 <div id="hdr"><button id="hdB"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div id="mSeg" style="display:none"></div><span class="hdT">Map</span><span></span></div>
 <div id="top"><span id="ttl">Liberty · 3D</span><div id="views"><button data-v="chase">Chase</button><button data-v="bird" class="on">Bird's-eye</button><button data-v="all">Whole trip</button></div></div>
-<div id="side"><button class="rnd" id="srB" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="rnd" id="meB" aria-label="Back to my location"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor" stroke="none"/></svg></button><button class="rnd" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button class="rnd" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="rnd" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24" class="scope"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6" class="ring"/><path d="M12 2.8v18.4M2.8 12h18.4" class="ring"/><g class="sw"><path d="M12 12L12 2.8A9.2 9.2 0 0 1 18.5 5.5Z" class="wedge"/><path d="M12 12L12 2.8" class="arm"/></g><circle cx="16.2" cy="8.6" r="1" class="blip"/><circle cx="8" cy="15" r=".8" class="blip b2"/></svg></button></div>
+<div id="side"><button class="rnd" id="srB" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="rnd" id="meB" aria-label="Back to my location"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor" stroke="none"/></svg></button><button class="rnd" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button class="rnd" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="rnd" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24" class="scope"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6" class="ring"/><path d="M12 2.8v18.4M2.8 12h18.4" class="ring"/><g class="sw"><path d="M12 12L12 2.8A9.2 9.2 0 0 1 18.5 5.5Z" class="wedge"/><path d="M12 12L12 2.8" class="arm"/></g><circle cx="16.2" cy="8.6" r="1" class="blip"/><circle cx="8" cy="15" r=".8" class="blip b2"/></svg></button><button class="rnd" id="trB" aria-label="Traffic"><svg viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.7" class="t1"/><circle cx="12" cy="12" r="1.7" class="t2"/><circle cx="12" cy="17" r="1.7" class="t3"/></svg></button></div>
 <div id="rvBar"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
 <div id="rtInfo"><b id="rtT"></b><span id="rtS"></span></div>
 <div id="pan"><h3>Route<button id="pX">Close</button></h3>
@@ -90,6 +91,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="mapstyle.js?v=51"></script>
+<script src="wx.js?v=53"></script>
 <script>
 {
 const PATH = [[38.3488,-120.7741],[38.3600,-120.8050],[38.3330,-120.8700],[38.2900,-120.9300],[38.2400,-121.0000],[38.1910,-121.0880],[38.1590,-121.1630],[38.1150,-121.2200],[38.0300,-121.2600],[37.9577,-121.2908],
@@ -208,6 +210,7 @@ document.querySelectorAll("#bar button").forEach(b => b.onclick = () => setSty(b
 const $ = i => document.getElementById(i);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let cmtOn = false, mode = "map";
+const TT = "Dn5W6ZqDcAV1o6aPqLHLshz7cxIXPptx"; /* TomTom: business search, traffic; locked to gm3sf.github.io */
 const CAR = LS.get("mdCar", "macan"), LEAD = CAR === "z3" ? "#2e8fd6" : "#d5001c", ALT = ["#9aa3ad", "#b48ead"];
 for (const k in S) S[k].ac = LEAD; document.documentElement.style.setProperty("--ac", LEAD);
 /* ---- GPS: position, heading, speed ---- */
@@ -230,7 +233,8 @@ function fix(p) {
   if (!last || distM(last, c) > 12) last = c;
   pos = c; GL.to(c, head); if (pinLL) pinDist();
   const dv = driven(); if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(dv);
-  if (route && !alts) rtLine();
+  if (route && !alts) { rtLine(); liveEta(); }
+  wxGo(false);
   if (follow) cam(true);
 }
 /* in the dial the app passes its own GPS fixes in, so there's only one GPS watch running */
@@ -286,10 +290,16 @@ function search(q) {
     const a = x.address || {}, st = [a.house_number, a.road].filter(Boolean).join(" ");
     return { t: [st || x.name, a.city || a.town || a.village || a.hamlet || a.county, a.state].filter(Boolean).join(", "), ll: [+x.lon, +x.lat], hn: !!a.house_number };
   })).catch(() => []);
-  return Promise.all([nm, ph]).then(([n, p]) => {
-    let all = n.filter(x => x.hn).concat(p.filter(x => x.hn), p.filter(x => !x.hn), n.filter(x => !x.hn));
+  /* TomTom knows businesses (shops, garages, restaurants) that OpenStreetMap often misses; nearest first */
+  const tt = fetch("https://api.tomtom.com/search/2/search/" + encodeURIComponent(q) + ".json?key=" + TT + "&lat=" + c[1] + "&lon=" + c[0] + "&limit=6&countrySet=US&typeahead=true&language=en-US").then(r => r.ok ? r.json() : { results:[] }).then(j => (j.results || []).filter(x => x.position).map(x => {
+    const a = x.address || {}, st = [a.streetNumber, a.streetName].filter(Boolean).join(" "), nm = x.poi && x.poi.name;
+    const t = [nm, st, a.municipality || a.municipalitySubdivision || a.countrySecondarySubdivision, a.countrySubdivisionCode || a.countrySubdivision].filter(Boolean).filter((v, i, z) => z.indexOf(v) === i).join(", ");
+    return { t: t, ll: [x.position.lon, x.position.lat], hn: !!a.streetNumber, poi: !!nm, mi: x.dist != null ? x.dist / 1609.34 : null };
+  })).catch(() => []);
+  return Promise.all([nm, ph, tt]).then(([n, p, T]) => {
+    let all = T.filter(x => x.poi || (num && x.hn)).concat(n.filter(x => x.hn), p.filter(x => x.hn), T.filter(x => !(x.poi || (num && x.hn))), p.filter(x => !x.hn), n.filter(x => !x.hn));
     if (num) all = all.map(x => x.hn || /^\d/.test(x.t) ? x : { t: num + " " + x.t, ll: x.ll, hn: false, approx: true });
-    const seen = {}; return all.filter(x => { const k = x.t.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+    const seen = {}; return all.filter(x => { const k = x.t.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 7);
   });
 }
 let sT = 0;
@@ -315,9 +325,18 @@ function find() {
   if (F.v.i.value.trim() && !via) { $("pMsg").textContent = "Pick the Via stop from the list, or clear it."; return; }
   $("pMsg").textContent = "Finding routes…";
   const pts = [from].concat(via ? [via] : [], [to]).map(p => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(";");
-  fetch("https://router.project-osrm.org/route/v1/driving/" + pts + "?overview=full&geometries=geojson&alternatives=" + (via ? "false" : "3")).then(r => r.json()).then(j => {
+  const ttPts = [from].concat(via ? [via] : [], [to]).map(p => p[1].toFixed(5) + "," + p[0].toFixed(5)).join(":");
+  /* TomTom: times include today's traffic; if it doesn't answer, the free OSRM router (no traffic) */
+  const ttR = fetch("https://api.tomtom.com/routing/1/calculateRoute/" + ttPts + "/json?key=" + TT + "&traffic=true&travelMode=car&routeType=fastest&maxAlternatives=" + (via ? 0 : 2)).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(j => {
     if (!j.routes || !j.routes.length) throw 0;
-    alts = j.routes.slice(0, 3).map((r, n) => ({ c: r.geometry.coordinates, mi: Math.round(r.distance / 160.934) / 10, mn: r.duration / 60, t: F.t.i.value.split(",")[0], n: n }));
+    return j.routes.slice(0, 3).map((r, n) => ({ c: [].concat.apply([], r.legs.map(l => l.points.map(q => [q.longitude, q.latitude]))), mi: Math.round(r.summary.lengthInMeters / 160.934) / 10, mn: r.summary.travelTimeInSeconds / 60, dl: (r.summary.trafficDelayInSeconds || 0) / 60, tf: 1, t: F.t.i.value.split(",")[0], n: n }));
+  });
+  const osR = () => fetch("https://router.project-osrm.org/route/v1/driving/" + pts + "?overview=full&geometries=geojson&alternatives=" + (via ? "false" : "3")).then(r => r.json()).then(j => {
+    if (!j.routes || !j.routes.length) throw 0;
+    return j.routes.slice(0, 3).map((r, n) => ({ c: r.geometry.coordinates, mi: Math.round(r.distance / 160.934) / 10, mn: r.duration / 60, t: F.t.i.value.split(",")[0], n: n }));
+  });
+  ttR.catch(osR).then(list => {
+    alts = list.sort((a, b) => a.mn - b.mn); alts.forEach((a, n) => a.n = n);
     sel = 0; $("pMsg").textContent = alts.length > 1 ? "Tap a route to compare, then Use this route." : "";
     follow = false; showAlts(); setSty("pd", false); draw();
     requestAnimationFrame(() => fitList(alts.map(a => a.c), true));
@@ -325,7 +344,7 @@ function find() {
 }
 function showAlts() {
   $("pForm").style.display = alts ? "none" : ""; $("pUse").style.display = alts ? "" : "none"; $("pChg").style.display = alts ? "" : "none";
-  $("pAlts").innerHTML = (alts || []).map((a, n) => '<button class="alt' + (n === sel ? " on" : "") + '" data-n="' + n + '"><s style="background:' + (n === sel ? LEAD : ALT[(n + 1) % 2]) + '"></s><span><b>' + dur(a.mn) + "</b><small>" + a.mi + " mi" + (n === 0 ? " · fastest" : "") + "</small></span></button>").join("");
+  $("pAlts").innerHTML = (alts || []).map((a, n) => '<button class="alt' + (n === sel ? " on" : "") + '" data-n="' + n + '"><s style="background:' + (n === sel ? LEAD : ALT[(n + 1) % 2]) + '"></s><span><b>' + dur(a.mn) + "</b><small>" + a.mi + " mi" + (n === 0 ? " · fastest" : "") + (a.dl >= 2 ? " · traffic +" + Math.round(a.dl) + " min" : a.tf ? " · traffic light" : "") + "</small></span></button>").join("");
   $("pAlts").querySelectorAll(".alt").forEach(b => b.onclick = () => { sel = +b.dataset.n; showAlts(); draw(); });
 }
 function curBox() {
@@ -340,7 +359,7 @@ function curBox() {
   c.style.display = "block";
   c.innerHTML = '<div style="font-size:10.5px;letter-spacing:.16em;color:#8b9098;text-transform:uppercase">Showing on the map</div><div style="font-size:16px;margin-top:3px;text-transform:uppercase;letter-spacing:.08em">' + esc(route.t || "Route") + '</div><div style="font-size:13px;color:#8b9098;margin-top:2px">' + route.mi + " mi · " + dur(route.mn) + '</div><button class="pb" id="pAll">Show whole route</button><button class="pb" id="pClr">Clear route</button>';
   $("pAll").onclick = () => { closePan(); document.querySelector('#views button[data-v="all"]').click(); };
-  $("pClr").onclick = () => { doneIdx = 0; route = null; LS.set("mdMapRoute", null); draw(); curBox(); };
+  $("pClr").onclick = () => { doneIdx = 0; route = null; LS.set("mdMapRoute", null); draw(); curBox(); wxPlace(); wxGo(true); };
   $("rtInfo").style.display = "block"; $("rtT").textContent = route.t || "Route"; rtLine();
 }
 /* once you're under way: miles and minutes left, from how much of the route is behind you */
@@ -353,12 +372,26 @@ function remain() {
   const f = Math.max(0, (tot - cumR[doneIdx]) / tot);
   return { mi: Math.round(route.mi * f * 10) / 10, mn: route.mn * f };
 }
+/* under way: every 3 minutes ask TomTom how long the rest takes in today's traffic */
+var live = null, liveAt = 0;
+function liveEta() {
+  if (!route || alts || !pos || doneIdx <= 0 || document.hidden || Date.now() - liveAt < 180000) return;
+  liveAt = Date.now(); const R0 = route, e = route.c[route.c.length - 1], f0 = remain();
+  if (!f0) return;
+  fetch("https://api.tomtom.com/routing/1/calculateRoute/" + pos[1].toFixed(5) + "," + pos[0].toFixed(5) + ":" + e[1].toFixed(5) + "," + e[0].toFixed(5) + "/json?key=" + TT + "&traffic=true&travelMode=car&routeRepresentation=summaryOnly").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+    const s = j.routes && j.routes[0] && j.routes[0].summary; if (!s || route !== R0) return;
+    live = { mn: s.travelTimeInSeconds / 60, dl: (s.trafficDelayInSeconds || 0) / 60, mi: f0.mi, at: Date.now(), r: R0 }; rtLine();
+  }).catch(() => {});
+}
 function rtLine() {
   if (!route) return; const r = remain();
-  $("rtS").textContent = r ? r.mi + " mi · " + dur(r.mn) + " left" : route.mi + " mi · " + dur(route.mn);
+  let mn = r && r.mn, dl = 0;
+  if (r && live && live.r === route && Date.now() - live.at < 600000 && live.mi > 0) { mn = live.mn * (r.mi / live.mi); dl = live.dl; }
+  $("rtS").textContent = r ? r.mi + " mi · " + dur(mn) + " left" + (dl >= 3 ? " · traffic +" + Math.round(dl) : "") : route.mi + " mi · " + dur(route.mn) + (route.dl >= 3 ? " · traffic +" + Math.round(route.dl) : "");
+  wxPlace();
 }
 $("pGo").onclick = find;
-$("pUse").onclick = () => { cmtOn = false; cmtDraw(); doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
+$("pUse").onclick = () => { cmtOn = false; cmtDraw(); doneIdx = 0; route = alts[sel]; LS.set("mdMapRoute", route); alts = null; showAlts(); draw(); curBox(); wxGo(true); closePan(); view = "chase"; follow = true; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === "chase")); cam(false); };
 $("pChg").onclick = () => { alts = null; showAlts(); draw(); $("pMsg").textContent = ""; };
 $("pan").addEventListener("transitionend", () => {});
 function openPan() { curBox(); showAlts(); $("pan").classList.add("on"); }
@@ -401,7 +434,33 @@ function draw() {
   map.addLayer({ id:"navDone", type:"line", source:"navD", layout:{ "line-cap":"round", "line-join":"round" }, paint:{ "line-color":"#ffffff", "line-opacity":0.62, "line-width":["interpolate", ["linear"], ["zoom"], 8, 3, 12, 4, 18, 4.5] } });
   map.addLayer({ id:"navEnd", type:"circle", source:"navE", paint:{ "circle-radius":["case", ["==", ["get", "e"], 1], 7, 5.5], "circle-color":["case", ["==", ["get", "e"], 1], LEAD, "#fff"], "circle-stroke-color":"#fff", "circle-stroke-width":2 } });
 }
-map.on("style.load", () => { setTimeout(() => { draw(); }, 50); });
+map.on("style.load", () => { setTimeout(() => { draw(); trAdd(); }, 50); });
+/* ---- live traffic from TomTom: only roads slower than usual get colored ---- */
+var trOn = LS.get("mdTraf", true);
+function trAdd() {
+  if (!map.style || !map.style._loaded) return;
+  try {
+    if (!trOn) { if (map.getLayer("trf")) map.removeLayer("trf"); return; }
+    if (map.getLayer("trf")) return;
+    if (!map.getSource("trf")) map.addSource("trf", { type:"raster", tileSize:256, tiles:["https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key=" + TT + "&thickness=8"], attribution:"Traffic © TomTom" });
+    const L = map.getStyle().layers, sym = L.find(l => l.type === "symbol"), nav = L.find(l => l.id === "navCase");
+    map.addLayer({ id:"trf", type:"raster", source:"trf", minzoom:6, paint:{ "raster-opacity":0.9, "raster-fade-duration":0 } }, nav ? nav.id : sym ? sym.id : undefined);
+  } catch (e) {}
+}
+$("trB").classList.toggle("on", trOn);
+$("trB").onclick = () => { trOn = !trOn; LS.set("mdTraf", trOn); $("trB").classList.toggle("on", trOn); trAdd(); };
+map.on("idle", () => { if (trOn && !map.getLayer("trf")) trAdd(); });
+/* ---- weather heads-up: capsule at the top of the map, stays until tapped ---- */
+var wxCap = window.MDW ? MDW.mount(document.body, "position:fixed;left:10px;max-width:calc(100vw - 130px);top:calc(124px + env(safe-area-inset-top));white-space:normal;border-radius:16px;line-height:1.35") : null;
+function wxPlace() { if (!wxCap) return; const r = $("rtInfo"); wxCap.style.top = r.style.display === "none" || !r.offsetHeight ? "calc(124px + env(safe-area-inset-top))" : (r.getBoundingClientRect().bottom + 8) + "px"; }
+var wxT = 0;
+function wxGo(force) {
+  if (!window.MDW || MINI) return; const n = Date.now();
+  if (!force && n - wxT < 30000) return; wxT = n;
+  MDW.check(pos, alts ? null : route, force).then(wxPlace);
+}
+setTimeout(() => { wxPlace(); wxGo(true); }, 1500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wxGo(false); });
 map.on("idle", () => { if ((route || alts) && !map.getSource("nav")) draw(); });
 curBox();
 if (!route) { document.querySelector("#rtInfo").style.display = "none"; }
@@ -486,7 +545,7 @@ $("srQ").addEventListener("input", () => {
   if (q.length < 3) { $("srL").innerHTML = ""; return; }
   srT = setTimeout(() => search(q).then(r => {
     if ($("srQ").value.trim() !== q) return;
-    $("srL").innerHTML = r.map((x, n) => '<button data-n="' + n + '">' + esc(x.t) + (x.approx ? "<small>street located, number from what you typed</small>" : "") + "</button>").join("") || '<button disabled>No matches yet. Try adding the city.</button>';
+    $("srL").innerHTML = r.map((x, n) => '<button data-n="' + n + '">' + esc(x.t) + (x.approx ? "<small>street located, number from what you typed</small>" : x.mi != null ? "<small>" + (x.mi < 10 ? x.mi.toFixed(1) : Math.round(x.mi)) + " mi away</small>" : "") + "</button>").join("") || '<button disabled>No matches yet. Try adding the city.</button>';
     $("srL").querySelectorAll("button[data-n]").forEach(b => b.onclick = () => dropPin(r[+b.dataset.n]));
   }).catch(() => {}), 300);
 });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 52 -->
+<!-- Macan Dash rev 53 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2799,7 +2799,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=52&m=" + m;
+  location.href = "drive.html?v=53&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
@@ -3131,6 +3131,23 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
 MD.car = function () { return car; };
 })();
 
+/* weather heads-up on Home: capsule at the top inside the dial (over the album art or the round map); stays until tapped */
+(function () {
+  var D = document, s = D.createElement("script"), last = 0;
+  s.src = "wx.js?v=53";
+  s.onload = function () {
+    if (!window.MDW) return;
+    MDW.mount(D.getElementById("dialW"), "position:absolute;left:50%;top:18%;transform:translateX(-50%);max-width:78%;font-size:11px;letter-spacing:.03em;padding:5px 11px 5px 8px");
+    function go(force) {
+      var n = Date.now(); if (!MD.pos || (!force && n - last < 30000)) return; last = n;
+      MDW.check([MD.pos.lon, MD.pos.lat], MD.lsGet("mdMapRoute", null), force);
+    }
+    MD.onPos(function () { go(false); });
+    D.addEventListener("visibilitychange", function () { if (!D.hidden) go(false); });
+    setInterval(function () { if (!D.hidden) go(false); }, 120000);
+  };
+  D.head.appendChild(s);
+})();
 
 </script>
 </body>
