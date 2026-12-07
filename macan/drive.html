@@ -62,6 +62,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;inset:0
 #pinC.on{display:flex}#pinD{font-style:normal;color:var(--ac,#d5001c);margin-right:6px}#pinD:empty{display:none}#pinA{font-style:normal}.pcT{flex:1;min-width:0}.pcT b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcT span{display:block;font-size:11px;color:#8b9098;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pinGo{background:var(--ac,#d5001c);border:0;color:#fff;border-radius:16px;padding:10px 14px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .pin{width:34px;height:44px;pointer-events:none}.pin svg{width:34px;height:44px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{background:#0a0a0a}html.mini .car,html.mini .car svg{width:120px;height:120px}html.mini .maplibregl-ctrl-bottom-right,html.mini .maplibregl-ctrl-bottom-left{display:none}
 #ttl{display:none}#top{justify-content:flex-start}#views button{white-space:nowrap}
 </style></head><body>
 <div id="msg">Loading map…</div>
@@ -115,8 +116,15 @@ const S = {
   lib:{t:"3D view",style:"https://tiles.openfreemap.org/styles/liberty",ac:"#d5001c",pitch:60,soft:true},
   sat:{t:"Satellite · terrain",style:SAT,ac:"#d5001c",pitch:65,terrain:true}
 };
-let cur = "pd", tilted = true;
-const map = new maplibregl.Map({container:"map",style:S.pd.style,center:HOME,zoom:14,pitch:50,bearing:-35,attributionControl:{compact:true},maxPitch:75});
+/* mini: the round map inside the 911's dial (no controls, follows the car, position comes from the app).
+   On the 911 the map remembers its last style and view, so the round map and this page always match. */
+const Q = new URLSearchParams(location.search), MINI = Q.has("mini");
+function lsg(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+const KEEP = MINI || lsg("mdCar", "macan") === "911", START = KEEP && S[lsg("mdMapSty", "pd")] ? lsg("mdMapSty", "pd") : "pd";
+if (MINI) document.documentElement.classList.add("mini");
+let cur = START, tilted = true;
+const map = new maplibregl.Map({container:"map",style:S[START].style,center:HOME,zoom:14,pitch:MINI ? 0 : 50,bearing:MINI ? 0 : -35,attributionControl:MINI ? false : {compact:true},maxPitch:75,interactive:!MINI});
+document.querySelectorAll("#bar button").forEach(x => x.classList.toggle("on", x.dataset.k === START));
 function tint(k){
   const s = S[k];
   if (s.soft) { for (const l of map.getStyle().layers) { if (l.type !== "line" || !/motorway|trunk|primary/.test(l.id) || /label|shield/.test(l.id)) continue; try { map.setPaintProperty(l.id, "line-color", /casing/.test(l.id) ? "#d6ad6a" : "#f7cf8f"); } catch (e) {} } return; }
@@ -176,6 +184,7 @@ map.on("error", e => { const m = document.getElementById("msg"); if (m.style.dis
 const me = document.createElement("div"); me.className = "me";
 function setSty(k, move) {
   if (k === cur) return; cur = k;
+  if (KEEP && !MINI) try { localStorage.setItem("mdMapSty", JSON.stringify(k)); } catch (e) {}
   document.querySelectorAll("#bar button").forEach(x => x.classList.toggle("on", x.dataset.k === k));
   
   document.getElementById("ttl").textContent = S[k].t;
@@ -193,7 +202,9 @@ let cmtOn = false, mode = "map";
 const CAR = LS.get("mdCar", "macan"), LEAD = CAR === "z3" ? "#2e8fd6" : "#d5001c", ALT = ["#9aa3ad", "#b48ead"];
 for (const k in S) S[k].ac = LEAD; document.documentElement.style.setProperty("--ac", LEAD);
 /* ---- GPS: position, heading, speed ---- */
-let pos = null, head = 0, mph = 0, view = "bird", follow = true, last = null;
+let pos = null, head = 0, mph = 0, view = KEEP ? lsg("mdMapView", "bird") : "bird", follow = true, last = null;
+if (view === "all" && MINI && !lsg("mdMapRoute", null)) view = "bird";
+document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x.dataset.v === view));
 const carEl = document.createElement("div"); carEl.className = "car";
 carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + LEAD + '" stop-opacity=".6"/><stop offset="1" stop-color="' + LEAD + '" stop-opacity="0"/></radialGradient></defs>' +
   '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
@@ -201,7 +212,7 @@ carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg
 const carMk = new maplibregl.Marker({element:carEl, rotationAlignment:"map"}).setLngLat(HOME).addTo(map);
 function brg(a, b) { const R = Math.PI / 180, y = Math.sin((b[0] - a[0]) * R) * Math.cos(b[1] * R), x = Math.cos(a[1] * R) * Math.sin(b[1] * R) - Math.sin(a[1] * R) * Math.cos(b[1] * R) * Math.cos((b[0] - a[0]) * R); return (Math.atan2(y, x) / R + 360) % 360; }
 function distM(a, b) { const R = Math.PI / 180, dLa = (b[1] - a[1]) * R, dLo = (b[0] - a[0]) * R, s = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * R) * Math.cos(b[1] * R) * Math.sin(dLo / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(s)); }
-if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
+function fix(p) {
   const c = [p.coords.longitude, p.coords.latitude];
   mph = p.coords.speed != null && p.coords.speed >= 0 ? p.coords.speed * 2.23694 : mph;
   if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
@@ -210,7 +221,10 @@ if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
   pos = c; carMk.setLngLat(c); carMk.setRotation(head); if (pinLL) pinDist();
   if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(driven());
   if (follow) cam(true);
-}, () => {}, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
+}
+/* in the dial the app passes its own GPS fixes in, so there's only one GPS watch running */
+if (MINI) window.__pos = (lat, lon, spdMs, hd) => fix({ coords:{ latitude:lat, longitude:lon, speed:spdMs, heading:hd } });
+else if (navigator.geolocation) navigator.geolocation.watchPosition(fix, () => {}, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
 function cam(soft) {
   const c = pos || HOME;
   if (view === "all" && route) return fitRoute();
@@ -222,6 +236,7 @@ $("zIn").onclick = () => { follow = false; map.zoomIn({duration:300}); };
 $("zOut").onclick = () => { follow = false; map.zoomOut({duration:300}); };
 document.querySelectorAll("#views button").forEach(b => b.onclick = () => {
   view = b.dataset.v; document.querySelectorAll("#views button").forEach(x => x.classList.toggle("on", x === b));
+  if (KEEP && !MINI) try { localStorage.setItem("mdMapView", JSON.stringify(view)); } catch (e) {}
   if (view === "all" && !route && cmt()) { cmtOn = true; cmtDraw(); curBox(); follow = false; fitList([cmt().path.map(p => [p[1], p[0]])]); return; }
   if (view === "all" && !route) { $("pMsg").textContent = ""; openPan(); return; }
   follow = view !== "all"; cam(false);

@@ -330,6 +330,11 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 .row .pa svg{width:16px;height:16px;fill:none;stroke:#d9dce0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .row .pa.on{border-color:var(--red)}.row .pa.on svg{stroke:var(--red)}
 #plV>.lab>span{margin-right:auto}
+#rMap,#rMapT{position:absolute;left:3.2%;top:3.2%;width:93.6%;height:93.6%;border-radius:50%;overflow:hidden;display:none}
+#rMap{z-index:0;background:#0a0a0a;-webkit-mask-image:-webkit-radial-gradient(white,black)}#rMap iframe{width:1px;min-width:100%;height:100%;border:0;display:block;pointer-events:none}
+#dial{position:relative;z-index:1}#rMapT{z-index:5;touch-action:none}
+body.rmap #rMap,body.rmap #rMapT{display:block}body.rmap #gauge,body.rmap #art,body.rmap #artRed,body.rmap #welI{display:none!important}
+body.rmap #dialBg{fill:none}body.rmap #odoBg{display:inline}body.rmap #dial{pointer-events:none}
 </style>
 </head>
 <body>
@@ -339,10 +344,10 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <div class="scr on" id="sNow">
 <div id="band"><div id="spdW"><span id="spd">--</span><span id="mph">mph</span></div>
 <div id="sosZ"><button id="sosB" aria-label="Emergency: hold for one second"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="none" stroke="#3a1015" stroke-width="3"/><circle id="sosRing" cx="24" cy="24" r="21.5" fill="none" stroke="#ff2a44" stroke-width="3" stroke-linecap="round" stroke-dasharray="135.1" stroke-dashoffset="135.1" transform="rotate(-90 24 24)"/></svg><span>SOS</span></button><div id="lim" class="none"><span>Limit</span><span id="limN">--</span></div></div></div>
-<div class="gr g1"></div><div id="dialW"><svg id="dial" viewBox="0 0 268 268">
+<div class="gr g1"></div><div id="dialW"><div id="rMap"></div><svg id="dial" viewBox="0 0 268 268">
 <defs><filter id="ng" x="-2" y="-1" width="5" height="3"><feGaussianBlur stdDeviation="2.2"/></filter><clipPath id="artC"><circle cx="134" cy="134" r="62"/></clipPath></defs>
-<circle cx="134" cy="134" r="130" fill="#0a0a0a" stroke="#f2f2f2" stroke-width="2.5"/>
-<circle cx="134" cy="134" r="124" fill="none" stroke="#2c2c2e" stroke-width="1"/>
+<circle id="dialBg" cx="134" cy="134" r="130" fill="#0a0a0a" stroke="#f2f2f2" stroke-width="2.5"/>
+<g id="gauge"><circle cx="134" cy="134" r="124" fill="none" stroke="#2c2c2e" stroke-width="1"/>
 <g id="ticks"></g>
 <path id="arcBg" fill="none" stroke="#1f1f21" stroke-width="5"/>
 <path id="arcOn" fill="none" stroke="#d5001c" stroke-width="5"/>
@@ -350,10 +355,10 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 <text id="artTx" x="134" y="140" text-anchor="middle" font-size="17" font-weight="700" style="font-family:var(--f);letter-spacing:.04em;fill:var(--w)">SPOTIFY</text>
 <circle cx="134" cy="134" r="62" fill="none" stroke="#9ba0a6" stroke-width="1.5"/><circle id="artRed" cx="134" cy="134" r="65" fill="none" stroke="#e2001a" stroke-width="1" display="none"/>
 <g id="needle"><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#ff1a35" filter="url(#ng)" opacity=".7"/><path d="M131 70L137 70L135.2 8L132.8 8Z" fill="#d5001c"/><path d="M133.6 66L134.4 66L134.2 12L133.8 12Z" fill="#ff8a96"/></g>
-<circle id="knob" r="7" fill="#d5001c" opacity="0"/>
-<path d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238" fill="none" stroke="#8b9098" stroke-width="1.4"/>
+<circle id="knob" r="7" fill="#d5001c" opacity="0"/></g>
+<path id="odoBg" d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238A129 129 0 0 1 57.7 238Z" fill="#0a0a0a" display="none"/><path d="M57.7 238C67 222 78 214 100 214L168 214C190 214 201 222 210.3 238" fill="none" stroke="#8b9098" stroke-width="1.4"/>
 <text x="134" y="239" text-anchor="middle" font-size="16" fill="#f2f2f2" font-family="DIN Alternate,Barlow Semi Condensed,sans-serif"><tspan id="tCur">0:00</tspan> <tspan id="tDur" fill="#8b9098">/ 0:00</tspan></text>
-</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"></div>
+</svg><img id="art" alt=""><img id="welI" alt="" role="button" aria-label="Dismiss"><div id="rMapT" aria-label="Map: tap to open, swipe up for the album"></div></div>
 <div class="gr g2"></div><div id="trk"><button class="rb" id="dvB" aria-label="Choose speaker"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button><div style="min-width:0"><div id="tT">Spotify</div><div id="tA">&nbsp;</div><div id="tC"></div><div id="welT" role="button"><div id="welM"></div><div id="welS">Tap here to dismiss</div></div></div><button class="rb" id="bList" aria-label="Song list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
 <div class="gr g3"></div><div id="ctl">
 <button class="rb" id="bPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
@@ -1050,6 +1055,7 @@ var artX = null, artY = 0, artT = 0;
 svg.addEventListener("pointerup", function (e) {
   if (artX == null) return;
   var dx = e.clientX - artX, dy = e.clientY - artY, dt = Date.now() - artT; artX = null;
+  if (dy < -50 && Math.abs(dy) > Math.abs(dx) * 1.5 && dt < 800 && MD.rmap && MD.rmap.ok()) { MD.rmap(true); return; }
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 800) act("POST", dx < 0 ? "/me/player/next" : "/me/player/previous");
   else if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 500) playPause();
 });
@@ -1140,6 +1146,37 @@ if (code) {
 } else { idle(); if (tok) poll(); }
 setInterval(function () { if (Date.now() - lastPoll > 3800) poll(); }, 1000);
 D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
+})();
+
+/* ---- 911 (for now): swipe up on the album art and the whole dial becomes a round map that follows the car.
+   Swipe up again for the album; tap the map to open the full map page (its style and view carry over). ---- */
+(function () {
+  var D = document, $ = MD.$, W = window;
+  var on = false, fr = null, tx = 0, ty = 0, tt = 0;
+  function ok() { return MD.car && MD.car() === "911"; }
+  function feed(p) { p = p || MD.pos; if (!on || !fr || !p) return; try { fr.contentWindow.__pos(p.lat, p.lon, p.mph != null ? p.mph / 2.23694 : null, p.hd); } catch (e) {} }
+  function set(v) {
+    on = !!v && ok(); D.body.classList.toggle("rmap", on); MD.lsSet("md911Map", on);
+    if (on && !fr) {
+      fr = D.createElement("iframe"); fr.title = "Map"; fr.setAttribute("scrolling", "no");
+      fr.onload = function () { setTimeout(feed, 300); setTimeout(feed, 1500); };
+      fr.src = "drive.html?mini=1&v=45"; $("rMap").appendChild(fr);
+    } else if (!on && fr) { fr.remove(); fr = null; }
+  }
+  MD.rmap = set; MD.rmap.ok = ok;
+  MD.onPos(function (p) { feed(p); });
+  var t = $("rMapT");
+  t.addEventListener("pointerdown", function (e) { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
+  t.addEventListener("pointerup", function (e) {
+    var dx = e.clientX - tx, dy = e.clientY - ty, dt = Date.now() - tt;
+    if (dy < -50 && Math.abs(dy) > Math.abs(dx) * 1.5 && dt < 800) { set(false); return; }
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 500 && MD.openDrive) MD.openDrive("map");
+  });
+  /* switching away from the 911 puts the album back; coming back to the 911 restores the map if it was on */
+  D.addEventListener("md:car", function () { set(ok() && MD.lsGet("md911Map", false)); });
+  /* the map page may have changed the style or view: reload the round map when returning */
+  W.addEventListener("pageshow", function (e) { if (on && fr && e.persisted) fr.src = "drive.html?mini=1&v=45&t=" + Date.now(); });
+  setTimeout(function () { if (ok() && MD.lsGet("md911Map", false)) set(true); }, 300);
 })();
 
 (function () {
@@ -2676,6 +2713,7 @@ function saveLog(l) { l.sort(function (a, b) { return b.d < a.d ? -1 : b.d > a.d
 /* ---- the switch ---- */
 var NAMES = { macan: "the Macan", "911": "the 911", z3: "the M Coupe" };
 function paintCar() {
+  setTimeout(function () { D.dispatchEvent(new Event("md:car")); }, 0);
   if (MD.cmWarn) try { MD.cmWarn(); } catch (e) {}
   D.body.classList.toggle("c911", car !== "macan"); D.body.classList.toggle("cz3", car === "z3");
   var z = car === "z3", n = D.querySelectorAll("#needle path"), arc = $("arcOn"), rim = D.querySelector('#dial circle[r="62"][stroke]');
@@ -2700,7 +2738,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=38&m=" + m;
+  location.href = "drive.html?v=45&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
