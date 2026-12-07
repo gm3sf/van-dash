@@ -1177,14 +1177,34 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     var z = P.z || (chase ? Math.max(14.4, Math.min(17, 17.2 - mph / 22)) : 15.6), h = m.getContainer().clientHeight;
     m.easeTo({ center: c, zoom: z, bearing: chase ? head : 0, pitch: chase ? (W.MDS.S[sty].pitch || 60) : 0, padding: { top: chase ? h * 0.5 : 0, bottom: 0, left: 0, right: 0 }, duration: soft ? 900 : 0 });
   }
-  function look() { if (!m) return; var P = pref(); if (P.k !== sty) { sty = P.k; m.setStyle(W.MDS.S[sty].style, { diff: false }); } cam(false); }
+  /* the route chosen on the big map, in red with a dark edge; the part already driven is faded */
+  var rKey = "";
+  function routeDraw() {
+    if (!m || !m.style || !m.style._loaded) return;
+    var r = MD.lsGet("mdMapRoute", null), c = r && r.c && r.c.length > 1 ? r.c : null;
+    var line = { type: "FeatureCollection", features: c ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } }] : [] };
+    var done = { type: "FeatureCollection", features: [] };
+    if (c && MD.pos) {
+      var best = 1e18, bi = -1; for (var i = 0; i < c.length; i++) { var d = MD.dist(MD.pos.lat, MD.pos.lon, c[i][1], c[i][0]); if (d < best) { best = d; bi = i; } }
+      if (bi > 0 && best < 400) done.features.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c.slice(0, bi + 1).concat([[MD.pos.lon, MD.pos.lat]]) } });
+    }
+    try {
+      if (m.getSource("rr")) { m.getSource("rr").setData(line); m.getSource("rrD").setData(done); return; }
+      m.addSource("rr", { type: "geojson", data: line }); m.addSource("rrD", { type: "geojson", data: done });
+      m.addLayer({ id: "rrCase", type: "line", source: "rr", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 6, 12, 8, 18, 9] } });
+      m.addLayer({ id: "rrLine", type: "line", source: "rr", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#d5001c", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4, 12, 5, 18, 5.5] } });
+      m.addLayer({ id: "rrDone", type: "line", source: "rrD", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-opacity": 0.62, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 12, 4, 18, 4.5] } });
+    } catch (e) {}
+  }
+  function look() { if (!m) return; routeDraw(); var P = pref(); if (P.k !== sty) { sty = P.k; m.setStyle(W.MDS.S[sty].style, { diff: false }); } cam(false); }
   function build() {
     lib().then(function () {
       if (!on || m) return;
       var box = $("rMap"), P = pref(), red = "#d5001c";
       box.innerHTML = '<div id="rMapC" style="position:absolute;inset:0"></div>'; sty = P.k;
       m = new W.maplibregl.Map({ container: "rMapC", style: W.MDS.S[sty].style, center: MD.pos ? [MD.pos.lon, MD.pos.lat] : [-120.7741, 38.3488], zoom: P.z || 15.6, interactive: false, attributionControl: false, fadeDuration: 0 });
-      m.on("style.load", function () { try { W.MDS.tint(m, sty); W.MDS.extras(m, sty); } catch (e) {} });
+      m.on("style.load", function () { try { W.MDS.tint(m, sty); W.MDS.extras(m, sty); } catch (e) {} setTimeout(routeDraw, 50); });
+      m.on("idle", function () { if (!m.getSource("rr")) routeDraw(); });
       var el = D.createElement("div"); el.style.cssText = "width:150px;height:150px;pointer-events:none";
       el.innerHTML = '<svg viewBox="-100 -100 200 200" width="150" height="150"><defs><radialGradient id="rmg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + red + '" stop-opacity=".6"/><stop offset="1" stop-color="' + red + '" stop-opacity="0"/></radialGradient></defs><path d="M0 0 L-43.1 -79 A90 90 0 0 1 43.1 -79 Z" fill="url(#rmg)"/><path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + red + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
       mk = new W.maplibregl.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(MD.pos ? [MD.pos.lon, MD.pos.lat] : [-120.7741, 38.3488]).addTo(m);
@@ -1198,7 +1218,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     else if (m) { try { m.remove(); } catch (e) {} m = null; mk = null; $("rMap").innerHTML = ""; }
   }
   MD.rmap = set; MD.rmap.ok = ok;
-  MD.onPos(function () { if (on && m) cam(true); });
+  MD.onPos(function () { if (on && m) { cam(true); routeDraw(); } });
   var t = $("rMapT");
   t.addEventListener("pointerdown", function (e) { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
   t.addEventListener("pointerup", function (e) {
@@ -2773,7 +2793,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=48&m=" + m;
+  location.href = "drive.html?v=50&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });

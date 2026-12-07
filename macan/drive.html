@@ -362,7 +362,7 @@ function driven() {
   return e;
 }
 function draw() {
-  if (!map.isStyleLoaded()) return;
+  if (!map.style || !map.style._loaded) { map.once("idle", draw); return; }
   const list = alts ? alts.map((a, n) => ({ c:a.c, k:n === sel ? 1 : 0, col:n === sel ? LEAD : ALT[(n + 1) % 2] })).sort((x, y) => x.k - y.k) : route ? [{ c:route.c, k:1, col:LEAD }] : [];
   const data = fc(list), ends = { type:"FeatureCollection", features:[] };
   const main = alts ? alts[sel] : route;
@@ -377,6 +377,7 @@ function draw() {
   map.addLayer({ id:"navEnd", type:"circle", source:"navE", paint:{ "circle-radius":["case", ["==", ["get", "e"], 1], 7, 5.5], "circle-color":["case", ["==", ["get", "e"], 1], LEAD, "#fff"], "circle-stroke-color":"#fff", "circle-stroke-width":2 } });
 }
 map.on("style.load", () => { setTimeout(() => { draw(); }, 50); });
+map.on("idle", () => { if ((route || alts) && !map.getSource("nav")) draw(); });
 curBox();
 if (!route) { document.querySelector("#rtInfo").style.display = "none"; }
 
