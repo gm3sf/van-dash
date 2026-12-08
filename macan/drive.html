@@ -90,7 +90,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="mapstyle.js?v=60"></script>
+<script src="mapstyle.js?v=62"></script>
 <script src="wx.js?v=57"></script>
 <script>
 {
@@ -224,15 +224,14 @@ carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg
   '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
   '<path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + LEAD + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
 /* direction: GPS while moving; parked, the phone's compass (iPhone asks once per session, on a tap) */
-var cmp = null, cmpAt = 0, cmpT = 0, HS = {};
+var cmp = null, cmpAt = 0, cmpT = 0;
 { const sh = lsg("mdHead", null); if (sh && Date.now() - sh.t < 6 * 3600000) head = sh.h; }
 function onCmp(e) {
   const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null) return;
   cmp = h; cmpAt = Date.now();
-  if (!pos || mph > 4 || Date.now() - cmpT < 150) return;
-  HS.cmp = cmp; HS.cmpAt = cmpAt; const hc = MDS.heading(HS, { hd: null, mph: mph });
-  if (hc == null || Math.abs(((hc - head + 540) % 360) - 180) < 3) return;
-  cmpT = Date.now(); head = hc; try { GL.turn(hc); } catch (x) {}
+  /* parked: follow the compass, but ignore twitches of a few degrees so the map doesn't shimmy */
+  if (!pos || mph > 3 || Date.now() - cmpT < 150 || Math.abs(((h - head + 540) % 360) - 180) < 4) return;
+  cmpT = Date.now(); head = h; try { GL.turn(h); } catch (x) {}
 }
 function cmpStart() {
   const DO = window.DeviceOrientationEvent;
@@ -254,15 +253,11 @@ function fix(p) {
   /* parked and the spot changes a lot at once: that's a correction, so jump there instead of gliding */
   const jump = pos && distM(pos, c) > 25 && (p.coords.speed == null || p.coords.speed < 2.2);
   mph = p.coords.speed != null && p.coords.speed >= 0 ? p.coords.speed * 2.23694 : mph;
-  /* direction: GPS while moving; stopped, the compass corrected for how the phone is mounted, else hold */
-  HS.cmp = cmp; HS.cmpAt = cmpAt;
-  const hh = MDS.heading(HS, { hd: p.coords.heading, mph: mph });
-  if (hh != null) head = hh; else if (mph > 4 && last && distM(last, c) > 12) head = brg(last, c);
+  if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
+  else if (mph <= 3 && cmp != null && Date.now() - cmpAt < 5000) { if (Math.abs(((cmp - head + 540) % 360) - 180) >= 4) head = cmp; }
+  else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
-  /* on a route and within ~60 ft of it: ride the line */
-  let d = c;
-  if (route && !alts) { const sn = MDS.snapTo(c, route.c, doneIdx > 0 ? doneIdx : null, 20); if (sn) d = sn.ll; }
-  pos = c; GL.to(d, head, jump, mph > 4 ? mph / 2.23694 : 0); if (pinLL) pinDist();
+  pos = c; GL.to(c, head, jump, mph); if (pinLL) pinDist();
   const dv = driven(); if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(dv);
   if (route && !alts) { rtLine(); liveEta(); }
   wxGo(false);

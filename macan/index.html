@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 61 -->
+<!-- Macan Dash rev 62 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1130,7 +1130,7 @@ function playPause() {
 }
 $("bPlay").onclick = playPause; $("miniP").onclick = function (e) { e.stopPropagation(); playPause(); };
 $("mini").addEventListener("click", function (e) { if (!e.target.closest("#miniP,#miniSh,#miniRp")) MD.show("sNow"); });
-$("miniSh").onclick = function (e) { e.stopPropagation(); S.shuffle = !S.shuffle; paint(); act("PUT", "/me/player/shuffle?state=" + S.shuffle); MD.toast(S.shuffle ? "Shuffle on" : "Shuffle off", 1200); };
+$("miniSh").onclick = function (e) { e.stopPropagation(); S.shuffle = !S.shuffle; paint(); act("PUT", "/me/player/shuffle?state=" + S.shuffle); if (MD.reorder) MD.reorder(S.shuffle); MD.toast(S.shuffle ? "Shuffle on" : "Shuffle off", 1200); };
 $("miniRp").onclick = function (e) { e.stopPropagation(); var n = { off: "context", context: "track", track: "off" }[S.repeat || "off"] || "context"; S.repeat = n; paint(); act("PUT", "/me/player/repeat?state=" + n); MD.toast(n === "off" ? "Repeat off" : n === "track" ? "Repeat this song" : "Repeat on", 1200); };
 $("bList").onclick = function () { if (MD.openCurrent) MD.openCurrent(); };
 $("bPrev").onclick = function () { act("POST", "/me/player/previous"); };
@@ -1164,7 +1164,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     libP = new Promise(function (res, rej) {
       if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
       function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
-      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=60"); }).then(res, rej);
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=62"); }).then(res, rej);
     });
     libP.catch(function () { libP = null; });
     return libP;
@@ -1178,17 +1178,13 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     if (p.acc != null && p.acc > 40 && gl.pos() && now - goodAt < 60000) return;
     if (p.acc == null || p.acc <= 40) goodAt = now;
     var jump = gl.pos() && dist(gl.pos(), c) > 25 && mph < 5;
-    /* direction: GPS while moving; stopped, the compass corrected for how the phone is mounted, else hold */
-    HS.cmp = MD.compass; HS.cmpAt = MD.compassAt || 0;
-    var hh = W.MDS.heading(HS, { hd: p.hd, mph: mph });
-    if (hh != null) head = hh; else if (mph > 4 && last && dist(last, c) > 12) head = brg(last, c);
+    if (p.hd != null && !isNaN(p.hd) && mph > 3) head = p.hd;
+    else if (mph <= 3 && MD.compass != null && Date.now() - MD.compassAt < 5000) { if (Math.abs(((MD.compass - head + 540) % 360) - 180) >= 4) head = MD.compass; }
+    else if (last && dist(last, c) > 12) head = brg(last, c);
     if (!last || dist(last, c) > 12) last = c;
     MD.lsSet("mdHead", { h: head, t: Date.now() });
-    /* on a route and within ~60 ft of it: ride the line */
-    var r = MD.lsGet("mdMapRoute", null), d = c;
-    if (r && r.c) { var sn = W.MDS.snapTo(c, r.c, snI, 20); if (sn) { d = sn.ll; snI = sn.i; } }
-    W.MDS.liveTraffic(c, r);
-    gl.to(d, head, jump, mph > 4 ? mph / 2.23694 : 0);
+    W.MDS.liveTraffic(c, MD.lsGet("mdMapRoute", null));
+    gl.to(c, head, jump, mph);
     if (soft) return;
     var t = tgt(); gl.snap();
     m.jumpTo({ center: c, zoom: t.z, bearing: head, pitch: t.p, padding: { top: t.pad, bottom: 0, left: 0, right: 0 } });
@@ -1257,10 +1253,9 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   /* parked: the arrow and map turn with the phone's compass */
   var cT = 0;
   MD.onCompass = function (h) {
-    if (!on || !m || !gl || !MD.pos || (MD.pos.mph || 0) > 4) return; var n = Date.now(); if (n - cT < 150) return;
-    HS.cmp = h; HS.cmpAt = n; var hc = W.MDS.heading(HS, { hd: null, mph: MD.pos.mph || 0 });
-    if (hc == null || Math.abs(((hc - head + 540) % 360) - 180) < 3) return;
-    cT = n; head = hc; gl.turn(hc); MD.lsSet("mdHead", { h: hc, t: n });
+    /* parked: follow the compass, ignoring twitches of a few degrees */
+    if (!on || !m || !gl || !MD.pos || (MD.pos.mph || 0) > 3) return; var n = Date.now(); if (n - cT < 150 || Math.abs(((h - head + 540) % 360) - 180) < 4) return;
+    cT = n; head = h; gl.turn(h); MD.lsSet("mdHead", { h: h, t: n });
   };
   MD.onPos(function () { if (on && m) { cam(true); routeDraw(); } });
   var t = $("rMapT");
@@ -1409,6 +1404,12 @@ D.addEventListener("md:track", function () {
     if (MD.sp.shuffle) getQueue().then(function () { if (openId === id) fill(id, SC[id], openCtx); }); else fill(id, SC[id], openCtx);
   }
 });
+/* shuffle tapped: give Spotify a moment to make its new order, then redraw the song list in that order */
+MD.reorder = function (shuf) {
+  var id = openId; if (!id || !SC[id]) return;
+  if (!shuf) { fill(id, SC[id], openCtx); return; }
+  setTimeout(function () { getQueue().then(function () { if (openId === id) fill(id, SC[id], openCtx); }); }, 1200);
+};
 function load() {
   if (!MD.lsGet("mdSp", null)) return render();
   var jobs = [];
@@ -2845,7 +2846,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=60&m=" + m;
+  location.href = "drive.html?v=62&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });

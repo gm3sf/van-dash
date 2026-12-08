@@ -74,101 +74,49 @@ function extras(map, k) {
     if (!has && map.getSource("openmaptiles")) try { map.addLayer({id:"b3d",type:"fill-extrusion",source:"openmaptiles","source-layer":"building",minzoom:14,paint:{"fill-extrusion-color":"#c9c4bb","fill-extrusion-height":["coalesce",["get","render_height"],8],"fill-extrusion-base":["coalesce",["get","render_min_height"],0],"fill-extrusion-opacity":0.9}}); } catch (e) {}
   }
 }
-/* smooth arrow: between GPS readings (about 1 a second) the arrow keeps moving at your GPS speed and
-   direction, and eases toward each new reading, so it glides steadily instead of stepping or surging.
-   The map follows in the same frame. */
+/* smooth arrow: glides between GPS fixes (about 1 a second) instead of jumping, and the map follows each frame */
+function near(a, b) { var x = (b[0] - a[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), y = (b[1] - a[1]) * 110540; return Math.sqrt(x * x + y * y); }
 function glide(map, mk) {
-  var cur = null, fix = null, raf = 0, prev = 0, camFn = null, turnTo = null, pinned = false;
-  /* while the map follows you, the arrow (with its cone) is pinned in place on screen and the map moves under it,
-     so it can't wobble against the map; it turns to your heading. Dragging the map hands it back to the map. */
-  var ov = mk.getElement().cloneNode(true);
-  ov.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:2;display:none;will-change:transform";
-  map.getContainer().appendChild(ov);
-  /* hide the map's own copy with a rule the map can't undo (on 3D and satellite styles it resets opacity itself) */
-  if (!document.getElementById("mdHidCss")) { var hs = document.createElement("style"); hs.id = "mdHidCss"; hs.textContent = ".mdHid{visibility:hidden!important}"; document.head.appendChild(hs); }
-  function pin(on) { if (on === pinned) return; pinned = on; ov.style.display = on ? "block" : "none"; mk.getElement().classList.toggle("mdHid", on); }
+  var cur = null, from = null, to = null, t0 = 0, dur = 1000, lastFix = 0, raf = 0, prev = 0, camFn = null;
   function ang(a, b, k) { var d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; }
-  function ahead(ll, h, m) { var r = h * Math.PI / 180; return [ll[0] + m * Math.sin(r) / (111320 * Math.cos(ll[1] * Math.PI / 180)), ll[1] + m * Math.cos(r) / 110540]; }
   function frame(now) {
-    raf = 0;
-    try { step(now); } catch (e) { pin(false); try { localStorage.setItem("mdMapErr", JSON.stringify({ t: Date.now(), m: String(e && e.message || e) })); } catch (x) {} }
-  }
-  function step(now) {
-    var dt = prev ? Math.min(100, now - prev) : 16, busy = false; prev = now;
-    if (fix && cur) {
-      var age = Math.min(1.8, (now - fix.t) / 1000), tgt = fix.v > 0.7 ? ahead(fix.ll, fix.h, fix.v * age) : fix.ll;
-      var a = 1 - Math.exp(-dt / 280), dx = tgt[0] - cur.ll[0], dy = tgt[1] - cur.ll[1];
-      cur.ll = [cur.ll[0] + dx * a, cur.ll[1] + dy * a];
-      var th = turnTo != null ? turnTo : fix.h, dh = ((th - cur.h + 540) % 360) - 180;
-      cur.h = ang(cur.h, th, 1 - Math.exp(-dt / 320));
-      if (fix.v > 0.7 || Math.abs(dx) + Math.abs(dy) > 2e-7 || Math.abs(dh) > 0.2) busy = true;
+    raf = 0; var dt = prev ? Math.min(100, now - prev) : 16, busy = false; prev = now;
+    if (to) {
+      var k = dur > 0 ? Math.max(0, Math.min(1, (now - t0) / dur)) : 1;
+      cur = { ll: [from.ll[0] + (to.ll[0] - from.ll[0]) * k, from.ll[1] + (to.ll[1] - from.ll[1]) * k], h: ang(from.h, to.h, k) };
+      if (k < 1) busy = true;
       try { mk.setLngLat(cur.ll); mk.setRotation(cur.h); } catch (e) {}
     }
     var c = cur && camFn ? camFn() : null;
     if (c && !map.isMoving()) {
-      var f = Math.min(1, dt / 450), o = { center: cur.ll, bearing: c.rotate === false ? 0 : cur.h };
+      var f = Math.min(1, dt / 350), o = { center: cur.ll, bearing: c.rotate === false ? 0 : cur.h };
       var Z = map.getZoom(), P = map.getPitch(), pd = map.getPadding(), T = pd ? pd.top || 0 : 0;
       if (c.z != null && Math.abs(c.z - Z) > 0.003) { o.zoom = Z + (c.z - Z) * f; busy = true; }
       if (c.p != null && Math.abs(c.p - P) > 0.1) { o.pitch = P + (c.p - P) * f; busy = true; }
       var tp = c.pad || 0;
       if (Math.abs(tp - T) > 0.5) { o.padding = { top: T + (tp - T) * f, bottom: 0, left: 0, right: 0 }; busy = true; }
       else if (T !== tp) o.padding = { top: tp, bottom: 0, left: 0, right: 0 };
-      map.jumpTo(o);
-      var cv = map.getContainer(), w = cv.clientWidth, h = cv.clientHeight, pt = o.padding ? o.padding.top : T, pp = o.pitch != null ? o.pitch : P;
-      ov.style.transform = "translate(" + (w / 2) + "px," + (pt + (h - pt) / 2) + "px) translate(-50%,-50%) rotateX(" + pp + "deg) rotateZ(" + ((cur.h - o.bearing + 720) % 360) + "deg)";
-      pin(true);
-    } else { pin(false); if (c) busy = true; }
+      try { map.jumpTo(o); } catch (e) {}
+    } else if (c) busy = true;
     if (busy) raf = requestAnimationFrame(frame); else prev = 0;
   }
   function kick() { if (!raf) { prev = 0; raf = requestAnimationFrame(frame); } }
   return {
-    /* ll: where you are; h: direction; jump: go straight there; v: speed in m/s (for moving between readings) */
-    to: function (ll, h, jump, v) {
-      /* parked: ignore the few feet GPS wanders, so the spot holds still */
-      if (!jump && !(v > 0) && fix && !(fix.v > 0) && cur && dM(ll, fix.ll) < 6) { if (h != null) fix.h = h; kick(); return; }
-      turnTo = null; fix = { ll: ll.slice(), h: h || 0, v: v > 0 ? v : 0, t: performance.now() };
-      if (!cur || jump) { cur = { ll: ll.slice(), h: h || 0 }; try { mk.setLngLat(ll); mk.setRotation(h || 0); } catch (e) {} }
-      kick();
+    to: function (ll, h, jump, mph) {
+      var now = performance.now();
+      /* parked: ignore the ~20 ft GPS wanders, so the arrow and map hold still (direction still updates) */
+      if (!jump && to && cur && mph != null && mph < 2 && near(ll, to.ll) < 6) { from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: to.ll.slice(), h: h || 0 }; t0 = now; dur = 300; lastFix = now; kick(); return; }
+      dur = lastFix && !jump ? Math.max(250, Math.min(1600, now - lastFix)) : 0; lastFix = now;
+      if (!cur || !dur) { cur = { ll: ll.slice(), h: h || 0 }; from = cur; to = cur; t0 = now; try { mk.setLngLat(ll); mk.setRotation(h || 0); } catch (e) {} kick(); return; }
+      from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: ll.slice(), h: h || 0 }; t0 = now; kick();
     },
-    turn: function (h) { if (!cur) return; turnTo = h; if (fix) fix.h = h; kick(); },
-    snap: function () { if (fix) { cur = { ll: fix.ll.slice(), h: fix.h }; try { mk.setLngLat(cur.ll); mk.setRotation(cur.h); } catch (e) {} } },
+    turn: function (h) { if (!cur) return; var now = performance.now(); from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: to ? to.ll.slice() : cur.ll.slice(), h: h }; t0 = now; dur = 300; kick(); },
+    snap: function () { if (to) { cur = { ll: to.ll.slice(), h: to.h }; from = cur; try { mk.setLngLat(cur.ll); mk.setRotation(cur.h); } catch (e) {} } },
     cam: function (fn) { camFn = fn; kick(); },
     kick: kick,
     pos: function () { return cur ? cur.ll : null; }
   };
 }
-/* put the arrow on the route line when GPS has you within ~60 ft of it (GPS is often a lane or two off) */
-function dM(a, b) { var R = Math.PI / 180, x = (b[0] - a[0]) * R * Math.cos((a[1] + b[1]) * R / 2), y = (b[1] - a[1]) * R; return 6371000 * Math.sqrt(x * x + y * y); }
-function snapTo(c, line, hint, maxM) {
-  if (!line || line.length < 2) return null;
-  var kx = 111320 * Math.cos(c[1] * Math.PI / 180), ky = 110540, best = null, n = line.length;
-  function seg(i) {
-    var a = line[i], b = line[i + 1], ax = (a[0] - c[0]) * kx, ay = (a[1] - c[1]) * ky, bx = (b[0] - c[0]) * kx, by = (b[1] - c[1]) * ky, vx = bx - ax, vy = by - ay, L = vx * vx + vy * vy;
-    var t = L ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L)) : 0, px = ax + vx * t, py = ay + vy * t, d = Math.sqrt(px * px + py * py);
-    if (!best || d < best.d) best = { d: d, i: i, ll: [c[0] + px / kx, c[1] + py / ky], b: (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360 };
-  }
-  var lo = 0, hi = n - 1;
-  if (hint != null && hint >= 0) { lo = Math.max(0, hint - 40); hi = Math.min(n - 1, hint + 120); }
-  for (var i = lo; i < hi; i++) seg(i);
-  if ((!best || best.d > (maxM || 20)) && (lo > 0 || hi < n - 1)) for (i = 0; i < n - 1; i++) seg(i);
-  return best && best.d <= (maxM || 20) ? best : null;
-}
-/* phone mounted at an angle: learn how far its compass is from the real driving direction while moving,
-   and use that correction when stopped */
-function cmpLearn(gps, cmp) {
-  var o = lsj("mdCmpOff"), d = ((gps - cmp + 540) % 360) - 180;
-  var v = o && Date.now() - o.t < 30 * 86400000 ? o.o + (((d - o.o + 540) % 360) - 180) * 0.1 : d;
-  try { localStorage.setItem("mdCmpOff", JSON.stringify({ o: (v + 540) % 360 - 180, t: Date.now(), n: (o && o.n || 0) + 1 })); } catch (e) {}
-}
-function cmpFix(cmp) { var o = lsj("mdCmpOff"); return o && o.n >= 5 && Date.now() - o.t < 30 * 86400000 ? (cmp + o.o + 360) % 360 : null; }
-/* heading rules shared by both maps: GPS while moving (and teach the compass); stopped, corrected compass, else hold */
-function heading(st, p) {
-  var now = Date.now();
-  if (p.hd != null && !isNaN(p.hd) && p.mph > 4) { if (p.mph > 8 && st.cmp != null && now - st.cmpAt < 3000 && now - (st.lrn || 0) > 2000) { st.lrn = now; cmpLearn(p.hd, st.cmp); } return p.hd; }
-  if (p.mph <= 4 && st.cmp != null && now - st.cmpAt < 5000) { var h = cmpFix(st.cmp); if (h != null) return h; }
-  return null;
-}
-
 /* ---- traffic (TomTom): colored slow roads, plus a halo under your route where it's slow ---- */
 var TT = "Dn5W6ZqDcAV1o6aPqLHLshz7cxIXPptx";
 function lsj(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -207,7 +155,7 @@ function liveTraffic(pos, route) {
   if (!pos || !route || !route.c || route.c.length < 2 || ltBusy || document.hidden) return;
   var e = route.c[route.c.length - 1], k = e.join(","), L = lsj("mdTrLive"), Tr = lsj("mdTrTry") || 0, now = Date.now();
   if ((L && L.k === k && now - L.at < 180000) || now - Tr < 170000) return;
-  if (!snapTo(pos, route.c, null, 400)) return;
+  if (!route.c.some(function (q) { return near(pos, q) < 400; })) return;
   ltBusy = true; try { localStorage.setItem("mdTrTry", JSON.stringify(now)); } catch (x) {}
   fetch("https://api.tomtom.com/routing/1/calculateRoute/" + pos[1].toFixed(5) + "," + pos[0].toFixed(5) + ":" + e[1].toFixed(5) + "," + e[0].toFixed(5) + "/json?key=" + TT + "&traffic=true&travelMode=car&sectionType=traffic")
     .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
@@ -216,5 +164,5 @@ function liveTraffic(pos, route) {
       localStorage.setItem("mdTrLive", JSON.stringify({ at: Date.now(), k: k, fc: sections(P, R.sections), mn: R.summary.travelTimeInSeconds / 60, dl: (R.summary.trafficDelayInSeconds || 0) / 60, mi: R.summary.lengthInMeters / 1609.34 }));
     }).catch(function () {}).then(function () { ltBusy = false; });
 }
-W.MDS = { snapTo: snapTo, heading: heading, liveTraffic: liveTraffic, S: S, tint: tint, extras: extras, glide: glide, TT: TT, halo: halo, sections: sections, traffic: traffic };
+W.MDS = { liveTraffic: liveTraffic, S: S, tint: tint, extras: extras, glide: glide, TT: TT, halo: halo, sections: sections, traffic: traffic };
 })(window);
