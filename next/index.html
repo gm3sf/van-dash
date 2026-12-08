@@ -9169,7 +9169,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function wxSize() { if (!wxF) return; var h = bar.getBoundingClientRect().height || 96; wxF.style.height = (W.innerHeight - h) + 'px'; }
   function wxShow() {
     var f = wxFrame(); wxOn = true; wxSize(); f.style.display = 'block';
-    if (!wxLoaded) { wxLoaded = true; f.src = '../macan/index.html?embed=wx'; } else { try { f.contentWindow.postMessage({ nx: 'show' }, '*'); } catch (e) {} }
+    if (!wxLoaded) { wxLoaded = true; f.src = '../macan/index.html?embed=wx&v=' + Date.now(); } else { try { f.contentWindow.postMessage({ nx: 'show' }, '*'); } catch (e) {} }
   }
   W.addEventListener('message', function (e) { var d = e.data; if (!d || !d.nx) return; if (d.nx === 'back') go('home'); else if (d.nx === 'map') { if (d.m === 'radar') { var rr = $('vRad'); if (rr) rr.click(); } go('map'); } });
   function closeAll() {
@@ -9276,7 +9276,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var cb = $('compassBtn'); S('ecb').classList.toggle('on', !!cb && cb.style.display !== 'none' && getComputedStyle(cb).display !== 'none' && !(W.localStorage && localStorage.getItem('compassOK') === '1' && W.__vdHd != null));
     var hu = $('vdHeads'), hx = hu ? (hu.textContent || '').replace('✕', '').trim() : ''; S('hut').textContent = hx; S('hu').classList.toggle('on', !!hx && !(hu && hu.classList.contains('vdXh')));
     var gp = txt('status'); S('gps').textContent = gp; S('gps').classList.toggle('on', /waiting|no gps|denied|unavailable|lost/i.test(gp));
-    S('rev').textContent = 'next 10 \u00b7 ' + W.innerWidth + 'x' + W.innerHeight;
+    S('rev').textContent = 'next 11 \u00b7 ' + W.innerWidth + 'x' + W.innerHeight;
     elev(); cmp(hdn);
   }
   /* ---- the small map sits over the slot ---- */
