@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 63 -->
+<!-- Macan Dash rev 64 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3207,6 +3207,10 @@ MD.car = function () { return car; };
   var D = document, st = D.createElement("style");
   st.textContent = ":root{--red:#7cc4ff}#top,#tabs,#toast{display:none!important}#app{padding-top:calc(env(safe-area-inset-top) + 8px)!important;padding-bottom:0!important}[stroke=\"#d5001c\"]{stroke:#7cc4ff!important}";
   D.head.appendChild(st);
+  st.textContent += "#mapsRow{display:none!important}";
+  Array.prototype.forEach.call(D.querySelectorAll("#sWx .lab"), function (l) { if (/^\s*maps\s*$/i.test(l.textContent)) l.style.display = "none"; });
+  var so = D.getElementById("sOpen");
+  if (so) { var rd = so.cloneNode(false); rd.id = "nxRad"; rd.setAttribute("aria-label", "Radar"); rd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3.5 3.5 0 0 1-.5 7H7"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/></svg>'; so.parentNode.insertBefore(rd, so); rd.onclick = function () { parent.postMessage({ nx: "map", m: "radar" }, "*"); }; }
   function up() { MD.show("sWx"); if (MD.wxHome) MD.wxHome(); }
   up();
   MD.openDrive = function (m) { parent.postMessage({ nx: "map", m: m }, "*"); };
