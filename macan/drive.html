@@ -90,7 +90,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="mapstyle.js?v=55"></script>
+<script src="mapstyle.js?v=56"></script>
 <script src="wx.js?v=53"></script>
 <script>
 {
@@ -132,7 +132,9 @@ if (MINI) {
   if (w && hh) { const st = document.createElement("style"); st.textContent = "html.mini #map{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:" + w + "px!important;height:" + hh + "px!important}"; document.head.appendChild(st); }
 }
 let cur = START, tilted = true;
-const map = new maplibregl.Map({container:"map",style:S[START].style,center:HOME,zoom:14,pitch:MINI ? 0 : 50,bearing:MINI ? 0 : -35,attributionControl:MINI ? false : {compact:true},maxPitch:75,interactive:!MINI});
+/* start exactly where the Home screen last had you (it has had GPS running), so there is no jump on open */
+const SAVED = (() => { const s = lsg("mdPos", null); return !MINI && s && s.ll && Date.now() - s.t < 180000 ? s : null; })();
+const map = new maplibregl.Map({container:"map",style:S[START].style,center:SAVED ? SAVED.ll : HOME,zoom:14,pitch:MINI ? 0 : 50,bearing:MINI ? 0 : -35,attributionControl:MINI ? false : {compact:true},maxPitch:75,interactive:!MINI});
 document.querySelectorAll("#bar button").forEach(x => x.classList.toggle("on", x.dataset.k === START));
 /* the map draws at the size its frame had when it started; in the dial, re-measure so the arrow sits on the center line */
 if (MINI) { const rs = () => { try { map.resize(); if (typeof cam === "function" && follow) cam(true); } catch (e) {} }; map.on("load", rs); setTimeout(rs, 300); setTimeout(rs, 1200); addEventListener("resize", rs); }
@@ -238,16 +240,23 @@ function cmpStart() {
 if (!MINI) { addEventListener("deviceorientation", onCmp); ["click", "touchend"].forEach(ev => document.addEventListener(ev, function f() { document.removeEventListener(ev, f, true); cmpStart(); }, true)); }
 const carMk = new maplibregl.Marker({element:carEl, rotationAlignment:"map"}).setLngLat(HOME).addTo(map);
 const GL = window.MDS.glide(map, carMk);
+var goodAt = 0;
+if (SAVED) { pos = SAVED.ll; goodAt = Date.now(); GL.to(SAVED.ll, head); }
 function brg(a, b) { const R = Math.PI / 180, y = Math.sin((b[0] - a[0]) * R) * Math.cos(b[1] * R), x = Math.cos(a[1] * R) * Math.sin(b[1] * R) - Math.sin(a[1] * R) * Math.cos(b[1] * R) * Math.cos((b[0] - a[0]) * R); return (Math.atan2(y, x) / R + 360) % 360; }
 function distM(a, b) { const R = Math.PI / 180, dLa = (b[1] - a[1]) * R, dLo = (b[0] - a[0]) * R, s = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * R) * Math.cos(b[1] * R) * Math.sin(dLo / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(s)); }
 function fix(p) {
-  const c = [p.coords.longitude, p.coords.latitude];
+  const c = [p.coords.longitude, p.coords.latitude], acc = p.coords.accuracy;
+  /* skip rough readings (the phone's first guesses can be dozens of feet off) while a good one is recent */
+  if (acc != null && acc > 40 && pos && Date.now() - goodAt < 60000) return;
+  if (acc == null || acc <= 40) goodAt = Date.now();
+  /* parked and the spot changes a lot at once: that's a correction, so jump there instead of gliding */
+  const jump = pos && distM(pos, c) > 25 && (p.coords.speed == null || p.coords.speed < 2.2);
   mph = p.coords.speed != null && p.coords.speed >= 0 ? p.coords.speed * 2.23694 : mph;
   if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
   else if (mph <= 3 && cmp != null && Date.now() - cmpAt < 5000) head = cmp;
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
-  pos = c; GL.to(c, head); if (pinLL) pinDist();
+  pos = c; GL.to(c, head, jump); if (pinLL) pinDist();
   const dv = driven(); if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(dv);
   if (route && !alts) { rtLine(); liveEta(); }
   wxGo(false);

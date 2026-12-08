@@ -101,9 +101,9 @@ function glide(map, mk) {
   }
   function kick() { if (!raf) { prev = 0; raf = requestAnimationFrame(frame); } }
   return {
-    to: function (ll, h) {
+    to: function (ll, h, jump) {
       var now = performance.now();
-      dur = lastFix ? Math.max(250, Math.min(1600, now - lastFix)) : 0; lastFix = now;
+      dur = lastFix && !jump ? Math.max(250, Math.min(1600, now - lastFix)) : 0; lastFix = now;
       if (!cur || !dur) { cur = { ll: ll.slice(), h: h || 0 }; from = cur; to = cur; t0 = now; try { mk.setLngLat(ll); mk.setRotation(h || 0); } catch (e) {} kick(); return; }
       from = { ll: cur.ll.slice(), h: cur.h }; to = { ll: ll.slice(), h: h || 0 }; t0 = now; kick();
     },

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 55 -->
+<!-- Macan Dash rev 56 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1160,7 +1160,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     libP = new Promise(function (res, rej) {
       if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
       function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
-      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=55"); }).then(res, rej);
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=56"); }).then(res, rej);
     });
     libP.catch(function () { libP = null; });
     return libP;
@@ -1170,11 +1170,14 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   function brg(a, b) { var y = Math.sin((b[0] - a[0]) * Math.PI / 180) * Math.cos(b[1] * Math.PI / 180), x = Math.cos(a[1] * Math.PI / 180) * Math.sin(b[1] * Math.PI / 180) - Math.sin(a[1] * Math.PI / 180) * Math.cos(b[1] * Math.PI / 180) * Math.cos((b[0] - a[0]) * Math.PI / 180); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
   function cam(soft) {
     if (!m || !MD.pos) return;
-    var p = MD.pos, c = [p.lon, p.lat], P = pref(), mph = p.mph || 0, chase = P.v === "chase";
+    var p = MD.pos, c = [p.lon, p.lat], P = pref(), mph = p.mph || 0, chase = P.v === "chase", now = Date.now();
+    if (p.acc != null && p.acc > 40 && gl.pos() && now - goodAt < 60000) return;
+    if (p.acc == null || p.acc <= 40) goodAt = now;
+    var jump = gl.pos() && dist(gl.pos(), c) > 25 && mph < 5;
     if (p.hd != null && !isNaN(p.hd) && mph > 3) head = p.hd; else if (mph <= 3 && MD.compass != null && Date.now() - MD.compassAt < 5000) head = MD.compass; else if (last && dist(last, c) > 12) head = brg(last, c);
     if (!last || dist(last, c) > 12) last = c;
     MD.lsSet("mdHead", { h: head, t: Date.now() });
-    gl.to(c, head);
+    gl.to(c, head, jump);
     if (soft) return;
     var t = tgt(); gl.snap();
     m.jumpTo({ center: c, zoom: t.z, bearing: head, pitch: t.p, padding: { top: t.pad, bottom: 0, left: 0, right: 0 } });
@@ -1185,7 +1188,9 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   }
   /* the route chosen on the big map, in red with a dark edge; the part already driven is faded */
   var rKey = "";
-  var trK = "";
+  var trK = "", goodAt = 0, psT = 0;
+  /* the big map starts from this spot, so both maps agree */
+  MD.onPos(function (p) { var n = Date.now(); if (n - psT < 2000 || (p.acc != null && p.acc > 40)) return; psT = n; MD.lsSet("mdPos", { ll: [p.lon, p.lat], t: n }); });
   function routeDraw() {
     if (!m || !m.style || !m.style._loaded) return;
     var r = MD.lsGet("mdMapRoute", null), c = r && r.c && r.c.length > 1 ? r.c : null;
@@ -2808,7 +2813,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=55&m=" + m;
+  location.href = "drive.html?v=56&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
