@@ -91,7 +91,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="mapstyle.js?v=56"></script>
-<script src="wx.js?v=53"></script>
+<script src="wx.js?v=57"></script>
 <script>
 {
 const PATH = [[38.3488,-120.7741],[38.3600,-120.8050],[38.3330,-120.8700],[38.2900,-120.9300],[38.2400,-121.0000],[38.1910,-121.0880],[38.1590,-121.1630],[38.1150,-121.2200],[38.0300,-121.2600],[37.9577,-121.2908],
@@ -124,7 +124,7 @@ const S = {
    On the 911 the map remembers its last style and view, so the round map and this page always match. */
 const Q = new URLSearchParams(location.search), MINI = Q.has("mini");
 function lsg(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-const KEEP = MINI || lsg("mdCar", "macan") === "911", START = KEEP && S[lsg("mdMapSty", "pd")] ? lsg("mdMapSty", "pd") : "pd";
+const KEEP = MINI || lsg("mdCar", "macan") === "911" || lsg("mdCar", "macan") === "macan", START = KEEP && S[lsg("mdMapSty", "pd")] ? lsg("mdMapSty", "pd") : "pd";
 if (MINI) {
   document.documentElement.classList.add("mini");
   /* the app sends the circle's exact size: the map gets exactly that, pinned top-left, so its middle is the circle's middle */

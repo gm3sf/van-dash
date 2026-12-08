@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 56 -->
+<!-- Macan Dash rev 57 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1154,7 +1154,8 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
 (function () {
   var D = document, $ = MD.$, W = window;
   var on = false, m = null, mk = null, sty = null, last = null, head = 0, tx = 0, ty = 0, tt = 0, libP = null, gl = null;
-  function ok() { return MD.car && MD.car() === "911"; }
+  function ok() { return MD.car && (MD.car() === "911" || MD.car() === "macan"); }
+  function key() { return MD.car && MD.car() === "macan" ? "mdMacMap" : "md911Map"; }
   function lib() {
     if (libP) return libP;
     libP = new Promise(function (res, rej) {
@@ -1193,10 +1194,12 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   MD.onPos(function (p) { var n = Date.now(); if (n - psT < 2000 || (p.acc != null && p.acc > 40)) return; psT = n; MD.lsSet("mdPos", { ll: [p.lon, p.lat], t: n }); });
   function routeDraw() {
     if (!m || !m.style || !m.style._loaded) return;
-    var r = MD.lsGet("mdMapRoute", null), c = r && r.c && r.c.length > 1 ? r.c : null;
+    var r = MD.lsGet("mdMapRoute", null), c = r && r.c && r.c.length > 1 ? r.c : null, cm = false;
+    /* Macan with no route set: show her Jackson–Fremont commute */
+    if (!c && MD.car() === "macan") { var k = MD.lsGet("mdCmt", null); if (k && k.path && k.path.length > 1) { c = k.path.map(function (q) { return [q[1], q[0]]; }); cm = true; } }
     var line = { type: "FeatureCollection", features: c ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } }] : [] };
     var done = { type: "FeatureCollection", features: [] };
-    if (c && MD.pos) {
+    if (c && MD.pos && !cm) {
       var best = 1e18, bi = -1; for (var i = 0; i < c.length; i++) { var d = MD.dist(MD.pos.lat, MD.pos.lon, c[i][1], c[i][0]); if (d < best) { best = d; bi = i; } }
       if (bi > 0 && best < 400) done.features.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c.slice(0, bi + 1).concat([[MD.pos.lon, MD.pos.lat]]) } });
     }
@@ -1228,7 +1231,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     }).catch(function () { MD.toast("Map couldn't load. Check the connection.", 2500); });
   }
   function set(v) {
-    on = !!v && ok(); D.body.classList.toggle("rmap", on); MD.lsSet("md911Map", on);
+    on = !!v && ok(); D.body.classList.toggle("rmap", on); MD.lsSet(key(), on);
     if (on) build();
     else if (m) { try { gl.cam(null); m.remove(); } catch (e) {} m = null; mk = null; gl = null; $("rMap").innerHTML = ""; }
   }
@@ -1244,12 +1247,12 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     if (dy < -50 && Math.abs(dy) > Math.abs(dx) * 1.5 && dt < 800) { set(false); return; }
     if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 500 && MD.openDrive) MD.openDrive("map");
   });
-  D.addEventListener("md:car", function () { set(ok() && MD.lsGet("md911Map", false)); });
+  D.addEventListener("md:car", function () { set(ok() && MD.lsGet(key(), false)); });
   /* back from the full map page: pick up its style, view and zoom */
   W.addEventListener("pageshow", function () { if (on) look(); });
   D.addEventListener("visibilitychange", function () { if (!D.hidden && on) look(); });
   W.addEventListener("resize", function () { if (m) { m.resize(); cam(false); } });
-  setTimeout(function () { if (ok() && MD.lsGet("md911Map", false)) set(true); }, 300);
+  setTimeout(function () { if (ok() && MD.lsGet(key(), false)) set(true); }, 300);
 })();
 
 (function () {
@@ -2481,6 +2484,12 @@ function hourAt(loc, t) {
   for (var i = 0; i < h.time.length; i++) if (h.time[i] * 1000 <= t) best = i;
   return { tp: h.temperature_2m[best], c: h.weather_code[best], pp: h.precipitation_probability[best] || 0, ws: h.wind_speed_10m[best], wg: h.wind_gusts_10m[best], wd: h.wind_direction_10m ? h.wind_direction_10m[best] : 0, vis: h.visibility ? h.visibility[best] : null };
 }
+/* what her commute line already warns about, so the weather capsule doesn't say it twice */
+function wxSkip(f) {
+  var k = {}; if (!(MD.car && MD.car() !== "macan")) (f || []).forEach(function (x) { var w = (x.split(": ")[1] || "").split(" ")[0]; k[{ snow: "snow", fog: "fog", rain: "rain", gusts: "wind" }[w] || w] = 1; });
+  MD.lsSet("mdWxSkip", { k: Object.keys(k), t: Date.now() });
+  if (window.MDW && MDW.refresh) MDW.refresh();
+}
 function warn() {
   /* the commute warnings are Stephanie's (Macan) only */
   var f = MD.car && MD.car() !== "macan" ? [] : MD.cmFlags || []; $("cmRing").classList.toggle("warn", f.length > 0); $("cmDot").style.display = f.length ? "block" : "none";
@@ -2519,7 +2528,7 @@ function check() {
   load().then(function (d) {
     var start = Date.now(), tot = ROUTE[ROUTE.length - 1][3], f = [], me = lead ? null : here(), m0 = me ? me.m : 0;
     ROUTE.forEach(function (p, i) { var m = (dir === "w" ? p[3] : tot - p[3]) - m0; if (m < -2) return; var w = hourAt(d[i], start + Math.max(0, m) * 60000), snow = w.c >= 71 && w.c <= 77 || w.c === 85 || w.c === 86, fog = w.c === 45 || w.c === 48, wet = w.pp >= 40 || (w.c >= 51 && w.c < 100); if (wet || fog || snow || w.wg >= 30) f.push(p[0] + ": " + (snow ? "snow" : fog ? "fog" : wet ? "rain " + w.pp + "%" : "gusts " + Math.round(w.wg))); });
-    MD.cmFlags = f; warn();
+    MD.cmFlags = f; warn(); wxSkip(f);
   }).catch(function () {});
 }
 autoDir(); navLabel();
@@ -2635,7 +2644,7 @@ function paint() {
       r.querySelector(".p").textContent = x.p[0];
       L.appendChild(r);
     });
-    MD.cmFlags = flags; warn(); if (MD.mapRedraw) MD.mapRedraw();
+    MD.cmFlags = flags; warn(); wxSkip(flags); if (MD.mapRedraw) MD.mapRedraw();
     var n = D.createElement("div"); n.className = "mut"; n.style.cssText = "font-size:11px;margin-top:8px;letter-spacing:.08em"; n.textContent = (savedAt ? "SAVED FORECAST FROM " + hm(savedAt).toUpperCase() + " · " : "") + "TIMES ARE ESTIMATES · WIND MPH / GUSTS · " + (src || "OPEN-METEO"); L.appendChild(n);
     /* top of the page: the whole drive at a glance */
     $("kSub").textContent = (dir === "w" ? "To work" : "To home") + " · " + (lead ? "leave in " + lead + " min" : me ? "on the way" : "leave now") + " · " + sh(start) + " – " + sh(end.t);
@@ -2813,7 +2822,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=56&m=" + m;
+  location.href = "drive.html?v=57&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
@@ -3043,13 +3052,15 @@ Array.prototype.forEach.call(D.querySelectorAll("#tabs button"), function (b) {
       if (!v) return;
       if (shownUrl) { URL.revokeObjectURL(shownUrl); shownUrl = null; }
       if (typeof v === "string") $("welI").src = v; else { shownUrl = URL.createObjectURL(v); $("welI").src = shownUrl; }
+      /* the photo lives in the album circle: if the dial is showing the map, flip back for it, and return after */
+      if (MD.rmap && D.body.classList.contains("rmap")) { MD.rmap(false); MD.rmapBack = true; }
       D.body.classList.add("wel");
       if (MD.showScr) try { MD.showScr("sNow"); } catch (e) {}
     }).catch(function () {});
     return true;
   }
   /* the photo sits in the album-art circle and the message in place of the song title, until she taps */
-  function hide(e) { if (e) { e.stopPropagation(); e.preventDefault(); } D.body.classList.remove("wel"); }
+  function hide(e) { if (e) { e.stopPropagation(); e.preventDefault(); } D.body.classList.remove("wel"); if (MD.rmapBack) { MD.rmapBack = false; if (MD.rmap) MD.rmap(true); } }
   $("welI").addEventListener("click", hide); $("welT").addEventListener("click", hide);
   ["pointerdown", "touchstart"].forEach(function (t) { $("welI").addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
   function gh(path, opt) { return fetch(bk.API + path + (opt ? "" : "?t=" + Date.now()), opt || { headers: bk.hdr(), cache: "no-store" }); }
@@ -3148,7 +3159,7 @@ MD.car = function () { return car; };
 /* weather heads-up on Home: capsule at the top inside the dial (over the album art or the round map); stays until tapped */
 (function () {
   var D = document, s = D.createElement("script"), last = 0;
-  s.src = "wx.js?v=53";
+  s.src = "wx.js?v=57";
   s.onload = function () {
     if (!window.MDW) return;
     MDW.mount(D.getElementById("dialW"), "position:absolute;left:50%;top:18%;transform:translateX(-50%);max-width:78%;font-size:11px;letter-spacing:.03em;padding:5px 11px 5px 8px");

@@ -110,7 +110,10 @@ function check(pos, route, force) {
     .catch(function () { return []; }).then(function (l) { busy = null; return l; });
   return busy;
 }
-function live(list) { var X = LS.get("mdWxDis", {}), now = Date.now(); return (list || []).filter(function (w) { return !(X[w.id] && now - X[w.id] < 43200000); }); }
+function live(list) {
+  var X = LS.get("mdWxDis", {}), now = Date.now(), K = LS.get("mdWxSkip", null), sk = K && now - K.t < 3600000 ? K.k : [];
+  return (list || []).filter(function (w) { return !(X[w.id] && now - X[w.id] < 43200000) && sk.indexOf(w.id.split("|")[0]) < 0; });
+}
 function dismiss(id) { var X = LS.get("mdWxDis", {}), now = Date.now(); for (var k in X) if (now - X[k] > 86400000) delete X[k]; X[id] = now; LS.set("mdWxDis", X); var C = LS.get("mdWxC", null); show(C ? C.list : []); }
 
 var ICO = '<svg viewBox="0 0 24 24" width="15" height="15" style="flex:none"><path d="M12 3.2 22 20.5H2z" fill="#f5a623" stroke="#f5a623" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9.5v5.2" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.25" fill="#111"/></svg>';
@@ -134,6 +137,6 @@ function mount(parent, css) {
   var C = LS.get("mdWxC", null); if (C) show(C.list);
   return el;
 }
-addEventListener("storage", function (e) { if (e.key === "mdWxC" || e.key === "mdWxDis") { var C = LS.get("mdWxC", null); show(C ? C.list : []); } });
-W.MDW = { check: check, mount: mount, dismiss: dismiss, onChange: function (f) { subs.push(f); }, _samples: samples, _kind: kind };
+addEventListener("storage", function (e) { if (e.key === "mdWxC" || e.key === "mdWxDis" || e.key === "mdWxSkip") { var C = LS.get("mdWxC", null); show(C ? C.list : []); } });
+W.MDW = { refresh: function () { var C = LS.get("mdWxC", null); show(C ? C.list : []); }, check: check, mount: mount, dismiss: dismiss, onChange: function (f) { subs.push(f); }, _samples: samples, _kind: kind };
 })(window);
