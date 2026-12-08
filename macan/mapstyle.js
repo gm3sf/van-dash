@@ -78,11 +78,21 @@ function extras(map, k) {
    direction, and eases toward each new reading, so it glides steadily instead of stepping or surging.
    The map follows in the same frame. */
 function glide(map, mk) {
-  var cur = null, fix = null, raf = 0, prev = 0, camFn = null, turnTo = null;
+  var cur = null, fix = null, raf = 0, prev = 0, camFn = null, turnTo = null, pinned = false;
+  /* while the map follows you, the arrow (with its cone) is pinned in place on screen and the map moves under it,
+     so it can't wobble against the map; it turns to your heading. Dragging the map hands it back to the map. */
+  var ov = mk.getElement().cloneNode(true);
+  ov.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:2;display:none;will-change:transform";
+  map.getContainer().appendChild(ov);
+  function pin(on) { if (on === pinned) return; pinned = on; ov.style.display = on ? "block" : "none"; mk.getElement().style.opacity = on ? "0" : "1"; }
   function ang(a, b, k) { var d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; }
   function ahead(ll, h, m) { var r = h * Math.PI / 180; return [ll[0] + m * Math.sin(r) / (111320 * Math.cos(ll[1] * Math.PI / 180)), ll[1] + m * Math.cos(r) / 110540]; }
   function frame(now) {
-    raf = 0; var dt = prev ? Math.min(100, now - prev) : 16, busy = false; prev = now;
+    raf = 0;
+    try { step(now); } catch (e) { pin(false); try { localStorage.setItem("mdMapErr", JSON.stringify({ t: Date.now(), m: String(e && e.message || e) })); } catch (x) {} }
+  }
+  function step(now) {
+    var dt = prev ? Math.min(100, now - prev) : 16, busy = false; prev = now;
     if (fix && cur) {
       var age = Math.min(1.8, (now - fix.t) / 1000), tgt = fix.v > 0.7 ? ahead(fix.ll, fix.h, fix.v * age) : fix.ll;
       var a = 1 - Math.exp(-dt / 280), dx = tgt[0] - cur.ll[0], dy = tgt[1] - cur.ll[1];
@@ -101,14 +111,19 @@ function glide(map, mk) {
       var tp = c.pad || 0;
       if (Math.abs(tp - T) > 0.5) { o.padding = { top: T + (tp - T) * f, bottom: 0, left: 0, right: 0 }; busy = true; }
       else if (T !== tp) o.padding = { top: tp, bottom: 0, left: 0, right: 0 };
-      try { map.jumpTo(o); } catch (e) {}
-    } else if (c) busy = true;
+      map.jumpTo(o);
+      var cv = map.getContainer(), w = cv.clientWidth, h = cv.clientHeight, pt = o.padding ? o.padding.top : T, pp = o.pitch != null ? o.pitch : P;
+      ov.style.transform = "translate(" + (w / 2) + "px," + (pt + (h - pt) / 2) + "px) translate(-50%,-50%) rotateX(" + pp + "deg) rotateZ(" + ((cur.h - o.bearing + 720) % 360) + "deg)";
+      pin(true);
+    } else { pin(false); if (c) busy = true; }
     if (busy) raf = requestAnimationFrame(frame); else prev = 0;
   }
   function kick() { if (!raf) { prev = 0; raf = requestAnimationFrame(frame); } }
   return {
     /* ll: where you are; h: direction; jump: go straight there; v: speed in m/s (for moving between readings) */
     to: function (ll, h, jump, v) {
+      /* parked: ignore the few feet GPS wanders, so the spot holds still */
+      if (!jump && !(v > 0) && fix && !(fix.v > 0) && cur && dM(ll, fix.ll) < 6) { if (h != null) fix.h = h; kick(); return; }
       turnTo = null; fix = { ll: ll.slice(), h: h || 0, v: v > 0 ? v : 0, t: performance.now() };
       if (!cur || jump) { cur = { ll: ll.slice(), h: h || 0 }; try { mk.setLngLat(ll); mk.setRotation(h || 0); } catch (e) {} }
       kick();

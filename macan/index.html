@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 58 -->
+<!-- Macan Dash rev 59 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -572,6 +572,7 @@ function geoFix(p) {
   MD.pos = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, mph: mph, hd: MD.heading, t: Date.now() };
   subs.forEach(function (f) { try { f(MD.pos); } catch (e) {} });
 }
+MD.geoGo = geoGo;
 geoGo();
 
 /* ---- city name: shrinks to fit, then cuts off ---- */
@@ -1161,7 +1162,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     libP = new Promise(function (res, rej) {
       if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
       function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
-      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=58"); }).then(res, rej);
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=59"); }).then(res, rej);
     });
     libP.catch(function () { libP = null; });
     return libP;
@@ -1198,7 +1199,13 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   }
   /* the route chosen on the big map, in red with a dark edge; the part already driven is faded */
   var rKey = "";
-  var trK = "", goodAt = 0, psT = 0, HS = {}, snI = null, zHold = null;
+  var trK = "", goodAt = 0, psT = 0, HS = {}, snI = null, zHold = null, wdT = 0;
+  /* watchdog: if the dial map hasn't had a location in 8 seconds, restart GPS and the animation */
+  setInterval(function () {
+    var n = Date.now(); if (!on || !m || !gl || D.hidden || n - wdT < 10000) return;
+    if (!MD.pos || n - MD.pos.t > 8000) { wdT = n; if (MD.geoGo) MD.geoGo(); }
+    gl.kick();
+  }, 3000);
   /* the big map starts from this spot, so both maps agree */
   MD.onPos(function (p) { var n = Date.now(); if (n - psT < 2000 || (p.acc != null && p.acc > 40)) return; psT = n; MD.lsSet("mdPos", { ll: [p.lon, p.lat], t: n }); });
   function routeDraw() {
@@ -2836,7 +2843,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=58&m=" + m;
+  location.href = "drive.html?v=59&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
