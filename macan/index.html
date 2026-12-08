@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 60 -->
+<!-- Macan Dash rev 61 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -303,6 +303,8 @@ body.cz3 .rb:not(#ctl .rb):not(#miniP):not(#bPlay),body.cz3 .mb{border-color:#d9
 #wSun{gap:7px}
 .pg.tb{bottom:calc(var(--tabH,0px) + env(safe-area-inset-bottom));padding-bottom:0}
 #trL{padding-bottom:90px}
+/* song list: the player, Home button and playlist name stay put; only the songs scroll */
+#sList.on{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}#mini{flex:none}#plV{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}#trV{flex:1;min-height:0;display:flex;flex-direction:column}#trBack,#trV>.lab{flex:none}#trL{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #welI{position:absolute;left:26.87%;top:26.87%;width:46.27%;height:46.27%;border-radius:50%;object-fit:cover;display:none;z-index:3;box-shadow:0 0 0 1.6px #d9dce0,0 0 0 3.5px #000,0 0 0 5px var(--red)}
 #welT{display:none;cursor:pointer}
 body.wel #welI{display:block;animation:welIn 1.2s ease}body.wel #welT{display:block;animation:welIn 1.2s ease}
@@ -332,7 +334,7 @@ body.wel #tT,body.wel #tA,body.wel #tC{display:none}
 #plV>.lab>span{margin-right:auto}
 #rMap,#rMapT{position:absolute;left:3.2%;top:3.2%;width:93.6%;height:93.6%;border-radius:50%;overflow:hidden;display:none}
 #rMap{z-index:0;background:#0a0a0a;-webkit-mask-image:-webkit-radial-gradient(white,black)}#rMap .maplibregl-canvas{outline:none}
-#dial{position:relative;z-index:1}#rMapT{z-index:5;touch-action:none}
+body.rmap #dial{position:relative;z-index:1}#rMapT{z-index:5;touch-action:none}
 body.rmap #rMap,body.rmap #rMapT{display:block}body.rmap #gauge,body.rmap #art,body.rmap #artRed,body.rmap #welI{display:none!important}
 body.rmap #dialBg{fill:none}body.rmap #odoBg{display:inline}body.rmap #dial{pointer-events:none}
 </style>
@@ -1542,7 +1544,7 @@ function fill(id, list, ctx) {
   idx.forEach(add);
   if (later.length) { var l = lab(labTxt); l.style.margin = "14px 0 0"; L.appendChild(l); later.forEach(add); }
   hl();
-  $("sList").scrollTop = 0;
+  $("sList").scrollTop = 0; $("trL").scrollTop = 0;
 }
 function getQueue() {
   return api("GET", "/me/player/queue").then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) { qU = j && j.queue ? j.queue.map(function (x) { return x.uri; }) : []; }).catch(function () {});
