@@ -9103,7 +9103,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     '<button class="ecb" id="ecb">Enable compass</button>' +
     '<div class="sp" id="sp2"><div class="artw"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="none" stroke="#2c2c2e" stroke-width="2.5"/><circle id="pr" cx="25" cy="25" r="23" fill="none" stroke="#7cc4ff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 145" transform="rotate(-90 25 25)"/></svg><div class="art" id="art"></div></div>' +
     '<div class="tt"><div id="st">Spotify</div><div id="sa">Tap to open</div></div><div class="ctl"><div class="rb" id="pv">' + IC(P.pv) + '</div><div class="rb pl" id="pl">' + IC(P.pp) + '</div><div class="rb" id="nx">' + IC(P.nx) + '</div></div></div>' +
-    '<div class="map" id="slot"></div><div class="gps" id="gps"></div><div class="revt" id="rev">next 6</div></div>';
+    '<div class="map" id="slot"></div><div class="gps" id="gps"></div><div class="revt" id="rev">next 7</div></div>';
   D.body.appendChild(host);
   var S = function (i) { return sh.getElementById(i); };
   /* bottom bar, same on every page except the big map and the compass */
@@ -9127,7 +9127,21 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function vis(e) { return !!e && !e.classList.contains('hidden'); }
   function compassOpen() { var k = D.body.children, i; for (i = 0; i < k.length; i++) if (k[i].style && k[i].style.zIndex === '100000' && k[i].style.display === 'flex') return k[i]; return null; }
   function fullOpen() { var f = $('fullMap'); return !!f && !f.classList.contains('hidden') && getComputedStyle(f).display !== 'none'; }
+  var wxOn = false, wxF = null, wxLoaded = false;
+  function wxFrame() {
+    if (wxF) return wxF;
+    wxF = D.createElement('iframe'); wxF.id = 'nxWxF'; wxF.setAttribute('allow', 'geolocation');
+    wxF.style.cssText = 'position:fixed;left:0;top:0;width:100%;border:0;background:#000;z-index:40;display:none';
+    D.body.appendChild(wxF); return wxF;
+  }
+  function wxSize() { if (!wxF) return; var h = bar.getBoundingClientRect().height || 96; wxF.style.height = (W.innerHeight - h) + 'px'; }
+  function wxShow() {
+    var f = wxFrame(); wxOn = true; wxSize(); f.style.display = 'block';
+    if (!wxLoaded) { wxLoaded = true; f.src = '../macan/index.html?embed=wx'; } else { try { f.contentWindow.postMessage({ nx: 'show' }, '*'); } catch (e) {} }
+  }
+  W.addEventListener('message', function (e) { var d = e.data; if (!d || !d.nx) return; if (d.nx === 'back') go('home'); else if (d.nx === 'map') go('map'); });
   function closeAll() {
+    wxOn = false; if (wxF) wxF.style.display = 'none';
     SC.forEach(function (id) { var e = $(id); if (e) e.classList.add('hidden'); });
     if (fullOpen() && $('fBack')) $('fBack').click();
     var c = compassOpen(); if (c) { var b = c.querySelector('button'); if (b) b.click(); else c.style.display = 'none'; }
@@ -9140,7 +9154,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function go(k) {
     closeAll();
     if (k === 'home') { $('mainScreen').classList.remove('hidden'); W.scrollTo(0, 0); }
-    else if (k === 'weather') { $('mainScreen').classList.remove('hidden'); $('wxCard').click(); }
+    else if (k === 'weather') { $('mainScreen').classList.remove('hidden'); wxShow(); }
     else if (k === 'fuel') { $('mainScreen').classList.remove('hidden'); $('fuelBtn').click(); }
     else if (k === 'cam') { $('mainScreen').classList.remove('hidden'); var i = D.querySelector('#vCamHost input[type=file]'); if (i) i.click(); }
     else if (k === 'map') { $('mainScreen').classList.remove('hidden'); setTimeout(openMap, 60); }
@@ -9154,6 +9168,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   bs.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   bs.addEventListener('click', function (e) { if (LPf) { LPf = false; return; } var b = e.target.closest && e.target.closest('.q'); if (b) go(b.getAttribute('data-g')); });
   function back() {
+    if (wxOn) { go('home'); return; }
     if (fullOpen()) { $('fBack').click(); return; }
     var c = compassOpen(); if (c) { go('home'); return; }
     if (vis($('windScreen')) && $('wpBack')) { $('wpBack').click(); return; }
@@ -9177,14 +9192,15 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function setT(id, v) { var e = S(id); if (e && e.textContent !== v) e.textContent = v; }
   function tank(nm) { var rows = D.querySelectorAll('.tankcard .tk'), i; for (i = 0; i < rows.length; i++) { var n = rows[i].querySelector('.n'); if (n && n.textContent.trim().toLowerCase() === nm) { var p = rows[i].querySelector('.p'); return p ? parseFloat(p.textContent) : NaN; } } return NaN; }
   function sync() {
-    var home = vis($('mainScreen')) && !fullOpen() && !compassOpen();
+    var home = vis($('mainScreen')) && !fullOpen() && !compassOpen() && !wxOn;
     host.style.display = home ? 'block' : 'none';
     var showBar = !fullOpen() && !compassOpen();
     bar.style.display = showBar ? 'block' : 'none';
     D.body.classList.toggle('nxOn', showBar && !home);
-    var cur = home ? 'home' : vis($('weatherScreen')) || vis($('windScreen')) || vis($('srchScreen')) || vis($('sunScreen')) ? 'weather' : vis($('fuelScreen')) ? 'fuel' : '';
+    var cur = home ? 'home' : wxOn ? 'weather' : vis($('weatherScreen')) || vis($('windScreen')) || vis($('srchScreen')) || vis($('sunScreen')) ? 'weather' : vis($('fuelScreen')) ? 'fuel' : '';
     [].forEach.call(bs.querySelectorAll('.q'), function (q) { q.classList.toggle('on', q.getAttribute('data-g') === cur); });
     place(home);
+    if (wxOn && wxF && W.__vdHd != null) { try { wxF.contentWindow.postMessage({ nx: 'hd', v: W.__vdHd }, '*'); } catch (e) {} wxSize(); }
     if (!home) return;
     var hd = W.__vdHd, hdn = (hd == null || isNaN(hd)) ? 0 : hd;
     setT('sp', txt('speed') || '0'); setT('lm', txt('limNum') || '--'); setT('cy', txt('city') || '--');
@@ -9227,7 +9243,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var cb = $('compassBtn'); S('ecb').classList.toggle('on', !!cb && cb.style.display !== 'none' && getComputedStyle(cb).display !== 'none' && !(W.localStorage && localStorage.getItem('compassOK') === '1' && W.__vdHd != null));
     var hu = $('vdHeads'), hx = hu ? (hu.textContent || '').replace('✕', '').trim() : ''; S('hut').textContent = hx; S('hu').classList.toggle('on', !!hx && !(hu && hu.classList.contains('vdXh')));
     var gp = txt('status'); S('gps').textContent = gp; S('gps').classList.toggle('on', /waiting|no gps|denied|unavailable|lost/i.test(gp));
-    S('rev').textContent = 'next 6';
+    S('rev').textContent = 'next 7';
     elev(); cmp(hdn);
   }
   /* ---- the small map sits over the slot ---- */

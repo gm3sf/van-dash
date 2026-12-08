@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 62 -->
+<!-- Macan Dash rev 63 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1771,6 +1771,7 @@ function startCompass() {
 }
 /* iPhone only lets a page ask for the compass on a tap, so ask on the way into Weather */
 $("wDial").addEventListener("click", startCompass);
+window.addEventListener("message", function (e) { var d = e.data; if (d && d.nx === "hd" && d.v != null && isFinite(d.v)) { compass = +d.v; MD.compass = compass; turn(); } });
 D.querySelector('#tabs [data-s="sWx"]').addEventListener("click", startCompass);
 D.querySelector('#tabs [data-s="sCm"]').addEventListener("click", startCompass);
 $("openCm").addEventListener("click", startCompass); $("kDial").addEventListener("click", startCompass);
@@ -3198,6 +3199,26 @@ MD.car = function () { return car; };
   D.head.appendChild(s);
 })();
 
+</script>
+<script>
+/* Weather page shown inside the new Van Dash (next/) : ?embed=wx. Hides Macan's own top bar and tabs, uses the light blue accent, and talks to the page around it. Nothing changes when the address has no ?embed=wx. */
+(function () {
+  if (!/[?&]embed=wx/.test(location.search)) return;
+  var D = document, st = D.createElement("style");
+  st.textContent = ":root{--red:#7cc4ff}#top,#tabs,#toast{display:none!important}#app{padding-top:calc(env(safe-area-inset-top) + 8px)!important;padding-bottom:0!important}[stroke=\"#d5001c\"]{stroke:#7cc4ff!important}";
+  D.head.appendChild(st);
+  function up() { MD.show("sWx"); if (MD.wxHome) MD.wxHome(); }
+  up();
+  MD.openDrive = function (m) { parent.postMessage({ nx: "map", m: m }, "*"); };
+  MD.openMap = MD.openDrive;
+  window.addEventListener("message", function (e) {
+    var d = e.data; if (!d || !d.nx) return;
+    if (d.nx === "show") up();
+  });
+  var t0 = null;
+  D.addEventListener("touchstart", function (e) { var t = e.touches[0]; t0 = t && !D.querySelector(".pg.on") ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  D.addEventListener("touchend", function (e) { if (!t0) return; var t = e.changedTouches[0]; if (t && t.clientX - t0.x > 70 && Math.abs(t.clientY - t0.y) < 60) { parent.postMessage({ nx: "back" }, "*"); setTimeout(up, 500); } t0 = null; }, { passive: true });
+})();
 </script>
 </body>
 </html>
