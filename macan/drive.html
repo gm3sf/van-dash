@@ -90,7 +90,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="mapstyle.js?v=56"></script>
+<script src="mapstyle.js?v=58"></script>
 <script src="wx.js?v=57"></script>
 <script>
 {
@@ -224,13 +224,15 @@ carEl.innerHTML = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="cg
   '<path d="M0 0 L' + (90 * Math.sin(-0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' A90 90 0 0 1 ' + (90 * Math.sin(0.5)).toFixed(1) + ' ' + (-90 * Math.cos(0.5)).toFixed(1) + ' Z" fill="url(#cg)"/>' +
   '<path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + LEAD + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
 /* direction: GPS while moving; parked, the phone's compass (iPhone asks once per session, on a tap) */
-var cmp = null, cmpAt = 0, cmpT = 0;
+var cmp = null, cmpAt = 0, cmpT = 0, HS = {};
 { const sh = lsg("mdHead", null); if (sh && Date.now() - sh.t < 6 * 3600000) head = sh.h; }
 function onCmp(e) {
   const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h == null) return;
   cmp = h; cmpAt = Date.now();
-  if (!pos || mph > 3 || Date.now() - cmpT < 120 || Math.abs(((h - head + 540) % 360) - 180) < 2) return;
-  cmpT = Date.now(); head = h; try { GL.turn(h); } catch (x) {}
+  if (!pos || mph > 4 || Date.now() - cmpT < 150) return;
+  HS.cmp = cmp; HS.cmpAt = cmpAt; const hc = MDS.heading(HS, { hd: null, mph: mph });
+  if (hc == null || Math.abs(((hc - head + 540) % 360) - 180) < 3) return;
+  cmpT = Date.now(); head = hc; try { GL.turn(hc); } catch (x) {}
 }
 function cmpStart() {
   const DO = window.DeviceOrientationEvent;
@@ -252,11 +254,15 @@ function fix(p) {
   /* parked and the spot changes a lot at once: that's a correction, so jump there instead of gliding */
   const jump = pos && distM(pos, c) > 25 && (p.coords.speed == null || p.coords.speed < 2.2);
   mph = p.coords.speed != null && p.coords.speed >= 0 ? p.coords.speed * 2.23694 : mph;
-  if (p.coords.heading != null && !isNaN(p.coords.heading) && mph > 3) head = p.coords.heading;
-  else if (mph <= 3 && cmp != null && Date.now() - cmpAt < 5000) head = cmp;
-  else if (last && distM(last, c) > 12) head = brg(last, c);
+  /* direction: GPS while moving; stopped, the compass corrected for how the phone is mounted, else hold */
+  HS.cmp = cmp; HS.cmpAt = cmpAt;
+  const hh = MDS.heading(HS, { hd: p.coords.heading, mph: mph });
+  if (hh != null) head = hh; else if (mph > 4 && last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
-  pos = c; GL.to(c, head, jump); if (pinLL) pinDist();
+  /* on a route and within ~60 ft of it: ride the line */
+  let d = c;
+  if (route && !alts) { const sn = MDS.snapTo(c, route.c, doneIdx > 0 ? doneIdx : null, 20); if (sn) d = sn.ll; }
+  pos = c; GL.to(d, head, jump, mph > 4 ? mph / 2.23694 : 0); if (pinLL) pinDist();
   const dv = driven(); if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(dv);
   if (route && !alts) { rtLine(); liveEta(); }
   wxGo(false);
@@ -275,10 +281,13 @@ function cam(soft) {
   GL.snap(); map.easeTo({center:c, bearing:head, pitch:pt, zoom:z, duration:1300, padding:{top:pad, bottom:0, left:0, right:0}});
 }
 /* each frame while following: where the camera should sit (the glide moves it there smoothly) */
+var zHold = null;
 GL.cam(() => {
   if (!follow || (view === "all" && route)) return null;
   const uz = KEEP ? lsg("mdMapZoom", 0) : 0;
-  return { z: uz || (view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22))), p: view === "bird" ? 0 : (S[cur].pitch || 60), pad: view === "chase" ? (MINI ? map.getContainer().clientHeight * 0.5 : innerHeight * 0.35) : 0 };
+  const zf = view === "bird" ? 15.6 : Math.max(14.4, Math.min(17, 17.2 - mph / 22));
+  if (zHold == null || Math.abs(zf - zHold) > 0.35) zHold = zf; /* only re-zoom for a real change in speed */
+  return { z: uz || zHold, p: view === "bird" ? 0 : (S[cur].pitch || 60), pad: view === "chase" ? (MINI ? map.getContainer().clientHeight * 0.5 : innerHeight * 0.35) : 0 };
 });
 map.on("dragstart", () => { follow = false; document.querySelectorAll("#views button").forEach(x => x.classList.remove("on")); });
 $("meB").onclick = () => {
@@ -397,23 +406,13 @@ function remain() {
   const f = Math.max(0, (tot - cumR[doneIdx]) / tot);
   return { mi: Math.round(route.mi * f * 10) / 10, mn: route.mn * f };
 }
-/* under way: every 3 minutes ask TomTom how long the rest takes in today's traffic */
-var live = null, liveAt = 0;
-function liveEta() {
-  if (!route || alts || !pos || doneIdx <= 0 || document.hidden || Date.now() - liveAt < 180000) return;
-  liveAt = Date.now(); const R0 = route, e = route.c[route.c.length - 1], f0 = remain();
-  if (!f0) return;
-  fetch("https://api.tomtom.com/routing/1/calculateRoute/" + pos[1].toFixed(5) + "," + pos[0].toFixed(5) + ":" + e[1].toFixed(5) + "," + e[0].toFixed(5) + "/json?key=" + TT + "&traffic=true&travelMode=car&sectionType=traffic").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
-    const s = j.routes && j.routes[0] && j.routes[0].summary; if (!s || route !== R0) return;
-    const P = [].concat.apply([], j.routes[0].legs.map(l => l.points.map(q => [q.longitude, q.latitude])));
-    LS.set("mdTrLive", { at: Date.now(), k: e.join(","), fc: MDS.sections(P, j.routes[0].sections) }); trAdd();
-    live = { mn: s.travelTimeInSeconds / 60, dl: (s.trafficDelayInSeconds || 0) / 60, mi: f0.mi, at: Date.now(), r: R0 }; rtLine();
-  }).catch(() => {});
-}
+/* under way: every 3 minutes TomTom's time for the rest of the route in today's traffic (shared with Home) */
+function liveEta() { if (route && !alts && pos) MDS.liveTraffic(pos, route); }
 function rtLine() {
   if (!route) return; const r = remain();
   let mn = r && r.mn, dl = 0;
-  if (r && live && live.r === route && Date.now() - live.at < 600000 && live.mi > 0) { mn = live.mn * (r.mi / live.mi); dl = live.dl; }
+  const L = lsg("mdTrLive", null);
+  if (r && L && L.mn != null && L.k === route.c[route.c.length - 1].join(",") && Date.now() - L.at < 600000 && L.mi > 0) { mn = L.mn * Math.min(1.2, r.mi / L.mi); dl = L.dl; }
   $("rtS").textContent = r ? r.mi + " mi · " + dur(mn) + " left" + (dl >= 3 ? " · traffic +" + Math.round(dl) : "") : route.mi + " mi · " + dur(route.mn) + (route.dl >= 3 ? " · traffic +" + Math.round(route.dl) : "");
   wxPlace();
 }

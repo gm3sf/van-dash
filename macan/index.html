@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 57 -->
+<!-- Macan Dash rev 58 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1161,7 +1161,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     libP = new Promise(function (res, rej) {
       if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
       function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
-      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=56"); }).then(res, rej);
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=58"); }).then(res, rej);
     });
     libP.catch(function () { libP = null; });
     return libP;
@@ -1175,21 +1175,30 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     if (p.acc != null && p.acc > 40 && gl.pos() && now - goodAt < 60000) return;
     if (p.acc == null || p.acc <= 40) goodAt = now;
     var jump = gl.pos() && dist(gl.pos(), c) > 25 && mph < 5;
-    if (p.hd != null && !isNaN(p.hd) && mph > 3) head = p.hd; else if (mph <= 3 && MD.compass != null && Date.now() - MD.compassAt < 5000) head = MD.compass; else if (last && dist(last, c) > 12) head = brg(last, c);
+    /* direction: GPS while moving; stopped, the compass corrected for how the phone is mounted, else hold */
+    HS.cmp = MD.compass; HS.cmpAt = MD.compassAt || 0;
+    var hh = W.MDS.heading(HS, { hd: p.hd, mph: mph });
+    if (hh != null) head = hh; else if (mph > 4 && last && dist(last, c) > 12) head = brg(last, c);
     if (!last || dist(last, c) > 12) last = c;
     MD.lsSet("mdHead", { h: head, t: Date.now() });
-    gl.to(c, head, jump);
+    /* on a route and within ~60 ft of it: ride the line */
+    var r = MD.lsGet("mdMapRoute", null), d = c;
+    if (r && r.c) { var sn = W.MDS.snapTo(c, r.c, snI, 20); if (sn) { d = sn.ll; snI = sn.i; } }
+    W.MDS.liveTraffic(c, r);
+    gl.to(d, head, jump, mph > 4 ? mph / 2.23694 : 0);
     if (soft) return;
     var t = tgt(); gl.snap();
     m.jumpTo({ center: c, zoom: t.z, bearing: head, pitch: t.p, padding: { top: t.pad, bottom: 0, left: 0, right: 0 } });
   }
   function tgt() {
     var P = pref(), mph = MD.pos ? MD.pos.mph || 0 : 0, chase = P.v === "chase", h = m.getContainer().clientHeight;
-    return { z: P.z || (chase ? Math.max(14.4, Math.min(17, 17.2 - mph / 22)) : 15.6), p: chase ? (W.MDS.S[sty].pitch || 60) : 0, pad: chase ? h * 0.5 : 0, rotate: true };
+    var zf = chase ? Math.max(14.4, Math.min(17, 17.2 - mph / 22)) : 15.6;
+    if (zHold == null || Math.abs(zf - zHold) > 0.35) zHold = zf; /* only re-zoom for a real change in speed */
+    return { z: P.z || zHold, p: chase ? (W.MDS.S[sty].pitch || 60) : 0, pad: chase ? h * 0.5 : 0, rotate: true };
   }
   /* the route chosen on the big map, in red with a dark edge; the part already driven is faded */
   var rKey = "";
-  var trK = "", goodAt = 0, psT = 0;
+  var trK = "", goodAt = 0, psT = 0, HS = {}, snI = null, zHold = null;
   /* the big map starts from this spot, so both maps agree */
   MD.onPos(function (p) { var n = Date.now(); if (n - psT < 2000 || (p.acc != null && p.acc > 40)) return; psT = n; MD.lsSet("mdPos", { ll: [p.lon, p.lat], t: n }); });
   function routeDraw() {
@@ -1223,7 +1232,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
       m.on("style.load", function () { try { W.MDS.tint(m, sty); W.MDS.extras(m, sty); } catch (e) {} setTimeout(routeDraw, 50); });
       m.on("idle", function () { if (!m.getSource("rr")) routeDraw(); });
       var el = D.createElement("div"); el.style.cssText = "width:150px;height:150px;pointer-events:none";
-      el.innerHTML = '<svg viewBox="-100 -100 200 200" width="150" height="150"><defs><radialGradient id="rmg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + red + '" stop-opacity=".6"/><stop offset="1" stop-color="' + red + '" stop-opacity="0"/></radialGradient></defs><path d="M0 0 L-43.1 -79 A90 90 0 0 1 43.1 -79 Z" fill="url(#rmg)"/><path d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + red + '" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg>';
+      el.innerHTML = '<svg viewBox="-100 -100 200 200" width="150" height="150"><defs><radialGradient id="rmg" cx="0" cy="0" r="90" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="' + red + '" stop-opacity=".6"/><stop offset="1" stop-color="' + red + '" stop-opacity="0"/></radialGradient></defs><path d="M0 0 L-43.1 -79 A90 90 0 0 1 43.1 -79 Z" fill="url(#rmg)"/><path transform="scale(1.45)" d="M0 -15 L11 12 L0 6 L-11 12 Z" fill="' + red + '" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></svg>';
       mk = new W.maplibregl.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(MD.pos ? [MD.pos.lon, MD.pos.lat] : [-120.7741, 38.3488]).addTo(m);
       gl = W.MDS.glide(m, mk); gl.cam(function () { return on && m ? tgt() : null; });
       m.on("load", function () { m.resize(); cam(false); });
@@ -1238,7 +1247,12 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
   MD.rmap = set; MD.rmap.ok = ok;
   /* parked: the arrow and map turn with the phone's compass */
   var cT = 0;
-  MD.onCompass = function (h) { if (!on || !m || !gl || !MD.pos || (MD.pos.mph || 0) > 3) return; var n = Date.now(); if (n - cT < 120 || Math.abs(((h - head + 540) % 360) - 180) < 2) return; cT = n; head = h; gl.turn(h); MD.lsSet("mdHead", { h: h, t: n }); };
+  MD.onCompass = function (h) {
+    if (!on || !m || !gl || !MD.pos || (MD.pos.mph || 0) > 4) return; var n = Date.now(); if (n - cT < 150) return;
+    HS.cmp = h; HS.cmpAt = n; var hc = W.MDS.heading(HS, { hd: null, mph: MD.pos.mph || 0 });
+    if (hc == null || Math.abs(((hc - head + 540) % 360) - 180) < 3) return;
+    cT = n; head = hc; gl.turn(hc); MD.lsSet("mdHead", { h: hc, t: n });
+  };
   MD.onPos(function () { if (on && m) { cam(true); routeDraw(); } });
   var t = $("rMapT");
   t.addEventListener("pointerdown", function (e) { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
@@ -2822,7 +2836,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=57&m=" + m;
+  location.href = "drive.html?v=58&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
