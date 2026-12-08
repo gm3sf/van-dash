@@ -9103,7 +9103,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     '<button class="ecb" id="ecb">Enable compass</button>' +
     '<div class="sp" id="sp2"><div class="artw"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="none" stroke="#2c2c2e" stroke-width="2.5"/><circle id="pr" cx="25" cy="25" r="23" fill="none" stroke="#7cc4ff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 145" transform="rotate(-90 25 25)"/></svg><div class="art" id="art"></div></div>' +
     '<div class="tt"><div id="st">Spotify</div><div id="sa">Tap to open</div></div><div class="ctl"><div class="rb" id="pv">' + IC(P.pv) + '</div><div class="rb pl" id="pl">' + IC(P.pp) + '</div><div class="rb" id="nx">' + IC(P.nx) + '</div></div></div>' +
-    '<div class="map" id="slot"></div><div class="gps" id="gps"></div><div class="revt" id="rev">next 7</div></div>';
+    '<div class="map" id="slot"></div><div class="gps" id="gps"></div><div class="revt" id="rev">next 8</div></div>';
   D.body.appendChild(host);
   var S = function (i) { return sh.getElementById(i); };
   /* bottom bar, same on every page except the big map and the compass */
@@ -9113,7 +9113,17 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     [['home', 'Home', P.home], ['weather', 'Weather', P.wx], ['fuel', 'Trip / Fuel', P.fuel], ['cam', 'Camera', P.cam], ['map', 'Map', P.map]].map(function (b) { return '<button class="q" data-g="' + b[0] + '"><span>' + IC(b[2]) + '</span><i>' + b[1] + '</i></button>'; }).join('') + '</div>';
   D.body.appendChild(bar);
   var st = D.createElement('style');
-  st.textContent = '#vdFloppy{display:none!important}#mainScreen{display:none!important}body.nxOn{padding-bottom:110px!important}' +
+  st.textContent = '#fuelScreen,#fuelScreen *{font-family:"DIN Alternate","Barlow Semi Condensed",Roboto,"Arial Narrow",sans-serif!important;font-stretch:75%;letter-spacing:.04em}' +
+    '#fuelScreen #fuelBack,#fuelScreen .spacer{display:none!important}#fuelScreen .title{font-size:26px!important;font-weight:400!important;text-transform:uppercase;text-align:left!important;padding:6px 0 10px}' +
+    '#fuelScreen .stat{background:transparent!important;border:1px solid #4a4e55!important;border-radius:14px!important}#fuelScreen .stat .label{font-size:11px!important;color:#8b9098!important;letter-spacing:.14em!important;text-transform:uppercase}#fuelScreen .stat .v{font-size:26px!important;font-weight:400!important;color:#f2f2f2!important}' +
+    '#fuelScreen .section-title{font-size:12px!important;color:#8b9098!important;letter-spacing:.16em!important;text-transform:uppercase;font-weight:400!important}' +
+    '#fuelScreen .card,#fuelScreen .box,#fuelScreen .fuelform,#fuelScreen #fuelList>*{background:transparent!important;border:1px solid #4a4e55!important;border-radius:14px!important;box-shadow:none!important}' +
+    '#fuelScreen .field{background:#0a0a0a!important;border:1px solid #5d6168!important;border-radius:14px!important;color:#f2f2f2!important;font-size:18px!important}' +
+    '#fuelScreen .fieldlabel,#fuelScreen label{font-size:12px!important;color:#8b9098!important;letter-spacing:.14em!important;text-transform:uppercase}' +
+    '#fuelScreen input[type=checkbox]{accent-color:#7cc4ff}#fuelScreen .chk{color:#f2f2f2!important;font-size:15px!important}' +
+    '#fuelScreen #fSave{background:transparent!important;border:2px solid #7cc4ff!important;border-radius:30px!important;color:#f2f2f2!important;font-size:17px!important;text-transform:uppercase;letter-spacing:.14em!important}' +
+    '#fuelScreen .clr{color:#8b9098!important}' +
+    '.nxT{display:flex;align-items:center;justify-content:space-between;border:1px solid #4a4e55;border-radius:14px;padding:12px 16px;margin:0 0 14px}.nxT small{display:block;font-size:12px;color:#8b9098;letter-spacing:.16em;text-transform:uppercase}.nxT b{font-weight:400;font-size:54px;line-height:1.05;color:#f2f2f2}.nxT i{font-style:normal;font-size:15px;color:#8b9098;letter-spacing:.14em;text-transform:uppercase;margin-left:8px}.nxT button{width:78px;height:78px;border-radius:50%;border:1.5px solid #9ba0a6;background:#0a0a0a;color:#f2f2f2;font-size:14px;letter-spacing:.14em;text-transform:uppercase}' + '#vdFloppy{display:none!important}#mainScreen{display:none!important}body.nxOn{padding-bottom:110px!important}' +
     '#vmap #vSat,#vmap #vCtr,#vmap #vdMic,#vmap #vRad,#vmap #vdRtBtn,#vmap .zbtns{visibility:hidden!important;pointer-events:none!important}#vmap #vCamHost{position:absolute!important;left:-9999px!important;top:0!important;opacity:0!important}' +
     '.nxbp{position:absolute;left:8px;top:8px;padding:6px 11px;border-radius:12px;background:#050505;border:1px solid #3a3d42;z-index:30;pointer-events:none;font-family:"DIN Alternate","Barlow Semi Condensed",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.06em;line-height:1.25}.nxbp .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.nxbp b{font-weight:400;font-size:10.5px;color:#8b9098;letter-spacing:.12em}.nxbp .g{margin-left:8px}.nxbp .v{font-size:16px;color:#f2f2f2}.nxbp .s{font-size:11.5px;color:#8b9098}' +
     '.nxvp{position:absolute;display:flex;flex-direction:column;border-radius:24px;background:rgba(10,10,10,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.2px solid #9ba0a6;padding:3px;z-index:30}' +
@@ -9123,6 +9133,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     '#vmap .attr{font-size:8px!important;opacity:.6;left:auto!important;right:50%!important;transform:translateX(50%);bottom:2px!important}';
   D.head.appendChild(st);
 
+  (function () {
+    var f = $('fuelScreen'); if (!f || $('nxTrip')) return;
+    var t = D.createElement('div'); t.id = 'nxTrip'; t.className = 'nxT'; t.innerHTML = '<div><small>Trip</small><b id="nxTv">0.0</b><i>miles</i></div><button id="nxTr">Reset</button>';
+    var ti = f.querySelector('.title'), anchor = ti ? ti.parentNode : f;
+    f.insertBefore(t, anchor.nextSibling && anchor !== f ? anchor.nextSibling : f.children[1] || null);
+    var tt = f.querySelector('.title'); if (tt) tt.textContent = 'Trip / Fuel';
+    t.querySelector('#nxTr').onclick = function () { var r = $('resetBtn'); if (r) r.click(); };
+  })();
   /* ---- go to a page ---- */
   function vis(e) { return !!e && !e.classList.contains('hidden'); }
   function compassOpen() { var k = D.body.children, i; for (i = 0; i < k.length; i++) if (k[i].style && k[i].style.zIndex === '100000' && k[i].style.display === 'flex') return k[i]; return null; }
@@ -9200,6 +9218,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var cur = home ? 'home' : wxOn ? 'weather' : vis($('weatherScreen')) || vis($('windScreen')) || vis($('srchScreen')) || vis($('sunScreen')) ? 'weather' : vis($('fuelScreen')) ? 'fuel' : '';
     [].forEach.call(bs.querySelectorAll('.q'), function (q) { q.classList.toggle('on', q.getAttribute('data-g') === cur); });
     place(home);
+    if (vis($('fuelScreen'))) { var tv = D.getElementById('nxTv'), tr = txt('trip'); if (tv && tr && tv.textContent !== tr) tv.textContent = tr; }
     if (wxOn && wxF && W.__vdHd != null) { try { wxF.contentWindow.postMessage({ nx: 'hd', v: W.__vdHd }, '*'); } catch (e) {} wxSize(); }
     if (!home) return;
     var hd = W.__vdHd, hdn = (hd == null || isNaN(hd)) ? 0 : hd;
@@ -9243,7 +9262,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var cb = $('compassBtn'); S('ecb').classList.toggle('on', !!cb && cb.style.display !== 'none' && getComputedStyle(cb).display !== 'none' && !(W.localStorage && localStorage.getItem('compassOK') === '1' && W.__vdHd != null));
     var hu = $('vdHeads'), hx = hu ? (hu.textContent || '').replace('✕', '').trim() : ''; S('hut').textContent = hx; S('hu').classList.toggle('on', !!hx && !(hu && hu.classList.contains('vdXh')));
     var gp = txt('status'); S('gps').textContent = gp; S('gps').classList.toggle('on', /waiting|no gps|denied|unavailable|lost/i.test(gp));
-    S('rev').textContent = 'next 7';
+    S('rev').textContent = 'next 8';
     elev(); cmp(hdn);
   }
   /* ---- the small map sits over the slot ---- */
