@@ -84,7 +84,9 @@ function glide(map, mk) {
   var ov = mk.getElement().cloneNode(true);
   ov.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:2;display:none;will-change:transform";
   map.getContainer().appendChild(ov);
-  function pin(on) { if (on === pinned) return; pinned = on; ov.style.display = on ? "block" : "none"; mk.getElement().style.opacity = on ? "0" : "1"; }
+  /* hide the map's own copy with a rule the map can't undo (on 3D and satellite styles it resets opacity itself) */
+  if (!document.getElementById("mdHidCss")) { var hs = document.createElement("style"); hs.id = "mdHidCss"; hs.textContent = ".mdHid{visibility:hidden!important}"; document.head.appendChild(hs); }
+  function pin(on) { if (on === pinned) return; pinned = on; ov.style.display = on ? "block" : "none"; mk.getElement().classList.toggle("mdHid", on); }
   function ang(a, b, k) { var d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; }
   function ahead(ll, h, m) { var r = h * Math.PI / 180; return [ll[0] + m * Math.sin(r) / (111320 * Math.cos(ll[1] * Math.PI / 180)), ll[1] + m * Math.cos(r) / 110540]; }
   function frame(now) {
