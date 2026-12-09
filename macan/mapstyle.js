@@ -76,6 +76,21 @@ function extras(map, k) {
 }
 /* smooth arrow: glides between GPS fixes (about 1 a second) instead of jumping, and the map follows each frame */
 function near(a, b) { var x = (b[0] - a[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), y = (b[1] - a[1]) * 110540; return Math.sqrt(x * x + y * y); }
+/* put the arrow on the route line when GPS has you within ~80 ft of it (GPS is often a lane or two off) */
+function snapTo(c, line, hint, maxM) {
+  if (!line || line.length < 2) return null;
+  var kx = 111320 * Math.cos(c[1] * Math.PI / 180), ky = 110540, best = null, n = line.length;
+  function seg(i) {
+    var a = line[i], b = line[i + 1], ax = (a[0] - c[0]) * kx, ay = (a[1] - c[1]) * ky, bx = (b[0] - c[0]) * kx, by = (b[1] - c[1]) * ky, vx = bx - ax, vy = by - ay, L = vx * vx + vy * vy;
+    var t = L ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L)) : 0, px = ax + vx * t, py = ay + vy * t, d = Math.sqrt(px * px + py * py);
+    if (!best || d < best.d) best = { d: d, i: i, ll: [c[0] + px / kx, c[1] + py / ky], b: (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360 };
+  }
+  var lo = 0, hi = n - 1;
+  if (hint != null && hint >= 0) { lo = Math.max(0, hint - 40); hi = Math.min(n - 1, hint + 120); }
+  for (var i = lo; i < hi; i++) seg(i);
+  if ((!best || best.d > (maxM || 20)) && (lo > 0 || hi < n - 1)) for (i = 0; i < n - 1; i++) seg(i);
+  return best && best.d <= (maxM || 20) ? best : null;
+}
 function glide(map, mk) {
   var cur = null, from = null, to = null, t0 = 0, dur = 1000, lastFix = 0, raf = 0, prev = 0, camFn = null;
   function ang(a, b, k) { var d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; }
@@ -164,5 +179,5 @@ function liveTraffic(pos, route) {
       localStorage.setItem("mdTrLive", JSON.stringify({ at: Date.now(), k: k, fc: sections(P, R.sections), mn: R.summary.travelTimeInSeconds / 60, dl: (R.summary.trafficDelayInSeconds || 0) / 60, mi: R.summary.lengthInMeters / 1609.34 }));
     }).catch(function () {}).then(function () { ltBusy = false; });
 }
-W.MDS = { liveTraffic: liveTraffic, S: S, tint: tint, extras: extras, glide: glide, TT: TT, halo: halo, sections: sections, traffic: traffic };
+W.MDS = { snapTo: snapTo, liveTraffic: liveTraffic, S: S, tint: tint, extras: extras, glide: glide, TT: TT, halo: halo, sections: sections, traffic: traffic };
 })(window);

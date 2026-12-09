@@ -90,7 +90,7 @@ html.mini body>*:not(#map){display:none!important}html.mini,html.mini body{backg
 <button data-k="sat">Satellite<br>terrain</button>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="mapstyle.js?v=62"></script>
+<script src="mapstyle.js?v=63"></script>
 <script src="wx.js?v=57"></script>
 <script>
 {
@@ -257,7 +257,10 @@ function fix(p) {
   else if (mph <= 3 && cmp != null && Date.now() - cmpAt < 5000) { if (Math.abs(((cmp - head + 540) % 360) - 180) >= 4) head = cmp; }
   else if (last && distM(last, c) > 12) head = brg(last, c);
   if (!last || distM(last, c) > 12) last = c;
-  pos = c; GL.to(c, head, jump, mph); if (pinLL) pinDist();
+  /* on a route and close to it: ride the red line */
+  let d = c;
+  if (route && !alts) { const sn = MDS.snapTo(c, route.c, doneIdx > 0 ? doneIdx : null, 25); if (sn) d = sn.ll; }
+  pos = c; GL.to(d, head, jump, mph); if (pinLL) pinDist();
   const dv = driven(); if (route && !alts && map.getSource("navD")) map.getSource("navD").setData(dv);
   if (route && !alts) { rtLine(); liveEta(); }
   wxGo(false);

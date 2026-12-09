@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Macan Dash rev 65 -->
+<!-- Macan Dash rev 63 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1164,7 +1164,7 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     libP = new Promise(function (res, rej) {
       if (!D.querySelector("link[data-ml]")) { var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"; l.setAttribute("data-ml", "1"); D.head.appendChild(l); }
       function js(src) { return new Promise(function (ok2, no) { var s = D.createElement("script"); s.src = src; s.onload = ok2; s.onerror = no; D.head.appendChild(s); }); }
-      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=62"); }).then(res, rej);
+      (W.maplibregl ? Promise.resolve() : js("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js")).then(function () { return W.MDS ? 0 : js("mapstyle.js?v=63"); }).then(res, rej);
     });
     libP.catch(function () { libP = null; });
     return libP;
@@ -1183,8 +1183,11 @@ D.addEventListener("visibilitychange", function () { if (!D.hidden) poll(); });
     else if (last && dist(last, c) > 12) head = brg(last, c);
     if (!last || dist(last, c) > 12) last = c;
     MD.lsSet("mdHead", { h: head, t: Date.now() });
-    W.MDS.liveTraffic(c, MD.lsGet("mdMapRoute", null));
-    gl.to(c, head, jump, mph);
+    /* on a route and close to it: ride the red line */
+    var r = MD.lsGet("mdMapRoute", null), d = c;
+    if (r && r.c) { var sn = W.MDS.snapTo(c, r.c, snI, 25); if (sn) { d = sn.ll; snI = sn.i; } }
+    W.MDS.liveTraffic(c, r);
+    gl.to(d, head, jump, mph);
     if (soft) return;
     var t = tgt(); gl.snap();
     m.jumpTo({ center: c, zoom: t.z, bearing: head, pitch: t.p, padding: { top: t.pad, bottom: 0, left: 0, right: 0 } });
@@ -1771,7 +1774,6 @@ function startCompass() {
 }
 /* iPhone only lets a page ask for the compass on a tap, so ask on the way into Weather */
 $("wDial").addEventListener("click", startCompass);
-window.addEventListener("message", function (e) { var d = e.data; if (d && d.nx === "hd" && d.v != null && isFinite(d.v)) { compass = +d.v; MD.compass = compass; turn(); } });
 D.querySelector('#tabs [data-s="sWx"]').addEventListener("click", startCompass);
 D.querySelector('#tabs [data-s="sCm"]').addEventListener("click", startCompass);
 $("openCm").addEventListener("click", startCompass); $("kDial").addEventListener("click", startCompass);
@@ -2847,7 +2849,7 @@ $("openSv").onclick = function () { svOpen(); };
 MD.openDrive = function (m) {
   m = m || "map"; if (car !== "macan" && m === "route") m = "map";
   try { if (MD.commute) MD.lsSet("mdCmt", MD.commute()); } catch (e) {}
-  location.href = "drive.html?v=62&m=" + m;
+  location.href = "drive.html?v=63&m=" + m;
 };
 $("openMp").onclick = function () { MD.openDrive(); };
 Array.prototype.forEach.call(D.querySelectorAll("#mapsRow button, #kMaps button"), function (b) { b.onclick = function () { MD.openDrive(b.dataset.m); }; });
@@ -3199,30 +3201,6 @@ MD.car = function () { return car; };
   D.head.appendChild(s);
 })();
 
-</script>
-<script>
-/* Weather page shown inside the new Van Dash (next/) : ?embed=wx. Hides Macan's own top bar and tabs, uses the light blue accent, and talks to the page around it. Nothing changes when the address has no ?embed=wx. */
-(function () {
-  if (!/[?&]embed=wx/.test(location.search)) return;
-  var D = document, st = D.createElement("style");
-  st.textContent = ":root{--red:#7cc4ff}#top,#tabs,#toast{display:none!important}#app{padding-top:calc(env(safe-area-inset-top) + 8px)!important;padding-bottom:0!important}[stroke=\"#d5001c\"]{stroke:#7cc4ff!important}";
-  D.head.appendChild(st);
-  st.textContent += "#mapsRow,#wUpd{display:none!important}#nxRad svg{width:30px!important;height:30px!important}";
-  Array.prototype.forEach.call(D.querySelectorAll("#sWx .lab"), function (l) { if (/^\s*maps\s*$/i.test(l.textContent)) l.style.display = "none"; });
-  var so = D.getElementById("sOpen");
-  if (so) { var rd = so.cloneNode(false); rd.id = "nxRad"; rd.setAttribute("aria-label", "Radar"); rd.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="9.2" stroke="#9ba0a6" stroke-width="1.3"/><circle cx="12" cy="12" r="5.6" stroke="#5a5f66" stroke-width=".7"/><path d="M12 2.8v18.4M2.8 12h18.4" stroke="#5a5f66" stroke-width=".7"/><path d="M12 12L12 2.8A9.2 9.2 0 0 1 18.5 5.5Z" fill="#7cc4ff" fill-opacity=".35" stroke="none"/><path d="M12 12L12 2.8" stroke="#7cc4ff" stroke-width="1.6"/><circle cx="16.2" cy="8.6" r="1" fill="#fff" stroke="none" opacity=".7"/><circle cx="8" cy="15" r=".8" fill="#fff" stroke="none" opacity=".5"/></svg>'; so.parentNode.insertBefore(rd, so); rd.onclick = function () { parent.postMessage({ nx: "map", m: "radar" }, "*"); }; }
-  function up() { MD.show("sWx"); if (MD.wxHome) MD.wxHome(); }
-  up();
-  MD.openDrive = function (m) { parent.postMessage({ nx: "map", m: m }, "*"); };
-  MD.openMap = MD.openDrive;
-  window.addEventListener("message", function (e) {
-    var d = e.data; if (!d || !d.nx) return;
-    if (d.nx === "show") up();
-  });
-  var t0 = null;
-  D.addEventListener("touchstart", function (e) { var t = e.touches[0]; t0 = t && !D.querySelector(".pg.on") ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
-  D.addEventListener("touchend", function (e) { if (!t0) return; var t = e.changedTouches[0]; if (t && t.clientX - t0.x > 70 && Math.abs(t.clientY - t0.y) < 60) { parent.postMessage({ nx: "back" }, "*"); setTimeout(up, 500); } t0 = null; }, { passive: true });
-})();
 </script>
 </body>
 </html>
