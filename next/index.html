@@ -9276,7 +9276,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
     var cb = $('compassBtn'); S('ecb').classList.toggle('on', !!cb && cb.style.display !== 'none' && getComputedStyle(cb).display !== 'none' && !(W.localStorage && localStorage.getItem('compassOK') === '1' && W.__vdHd != null));
     var hu = $('vdHeads'), hx = hu ? (hu.textContent || '').replace('✕', '').trim() : ''; S('hut').textContent = hx; S('hu').classList.toggle('on', !!hx && !(hu && hu.classList.contains('vdXh')));
     var gp = txt('status'); S('gps').textContent = gp; S('gps').classList.toggle('on', /waiting|no gps|denied|unavailable|lost/i.test(gp));
-    S('rev').textContent = 'next 11 \u00b7 ' + W.innerWidth + 'x' + W.innerHeight;
+    S('rev').textContent = 'next 12 \u00b7 ' + W.innerWidth + 'x' + W.innerHeight;
     elev(); cmp(hdn);
   }
   /* ---- the small map sits over the slot ---- */
@@ -9284,7 +9284,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
   function mk() {
     vm = $('vmap'); if (!vm || lp) return;
     if (vm.parentNode !== D.body) D.body.appendChild(vm);
-    lp = D.createElement('div'); lp.className = 'nxvp z'; lp.style.cssText = 'right:8px;top:8px'; lp.innerHTML = '<button class="nxvb" data-c="vzIn">' + IC(P.pl) + '</button><button class="nxvb" data-c="vzOut">' + IC(P.mn) + '</button>';
+    lp = D.createElement('div'); lp.className = 'nxvp'; lp.style.cssText = 'right:8px;top:8px'; lp.innerHTML = '<button class="nxvb" data-c="vzIn">' + IC(P.pl) + '</button><button class="nxvb" data-c="vzOut">' + IC(P.mn) + '</button>';
     rp = D.createElement('div'); rp.className = 'nxvp'; rp.style.cssText = 'right:8px;bottom:8px'; rp.innerHTML = [['vSat', P.lay], ['vRad', null], ['vdRtBtn', P.rte], ['vCtr', P.loc], ['vdMic', P.mic]].map(function (b) { return '<button class="nxvb" data-c="' + b[0] + '">' + (b[1] ? IC(b[1]) : SCOPE) + '</button>'; }).join('');
     el = D.createElement('div'); el.className = 'nxel'; el.innerHTML = '<span id="nxElv">--</span><em>FT</em>';
     [lp, rp].forEach(function (p) { ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (n) { p.addEventListener(n, function (e) { e.stopPropagation(); }); }); vm.appendChild(p); });
