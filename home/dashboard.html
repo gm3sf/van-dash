@@ -240,7 +240,7 @@ const PRESETS = [
   {name:'Whole House', speakers:{'ALL':25}}
 ];
 // Site plan (drone photo): compass bearing that the TOP of the drawing faces. 0 = north is up.
-const PLAN_TOP_BEARING = 0;
+const PLAN_TOP_BEARING = 278;   // back of the house (pool side, left edge) faces ~188°
 const GATE_REFRESH_MIN = 15;                    // hard-refresh the gate feed this often
 /* ========================================================= */
 
@@ -403,51 +403,82 @@ const TREES=[[560,60,70],[500,140,48],[450,335,26],[880,140,78],[980,235,66],[10
  [2050,640,92],[2280,620,98],[1950,800,66],[2080,850,96],[2300,880,98],[2200,1080,105],[2330,1250,98],[1780,1120,105],[1620,1260,105],
  [1460,1190,66],[1980,1270,88],[1180,1170,72],[1000,1240,82],[820,1300,78],[660,1110,78],[500,1200,88],[620,1290,68]];
 function planSVG(){
-  const drive='M800 -60 C785 60 775 120 768 170 C760 190 745 280 800 320 C880 370 1040 395 1075 470 C1095 520 1088 640 1090 760 C1092 860 1140 905 1260 912 L1650 915';
+  // hand-drawn pencil site plan. Seeded random so the sketch looks the same every time.
+  let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647, j=a=>(r()-.5)*2*a, f=n=>n.toFixed(1);
+  let defs='',out='',cid=0;
+  const line=(x1,y1,x2,y2,w,o)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke-width="${w}" stroke-opacity="${o}"/>`;
+  function edges(pts,w=2.6){ // outline with overshooting construction-line corners
+    let s='';pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,a=6+r()*22,b=6+r()*22;
+      s+=line(p[0]-ux*a,p[1]-uy*a,q[0]+ux*b,q[1]+uy*b,w,.85);
+      if(r()<.6)s+=line(p[0]-ux*a*.4+j(.8),p[1]-uy*a*.4+j(.8),q[0]+ux*b*.3+j(.8),q[1]+uy*b*.3+j(.8),w*.45,.3)});return s}
+  function hatch(pts,ang,gap,w=1.3,o=.5){ // loose parallel shading clipped to a shape
+    const id='c'+(cid++);defs+=`<clipPath id="${id}"><polygon points="${pts.map(p=>p.join(',')).join(' ')}"/></clipPath>`;
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,
+      R=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/2+10,a=ang*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a);
+    let s='';for(let t=-R;t<R;t+=gap*(.7+r()*.6)){const px=cx-uy*t,py=cy+ux*t,l1=R*(.85+r()*.3),l2=R*(.85+r()*.3);
+      s+=line(px-ux*l1,py-uy*l1,px+ux*l2,py+uy*l2,w*(.7+r()*.6),o*(.6+r()*.5))}
+    return `<g clip-path="url(#${id})">${s}</g>`}
+  const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const sh=(pts,dx=26,dy=20)=>pts.map(p=>[p[0]+dx,p[1]+dy]);
+  // buildings: [outline, roof-seam angle]
+  const B=[[rect(778,540,40,82),0],[rect(815,532,163,90),90],[rect(775,622,205,156),90],[rect(822,778,162,60),90],[rect(980,545,68,135),0],
+    [rect(846,838,44,76),0],[[[848,918],[990,867],[1072,1032],[922,1102]],70],
+    [rect(1643,732,190,220),94],[rect(1812,775,60,115),0],[rect(1657,705,75,36),0]];
+  const lawnA=[[660,520],[840,515],[840,545],[695,545],[695,830],[820,830],[860,910],[845,935],[920,1105],[870,1140],[760,1130],[700,1040],[665,900]];
+  const lawnB=[];for(let i=0;i<40;i++){const a=i/40*2*Math.PI;lawnB.push([1445+250*Math.cos(a)*(1+.08*Math.sin(3*a)),680+145*Math.sin(a)*(1+.1*Math.cos(2*a))+(Math.cos(a)>.3&&Math.sin(a)>0?40*Math.cos(a):0)])}
+  const drive='M800 -60 C785 60 775 120 768 170 C760 190 745 280 800 320 C880 370 1040 395 1075 470 C1095 520 1088 640 1090 760 C1092 860 1140 905 1260 912 L1645 915';
   const court='M995 835 L1088 790 L1105 880 L1200 914 L1645 914 L1645 1003 L1450 1008 C1320 975 1180 960 1060 1005 L1010 960 Z';
+  // ground texture: tufts on lawns, stipple on dirt
+  let ground='';
+  const inPoly=(x,y,P)=>{let c=false;for(let i=0,k=P.length-1;i<P.length;k=i++){const[a,b]=P[i],[cc,d]=P[k];if((b>y)!=(d>y)&&x<(cc-a)*(y-b)/(d-b)+a)c=!c}return c};
+  for(let i=0;i<520;i++){const x=r()*2400,y=r()*1348;
+    if(inPoly(x,y,lawnA)||inPoly(x,y,lawnB)){ground+=`<path d="M${f(x)} ${f(y)}l${f(3+j(2))} -${f(9+r()*6)}M${f(x+5)} ${f(y)}l${f(j(2))} -${f(7+r()*5)}M${f(x+10)} ${f(y)}l-${f(3+r()*2)} -${f(8+r()*5)}" stroke-width="1.2" stroke-opacity=".45"/>`}
+    else if(x>420&&r()<.35)ground+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1+r()*1.4)}" fill="var(--ink)" fill-opacity=".25" stroke="none"/>`}
+  // trees: loose scribbled crowns with a few inner strokes
+  let trees='';
+  TREES.forEach(([cx,cy,R])=>{for(let pass=0;pass<2;pass++){const n=22,rr=R*(pass?.82:1);let d='';
+      for(let i=0;i<=n;i++){const a=i/n*2*Math.PI+pass,k=rr*(1+j(.13));d+=(i?' L':'M')+f(cx+k*Math.sin(a))+' '+f(cy-k*Math.cos(a))}
+      trees+=`<path d="${d}" stroke-width="${pass?1.2:2}" stroke-opacity="${pass?.35:.7}"/>`}
+    trees+=hatch(rect(cx-R*.2,cy-R*.1,R*1.05,R*1.05).map(p=>p),-35,9,1.1,.3);
+    trees+=`<path d="M${f(cx+j(4))} ${f(cy+j(4))}l${f(R*.25)} ${f(-R*.2)}M${f(cx)} ${f(cy)}l${f(-R*.2)} ${f(-R*.25)}M${f(cx)} ${f(cy)}l${f(j(6))} ${f(R*.3)}" stroke-width="1.4" stroke-opacity=".5"/>`});
+  // cast shadows (sun from upper left), then roofs with seam lines
+  let shadows='',roofs='';
+  B.forEach(([p,ang])=>{shadows+=hatch(sh(p),45,6,1.3,.55)});
+  B.forEach(([p,ang])=>{roofs+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="var(--panel)" stroke="none"/>`+hatch(p,ang,11,1.2,.5)+edges(p)});
+  const field=hatch([[0,0],[400,0],[425,1348],[0,1348]],80,16,1,.18);
+  const pool=rect(732,562,38,198);
+  let water='';for(let y=575;y<750;y+=14+r()*6)water+=`<path d="M${f(740+j(3))} ${f(y)}q5 -4 10 0t10 0" stroke-width="1.2" stroke-opacity=".5"/>`;
   return `<svg viewBox="0 0 2400 1348" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <pattern id="hRoof" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" stroke="var(--wood)" stroke-width="1.6" stroke-opacity=".55"/></pattern>
-    <pattern id="hRoof2" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="14" stroke="var(--wood)" stroke-width="1.6" stroke-opacity=".55"/></pattern>
-    <pattern id="hWater" width="22" height="10" patternUnits="userSpaceOnUse"><path d="M0 5q5.5-4 11 0t11 0" stroke="var(--ink)" stroke-width="1.2" stroke-opacity=".5" fill="none"/></pattern>
-    <pattern id="hLawn" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M6 8v-4M13 20v-4M20 11v-4" stroke="var(--ink)" stroke-width="1.2" stroke-opacity=".28"/></pattern>
-    <pattern id="hField" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(80)"><line x1="0" y1="0" x2="0" y2="18" stroke="var(--ink)" stroke-width="1" stroke-opacity=".12"/></pattern>
+  <defs>${defs}
+    <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter>
+    <filter id="leafy" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter>
   </defs>
-  <rect x="0" y="0" width="395" height="1348" fill="url(#hField)" stroke="none"/>
-  <path d="M330 0 C350 250 360 500 390 760 C400 950 420 1150 420 1348" stroke-width="2.5" stroke-dasharray="26 10 4 10" stroke-opacity=".6"/>
-  <path d="M820 120 C640 200 520 400 525 620 C530 820 600 1000 720 1130" stroke-width="2" stroke-dasharray="10 12" stroke-opacity=".45"/>
-  <g stroke-width="2" stroke-opacity=".6">${TREES.map(t=>scallop(...t)).join('')}</g>
-  <g stroke-linecap="butt">
-  <path d="${court}" stroke-width="5" stroke-opacity=".8"/><path d="${drive}" stroke-width="96" stroke-opacity=".8"/>
-  <path d="${court}" fill="var(--panel)" stroke="none"/><path d="${drive}" stroke-width="91" stroke="var(--panel)"/></g>
-  <path d="${drive}" stroke-width="2" stroke-dasharray="24 22" stroke-opacity=".35"/>
-  <g stroke-width="2.5">
-    <path d="M660 520 L840 515 L840 545 L695 545 L695 830 L820 830 L860 910 L845 935 L920 1105 L870 1140 L760 1130 C700 1060 680 980 665 900 Z" fill="url(#hLawn)"/>
-    <path d="M1215 585 C1260 530 1420 545 1530 540 C1640 530 1690 580 1680 660 C1670 730 1600 730 1520 750 C1460 765 1500 820 1420 825 C1300 830 1215 800 1205 700 C1200 650 1205 610 1215 585 Z" fill="url(#hLawn)"/>
-    <rect x="695" y="545" width="125" height="285" fill="var(--panel)"/>
-    <rect x="732" y="562" width="38" height="198" fill="url(#hWater)"/><rect x="738" y="568" width="26" height="186" stroke-opacity=".5" stroke-width="1.5"/>
-    <polygon points="880,855 985,842 1078,1030 925,1100" fill="var(--panel)"/>
-    <rect x="1650" y="945" width="232" height="52" fill="var(--panel)"/>
-    <rect x="985" y="685" width="70" height="25"/>
+  <g filter="url(#pencil)">
+    ${field}
+    <path d="M330 -20 C350 250 360 500 390 760 C400 950 420 1150 420 1370" stroke-width="2" stroke-opacity=".55"/>
+    <path d="M820 120 C640 200 520 400 525 620 C530 820 600 1000 720 1130" stroke-width="1.6" stroke-dasharray="14 10" stroke-opacity=".4"/>
+    ${ground}
+    <g stroke-linecap="butt">
+      <path d="${court}" stroke-width="5" stroke-opacity=".75"/><path d="${drive}" stroke-width="96" stroke-opacity=".75"/>
+      <path d="${court}" fill="var(--panel)" stroke="none"/><path d="${drive}" stroke-width="90" stroke="var(--panel)"/></g>
+    <path d="M806 -50 C792 60 783 120 777 170 C770 190 760 275 812 312" stroke-width="1.2" stroke-opacity=".3"/>
+    <path d="M1100 780 C1104 860 1150 892 1260 898 L1640 900" stroke-width="1.2" stroke-opacity=".3"/>
+    ${edges(lawnA,2)}<polygon points="${lawnB.map(q=>q.map(f).join(',')).join(' ')}" stroke-width="2.2" stroke-opacity=".8"/>
+    <polygon points="695,545 820,545 820,830 695,830" fill="var(--panel)" stroke="none"/>${edges(rect(695,545,125,285),2)}
+    ${edges(pool,2.4)}${water}
+    ${edges([[880,855],[985,842],[1078,1030],[925,1100]],1.8)}${edges(rect(1650,945,232,52),1.8)}
+    ${shadows}${roofs}
   </g>
-  <g stroke-width="3.5">
-    <rect x="778" y="540" width="40" height="82" fill="url(#hRoof2)"/><rect x="815" y="532" width="163" height="90" fill="url(#hRoof)"/>
-    <rect x="775" y="622" width="205" height="156" fill="url(#hRoof2)"/><rect x="822" y="778" width="162" height="60" fill="url(#hRoof)"/>
-    <rect x="980" y="545" width="68" height="135" fill="url(#hRoof)"/>
-    <rect x="846" y="838" width="44" height="76" fill="url(#hRoof2)"/>
-    <polygon points="848,918 990,867 1072,1032 922,1102" fill="url(#hRoof)"/><line x1="919" y1="892" x2="997" y2="1067" stroke-width="2" stroke-opacity=".7"/>
-    <rect x="1643" y="732" width="190" height="220" fill="url(#hRoof)"/><line x1="1738" y1="732" x2="1738" y2="952" stroke-width="2" stroke-opacity=".7"/>
-    <rect x="1812" y="775" width="60" height="115" fill="url(#hRoof2)"/><rect x="1657" y="705" width="75" height="36" fill="url(#hRoof2)"/>
-  </g>
-  <g font-size="26" letter-spacing="7" text-anchor="middle" opacity=".85">
+  <g filter="url(#leafy)">${trees}</g>
+  <g font-size="26" letter-spacing="7" text-anchor="middle" opacity=".85" style="font-style:italic">
     <text x="878" y="712">HOUSE</text><text x="962" y="994" transform="rotate(-20 962 994)">GARAGE</text><text x="1740" y="850">SHOP</text>
     <text x="1445" y="700" font-size="20" opacity=".6">LAWN</text><text x="751" y="800" font-size="18" opacity=".6">POOL</text>
   </g>
-  <g transform="translate(2190 1170)">
+  <g transform="translate(2190 1170)" filter="url(#pencil)">
     <rect x="-150" y="-20" width="320" height="168" fill="var(--panel)" stroke-width="2"/>
-    <line x1="-150" y1="88" x2="170" y2="88" stroke-width="1.5"/>
-    <g id="planNorth" transform="rotate(${-PLAN_TOP_BEARING} -95 34)"><circle cx="-95" cy="34" r="36" stroke-width="2"/><path d="M-95 -6 L-84 46 L-95 38 Z" fill="var(--ink)" stroke-width="1.5"/><path d="M-95 -6 L-106 46 L-95 38 Z" stroke-width="1.5"/>
-      <text x="-95" y="-14" font-size="20" text-anchor="middle">N</text></g>
+    ${edges([[-150,-20],[170,-20],[170,148],[-150,148]],1.6)}${line(-160,88,182,88,1.4,.7)}
+    <g transform="rotate(${-PLAN_TOP_BEARING} -95 34)"><circle cx="-95" cy="34" r="38" stroke-width="1.8"/><path d="M-95 14 L-86 58 L-95 51 Z" fill="var(--ink)" stroke-width="1.5"/><path d="M-95 14 L-104 58 L-95 51 Z" stroke-width="1.5"/>
+      <text x="-95" y="11" font-size="15" text-anchor="middle">N</text></g>
     <text x="-38" y="26" font-size="22" letter-spacing="5">SITE PLAN</text>
     <text x="-38" y="56" font-size="15" letter-spacing="3" opacity=".6">WIND STUDY</text>
     <text x="-136" y="124" font-size="15" letter-spacing="3" opacity=".7" id="planWindTxt">JACKSON, CA</text>
