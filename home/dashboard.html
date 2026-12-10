@@ -209,7 +209,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:46p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:50p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -509,19 +509,25 @@ function paintPlan(){ // draw the plan once as a flat picture (cheap for Safari 
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(planSVG(C,phone))}
 addEventListener('resize',()=>{if(detailOpen==='wind')paintPlan()});
 
-let windAnim=null;
+let windAnim=null,windTimer=null;
 function startWind(){
-  const cv=$('windCanvas');if(!cv)return;if(windAnim)cancelAnimationFrame(windAnim);
+  const cv=$('windCanvas');if(!cv)return;if(windAnim)cancelAnimationFrame(windAnim);if(windTimer)clearInterval(windTimer);
+  const hb=t=>{const h=$('wHb');if(h)h.textContent=t};hb('streaks: setting up');
   const ctx=cv.getContext('2d'),P=[];let last=performance.now(),gust=1,gustT=0,W=0,H=0,dpr=1;
-  function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function size(){const pl=cv.parentNode;dpr=Math.min(2,devicePixelRatio||1);W=pl.clientWidth;H=pl.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
   size();
   const spawn=(p,any)=>{p.x=Math.random()*W;p.y=Math.random()*H;p.life=0;p.max=2+Math.random()*3;p.j=.8+Math.random()*.4;
     if(!any){const w=windNow();if(w&&w.s>=1){const a=(w.d+180-PLAN_TOP_BEARING)*Math.PI/180,vx=Math.sin(a),vy=-Math.cos(a); // start on upwind edges
       if(Math.random()<Math.abs(vx)/(Math.abs(vx)+Math.abs(vy))){p.x=vx>0?-20:W+20}else{p.y=vy>0?-20:H+20}}}};
+  let lastCall=0;
   function frame(t){
-    if(detailOpen!=='wind'||!document.body.contains(cv)){windAnim=null;return}
+    t=performance.now();lastCall=t;
+    if(detailOpen!=='wind'||!document.body.contains(cv)){windAnim=null;clearInterval(windTimer);return}
+    try{step(t)}catch(e){hb('streaks error: '+e.message);}
+    windAnim=requestAnimationFrame(frame)}
+  function step(t){
     const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
-    if(!W||cv.getBoundingClientRect().width!==W)size();if(!W){windAnim=requestAnimationFrame(frame);return}
+    if(!W||cv.parentNode.clientWidth!==W)size();if(!W){hb('streaks: waiting for size');return}
     const w=windNow()||{s:0,d:0,g:null},calm=w.s<1;
     // gusts: occasional surges up to the gust speed
     gustT-=dt;if(gustT<=0){gustT=3+Math.random()*5;gust=(w.g&&w.g>w.s+2)?w.g/w.s:1.15}
@@ -541,9 +547,10 @@ function startWind(){
       if(calm){ctx.globalAlpha=.6*f;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill();continue}
       ctx.globalAlpha=.7*f;ctx.lineWidth=1.6;
       ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-vx*len,p.y-vy*len);ctx.stroke()}
-    if(++frames%60===1){const h=$('wHb');if(h)h.textContent='streaks '+P.length+' · '+Math.round(W)+'×'+Math.round(H)}
-    windAnim=requestAnimationFrame(frame)}
-  let frames=0;windAnim=requestAnimationFrame(frame)}
+    if(++frames%60===1)hb('streaks '+P.length+' · '+Math.round(W)+'×'+Math.round(H)+(viaTimer?' · timer':''))}
+  let frames=0,viaTimer=false;windAnim=requestAnimationFrame(frame);hb('streaks: waiting for first frame');
+  // fallback: if the browser isn't delivering animation frames, drive it with a timer
+  windTimer=setInterval(()=>{if(performance.now()-lastCall>400){viaTimer=true;frame()}},33)}
 
 function windInfo(){
   const w=windNow(), h=OM&&OM.hourly;
