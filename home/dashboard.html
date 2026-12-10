@@ -26,11 +26,26 @@
   .now svg{width:44px;height:44px}
   .now .t{font-size:46px;font-weight:100;line-height:1}
   .now .d{font-size:13px;color:var(--soft);margin-top:4px}
-  .days{display:flex;gap:14px;font-size:13px;text-align:center;overflow:hidden}
+  .days{display:flex;gap:clamp(2px,.6vw,14px);font-size:13px;text-align:center;overflow:hidden}
   .days div{min-width:40px}
   .days svg{width:24px;height:24px;margin:6px auto;display:block}
   .days .hi{font-weight:400}
   .days .lo{color:var(--soft)}
+  .days>div{cursor:pointer;padding:4px 4px 6px;border-radius:10px;transition:background .15s}
+  .days>div.sel{background:var(--hair)}
+  .hr{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-top:12px;padding:10px 0 4px;border-top:1px solid var(--hair)}
+  .hr::-webkit-scrollbar{display:none}
+  .hr>div{flex:none;width:46px;text-align:center;font-size:11px;color:var(--soft)}
+  .hr svg{display:block;width:20px;height:20px;margin:5px auto 3px}
+  .hr b{display:block;font-weight:400;font-size:14px;color:var(--ink)}
+  .hr i{display:block;font-style:normal;font-size:10px;color:var(--accent);min-height:12px}
+  .now .wring{width:66px;height:66px;flex:none;cursor:pointer;margin-left:14px}
+  .wring text,.wbig text{fill:currentColor;stroke:none;font-family:inherit}
+  .wring *,.wbig *{vector-effect:non-scaling-stroke}
+  .wbig{width:min(200px,55vw);height:auto;flex:none}
+  .detail,.detail .card{min-width:0}
+  .whr>div{width:52px}
+  .whr svg{width:18px;height:18px}
   .sun{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--soft);margin-top:12px;align-items:center}
   .sun b{color:var(--ink);font-weight:400}
   .moon{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
@@ -110,6 +125,7 @@
   <symbol id="partly" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M9 20h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A3 3 0 0 0 9 20z"/></symbol>
   <symbol id="rain" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/></symbol>
   <symbol id="snow" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M8 19h.01M12 20h.01M16 19h.01M10 22h.01M14 22h.01"/></symbol>
+  <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></symbol>
   <symbol id="fog" viewBox="0 0 24 24"><path d="M4 10h16M3 14h18M5 18h14"/></symbol>
   <symbol id="storm" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15z"/><path d="M12 15l-2 4h3l-2 4"/></symbol>
   <symbol id="wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></symbol>
@@ -124,14 +140,14 @@
 
   <div class="wx">
     <div>
-      <div class="now"><svg id="nowIcon"><use href="#sun"/></svg><div><div class="t" id="nowT">--°</div><div class="d" id="nowD">Jackson</div></div></div>
+      <div class="now"><svg id="nowIcon"><use href="#sun"/></svg><div><div class="t" id="nowT">--°</div><div class="d" id="nowD">Jackson</div></div><svg class="wring" id="wRing" viewBox="0 0 64 64" onclick="openDetail('wind')"></svg></div>
       <div class="sun">
         <span>Rise <b id="rise">--</b></span><span>Set <b id="set">--</b></span><span>Last light <b id="dusk">--</b></span>
       </div>
       <div class="sun"><span><svg class="moon" id="moonIcon" viewBox="0 0 14 14"></svg><b id="moonName"></b></span>
         <button class="radar" onclick="openRadar()">Radar</button></div>
     </div>
-    <div class="days" id="days"></div>
+    <div style="min-width:0"><div class="days" id="days"></div><div class="hr" id="hours" style="display:none"></div></div>
   </div>
 
   <div class="gateframe">
@@ -312,13 +328,76 @@ function renderWeather(){
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
   $('days').innerHTML = forecast.slice(0,6).map((f,i)=>{const d=new Date(f.datetime);
-    return `<div>${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}<svg><use href="#${ICON[f.condition]||'cloud'}"/></svg>
+    return `<div class="${dayKey(d)===openDay?'sel':''}" onclick="toggleDay('${dayKey(d)}')">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}<svg><use href="#${ICON[f.condition]||'cloud'}"/></svg>
       <div class="hi">${deg(f.temperature)}</div><div class="lo">${deg(f.templow)}</div></div>`}).join('');
+  renderHours(); renderRing();
   const sun=S['sun.sun']; if(sun){const a=sun.attributes;
     // show today's times: if already past, next_* points to tomorrow, which is close enough
     if(a.next_rising)$('rise').textContent=fmtT(new Date(a.next_rising));
     if(a.next_setting)$('set').textContent=fmtT(new Date(a.next_setting));
     if(a.next_dusk)$('dusk').textContent=fmtT(new Date(a.next_dusk));}
+}
+/* hourly + wind (Open-Meteo, same source as the van and Macan apps) */
+let OM=null, openDay=null;
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const compass = d => DIRS[Math.round(((d%360)+360)%360/22.5)%16];
+const dayKey = d => d.toLocaleDateString('en-CA');            // YYYY-MM-DD, local
+function wmo(c,day){if(c<=1)return day?'sun':'night';if(c===2)return day?'partly':'cloud';if(c===3)return'cloud';
+  if(c===45||c===48)return'fog';if((c>=71&&c<=77)||c===85||c===86)return'snow';if(c>=95)return'storm';return'rain'}
+async function loadOM(){
+  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
+      +'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+      +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+      +'&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles';
+    const r=await fetch(u); if(r.ok){OM=await r.json();renderHours();renderRing();if(detailOpen==='wind')renderDetail()}}catch(e){}
+}
+loadOM();setInterval(loadOM,10*60000);
+function toggleDay(k){openDay=openDay===k?null:k;renderWeather()}
+const hrLabel = t => {const h=+t.slice(11,13);return (h%12||12)+(h<12?'a':'p')};
+function upcoming(day){ // hourly indexes for a day (today: from this hour on)
+  if(!OM)return[];const h=OM.hourly,now=new Date(),nowKey=dayKey(now),out=[];
+  h.time.forEach((t,i)=>{if(day&&t.slice(0,10)!==day)return;if(t.slice(0,10)===nowKey&&+t.slice(11,13)<now.getHours())return;if(t.slice(0,10)<nowKey)return;out.push(i)});
+  return out}
+function renderHours(){
+  const box=$('hours');if(!openDay){box.style.display='none';return}
+  box.style.display='flex';const h=OM&&OM.hourly;
+  if(!h){box.innerHTML='<div style="width:auto">Loading hours…</div>';return}
+  const ix=upcoming(openDay);
+  box.innerHTML=ix.map(i=>{const pp=h.precipitation_probability[i]||0;
+    return `<div>${hrLabel(h.time[i])}<svg><use href="#${wmo(h.weather_code[i],h.is_day[i])}"/></svg><b>${Math.round(h.temperature_2m[i])}°</b><i>${pp>=20?pp+'%':''}</i></div>`}).join('')
+    ||'<div style="width:auto">No more hours today</div>';
+}
+function windNow(){
+  if(OM&&OM.current)return{s:OM.current.wind_speed_10m,d:OM.current.wind_direction_10m,g:OM.current.wind_gusts_10m};
+  const w=wx();if(w&&w.attributes.wind_speed!=null)return{s:w.attributes.wind_speed,d:w.attributes.wind_bearing||0,g:null};
+  return null}
+function ringSVG(w,big){
+  let t='<circle cx="32" cy="32" r="27" stroke-opacity=".35"/>';
+  for(let i=0;i<12;i++){const a=i*30*Math.PI/180,m=i%3===0,r2=m?22:24;
+    t+=`<line x1="${32+27*Math.sin(a)}" y1="${32-27*Math.cos(a)}" x2="${32+r2*Math.sin(a)}" y2="${32-r2*Math.cos(a)}" stroke-opacity="${m?1:.4}"/>`}
+  t+='<text x="32" y="10.5" text-anchor="middle" font-size="5.5" letter-spacing=".5">N</text>';
+  if(!w){return t+'<text x="32" y="35" text-anchor="middle" font-size="9" font-weight="200">--</text>'}
+  const calm=w.s<1;
+  if(!calm)t+=`<g transform="rotate(${w.d} 32 32)"><path d="M32 12 L28 3.5 L36 3.5Z" fill="currentColor" stroke="none" style="fill:var(--accent)"/></g>`;
+  t+=`<text x="32" y="${big?34:37}" text-anchor="middle" font-size="${calm?8:(big?13:17)}" font-weight="200">${calm?'Calm':Math.round(w.s)}</text>`;
+  if(!calm)t+=`<text x="32" y="${big?42:46.5}" text-anchor="middle" font-size="${big?5:6.5}" letter-spacing=".6" fill-opacity=".6">${big?'MPH':compass(w.d)}</text>`;
+  return t}
+function renderRing(){$('wRing').innerHTML=ringSVG(windNow(),false)}
+function windDetail(){
+  const w=windNow(), h=OM&&OM.hourly;
+  let head=`<div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+    <svg class="wbig" viewBox="0 0 64 64">${ringSVG(w,true)}</svg><div>`;
+  if(w){head+=`<div class="cur" style="font-size:46px;font-weight:100">${w.s<1?'Calm':Math.round(w.s)+' <span class="muted" style="font-size:14px">mph</span>'}</div>
+      ${w.s<1?'':`<div style="font-size:17px;margin-top:4px">From the ${compass(w.d)} <span class="muted">(${Math.round(w.d)}°)</span></div>`}
+      ${w.g!=null&&w.g>w.s+2?`<div class="muted">Gusts ${Math.round(w.g)} mph</div>`:''}`;
+    if(h){const ix=upcoming(null).slice(0,24),mx=Math.max(...ix.map(i=>h.wind_gusts_10m[i]||0)),at=ix.find(i=>h.wind_gusts_10m[i]===mx);
+      if(at!=null)head+=`<div class="muted">Strongest gust next 24 hrs: ${Math.round(mx)} mph around ${hrLabel(h.time[at])}</div>`}}
+  else head+='<div class="muted">Wind data not available yet.</div>';
+  head+='</div></div>';
+  let strip='';
+  if(h){strip='<div class="hr whr">'+upcoming(null).slice(0,24).map(i=>{const sp=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],d=h.wind_direction_10m[i];
+    return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>';}
+  return `<div class="card" style="padding:24px">${head}${strip?'<div class="muted" style="margin-top:18px;letter-spacing:2px;font-size:11px;text-transform:uppercase">Next 24 hours · arrows point where the wind is blowing</div>'+strip:''}</div>`;
 }
 function moon(){ // phase 0..1 (0=new)
   const p=(((Date.now()/864e5-10957.76)/29.530588853)%1+1)%1;
@@ -426,6 +505,7 @@ function renderDetail(){
         <span class="muted" style="margin:0">${s.state==='on'?br+'%':''}</span></div>
         <input type="range" min="1" max="100" value="${br||1}" onpointerdown="busy=1" onchange="busy=0;call('light','turn_on',{brightness_pct:+this.value},'${id}')"></div>`}).join('')+'</div>';
   }
+  if(k==='wind'){b.innerHTML=windDetail();return}
   if(k==='outside'){
     const vac=all('vacuum'), out=outside().filter(([n])=>!vac.some(v=>nm(v)===n));
     if(vac.length){b.innerHTML=vacCards(vac)+(out.length?'<div class="cards" style="margin-top:14px">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>':'');return}
