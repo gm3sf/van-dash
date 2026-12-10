@@ -204,7 +204,7 @@
   <div>
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
-    <div class="conn" id="conn">Connecting…</div>
+    <div class="conn" id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</div>
   </div>
 
   <div class="wx">
@@ -259,7 +259,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:35p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><button class="radar" style="margin-left:8px" onclick="openHA()">Home Assistant</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:40p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -282,7 +282,7 @@
     <h2 style="font-weight:300;font-size:26px;margin:0 0 8px">Connect to Home Assistant</h2>
     <div class="muted">Paste the long-lived access token (the "Dashboard" token). It's saved on this device only, so you only do this once per iPad or phone.</div>
     <textarea id="tokenIn" placeholder="eyJ..."></textarea>
-    <button class="btn" onclick="saveToken()">Connect</button>
+    <button class="btn" onclick="saveToken()">Connect</button> <button class="btn" onclick="openHA()">Open Home Assistant</button>
   </div>
 </div>
 
@@ -361,15 +361,23 @@ function send(m){m.id=msgId++;ws.send(JSON.stringify(m));return m.id}
 function call(domain,service,data={},entity){
   const m={type:'call_service',domain,service,service_data:data};if(entity)m.target={entity_id:entity};send(m)}
 
+let pongWait=false,retry=null;
+function openHA(){window.open((location.protocol.startsWith('http')?location.protocol:'http:')+'//'+HA_HOST+'/','_blank')}
+function reconnectNow(){clearTimeout(retry);try{if(ws){ws.onclose=null;ws.close()}}catch(e){}connect()}
+// heartbeat: a dead connection (e.g. after the hub slept) is noticed within a minute and reopened
+setInterval(()=>{if(!ws||ws.readyState!==1)return;if(pongWait){reconnectNow();return}pongWait=true;try{send({type:'ping'})}catch(e){reconnectNow()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState!==1))reconnectNow()});
+addEventListener('online',()=>reconnectNow());
 function connect(){
   if(!token()){$('login').style.display='flex';return}
-  setConn('Connecting…');
+  setConn('Connecting…');pongWait=false;weatherSub=null;
   ws = new WebSocket((location.protocol==='https:'?'wss://':'ws://')+HA_HOST+'/api/websocket');
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
+    if(m.type==='pong'){pongWait=false;return}
     if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:token()}));
     else if(m.type==='auth_invalid'){try{localStorage.removeItem('ha_token')}catch(x){}setConn('Token rejected',1);$('login').style.display='flex'}
-    else if(m.type==='auth_ok'){setConn('Live');
+    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;
       pending[send({type:'get_states'})]='states';
       send({type:'subscribe_events',event_type:'state_changed'});}
     else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render()}
@@ -377,7 +385,7 @@ function connect(){
       const d=m.event.data; if(d.new_state)S[d.entity_id]=d.new_state; else delete S[d.entity_id]; schedule()}
     else if(m.type==='event' && m.id===weatherSub){forecast=m.event.forecast||[];renderWeather()}
   };
-  ws.onclose = () => {setConn('Reconnecting…',1);setTimeout(connect,5000)};
+  ws.onclose = () => {setConn('Reconnecting… tap to retry',1);clearTimeout(retry);retry=setTimeout(connect,5000)};
 }
 let rq;function schedule(){if(!rq)rq=setTimeout(()=>{rq=null;render()},250)}
 
