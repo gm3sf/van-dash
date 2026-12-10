@@ -209,7 +209,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:50p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:49p fix</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -532,7 +532,7 @@ function startWind(){
     // gusts: occasional surges up to the gust speed
     gustT-=dt;if(gustT<=0){gustT=3+Math.random()*5;gust=(w.g&&w.g>w.s+2)?w.g/w.s:1.15}
     const gNow=1+(gust-1)*Math.max(0,Math.sin(Math.min(1,(8-gustT)/1.6)*Math.PI));
-    const want=calm?70:Math.min(260,90+w.s*9);
+    const want=calm?70:Math.round(Math.min(260,90+w.s*9));
     while(P.length<want){const p={};spawn(p,true);P.push(p)}P.length=Math.min(P.length,want);
     const a=(w.d+180-PLAN_TOP_BEARING)*Math.PI/180,vx=Math.sin(a),vy=-Math.cos(a);
     const pxs=(W/700)*(calm?6:(22+w.s*7))*gNow;
