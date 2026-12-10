@@ -143,9 +143,7 @@
 <main id="tiles">
   <section class="tile" onclick="openDetail('climate')">
     <h2>Climate</h2>
-    <div class="big" id="cBig">--°</div>
-    <div class="muted" id="cSub"></div>
-    <div id="cRows" style="margin-top:16px"></div>
+    <div id="cRows"></div>
   </section>
   <section class="tile" onclick="openDetail('music')">
     <h2>Music</h2>
@@ -344,12 +342,17 @@ function sonos(){return all('media_player').filter(s=>Array.isArray(s.attributes
 function render(){
   renderWeather();
   // climate
-  const cl=all('climate').filter(ok), houseAll=cl.filter(s=>!isLG(s)), house=houseAll[0];
-  if(house){$('cBig').textContent=deg(house.attributes.current_temperature);
-    const a=house.attributes;$('cSub').textContent=nm(house)+' · '+house.state+(a.temperature?' to '+deg(a.temperature):'');}
-  else{$('cBig').textContent='--°';$('cSub').textContent='House thermostat not connected yet';}
-  const rows=[...houseAll.slice(1).map(s=>[nm(s),s.attributes.current_temperature]),...temps().map(s=>[nm(s),parseFloat(s.state)])];
-  $('cRows').innerHTML=rows.slice(0,5).map(([n,v])=>`<div class="row"><span>${esc(n)}</span><b>${deg(v)}</b></div>`).join('');
+  // Exactly four readings, in this order: Kitchen & Bedroom (ecobee), Garage & Shop (Govee only)
+  const eco=re=>all('climate').filter(s=>ok(s)&&!isLG(s)).find(s=>re.test(nm(s)+s.entity_id));
+  const gov=re=>temps().find(t=>re.test(t.entity_id+nm(t)));
+  const rows=[
+    ['Kitchen', eco(/kitchen/i), s=>s.attributes.current_temperature],
+    ['Bedroom', eco(/bedroom|master/i), s=>s.attributes.current_temperature],
+    ['Garage',  gov(/garage/i), s=>parseFloat(s.state)],
+    ['Shop',    gov(/shop/i), s=>parseFloat(s.state)]];
+  $('cRows').innerHTML=rows.map(([n,s,f])=>{
+    const sub=s&&s.entity_id.startsWith('climate.')&&s.state!=='off'?`<span class="muted" style="margin:0 0 0 8px;font-size:12px">${s.state}${s.attributes.temperature?' '+deg(s.attributes.temperature):''}</span>`:'';
+    return `<div class="row" style="font-size:20px;padding:12px 0"><span>${n}${sub}</span><b style="font-weight:200">${s?deg(f(s)):'--°'}</b></div>`}).join('');
   // music
   const sp=sonos(), playing=sp.find(s=>s.state==='playing');
   if(playing){const a=playing.attributes;$('mTitle').textContent=a.media_title||a.media_channel||'Playing';
