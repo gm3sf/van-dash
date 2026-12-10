@@ -332,17 +332,23 @@ async function alerts(){
 alerts();setInterval(alerts,15*60000);
 
 /* ---------- tiles ---------- */
-const isOut = s => /shop|garage|gym|guest/i.test(nm(s));
+// LG mini splits = climate units in the shop/garage. Their own temperature reading is wrong,
+// so it is NEVER shown — the Govee sensor for that building is used instead.
+const isLG = s => /shop|garage|gym|guest/i.test(nm(s)+s.entity_id);
 function temps(){return Object.values(S).filter(s=>s.entity_id.startsWith('sensor.')&&s.attributes.device_class==='temperature'&&ok(s)&&/shop|garage|govee/i.test(s.entity_id+nm(s)))}
+function roomTemp(s){ // Govee reading for the building an LG unit is in
+  const want=/garage|gym/i.test(nm(s)+s.entity_id)?/garage/i:/shop/i;
+  const g=temps().find(t=>want.test(t.entity_id+nm(t)));return g?parseFloat(g.state):null}
 function sonos(){return all('media_player').filter(s=>Array.isArray(s.attributes.group_members)&&ok(s))}
 
 function render(){
   renderWeather();
   // climate
-  const cl=all('climate').filter(ok), house=cl.find(s=>!isOut(s))||cl[0];
+  const cl=all('climate').filter(ok), houseAll=cl.filter(s=>!isLG(s)), house=houseAll[0];
   if(house){$('cBig').textContent=deg(house.attributes.current_temperature);
     const a=house.attributes;$('cSub').textContent=nm(house)+' · '+house.state+(a.temperature?' to '+deg(a.temperature):'');}
-  const rows=[...cl.filter(s=>s!==house).map(s=>[nm(s),s.attributes.current_temperature]),...temps().map(s=>[nm(s),parseFloat(s.state)])];
+  else{$('cBig').textContent='--°';$('cSub').textContent='House thermostat not connected yet';}
+  const rows=[...houseAll.slice(1).map(s=>[nm(s),s.attributes.current_temperature]),...temps().map(s=>[nm(s),parseFloat(s.state)])];
   $('cRows').innerHTML=rows.slice(0,5).map(([n,v])=>`<div class="row"><span>${esc(n)}</span><b>${deg(v)}</b></div>`).join('');
   // music
   const sp=sonos(), playing=sp.find(s=>s.state==='playing');
@@ -382,8 +388,9 @@ function renderDetail(){
   if(k==='climate'){
     b.innerHTML='<div class="cards">'+all('climate').filter(ok).map(s=>{const a=s.attributes,id=s.entity_id;
       const tgt=a.temperature!=null?deg(a.temperature):(a.target_temp_low!=null?deg(a.target_temp_low)+'–'+deg(a.target_temp_high):'—');
-      return `<div class="card"><div class="name">${esc(nm(s))}</div><div class="cur">${deg(a.current_temperature)}</div>
-        <div class="muted">Set ${tgt}</div>
+      const lg=isLG(s), cur=lg?roomTemp(s):a.current_temperature;
+      return `<div class="card"><div class="name">${esc(nm(s))}</div><div class="cur">${deg(cur)}</div>
+        <div class="muted">${lg?'Room (Govee) · ':''}Set ${tgt}</div>
         <div class="ctrl"><button class="btn" onclick="bump('${id}',-1)">−</button><button class="btn" onclick="bump('${id}',1)">+</button></div>
         <div class="ctrl">${(a.hvac_modes||[]).map(m=>`<button class="btn pill ${s.state===m?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${m}'},'${id}')">${m.replace('_','/')}</button>`).join('')}</div></div>`}).join('')
       + temps().map(s=>`<div class="card"><div class="name">${esc(nm(s))}</div><div class="cur">${deg(parseFloat(s.state))}</div><div class="muted">Sensor</div></div>`).join('')+'</div>';
