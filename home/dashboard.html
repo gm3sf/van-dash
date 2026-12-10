@@ -108,6 +108,9 @@
   .lbl{letter-spacing:2px;font-size:11px;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
   .grp{border:2px solid var(--wood);border-radius:18px;padding:16px;background:var(--panel);margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
   .grp.paused{border-style:dashed}
+  .grp.draft{border-style:dashed;border-color:var(--soft);box-shadow:none}
+  .favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+  .favs .lbl{width:100%;margin:0 0 2px}
   .np{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .np img,.np .art{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--hair);flex:none}
   .np .tt{flex:1 1 200px;min-width:0}
@@ -234,7 +237,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:20p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:25p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -704,26 +707,31 @@ function renderDetail(){
   }
   if(k==='music'){
     const F=favs(), G=activeGroups(), inG=new Set(G.flatMap(g=>g.members)), esq=t=>esc(t).replace(/'/g,"\\'");
-    let h='';
-    if(sel.size)h+=`<div class="bar"><span style="margin-right:6px">${sel.size} room${sel.size>1?'s':''} selected — tap a favorite${G.length?' or join':''}</span>`
-      +G.map(g=>`<button class="btn go" onclick="joinTo('${g.c}')">Join ${esc(S[g.c].attributes.media_title||nm(S[g.c]))}</button>`).join('')
-      +`<button class="btn pill" style="margin-left:auto" onclick="clearSel()">Clear</button></div>`;
-    h+='<div class="lbl">Favorites</div>'+(F.length?`<div class="presets">${F.map(f=>`<button class="btn" onclick="playFav('${esq(f)}')">${esc(f)}</button>`).join('')}</div>`
-      :`<div class="muted" style="margin:0 0 16px">No Sonos Favorites found. In the Sonos app, tap the heart on a few playlists or stations and they'll appear here.</div>`);
-    h+=`<div class="muted" id="mHint" style="margin:-8px 0 12px;opacity:0;transition:opacity .3s;color:var(--accent)"></div>`;
+    [...sel].forEach(id=>{if(inG.has(id)||!S[id])sel.delete(id)});
+    const favBtns=on=>F.length?F.map(f=>`<button class="btn" onclick="${on(esq(f))}">${esc(f)}</button>`).join('')
+      :'<span class="muted" style="margin:0">No Sonos Favorites yet. Tap the heart on a few playlists or stations in the Sonos app.</span>';
+    let h=`<div class="muted" id="mHint" style="margin:0 0 6px;min-height:18px;opacity:0;transition:opacity .3s;color:var(--accent)"></div>`;
     if(G.length){h+='<div class="lbl">Now playing</div>';
       G.forEach(g=>{const c=S[g.c],a=c.attributes,pl=c.state==='playing',art=artURL(a.entity_picture);
         h+=`<div class="grp ${pl?'':'paused'}" data-drop="grp:${g.c}"><div class="np">${art?`<img src="${esc(art)}" alt="">`:'<div class="art"></div>'}
           <div class="tt"><b>${esc(a.media_title||a.media_channel||a.source||'Playing')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · ')||a.source||'')}</span></div>
           <div class="ctrl"><button class="btn" onclick="call('media_player','media_previous_track',{},'${g.c}')">‹‹</button>
             <button class="btn go" onclick="call('media_player','media_play_pause',{},'${g.c}')">${pl?'Pause':'Play'}</button>
-            <button class="btn" onclick="call('media_player','media_next_track',{},'${g.c}')">››</button></div></div>
-          <div class="rooms">${g.members.map(m=>roomTile(S[m],true,g.members.length===1)).join('')}</div></div>`})}
-    const idle=sonos().filter(s=>!inG.has(s.entity_id));
-    h+=`<div class="lbl" style="margin-top:6px">${G.length?'Other rooms':'Rooms'} <span style="text-transform:none;letter-spacing:0">· tap to choose where music goes · press and hold to drag</span></div>`
+            <button class="btn" onclick="call('media_player','media_next_track',{},'${g.c}')">››</button>
+            <button class="btn ${favOpen===g.c?'on':''}" onclick="toggleFav('${g.c}')">Change music</button></div></div>
+          <div class="rooms">${g.members.map(m=>roomTile(S[m],'grp',g.members.length===1)).join('')}</div>
+          ${favOpen===g.c?`<div class="favs"><div class="lbl">Switch to</div>${favBtns(q=>`changeFav('${g.c}','${q}')`)}</div>`:''}</div>`})}
+    if(sel.size){
+      h+=`<div class="grp draft" data-drop="draft"><div class="np"><div class="tt"><b>New group</b><span>${sel.size} room${sel.size>1?'s':''} · pick music to start</span></div>
+          <div class="ctrl"><button class="btn" onclick="clearSel()">Clear</button></div></div>
+        <div class="rooms">${[...sel].map(id=>roomTile(S[id],'draft')).join('')}</div>
+        <div class="favs"><div class="lbl">Start</div>${favBtns(q=>`playFav('${q}')`)}
+          ${G.map(g=>`<button class="btn go" onclick="joinTo('${g.c}')">Join ${esc(S[g.c].attributes.media_title||nm(S[g.c]))}</button>`).join('')}</div></div>`}
+    const idle=sonos().filter(s=>!inG.has(s.entity_id)&&!sel.has(s.entity_id));
+    h+=`<div class="lbl" style="margin-top:6px">${G.length||sel.size?'Other rooms':'Rooms'} <span style="text-transform:none;letter-spacing:0">· tap to start a group · press and hold to drag</span></div>`
       +'<div class="presets" style="margin-bottom:10px">'+PRESETS.map((p,i)=>`<button class="btn" onclick="preset(${i})">${esc(p.name)}</button>`).join('')
       +(G.length?`<button class="btn" onclick="allStop()">Stop all</button>`:'')+'</div>'
-      +`<div class="outzone" data-drop="out"><div class="rooms" style="margin-top:0;min-height:60px">${idle.map(s=>roomTile(s,false)).join('')}</div></div>`;
+      +`<div class="outzone" data-drop="out"><div class="rooms" style="margin-top:0;min-height:60px">${idle.map(s=>roomTile(s,'idle')).join('')}</div></div>`;
     b.innerHTML=h;
   }
   if(k==='lights'){
@@ -795,7 +803,9 @@ function dragEnd(){if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);
   if(!d.on)return;noClickUntil=Date.now()+400;
   document.querySelectorAll('.hover').forEach(e=>e.classList.remove('hover'));d.g.remove();d.el.classList.remove('lift');busy=0;
   const t=d.t&&d.t.dataset.drop, id=d.id, s=S[id], inGrp=s&&(s.attributes.group_members||[]).length>1;
-  if(t&&t.startsWith('grp:')){const c=t.slice(4);if(!(S[c].attributes.group_members||[]).includes(id))call('media_player','join',{group_members:[id]},c)}
+  if(t!=='draft')sel.delete(id);
+  if(t==='draft'){if(groupable().some(g=>g.entity_id===id)){if(inGrp)call('media_player','unjoin',{},id);sel.add(id)}}
+  else if(t&&t.startsWith('grp:')){const c=t.slice(4);if(!(S[c].attributes.group_members||[]).includes(id))call('media_player','join',{group_members:[id]},c)}
   else if(t==='out'){if(inGrp)call('media_player','unjoin',{},id)}
   else if(t&&t.startsWith('room:')){const o=t.slice(5);if(groupable().some(g=>g.entity_id===o))call('media_player','join',{group_members:[id]},o)}
   renderDetail()}
@@ -827,12 +837,17 @@ function playFav(f){
 function joinTo(c){const ids=[...sel];sel.clear();if(ids.length)call('media_player','join',{group_members:ids},c);renderDetail()}
 function flash(t){const e=$('mHint');if(e){e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2600)}}
 const artURL = p => !p?'':(/^https?:/.test(p)?p:(location.protocol.startsWith('http')?'':'http://'+HA_HOST)+p);
-function roomTile(s,inGroup,solo){const a=s.attributes,id=s.entity_id,v=Math.round((a.volume_level||0)*100);
-  return `<div class="room ${sel.has(id)?'sel':''}" data-id="${id}" ${inGroup?'':`data-drop="room:${id}" onclick="tapRoom('${id}')"`}>
-    ${inGroup&&!solo?`<button class="x" title="Remove from group" onclick="event.stopPropagation();call('media_player','unjoin',{},'${id}')">×</button>`:''}
+function roomTile(s,mode,solo){ // mode: 'grp' (in a playing ring) | 'draft' (new group) | 'idle'
+  const a=s.attributes,id=s.entity_id,v=Math.round((a.volume_level||0)*100);
+  const x=mode==='grp'&&!solo?`<button class="x" title="Remove from group" onclick="event.stopPropagation();call('media_player','unjoin',{},'${id}')">×</button>`
+    :mode==='draft'?`<button class="x" title="Remove" onclick="event.stopPropagation();sel.delete('${id}');renderDetail()">×</button>`:'';
+  return `<div class="room" data-id="${id}" ${mode==='idle'?`data-drop="room:${id}" onclick="tapRoom('${id}')"`:''}>${x}
     <div class="rn">${esc(nm(s))}</div><div class="rv">Vol ${v}</div>
     <input type="range" min="0" max="100" value="${v}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation();busy=1"
       onchange="busy=0;call('media_player','volume_set',{volume_level:this.value/100},'${id}')"></div>`}
+let favOpen=null; // which ring has its favorites showing
+function toggleFav(c){favOpen=favOpen===c?null:c;renderDetail()}
+function changeFav(c,f){favOpen=null;call('media_player','select_source',{source:f},c);renderDetail()}
 function preset(i,fav){
   const p=PRESETS[i], sp=groupable(), pick=[];
   for(const [key,vol] of Object.entries(p.speakers)){
