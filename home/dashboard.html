@@ -209,7 +209,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:49p fix</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:55p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -512,7 +512,7 @@ addEventListener('resize',()=>{if(detailOpen==='wind')paintPlan()});
 let windAnim=null,windTimer=null;
 function startWind(){
   const cv=$('windCanvas');if(!cv)return;if(windAnim)cancelAnimationFrame(windAnim);if(windTimer)clearInterval(windTimer);
-  const hb=t=>{const h=$('wHb');if(h)h.textContent=t};hb('streaks: setting up');
+  const hb=t=>{const h=$('wHb');if(h)h.textContent=/error/.test(t)?t:''};hb('streaks: setting up');
   const ctx=cv.getContext('2d'),P=[];let last=performance.now(),gust=1,gustT=0,W=0,H=0,dpr=1;
   function size(){const pl=cv.parentNode;dpr=Math.min(2,devicePixelRatio||1);W=pl.clientWidth;H=pl.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
   size();
@@ -568,7 +568,7 @@ function windStrip(){const h=OM&&OM.hourly;if(!h)return'';
     return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>'}
 function renderWind(b){
   if(!$('windCanvas')){ // build once so the animation keeps running; after that only the numbers update
-    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div><div id="wHb" class="muted" style="font-size:10px;opacity:.5;margin-top:6px">streaks starting…</div></div>`;
+    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div><div id="wHb" class="muted" style="font-size:10px;opacity:.5;margin-top:6px"></div></div>`;
     planKey='';paintPlan();startWind()}
   $('wInfo').innerHTML=windInfo();$('wStrip').innerHTML=windStrip();
 }
