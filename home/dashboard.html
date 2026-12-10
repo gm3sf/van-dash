@@ -59,6 +59,16 @@
   }
   @media (max-width:900px) and (min-width:561px){.gateframe{justify-self:start}}
   @media (max-width:700px){
+    .grp{padding:12px;border-radius:16px}
+    .np{gap:12px}.np img,.np .art{width:56px;height:56px}
+    .np .tt{flex:1 1 0}.np .tt b{font-size:17px}
+    .np>.ctrl{flex-basis:100%;justify-content:space-between}.np>.ctrl .btn{flex:1}
+    .gact .btn{flex:1}
+    .detail .rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .room input[type=range]{min-width:0}
+    .detail .room{padding:10px 10px 6px}.detail .room .rn{font-size:13px}
+    .detail .presets .btn{padding:9px 13px;font-size:13px}
+    .detail .top{position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0}
     .wcard{padding:12px}.wtop{gap:14px}.plan{flex-basis:100%;max-width:none;aspect-ratio:1.45}
     .winfo{flex-direction:row;align-items:center;gap:16px}.winfo .wbig{width:110px}
     .winfo .cur{font-size:36px!important}
@@ -109,6 +119,18 @@
   .grp{border:2px solid var(--wood);border-radius:18px;padding:16px;background:var(--panel);margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
   .grp.paused{border-style:dashed}
   .grp.draft{border-style:dashed;border-color:var(--soft);box-shadow:none}
+  .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
+  .sheet .win{background:var(--panel);color:var(--ink);border-radius:20px;width:min(440px,100%);max-height:min(640px,86vh);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--hair)}
+  .sheet .hd{padding:18px 20px 8px}.sheet .hd b{display:block;font-weight:400;font-size:19px}
+  .sheet .list{overflow-y:auto;padding:4px 8px;-webkit-overflow-scrolling:touch}
+  .sheet label{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;cursor:pointer;font-size:16px}
+  .sheet label:active{background:var(--hair)}
+  .sheet input{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:1.5px solid var(--soft);border-radius:7px;flex:none;display:grid;place-items:center;margin:0}
+  .sheet input:checked{background:var(--wood);border-color:var(--wood)}
+  .sheet input:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .sheet .nt{display:block;font-size:12px;color:var(--soft)}
+  .sheet .ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--hair)}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
   .favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
   .favs .lbl{width:100%;margin:0 0 2px}
   .np{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -237,7 +259,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:25p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:35p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -718,12 +740,13 @@ function renderDetail(){
           <div class="ctrl"><button class="btn" onclick="call('media_player','media_previous_track',{},'${g.c}')">‹‹</button>
             <button class="btn go" onclick="call('media_player','media_play_pause',{},'${g.c}')">${pl?'Pause':'Play'}</button>
             <button class="btn" onclick="call('media_player','media_next_track',{},'${g.c}')">››</button>
-            <button class="btn ${favOpen===g.c?'on':''}" onclick="toggleFav('${g.c}')">Change music</button></div></div>
+            </div></div>
+          <div class="ctrl gact"><button class="btn" onclick="openRooms('${g.c}')">+ Add rooms</button><button class="btn ${favOpen===g.c?'on':''}" onclick="toggleFav('${g.c}')">Change music</button></div>
           <div class="rooms">${g.members.map(m=>roomTile(S[m],'grp',g.members.length===1)).join('')}</div>
           ${favOpen===g.c?`<div class="favs"><div class="lbl">Switch to</div>${favBtns(q=>`changeFav('${g.c}','${q}')`)}</div>`:''}</div>`})}
     if(sel.size){
       h+=`<div class="grp draft" data-drop="draft"><div class="np"><div class="tt"><b>New group</b><span>${sel.size} room${sel.size>1?'s':''} · pick music to start</span></div>
-          <div class="ctrl"><button class="btn" onclick="clearSel()">Clear</button></div></div>
+          <div class="ctrl"><button class="btn" onclick="openRooms('draft')">+ Add rooms</button><button class="btn" onclick="clearSel()">Clear</button></div></div>
         <div class="rooms">${[...sel].map(id=>roomTile(S[id],'draft')).join('')}</div>
         <div class="favs"><div class="lbl">Start</div>${favBtns(q=>`playFav('${q}')`)}
           ${G.map(g=>`<button class="btn go" onclick="joinTo('${g.c}')">Join ${esc(S[g.c].attributes.media_title||nm(S[g.c]))}</button>`).join('')}</div></div>`}
@@ -845,6 +868,24 @@ function roomTile(s,mode,solo){ // mode: 'grp' (in a playing ring) | 'draft' (ne
     <div class="rn">${esc(nm(s))}</div><div class="rv">Vol ${v}</div>
     <input type="range" min="0" max="100" value="${v}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation();busy=1"
       onchange="busy=0;call('media_player','volume_set',{volume_level:this.value/100},'${id}')"></div>`}
+let sheet=null; // {for: coordinator id or 'draft', on:Set}
+function openRooms(f){const cur=f==='draft'?[...sel]:(S[f].attributes.group_members||[f]);sheet={for:f,on:new Set(cur)};renderSheet()}
+function sheetToggle(id,v){v?sheet.on.add(id):sheet.on.delete(id)}
+function closeSheet(){sheet=null;renderSheet()}
+function applySheet(){const f=sheet.for,on=sheet.on;sheet=null;renderSheet();
+  if(f==='draft'){sel=new Set([...on].filter(id=>S[id]));renderDetail();return}
+  const cur=S[f].attributes.group_members||[f],add=[...on].filter(id=>!cur.includes(id)),rem=cur.filter(id=>!on.has(id));
+  if(add.length)call('media_player','join',{group_members:add},f);
+  rem.forEach(id=>call('media_player','unjoin',{},id));renderDetail()}
+function renderSheet(){let el=$('sheet');
+  if(!sheet){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='sheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSheet()};document.body.appendChild(el)}
+  const f=sheet.for,title=f==='draft'?'New group':esc(S[f].attributes.media_title||nm(S[f]));
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Rooms for</div><b>${title}</b></div><div class="list">`
+    +groupable().map(s=>{const id=s.entity_id,c=coordOf(s),other=c!==f&&(S[c]&&(S[c].state==='playing'||S[c].state==='paused'))&&!(f!=='draft'&&(S[f].attributes.group_members||[]).includes(id));
+      return `<label><input type="checkbox" ${sheet.on.has(id)?'checked':''} onchange="sheetToggle('${id}',this.checked)">
+        <span>${esc(nm(s))}${other?`<span class="nt">Playing ${esc(S[c].attributes.media_title||nm(S[c]))} — will move here</span>`:''}</span></label>`}).join('')
+    +`</div><div class="ft"><button class="btn" onclick="closeSheet()">Cancel</button><button class="btn on" onclick="applySheet()">Done</button></div></div>`}
 let favOpen=null; // which ring has its favorites showing
 function toggleFav(c){favOpen=favOpen===c?null:c;renderDetail()}
 function changeFav(c,f){favOpen=null;call('media_player','select_source',{source:f},c);renderDetail()}
