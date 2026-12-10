@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Home</title>
 <style>
   :root{--bg:#fafaf8;--ink:#111;--soft:#8a8a86;--line:#1a1a1a;--hair:rgba(0,0,0,.09);--wood:#4a3426;--accent:#c4622d;--panel:#fff}
@@ -13,7 +15,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{overflow-x:hidden}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,sans-serif;font-weight:300;
-       min-height:100vh;padding:28px clamp(16px,3vw,40px);display:grid;grid-template-rows:auto auto 1fr auto;gap:20px;transition:background .4s,color .4s}
+       min-height:100vh;padding:calc(28px + env(safe-area-inset-top)) calc(clamp(16px,3vw,40px) + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(clamp(16px,3vw,40px) + env(safe-area-inset-left));display:grid;grid-template-rows:auto auto 1fr auto;gap:20px;transition:background .4s,color .4s}
   svg{stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   button{font:inherit;color:inherit}
   header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:start}
@@ -259,7 +261,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><button class="radar" style="margin-left:8px" onclick="openHA()">Home Assistant</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:40p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><button class="radar" style="margin-left:8px" onclick="openHA()">Home Assistant</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 11:18p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
