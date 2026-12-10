@@ -35,11 +35,11 @@
   .sun b{color:var(--ink);font-weight:400}
   .moon{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
   .radar{background:none;border:1px solid var(--line);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;cursor:pointer}
-  .gateframe{padding:6px;border:1px solid var(--line);background:var(--panel)}
-  .gate{width:clamp(200px,22vw,280px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden}
+  .gateframe{padding:6px;border:1px solid var(--line);background:var(--panel);border-radius:14px}
+  .gate{width:clamp(200px,22vw,280px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden;border-radius:9px;-webkit-mask-image:-webkit-radial-gradient(white,black)}
   .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
   .gate .tap{position:absolute;inset:0;cursor:pointer}
-  .gate span{position:absolute;left:10px;bottom:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
+  .gate span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
   .alert{border-left:3px solid var(--accent);padding:8px 14px;font-size:14px;display:none;justify-content:space-between;gap:16px}
   .alert b{color:var(--accent);font-weight:400;letter-spacing:2px;text-transform:uppercase;font-size:12px;margin-right:12px}
