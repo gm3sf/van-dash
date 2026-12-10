@@ -118,6 +118,13 @@
   .room{position:relative;border:1px solid var(--hair);border-radius:12px;padding:12px 12px 8px;background:var(--bg);cursor:pointer;transition:box-shadow .15s,border-color .15s}
   .grp .room{cursor:default}
   .room.sel{border-color:var(--wood);box-shadow:0 0 0 2px var(--wood) inset}
+  .room{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .room.lift{opacity:.35}
+  .ghost{position:fixed;z-index:50;pointer-events:none;transform:scale(1.05) rotate(-1.5deg);box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:.95}
+  .grp.hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+  .room.hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+  .outzone{border-radius:14px;padding:6px;margin:0 -6px;transition:background .15s}
+  .outzone.hover{background:var(--hair);box-shadow:0 0 0 2px var(--accent) inset}
   .room .rn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:22px}
   .room .rv{font-size:12px;color:var(--soft);margin-top:2px}
   .room input[type=range]{margin:6px 0 0}
@@ -227,7 +234,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:12p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:20p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -706,17 +713,17 @@ function renderDetail(){
     h+=`<div class="muted" id="mHint" style="margin:-8px 0 12px;opacity:0;transition:opacity .3s;color:var(--accent)"></div>`;
     if(G.length){h+='<div class="lbl">Now playing</div>';
       G.forEach(g=>{const c=S[g.c],a=c.attributes,pl=c.state==='playing',art=artURL(a.entity_picture);
-        h+=`<div class="grp ${pl?'':'paused'}"><div class="np">${art?`<img src="${esc(art)}" alt="">`:'<div class="art"></div>'}
+        h+=`<div class="grp ${pl?'':'paused'}" data-drop="grp:${g.c}"><div class="np">${art?`<img src="${esc(art)}" alt="">`:'<div class="art"></div>'}
           <div class="tt"><b>${esc(a.media_title||a.media_channel||a.source||'Playing')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · ')||a.source||'')}</span></div>
           <div class="ctrl"><button class="btn" onclick="call('media_player','media_previous_track',{},'${g.c}')">‹‹</button>
             <button class="btn go" onclick="call('media_player','media_play_pause',{},'${g.c}')">${pl?'Pause':'Play'}</button>
             <button class="btn" onclick="call('media_player','media_next_track',{},'${g.c}')">››</button></div></div>
           <div class="rooms">${g.members.map(m=>roomTile(S[m],true,g.members.length===1)).join('')}</div></div>`})}
     const idle=sonos().filter(s=>!inG.has(s.entity_id));
-    h+=`<div class="lbl" style="margin-top:6px">${G.length?'Other rooms':'Rooms'} <span style="text-transform:none;letter-spacing:0">· tap to choose where music goes</span></div>`
+    h+=`<div class="lbl" style="margin-top:6px">${G.length?'Other rooms':'Rooms'} <span style="text-transform:none;letter-spacing:0">· tap to choose where music goes · press and hold to drag</span></div>`
       +'<div class="presets" style="margin-bottom:10px">'+PRESETS.map((p,i)=>`<button class="btn" onclick="preset(${i})">${esc(p.name)}</button>`).join('')
       +(G.length?`<button class="btn" onclick="allStop()">Stop all</button>`:'')+'</div>'
-      +`<div class="rooms" style="margin-top:0">${idle.map(s=>roomTile(s,false)).join('')}</div>`;
+      +`<div class="outzone" data-drop="out"><div class="rooms" style="margin-top:0;min-height:60px">${idle.map(s=>roomTile(s,false)).join('')}</div></div>`;
     b.innerHTML=h;
   }
   if(k==='lights'){
@@ -775,7 +782,38 @@ function activeGroups(){ // groups that are playing or paused, coordinator first
   groupable().forEach(s=>{const c=coordOf(s);if(seen.has(c)||!S[c])return;seen.add(c);
     if(S[c].state==='playing'||S[c].state==='paused')out.push({c,members:(S[c].attributes.group_members||[c]).filter(m=>S[m])})});
   return out}
-function tapRoom(id){if(!groupable().some(g=>g.entity_id===id)){flash('The Denon can\'t join Sonos groups.');return}sel.has(id)?sel.delete(id):sel.add(id);renderDetail()}
+function tapRoom(id){if(Date.now()<noClickUntil)return;if(!groupable().some(g=>g.entity_id===id)){flash('The Denon can\'t join Sonos groups.');return}sel.has(id)?sel.delete(id):sel.add(id);renderDetail()}
+/* ---------- drag rooms in and out of groups (press-and-hold on touch) ---------- */
+let drag=null,noClickUntil=0;
+function dragTarget(x,y){const e=document.elementFromPoint(x,y);let t=e&&e.closest('[data-drop]');
+  if(t&&t.dataset.drop==='room:'+drag.id)t=t.parentNode.closest('[data-drop]');return t}
+function dragStart(){const d=drag;d.on=true;busy=1;
+  const r=d.el.getBoundingClientRect();d.dx=d.x0-r.left;d.dy=d.y0-r.top;
+  d.g=d.el.cloneNode(true);d.g.classList.add('ghost');d.g.style.width=r.width+'px';d.g.style.left=r.left+'px';d.g.style.top=r.top+'px';
+  document.body.appendChild(d.g);d.el.classList.add('lift');flash('Drop on a ring to add · drop under Other rooms to remove')}
+function dragEnd(){if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);
+  if(!d.on)return;noClickUntil=Date.now()+400;
+  document.querySelectorAll('.hover').forEach(e=>e.classList.remove('hover'));d.g.remove();d.el.classList.remove('lift');busy=0;
+  const t=d.t&&d.t.dataset.drop, id=d.id, s=S[id], inGrp=s&&(s.attributes.group_members||[]).length>1;
+  if(t&&t.startsWith('grp:')){const c=t.slice(4);if(!(S[c].attributes.group_members||[]).includes(id))call('media_player','join',{group_members:[id]},c)}
+  else if(t==='out'){if(inGrp)call('media_player','unjoin',{},id)}
+  else if(t&&t.startsWith('room:')){const o=t.slice(5);if(groupable().some(g=>g.entity_id===o))call('media_player','join',{group_members:[id]},o)}
+  renderDetail()}
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.room[data-id]');if(!el||e.target.closest('input,button')||detailOpen!=='music')return;
+  const id=el.dataset.id;if(!groupable().some(g=>g.entity_id===id))return;
+  drag={id,el,x0:e.clientX,y0:e.clientY,on:false,mouse:e.pointerType==='mouse'};
+  if(!drag.mouse)drag.timer=setTimeout(()=>{if(drag&&!drag.on)dragStart()},320)});
+document.addEventListener('pointermove',e=>{if(!drag)return;const d=drag,mv=Math.hypot(e.clientX-d.x0,e.clientY-d.y0);
+  if(!d.on){if(mv>8){if(d.mouse)dragStart();else{clearTimeout(d.timer);drag=null}}return}
+  d.g.style.left=(e.clientX-d.dx)+'px';d.g.style.top=(e.clientY-d.dy)+'px';
+  const t=dragTarget(e.clientX,e.clientY);if(t!==d.t){if(d.t)d.t.classList.remove('hover');if(t)t.classList.add('hover');d.t=t}});
+document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',e=>{if(drag&&drag.on)return;dragEnd()});
+// keep the page from scrolling while a room is being dragged on a touch screen
+document.addEventListener('touchmove',e=>{if(drag&&drag.on){e.preventDefault();const t=e.touches[0];
+  document.dispatchEvent(new PointerEvent('pointermove',{clientX:t.clientX,clientY:t.clientY}))}},{passive:false});
+document.addEventListener('touchend',e=>{if(drag&&drag.on)dragEnd()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.room'))e.preventDefault()});
 function clearSel(){sel.clear();renderDetail()}
 function playFav(f){
   const g=activeGroups();
@@ -790,7 +828,7 @@ function joinTo(c){const ids=[...sel];sel.clear();if(ids.length)call('media_play
 function flash(t){const e=$('mHint');if(e){e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2600)}}
 const artURL = p => !p?'':(/^https?:/.test(p)?p:(location.protocol.startsWith('http')?'':'http://'+HA_HOST)+p);
 function roomTile(s,inGroup,solo){const a=s.attributes,id=s.entity_id,v=Math.round((a.volume_level||0)*100);
-  return `<div class="room ${sel.has(id)?'sel':''}" ${inGroup?'':`onclick="tapRoom('${id}')"`}>
+  return `<div class="room ${sel.has(id)?'sel':''}" data-id="${id}" ${inGroup?'':`data-drop="room:${id}" onclick="tapRoom('${id}')"`}>
     ${inGroup&&!solo?`<button class="x" title="Remove from group" onclick="event.stopPropagation();call('media_player','unjoin',{},'${id}')">×</button>`:''}
     <div class="rn">${esc(nm(s))}</div><div class="rv">Vol ${v}</div>
     <input type="range" min="0" max="100" value="${v}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation();busy=1"
