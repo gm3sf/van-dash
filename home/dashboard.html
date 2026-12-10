@@ -209,7 +209,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 9:46p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -258,6 +258,8 @@ const GATE_REFRESH_MIN = 15;                    // hard-refresh the gate feed th
 /* ========================================================= */
 
 const $ = id => document.getElementById(id);
+// show any script error on screen so it can be reported
+addEventListener('error',e=>{try{const v=$('ver');v.textContent='ERR: '+(e.message||'?')+' @'+(e.lineno||'?');v.style.color='var(--accent)';v.style.opacity=1}catch(_){}});
 const S = {};                      // entity states
 let ws, msgId = 1, forecast = [], detailOpen = null, weatherSub = null;
 
@@ -539,8 +541,9 @@ function startWind(){
       if(calm){ctx.globalAlpha=.6*f;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill();continue}
       ctx.globalAlpha=.7*f;ctx.lineWidth=1.6;
       ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-vx*len,p.y-vy*len);ctx.stroke()}
+    if(++frames%60===1){const h=$('wHb');if(h)h.textContent='streaks '+P.length+' · '+Math.round(W)+'×'+Math.round(H)}
     windAnim=requestAnimationFrame(frame)}
-  windAnim=requestAnimationFrame(frame)}
+  let frames=0;windAnim=requestAnimationFrame(frame)}
 
 function windInfo(){
   const w=windNow(), h=OM&&OM.hourly;
@@ -558,7 +561,7 @@ function windStrip(){const h=OM&&OM.hourly;if(!h)return'';
     return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>'}
 function renderWind(b){
   if(!$('windCanvas')){ // build once so the animation keeps running; after that only the numbers update
-    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div></div>`;
+    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div><div id="wHb" class="muted" style="font-size:10px;opacity:.5;margin-top:6px">streaks starting…</div></div>`;
     planKey='';paintPlan();startWind()}
   $('wInfo').innerHTML=windInfo();$('wStrip').innerHTML=windStrip();
 }
