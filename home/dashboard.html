@@ -37,7 +37,7 @@
   .radar{background:none;border:1px solid var(--line);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;cursor:pointer}
   .gateframe{padding:6px;border:1px solid var(--line);background:var(--panel)}
   .gate{width:clamp(200px,22vw,280px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden}
-  .gate iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
   .gate .tap{position:absolute;inset:0;cursor:pointer}
   .gate span{position:absolute;left:10px;bottom:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
@@ -73,6 +73,7 @@
   .themes button.on{background:var(--ink);color:var(--bg)}
   .full{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
   .full iframe{flex:1;border:0;width:100%}
+  .full video{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
   .full .bar{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#000}
   .full .bar button{background:#111;border:1px solid #333;color:#ccc;padding:8px 12px;font-size:12px;white-space:nowrap;cursor:pointer}
   .full .bar button.on{background:#eee;color:#000}
@@ -131,7 +132,7 @@
 
   <div class="gateframe">
     <div class="gate">
-      <iframe id="gateFeed" allow="autoplay"></iframe>
+      <video id="gateVid" muted autoplay playsinline></video>
       <i id="gateDot"></i><span>Gate</span>
       <div class="tap" onclick="openCams('gate')"></div>
     </div>
@@ -179,7 +180,7 @@
 
 <div class="full" id="cams">
   <div class="bar" id="camBar"></div>
-  <iframe id="camFeed" allow="autoplay; fullscreen"></iframe>
+  <video id="camVid" muted autoplay playsinline></video>
 </div>
 
 <div class="full" id="radar">
@@ -229,25 +230,30 @@ function tick(){const d=new Date();$('time').textContent=fmtT(d);
 tick();setInterval(tick,10000);
 
 /* ---------- gate feed with self-healing ---------- */
-const camURL = src => `${GO2RTC}/stream.html?src=${encodeURIComponent(src)}&mode=webrtc,mse,hls,mjpeg`;
-function loadGate(){$('gateFeed').src='about:blank';setTimeout(()=>$('gateFeed').src=camURL('gate'),300)}
+// Safari's own player (HLS) so the picture fills the frame and freezes can be detected
+const camURL = src => `${GO2RTC}/api/stream.m3u8?src=${encodeURIComponent(src)}&mp4`;
+function play(v,src){v.removeAttribute('src');v.load();v.src=camURL(src);v.play().catch(()=>{})}
+function loadGate(){play($('gateVid'),'gate')}
 loadGate();
 setInterval(loadGate, GATE_REFRESH_MIN*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadGate()});
-async function checkGo2rtc(){ // green dot = go2rtc reachable
-  try{await fetch(GO2RTC+'/api',{mode:'no-cors',cache:'no-store'});$('gateDot').style.background='#4cd964'}
-  catch(e){$('gateDot').style.background='#d9534f';loadGate()}
-}
-setInterval(checkGo2rtc,60000);checkGo2rtc();
+$('gateVid').addEventListener('error',()=>setTimeout(loadGate,5000));
+// Freeze watchdog: if the picture hasn't moved for 20 seconds, reload it
+let lastT=-1, stalled=0;
+setInterval(()=>{const v=$('gateVid');
+  if(v.currentTime===lastT){stalled+=5;$('gateDot').style.background=stalled>=10?'#d9534f':'#4cd964';
+    if(stalled>=20){stalled=0;loadGate()}}
+  else{stalled=0;$('gateDot').style.background='#4cd964'}
+  lastT=v.currentTime},5000);
 
 function openCams(src){
   $('camBar').innerHTML = CAMERAS.map(([k,l])=>`<button data-k="${k}" onclick="showCam('${k}')">${l}</button>`).join('')
     + `<button class="x" onclick="closeFull('cams')">Close</button>`;
   showCam(src);$('cams').style.display='flex';
 }
-function showCam(k){$('camFeed').src=camURL(k);
+function showCam(k){play($('camVid'),k);
   document.querySelectorAll('#camBar button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
-function closeFull(id){$(id).style.display='none';const f=$(id==='cams'?'camFeed':'radarFrame');f.src='about:blank'}
+function closeFull(id){$(id).style.display='none';if(id==='cams'){const v=$('camVid');v.pause();v.removeAttribute('src');v.load()}else $('radarFrame').src='about:blank'}
 function openRadar(){$('radarFrame').src=`https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricTemp=%C2%B0F&metricWind=mph`;
   $('radar').style.display='flex'}
 
