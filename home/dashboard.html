@@ -44,12 +44,25 @@
   .wring *,.wbig *{vector-effect:non-scaling-stroke}
   .wbig{width:min(200px,55vw);height:auto;flex:none}
   .detail,.detail .card{min-width:0}
-  .wtop{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
-  .plan{position:relative;flex:1 1 520px;min-width:0;aspect-ratio:2400/1348;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .wtop{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .wcard{padding:18px}
+  .plan{position:relative;flex:1 1 420px;min-width:0;max-width:max(320px,calc((100svh - 420px) * 1.78));aspect-ratio:2400/1348;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
   .plan svg,.plan canvas{position:absolute;inset:0;width:100%;height:100%}
   .plan svg{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}
   .plan text{fill:var(--ink);stroke:none;font-family:inherit}
-  .winfo{flex:0 1 240px;display:flex;flex-direction:column;gap:14px}
+  .winfo{flex:1 1 220px;display:flex;flex-direction:column;gap:10px}
+  .winfo .wbig{width:min(150px,40vw)}
+  .wcard .hr{margin-top:6px}
+  @media (orientation:portrait) and (min-width:701px){
+    .plan{flex-basis:100%;max-width:none}.winfo{flex-direction:row;align-items:center;gap:28px}
+  }
+  @media (max-width:900px) and (min-width:561px){.gateframe{justify-self:start}}
+  @media (max-width:700px){
+    .wcard{padding:12px}.wtop{gap:14px}.plan{flex-basis:100%;max-width:none;aspect-ratio:1.45}
+    #planTB{transform:translate(1985px,1185px)}
+    .winfo{flex-direction:row;align-items:center;gap:16px}.winfo .wbig{width:110px}
+    .winfo .cur{font-size:36px!important}
+  }
   .whr>div{width:52px}
   .whr svg{width:18px;height:18px}
   .sun{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--soft);margin-top:12px;align-items:center}
@@ -474,7 +487,7 @@ function planSVG(){
     <text x="878" y="712">HOUSE</text><text x="962" y="994" transform="rotate(-20 962 994)">GARAGE</text><text x="1740" y="850">SHOP</text>
     <text x="1445" y="700" font-size="20" opacity=".6">LAWN</text><text x="751" y="800" font-size="18" opacity=".6">POOL</text>
   </g>
-  <g transform="translate(2190 1170)" filter="url(#pencil)">
+  <g id="planTB" transform="translate(2190 1170)" filter="url(#pencil)">
     <rect x="-150" y="-20" width="320" height="168" fill="var(--panel)" stroke-width="2"/>
     ${edges([[-150,-20],[170,-20],[170,148],[-150,148]],1.6)}${line(-160,88,182,88,1.4,.7)}
     <g transform="rotate(${-PLAN_TOP_BEARING} -95 34)"><circle cx="-95" cy="34" r="38" stroke-width="1.8"/><path d="M-95 14 L-86 58 L-95 51 Z" fill="var(--ink)" stroke-width="1.5"/><path d="M-95 14 L-104 58 L-95 51 Z" stroke-width="1.5"/>
@@ -529,12 +542,12 @@ function windInfo(){
   else t+='<div class="muted">Wind data not available yet.</div>';
   return t+'</div>'}
 function windStrip(){const h=OM&&OM.hourly;if(!h)return'';
-  return '<div class="muted" style="margin-top:18px;letter-spacing:2px;font-size:11px;text-transform:uppercase">Next 24 hours · arrows point where the wind is blowing</div><div class="hr whr">'
+  return '<div class="muted" style="margin-top:14px;letter-spacing:2px;font-size:11px;text-transform:uppercase">Next 24 hours · arrows point where the wind is blowing</div><div class="hr whr">'
     +upcoming(null).slice(0,24).map(i=>{const sp=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],d=h.wind_direction_10m[i];
     return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>'}
 function renderWind(b){
   if(!$('windCanvas')){ // build once so the animation keeps running; after that only the numbers update
-    b.innerHTML=`<div class="card" style="padding:24px"><div class="wtop"><div class="plan">${planSVG()}</div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div></div>`;
+    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan">${planSVG()}</div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div></div>`;
     startWind()}
   $('wInfo').innerHTML=windInfo();$('wStrip').innerHTML=windStrip();
   const w=windNow();$('planWindTxt').textContent=w?(w.s<1?'CALM':`WIND ${compass(w.d)} ${Math.round(w.s)} MPH`):'JACKSON, CA'}
@@ -625,7 +638,8 @@ function outside(){
 }
 
 /* ---------- detail views (open in place) ---------- */
-function openDetail(k){if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;$('tiles').style.display='none';$('detail').style.display='block';renderDetail()}
+function openDetail(k){if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
+  if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
 function closeDetail(){detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none'}
 let busy=0; // skip re-render while a slider is being dragged
 function renderDetail(){
