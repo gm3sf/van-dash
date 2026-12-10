@@ -126,16 +126,29 @@
   .grp .card{background:var(--bg);border-radius:12px}
   .grp.draft{border-style:dashed;border-color:var(--soft);box-shadow:none}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
-  .sheet .win{background:var(--panel);color:var(--ink);border-radius:20px;width:min(440px,100%);max-height:min(640px,86vh);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--hair)}
+  .sheet .win{background:var(--panel);color:var(--ink);border-radius:20px;width:min(440px,100%);max-height:min(760px,90vh);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--hair)}
   .sheet .hd{padding:18px 20px 8px}.sheet .hd b{display:block;font-weight:400;font-size:19px}
   .sheet .list{overflow-y:auto;padding:4px 8px;-webkit-overflow-scrolling:touch}
   .sheet label{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;cursor:pointer;font-size:16px}
   .sheet label:active{background:var(--hair)}
-  .sheet input{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:1.5px solid var(--soft);border-radius:7px;flex:none;display:grid;place-items:center;margin:0}
-  .sheet input:checked{background:var(--wood);border-color:var(--wood)}
-  .sheet input:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .sheet input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:1.5px solid var(--soft);border-radius:7px;flex:none;display:grid;place-items:center;margin:0}
+  .sheet input[type=checkbox]:checked{background:var(--wood);border-color:var(--wood)}
+  .sheet input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
   .sheet .nt{display:block;font-size:12px;color:var(--soft)}
   .sheet .ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--hair)}
+  .tapcard{cursor:pointer;transition:transform .1s}.tapcard:active{transform:scale(.98)}
+  .cs .big{font-size:64px;font-weight:100;line-height:1;text-align:center;margin:6px 0 2px}
+  .cs .sub{text-align:center;color:var(--soft);font-size:13px;margin-bottom:10px}
+  .cs input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:4px 0}
+  .cs input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--hair)}
+  .cs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--panel);border:2px solid var(--wood);margin-top:-12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .cs input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--hair)}
+  .cs input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--panel);border:2px solid var(--wood)}
+  .cs .ticks{margin-top:0}
+  .cs .ticks{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--soft);margin-top:-4px}
+  .cs .ticks span.on{color:var(--ink)}
+  .cs .sec{padding:12px 20px;border-top:1px solid var(--hair)}
+  .cs .modes{display:flex;flex-wrap:wrap;gap:8px}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
   .favs .lbl{width:100%;margin:0 0 2px}
@@ -284,7 +297,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-10 12:15a</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-10 12:25a</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -771,6 +784,9 @@ function renderDetail(){
     const rank=(g,s)=>{const i=g.order.findIndex(r=>r.test(txt(s)));return i<0?99:i};
     const short=(g,s)=>{let n=nm(s).replace(new RegExp('^\\s*'+g.name+'\\s*[-–:]?\\s*','i'),'').replace(/\s*(mini ?split|ac|thermostat)$/i,'');return n?n.charAt(0).toUpperCase()+n.slice(1):nm(s)};
     const card=(g,s)=>{const a=s.attributes,id=s.entity_id;
+      if(isLG(s)) return `<div class="card tapcard" onclick="openCS(['${id}'],'${g.name}')"><div class="name">${esc(short(g,s))}</div>
+        <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
+        <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div></div>`;
       const tgt=a.temperature!=null?deg(a.temperature):(a.target_temp_low!=null?deg(a.target_temp_low)+'–'+deg(a.target_temp_high):'—');
       const lg=isLG(s), cur=lg?null:a.current_temperature;
       return `<div class="card"><div class="name">${esc(short(g,s))}</div>
@@ -782,7 +798,7 @@ function renderDetail(){
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
       return `<div class="grp" style="border-color:var(--line)"><div class="np" style="justify-content:space-between">
-          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}</span></div>
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}</span>${g.sensor&&list.length?`<button class="btn go" style="margin-top:10px" onclick="openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)">Adjust ${list.length>1?'all':''}</button>`:''}</div>
           ${sen?`<div style="text-align:right"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div></div>`:''}
         </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
   }
@@ -936,6 +952,44 @@ function applySheet(){const f=sheet.for,on=sheet.on;sheet=null;renderSheet();
   const cur=S[f].attributes.group_members||[f],add=[...on].filter(id=>!cur.includes(id)),rem=cur.filter(id=>!on.has(id));
   if(add.length)call('media_player','join',{group_members:add},f);
   rem.forEach(id=>call('media_player','unjoin',{},id));renderDetail()}
+/* ---------- climate control window (LG units: temperature + fan sliders, grouped) ---------- */
+const FAN={auto:'Auto',slow:'Quiet',low:'Low',low_mid:'Low-Med',mid:'Med',medium:'Med',mid_high:'Med-High',high:'High',power:'Max',turbo:'Turbo'};
+const fanName=f=>FAN[String(f).toLowerCase()]||String(f).replace(/_/g,' ').replace(/^\w/,c=>c.toUpperCase());
+let cs=null;
+function openCS(ids,group,all){const f=S[ids[0]].attributes;
+  cs={ids:[...ids],on:new Set(ids),group,all:!!all,temp:f.temperature!=null?f.temperature:72,fan:f.fan_mode||null,mode:S[ids[0]].state,
+      min:f.min_temp||60,max:f.max_temp||86,step:f.target_temp_step||1,fans:f.fan_modes||[],modes:f.hvac_modes||[]};
+  if(all&&group){const g=Object.values(S).filter(x=>x.entity_id.startsWith('climate.')&&isLG(x)&&ok(x)&&(group==='Garage')===/garage|gym|car/i.test(nm(x)+x.entity_id));cs.ids=g.map(x=>x.entity_id)}
+  renderCS()}
+function closeCS(){cs=null;renderCS()}
+function csTemp(v){cs.temp=+v;$('csBig').textContent=deg(cs.temp)}
+function csFan(i){cs.fan=cs.fans[+i];document.querySelectorAll('#csTicks span').forEach((e,k)=>e.classList.toggle('on',k===+i));$('csFanLbl').textContent=fanName(cs.fan)}
+function csMode(m){cs.mode=m;document.querySelectorAll('.cs .modes .btn').forEach(e=>e.classList.toggle('on',e.dataset.m===m))}
+function applyCS(){const c=cs;cs=null;renderCS();
+  [...c.on].forEach(id=>{const st=S[id];if(!st)return;
+    if(c.mode&&c.mode!==st.state)call('climate','set_hvac_mode',{hvac_mode:c.mode},id);
+    if(c.mode!=='off'){
+      setTimeout(()=>call('climate','set_temperature',{temperature:c.temp},id),400);
+      if(c.fan&&c.fan!==st.attributes.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:c.fan},id),800)}})}
+function renderCS(){let el=$('csheet');
+  if(!cs){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='csheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeCS()};document.body.appendChild(el)}
+  const sen=temps().find(t=>new RegExp(cs.group,'i').test(t.entity_id+nm(t)));
+  const fi=Math.max(0,cs.fans.indexOf(cs.fan));
+  el.innerHTML=`<div class="win cs"><div class="hd"><div class="lbl" style="margin:0 0 4px">${esc(cs.group)}${sen?' · room '+deg(parseFloat(sen.state)):''}</div>
+      <b>${cs.ids.length>1?'All units':esc(nm(S[cs.ids[0]]).replace(new RegExp('^\\s*'+cs.group+'\\s*','i'),''))}</b></div>
+    <div class="list" style="padding:0">
+      ${cs.ids.length>1?`<div class="sec" style="border-top:none;padding-top:0">${cs.ids.map(id=>`<label><input type="checkbox" ${cs.on.has(id)?'checked':''} onchange="this.checked?cs.on.add('${id}'):cs.on.delete('${id}')"><span>${esc(nm(S[id]).replace(new RegExp('^\\s*'+cs.group+'\\s*','i'),''))}</span></label>`).join('')}</div>`:''}
+      <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${cs.modes.map(m=>`<button class="btn pill ${m===cs.mode?'on':''}" data-m="${m}" onclick="csMode('${m}')">${({fan_only:'fan',heat_cool:'heat/cool',dry:'dry'})[m]||m}</button>`).join('')}</div></div>
+      <div class="sec"><div class="lbl" style="margin:0">Temperature</div>
+        <div class="big" id="csBig">${deg(cs.temp)}</div><div class="sub">set point</div>
+        <input type="range" min="${cs.min}" max="${cs.max}" step="${cs.step}" value="${cs.temp}" oninput="csTemp(this.value)">
+        <div class="ticks"><span>${deg(cs.min)}</span><span>${deg(cs.max)}</span></div></div>
+      ${cs.fans.length?`<div class="sec"><div class="lbl" style="margin:0 0 6px">Fan · <span id="csFanLbl" style="color:var(--ink)">${esc(fanName(cs.fan||cs.fans[0]))}</span></div>
+        <input type="range" min="0" max="${cs.fans.length-1}" step="1" value="${fi}" oninput="csFan(this.value)">
+        <div class="ticks" id="csTicks">${cs.fans.map((f,k)=>`<span class="${k===fi?'on':''}">${esc(fanName(f))}</span>`).join('')}</div></div>`:''}
+    </div>
+    <div class="ft"><button class="btn" onclick="closeCS()">Cancel</button><button class="btn on" onclick="applyCS()">Apply</button></div></div>`}
 function renderSheet(){let el=$('sheet');
   if(!sheet){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='sheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSheet()};document.body.appendChild(el)}
