@@ -105,6 +105,24 @@
   .pill{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 9px}
   input[type=range]{width:100%;accent-color:var(--wood)}
   .presets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .lbl{letter-spacing:2px;font-size:11px;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+  .grp{border:2px solid var(--wood);border-radius:18px;padding:16px;background:var(--panel);margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+  .grp.paused{border-style:dashed}
+  .np{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .np img,.np .art{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--hair);flex:none}
+  .np .tt{flex:1 1 200px;min-width:0}
+  .np .tt b{display:block;font-weight:400;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .np .tt span{color:var(--soft);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .np .ctrl{margin:0}
+  .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:14px}
+  .room{position:relative;border:1px solid var(--hair);border-radius:12px;padding:12px 12px 8px;background:var(--bg);cursor:pointer;transition:box-shadow .15s,border-color .15s}
+  .grp .room{cursor:default}
+  .room.sel{border-color:var(--wood);box-shadow:0 0 0 2px var(--wood) inset}
+  .room .rn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:22px}
+  .room .rv{font-size:12px;color:var(--soft);margin-top:2px}
+  .room input[type=range]{margin:6px 0 0}
+  .room .x{position:absolute;top:6px;right:6px;border:none;background:none;color:var(--soft);font-size:16px;cursor:pointer;padding:4px 6px}
+  .bar{position:sticky;top:0;z-index:2;background:var(--bg);border:1px solid var(--wood);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .presets .btn{padding:12px 18px;font-size:14px}
   footer{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase}
   .themes button{background:none;border:1px solid var(--line);padding:6px 12px;margin-left:6px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:11px}
@@ -209,7 +227,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:05p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 10:12p</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -678,36 +696,28 @@ function renderDetail(){
       + temps().map(s=>`<div class="card"><div class="name">${esc(nm(s))}</div><div class="cur">${deg(parseFloat(s.state))}</div><div class="muted">Sensor</div></div>`).join('')+'</div>';
   }
   if(k==='music'){
-    const F=favs(), esq=t=>esc(t).replace(/'/g,"\\'");
-    let top='';
-    if(pick.fav||pick.room){ // second step of the picker
-      top=`<div class="card" style="margin-bottom:16px"><div class="ctrl" style="margin-top:0;justify-content:space-between">
-        <div class="name" style="margin:0">${pick.fav?'Play “'+esc(pick.fav)+'” in…':'Choose music for '+esc(nm(S[pick.room]))}</div>
-        <button class="btn pill" onclick="cancelPick()">Cancel</button></div><div class="ctrl">`
-        +(pick.fav
-          ? PRESETS.map((p,i)=>`<button class="btn go" onclick="choose('room','preset:${i}')">${esc(p.name)}</button>`).join('')
-            +groupable().map(s=>`<button class="btn" onclick="choose('room','${s.entity_id}')">${esc(nm(s))}</button>`).join('')
-          : F.map(f=>`<button class="btn" onclick="choose('fav','${esq(f)}')">${esc(f)}</button>`).join(''))
-        +'</div></div>';
-    }
-    const favRow=F.length?`<div class="muted" style="letter-spacing:2px;font-size:11px;text-transform:uppercase;margin:0 0 8px">Favorites</div>
-      <div class="presets">${F.map(f=>`<button class="btn ${pick.fav===f?'on':''}" onclick="choose('fav','${esq(f)}')">${esc(f)}</button>`).join('')}</div>`
-      :`<div class="muted" style="margin:0 0 16px">No Sonos Favorites found. In the Sonos app, tap the heart on a few playlists or stations and they'll appear here.</div>`;
-    b.innerHTML=top+favRow
-      +'<div class="muted" style="letter-spacing:2px;font-size:11px;text-transform:uppercase;margin:0 0 8px">Rooms</div>'
-      +'<div class="presets">'+PRESETS.map((p,i)=>`<button class="btn" onclick="preset(${i})">${esc(p.name)}</button>`).join('')
-      +`<button class="btn" onclick="allStop()">Stop all</button></div><div class="cards">`+sonos().map(s=>{const a=s.attributes,id=s.entity_id;
-      const hasMedia=!!(a.media_title||a.media_channel||a.source), playing=s.state==='playing';
-      const what=playing||s.state==='paused'?esc(a.media_title||a.media_channel||a.source||'Playing')+(a.media_artist?' · '+esc(a.media_artist):''):(hasMedia?esc(a.source||a.media_title)+' · stopped':'Nothing queued');
-      const btn=playing?`<button class="btn" onclick="call('media_player','media_pause',{},'${id}')">Pause</button>`
-        :(hasMedia||s.state==='paused')?`<button class="btn go" onclick="call('media_player','media_play',{},'${id}')">Play</button>`
-        :(groupable().some(g=>g.entity_id===id)&&F.length?`<button class="btn go" onclick="choose('room','${id}')">Choose music</button>`:'');
-      const grp=(a.group_members||[]).length>1?`<div class="muted" style="font-size:12px;margin-top:2px">Grouped with ${(a.group_members||[]).filter(m=>m!==id).map(m=>S[m]?esc(nm(S[m])):'').filter(Boolean).join(', ')}</div>`:'';
-      return `<div class="card"><div class="name">${esc(nm(s))}</div>
-        <div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${what}</div>${grp}
-        <div class="ctrl">${btn}<span class="muted" style="margin:0">Vol ${Math.round((a.volume_level||0)*100)}</span></div>
-        <input type="range" min="0" max="100" value="${Math.round((a.volume_level||0)*100)}"
-          onpointerdown="busy=1" onchange="busy=0;call('media_player','volume_set',{volume_level:this.value/100},'${id}')"></div>`}).join('')+'</div>';
+    const F=favs(), G=activeGroups(), inG=new Set(G.flatMap(g=>g.members)), esq=t=>esc(t).replace(/'/g,"\\'");
+    let h='';
+    if(sel.size)h+=`<div class="bar"><span style="margin-right:6px">${sel.size} room${sel.size>1?'s':''} selected — tap a favorite${G.length?' or join':''}</span>`
+      +G.map(g=>`<button class="btn go" onclick="joinTo('${g.c}')">Join ${esc(S[g.c].attributes.media_title||nm(S[g.c]))}</button>`).join('')
+      +`<button class="btn pill" style="margin-left:auto" onclick="clearSel()">Clear</button></div>`;
+    h+='<div class="lbl">Favorites</div>'+(F.length?`<div class="presets">${F.map(f=>`<button class="btn" onclick="playFav('${esq(f)}')">${esc(f)}</button>`).join('')}</div>`
+      :`<div class="muted" style="margin:0 0 16px">No Sonos Favorites found. In the Sonos app, tap the heart on a few playlists or stations and they'll appear here.</div>`);
+    h+=`<div class="muted" id="mHint" style="margin:-8px 0 12px;opacity:0;transition:opacity .3s;color:var(--accent)"></div>`;
+    if(G.length){h+='<div class="lbl">Now playing</div>';
+      G.forEach(g=>{const c=S[g.c],a=c.attributes,pl=c.state==='playing',art=artURL(a.entity_picture);
+        h+=`<div class="grp ${pl?'':'paused'}"><div class="np">${art?`<img src="${esc(art)}" alt="">`:'<div class="art"></div>'}
+          <div class="tt"><b>${esc(a.media_title||a.media_channel||a.source||'Playing')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · ')||a.source||'')}</span></div>
+          <div class="ctrl"><button class="btn" onclick="call('media_player','media_previous_track',{},'${g.c}')">‹‹</button>
+            <button class="btn go" onclick="call('media_player','media_play_pause',{},'${g.c}')">${pl?'Pause':'Play'}</button>
+            <button class="btn" onclick="call('media_player','media_next_track',{},'${g.c}')">››</button></div></div>
+          <div class="rooms">${g.members.map(m=>roomTile(S[m],true,g.members.length===1)).join('')}</div></div>`})}
+    const idle=sonos().filter(s=>!inG.has(s.entity_id));
+    h+=`<div class="lbl" style="margin-top:6px">${G.length?'Other rooms':'Rooms'} <span style="text-transform:none;letter-spacing:0">· tap to choose where music goes</span></div>`
+      +'<div class="presets" style="margin-bottom:10px">'+PRESETS.map((p,i)=>`<button class="btn" onclick="preset(${i})">${esc(p.name)}</button>`).join('')
+      +(G.length?`<button class="btn" onclick="allStop()">Stop all</button>`:'')+'</div>'
+      +`<div class="rooms" style="margin-top:0">${idle.map(s=>roomTile(s,false)).join('')}</div>`;
+    b.innerHTML=h;
   }
   if(k==='lights'){
     b.innerHTML=`<div class="presets"><button class="btn" onclick="call('light','turn_off',{},'all')">All off</button></div><div class="cards">`
@@ -758,14 +768,33 @@ function bump(id,d){const a=S[id].attributes;
 /* ---------- Sonos presets ---------- */
 const groupable = () => sonos().filter(s=>!/denon|heos|receiver/i.test(nm(s)+s.entity_id));
 function favs(){const set=new Set();groupable().forEach(s=>(s.attributes.source_list||[]).forEach(x=>{if(!/^(tv|line-?in|line in)$/i.test(x.trim()))set.add(x)}));return [...set].sort((a,b)=>a.localeCompare(b))}
-let pick={fav:null,room:null}; // favorite picker state
-function choose(kind,v){pick[kind]=v;if(pick.fav&&pick.room)go();else{renderDetail();$('detail').scrollIntoView({behavior:'smooth',block:'start'})}}
-function cancelPick(){pick={fav:null,room:null};renderDetail()}
-function go(){const {fav,room}=pick;pick={fav:null,room:null};
-  if(room.startsWith('preset:'))preset(+room.slice(7),fav);
-  else{if((S[room].attributes.group_members||[]).length>1)call('media_player','unjoin',{},room);
-    setTimeout(()=>call('media_player','select_source',{source:fav},room),500)}
+let sel=new Set(); // rooms tapped to choose where music goes
+const coordOf = s => (s.attributes.group_members||[])[0]||s.entity_id;
+function activeGroups(){ // groups that are playing or paused, coordinator first
+  const seen=new Set(),out=[];
+  groupable().forEach(s=>{const c=coordOf(s);if(seen.has(c)||!S[c])return;seen.add(c);
+    if(S[c].state==='playing'||S[c].state==='paused')out.push({c,members:(S[c].attributes.group_members||[c]).filter(m=>S[m])})});
+  return out}
+function tapRoom(id){if(!groupable().some(g=>g.entity_id===id)){flash('The Denon can\'t join Sonos groups.');return}sel.has(id)?sel.delete(id):sel.add(id);renderDetail()}
+function clearSel(){sel.clear();renderDetail()}
+function playFav(f){
+  const g=activeGroups();
+  if(sel.size){const ids=[...sel],lead=ids[0];sel.clear();
+    ids.forEach(id=>{if((S[id].attributes.group_members||[]).length>1)call('media_player','unjoin',{},id)});
+    setTimeout(()=>{if(ids.length>1)call('media_player','join',{group_members:ids.slice(1)},lead);
+      setTimeout(()=>call('media_player','select_source',{source:f},lead),700)},500);
+  } else if(g.length===1) call('media_player','select_source',{source:f},g[0].c);
+  else {flash('Tap the rooms you want first, then a favorite.');return}
   renderDetail()}
+function joinTo(c){const ids=[...sel];sel.clear();if(ids.length)call('media_player','join',{group_members:ids},c);renderDetail()}
+function flash(t){const e=$('mHint');if(e){e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2600)}}
+const artURL = p => !p?'':(/^https?:/.test(p)?p:(location.protocol.startsWith('http')?'':'http://'+HA_HOST)+p);
+function roomTile(s,inGroup,solo){const a=s.attributes,id=s.entity_id,v=Math.round((a.volume_level||0)*100);
+  return `<div class="room ${sel.has(id)?'sel':''}" ${inGroup?'':`onclick="tapRoom('${id}')"`}>
+    ${inGroup&&!solo?`<button class="x" title="Remove from group" onclick="event.stopPropagation();call('media_player','unjoin',{},'${id}')">×</button>`:''}
+    <div class="rn">${esc(nm(s))}</div><div class="rv">Vol ${v}</div>
+    <input type="range" min="0" max="100" value="${v}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation();busy=1"
+      onchange="busy=0;call('media_player','volume_set',{volume_level:this.value/100},'${id}')"></div>`}
 function preset(i,fav){
   const p=PRESETS[i], sp=groupable(), pick=[];
   for(const [key,vol] of Object.entries(p.speakers)){
@@ -781,7 +810,8 @@ function preset(i,fav){
   if(others.length) call('media_player','join',{group_members:others},leader);
   pick.forEach(([id,v])=>call('media_player','volume_set',{volume_level:v/100},id));
   if(fav) setTimeout(()=>call('media_player','select_source',{source:fav},leader),1000);
-  else if(S[leader].state!=='playing') setTimeout(()=>call('media_player','media_play',{},leader),800);
+  else if(S[leader].state==='paused') setTimeout(()=>call('media_player','media_play',{},leader),800);
+  else if(S[leader].state!=='playing'){sel=new Set(ids);renderDetail();flash('Now tap a favorite to play in '+p.name+'.')}
 }
 function allStop(){sonos().filter(s=>s.state==='playing').forEach(s=>call('media_player','media_pause',{},s.entity_id))}
 
