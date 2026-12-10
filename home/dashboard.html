@@ -380,7 +380,7 @@ function render(){
 }
 function outside(){
   const r=[];
-  all('vacuum').forEach(s=>r.push([nm(s),s.state]));
+  all('vacuum').forEach(s=>{const b=vacBattery(s);r.push([nm(s),vacState(s)+(b!=null?' · '+b+'%':'')])});
   Object.values(S).filter(s=>/bhyve|b_hyve|waterguru|pool/i.test(s.entity_id)&&ok(s)&&!s.entity_id.startsWith('update.'))
     .forEach(s=>r.push([nm(s),s.state+(s.attributes.unit_of_measurement?' '+s.attributes.unit_of_measurement:'')]));
   return r;
@@ -423,11 +423,38 @@ function renderDetail(){
         <input type="range" min="1" max="100" value="${br||1}" onpointerdown="busy=1" onchange="busy=0;call('light','turn_on',{brightness_pct:+this.value},'${id}')"></div>`}).join('')+'</div>';
   }
   if(k==='outside'){
-    const out=outside();
+    const vac=all('vacuum'), out=outside().filter(([n])=>!vac.some(v=>nm(v)===n));
+    if(vac.length){b.innerHTML=vacCards(vac)+(out.length?'<div class="cards" style="margin-top:14px">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>':'');return}
     b.innerHTML=out.length?'<div class="cards">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>'
-      :'<div class="muted">Nothing connected yet. B-hyve, WaterGuru and Roborock get added next.</div>';
+      :'<div class="muted">Nothing connected yet. Roborock, B-hyve and WaterGuru show here once added in Home Assistant.</div>';
   }
 }
+/* ---------- Roborock vacuums ---------- */
+const VAC_STATE={cleaning:'Cleaning',docked:'Docked',returning:'Going home',idle:'Idle',paused:'Paused',error:'Needs help',unavailable:'Offline'};
+const vacState = s => VAC_STATE[s.state]||s.state;
+function vacExtra(s,re){ // Roborock's own sensors for this vacuum (battery, status, error)
+  const base=s.entity_id.split('.')[1];
+  return Object.values(S).find(x=>x.entity_id.startsWith('sensor.'+base)&&(re.test(x.entity_id)||re.test(x.attributes.device_class||''))&&ok(x))}
+function vacBattery(s){
+  if(s.attributes.battery_level!=null) return Math.round(s.attributes.battery_level);
+  const b=vacExtra(s,/battery/);return b?Math.round(parseFloat(b.state)):null}
+function vacCards(list){
+  return '<div class="cards">'+list.map(s=>{const a=s.attributes,id=s.entity_id,bat=vacBattery(s),st=vacExtra(s,/_status$/),er=vacExtra(s,/vacuum_error|_error$/);
+    const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
+    const fans=a.fan_speed_list||[];
+    return `<div class="card"><div class="name">${esc(nm(s))}</div>
+      <div class="cur" style="font-size:24px">${esc(vacState(s))}</div>
+      <div class="muted ${s.state==='error'?'warn':''}">${bat!=null?'Battery '+bat+'%':''}${detail&&detail.toLowerCase()!==s.state?(bat!=null?' · ':'')+esc(detail):''}</div>
+      <div class="ctrl">
+        ${s.state==='cleaning'
+          ?`<button class="btn" onclick="call('vacuum','pause',{},'${id}')">Pause</button>`
+          :`<button class="btn" onclick="call('vacuum','start',{},'${id}')">${s.state==='paused'?'Resume':'Start'}</button>`}
+        <button class="btn" onclick="call('vacuum','return_to_base',{},'${id}')">Send home</button>
+        <button class="btn" onclick="call('vacuum','locate',{},'${id}')">Find me</button>
+      </div>
+      ${fans.length?`<div class="ctrl">${fans.map(f=>`<button class="btn pill ${a.fan_speed===f?'on':''}" onclick="call('vacuum','set_fan_speed',{fan_speed:'${f}'},'${id}')">${esc(f.replace(/_/g,' '))}</button>`).join('')}</div>`:''}
+    </div>`}).join('')+'</div>'}
+
 function bump(id,d){const a=S[id].attributes;
   if(a.temperature!=null) call('climate','set_temperature',{temperature:a.temperature+d},id);
   else if(a.target_temp_low!=null) call('climate','set_temperature',{target_temp_low:a.target_temp_low+d,target_temp_high:a.target_temp_high+d},id);}
