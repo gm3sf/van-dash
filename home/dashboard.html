@@ -123,6 +123,7 @@
   .lbl{letter-spacing:2px;font-size:11px;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
   .grp{border:2px solid var(--wood);border-radius:18px;padding:16px;background:var(--panel);margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
   .grp.paused{border-style:dashed}
+  .grp .card{background:var(--bg);border-radius:12px}
   .grp.draft{border-style:dashed;border-color:var(--soft);box-shadow:none}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
   .sheet .win{background:var(--panel);color:var(--ink);border-radius:20px;width:min(440px,100%);max-height:min(640px,86vh);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--hair)}
@@ -270,7 +271,7 @@
 </section>
 
 <footer>
-  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><button class="radar" style="margin-left:8px" onclick="openHA()">Home Assistant</button><span id="ver" style="margin-left:12px;opacity:.6">v12-09 11:59p</span></span>
+  <span>Home <button class="radar" style="margin-left:12px" onclick="updateDash()">Update</button><button class="radar" style="margin-left:8px" onclick="openHA()">Home Assistant</button><span id="ver" style="margin-left:12px;opacity:.6">v12-10 12:05a</span></span>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -748,14 +749,29 @@ function renderDetail(){
   const k=detailOpen, b=$('dBody');
   $('dTitle').textContent=k;
   if(k==='climate'){
-    b.innerHTML='<div class="cards">'+all('climate').filter(ok).map(s=>{const a=s.attributes,id=s.entity_id;
+    // three rooms: House (ecobees), Garage and Shop (LG mini splits, room temp from Govee)
+    const cl=all('climate').filter(ok), txt=s=>(nm(s)+' '+s.entity_id).toLowerCase();
+    const GROUPS=[
+      {name:'House',  test:s=>!isLG(s),                          order:[/kitchen/,/bed|master/], sensor:null},
+      {name:'Garage', test:s=>isLG(s)&&/garage|gym|car/.test(txt(s)), order:[/car/,/gym/],         sensor:/garage/i},
+      {name:'Shop',   test:s=>isLG(s)&&!/garage|gym|car/.test(txt(s)),order:[/left/,/right/,/living|guest/], sensor:/shop/i}];
+    const rank=(g,s)=>{const i=g.order.findIndex(r=>r.test(txt(s)));return i<0?99:i};
+    const short=(g,s)=>{let n=nm(s).replace(new RegExp('^\\s*'+g.name+'\\s*[-–:]?\\s*','i'),'').replace(/\s*(mini ?split|ac|thermostat)$/i,'');return n?n.charAt(0).toUpperCase()+n.slice(1):nm(s)};
+    const card=(g,s)=>{const a=s.attributes,id=s.entity_id;
       const tgt=a.temperature!=null?deg(a.temperature):(a.target_temp_low!=null?deg(a.target_temp_low)+'–'+deg(a.target_temp_high):'—');
-      const lg=isLG(s), cur=lg?roomTemp(s):a.current_temperature;
-      return `<div class="card"><div class="name">${esc(nm(s))}</div><div class="cur">${deg(cur)}</div>
-        <div class="muted">${lg?'Room (Govee) · ':''}Set ${tgt}</div>
+      const lg=isLG(s), cur=lg?null:a.current_temperature;
+      return `<div class="card"><div class="name">${esc(short(g,s))}</div>
+        ${lg?`<div class="cur" style="font-size:28px">${tgt}</div><div class="muted">Set point · ${esc(s.state.replace('_','/'))}</div>`
+            :`<div class="cur">${deg(cur)}</div><div class="muted">Set ${tgt} · ${esc(s.state.replace('_','/'))}</div>`}
         <div class="ctrl"><button class="btn" onclick="bump('${id}',-1)">−</button><button class="btn" onclick="bump('${id}',1)">+</button></div>
-        <div class="ctrl">${(a.hvac_modes||[]).map(m=>`<button class="btn pill ${s.state===m?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${m}'},'${id}')">${m.replace('_','/')}</button>`).join('')}</div></div>`}).join('')
-      + temps().map(s=>`<div class="card"><div class="name">${esc(nm(s))}</div><div class="cur">${deg(parseFloat(s.state))}</div><div class="muted">Sensor</div></div>`).join('')+'</div>';
+        <div class="ctrl">${(a.hvac_modes||[]).map(m=>`<button class="btn pill ${s.state===m?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${m}'},'${id}')">${m.replace('_','/')}</button>`).join('')}</div></div>`};
+    b.innerHTML=GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
+      const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
+      const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
+      return `<div class="grp" style="border-color:var(--line)"><div class="np" style="justify-content:space-between">
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}</span></div>
+          ${sen?`<div style="text-align:right"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div></div>`:''}
+        </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
   }
   if(k==='music'){
     const F=favs(), G=activeGroups(), inG=new Set(G.flatMap(g=>g.members)), esq=t=>esc(t).replace(/'/g,"\\'");
