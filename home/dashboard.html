@@ -250,13 +250,22 @@
   .mtop{margin-bottom:10px}
   .mvols{margin:6px -20px 4px}.mvols .vrow{grid-template-columns:minmax(96px,36%) 1fr 34px}.mvols .vrow b{font-size:17px}
   .wxdh{margin:2px 0 10px}
-  .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 40px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:12px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
-  .vtap:active{background:var(--hair)}.vtap span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtap b{font-weight:300;font-size:18px;text-align:right}
+  .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 34px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:5px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
+  .vtap:active{background:var(--hair)}.vtap span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtap b{font-weight:300;font-size:15px;text-align:right}
   .vbar{display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden}.vbar>i{display:block;height:100%;background:var(--wood);border-radius:4px}
   .bvnum{font-size:96px;font-weight:100;line-height:1;text-align:center;margin:10px 0 18px}
   .bvtrack{position:relative;height:64px;margin:0 22px;border-radius:32px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize}
   .bvtrack>i{position:absolute;left:0;top:0;bottom:0;background:var(--wood);opacity:.85;border-radius:32px 0 0 32px}
   .bvbtns{display:flex;gap:14px;justify-content:center;margin:18px 0 6px}.bvbtns .btn{width:84px;font-size:26px;padding:6px 0}
+  .tic{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+  #mPP .tic path[d^="M8 5"]{fill:none;stroke-width:3}
+  .mctl .btn{padding:10px 4px}
+  .spkp{overflow:visible}.spkp .w1,.spkp .w2{fill:none;animation:wv 1.2s ease-in-out infinite}.spkp .w2{animation-delay:.3s}
+  @keyframes wv{0%,100%{opacity:.15}50%{opacity:1}}
+  .linkbtn{border:none;background:none;padding:6px 0 0;font:inherit;font-size:12px;color:var(--soft);text-decoration:underline;cursor:pointer}
+  .bvall{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 4px;font-size:14px;cursor:pointer}
+  .bvall input{width:20px;height:20px;accent-color:var(--wood)}
+  .bvothers{text-align:center;font-size:13px;min-height:18px;margin:0 0 12px}.bvothers b{font-weight:500;color:var(--ink)}
   .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
   .frow:active,.frow.on{background:var(--hair)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -383,7 +392,8 @@
         <button class="cap ic" title="Favorites" onclick="favMenu()">♪</button>
       </div>
     </div>
-    <div class="mctl"><button class="btn" onclick="mCmd('media_previous_track')">‹‹</button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')">Play</button><button class="btn" onclick="mCmd('media_next_track')">››</button></div>
+    <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
+    <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
   </section>
@@ -405,7 +415,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 3:15p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 3:30p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -553,7 +563,7 @@ function connect(){
     else if(m.type==='auth_ok'){setConn('Live');pongWait=false;
       pending[send({type:'get_states'})]='states';
       send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);}
-    else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render()}
+    else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000)}
     else if(m.type==='event' && m.event.event_type==='state_changed'){
       const d=m.event.data; if(d.new_state)S[d.entity_id]=d.new_state; else delete S[d.entity_id]; schedule()}
     else if(m.type==='event' && m.id===weatherSub){forecast=m.event.forecast||[];renderWeather()}
@@ -936,9 +946,14 @@ function popMenu(id,btn,html,cls){document.querySelectorAll('.menu').forEach(x=>
   const r=btn.getBoundingClientRect();
   m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-m.offsetHeight-8))+'px';
   setTimeout(()=>document.addEventListener('click',function c(e){if(!document.body.contains(m)){document.removeEventListener('click',c);return}if(!m.contains(e.target)&&!btn.contains(e.target)){m.remove();document.removeEventListener('click',c)}}),0);return m}
+const GCOL=['#8a6440','#5f6b3a','#3f6f7f','#8a4b5c','#b07a2a'];
+function groupLook(){ // coordinator -> colour for every group of 2+ rooms
+  const col={};let k=0;sonosAll().forEach(s=>{const m=s.attributes.group_members||[];if(m.length>1&&!(m[0] in col))col[m[0]]=GCOL[k++%GCOL.length]});return col}
+const SPKP='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="6" width="9" height="12" rx="2"/><circle cx="7.5" cy="13.5" r="2.2"/><path class="w1" d="M15 9.5q2 2.5 0 5"/><path class="w2" d="M17.6 7.5q3.6 4.5 0 9"/></svg>';
 function roomMenu(btn){if($('rmenu')){$('rmenu').remove();return}
-  const by={House:[],Garage:[],Shop:[]};sonosAll().forEach(s=>by[building(s)].push(s));
-  popMenu('rmenu',btn,Object.entries(by).filter(([,l])=>l.length).map(([b,l])=>`<div class="hd2" style="grid-column:1/-1">${b}</div>`+l.map(s=>`<button class="${s.entity_id===myRoom?'on':''} ${ok(s)?'':'off'}" onclick="pickRoom('${s.entity_id}')">${SPK}<span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></button>`).join('')).join(''))}
+  const by={House:[],Garage:[],Shop:[]},COL=groupLook();sonosAll().forEach(s=>by[building(s)].push(s));
+  popMenu('rmenu',btn,Object.entries(by).filter(([,l])=>l.length).map(([b,l])=>`<div class="hd2" style="grid-column:1/-1">${b}</div>`+l.map(s=>{const m=s.attributes.group_members||[],c=m.length>1?COL[m[0]]:null,lead=c&&m[0]===s.entity_id,play=S[coordOf(s)]&&S[coordOf(s)].state==='playing';
+    return `<button class="${s.entity_id===myRoom?'on':''} ${ok(s)?'':'off'}" style="${c?`border-color:${c};box-shadow:0 0 0 1.5px ${c} inset;`:''}${lead?'font-weight:600;':''}" onclick="pickRoom('${s.entity_id}')">${play?SPKP:SPK}<span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></button>`}).join('')).join(''))}
 function pickRoom(id){myRoom=id;try{localStorage.setItem('myRoom',id)}catch(e){}const m=$('rmenu');if(m)m.remove();renderMusicTile()}
 // "+" : add or remove rooms from what's playing here. Your building's speakers first, then the rest.
 let addView='list';
@@ -947,15 +962,27 @@ function addMenu(btn){if($('asheet')){closeAdd();return}if(!myRoom){roomMenu(btn
   document.querySelectorAll('.menu').forEach(x=>x.remove());
   const L=lead(myRoom);addPick=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
   const el=document.createElement('div');el.id='asheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeAdd()};
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Add rooms</div><b>Playing with ${esc(nm(S[myRoom]))}</b></div>
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Add rooms</div><b>Playing with ${esc(nm(S[myRoom]))}</b>
+    <button class="linkbtn" onclick="reloadSonos()">Speaker missing? Reload speakers</button></div>
     <div class="list menu list" id="amenu" style="position:static;box-shadow:none;border:none;max-height:none;width:auto;padding:4px 12px"></div>
     <div class="ft"><button class="btn" onclick="closeAdd()">Cancel</button><button class="btn on" style="min-width:90px" onclick="applyAdd()">OK</button></div></div>`;
   document.body.appendChild(el);renderAdd()}
+// Sonos sometimes ignores a join: check after a few seconds and send it again (twice), then say so if it still didn't take
+function confirmGroup(L,add,drop,n){setTimeout(()=>{const g=(S[L]&&S[L].attributes.group_members)||[];
+  const a=add.filter(id=>!g.includes(id)),d=drop.filter(id=>g.includes(id));if(!a.length&&!d.length){flash('Done');return}
+  const names=[...a,...d].map(id=>nm(S[id])).join(', ');
+  if(n>2){flash("Couldn't change: "+names+'. Try again or tap Reload speakers.',6000);return}
+  flash((a.length?'Adding ':'Removing ')+names+'…',5000);
+  if(a.length)call('media_player','join',{group_members:a},L);d.forEach(id=>call('media_player','unjoin',{},id));
+  confirmGroup(L,a,d,n+1)},n===1?4500:6000)}
+function reloadSonos(){const e=sonosAll().find(s=>ok(s))||sonosAll()[0];if(!e)return;
+  call('homeassistant','reload_config_entry',{},e.entity_id);flash('Reloading speakers… give it 30 seconds',6000);closeAdd()}
 function closeAdd(){const el=$('asheet');if(el)el.remove();addPick=null}
 function applyAdd(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
   const add=[...addPick].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!addPick.has(id));
   if(add.length)call('media_player','join',{group_members:add},L);
   drop.forEach(id=>call('media_player','unjoin',{},id));
+  if(add.length||drop.length)confirmGroup(L,add,drop,1);
   if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),900);
   if(add.length||drop.length)flash((add.length?'Adding '+add.length:'')+(add.length&&drop.length?', ':'')+(drop.length?'removing '+drop.length:'')+(add.length+drop.length>1?' rooms':' room'));
   closeAdd()}
@@ -1028,10 +1055,12 @@ function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=
   v.textContent=el.value;v.style.display='block';v.style.left=(r.left+15+f*(r.width-30))+'px';v.style.top=(r.top-14)+'px'}
 // Big volume window: wide track, half the sensitivity of a normal slider, plus ± one-step buttons
 let bv=null;
-function bigVol(id){bv={id,v:Math.round((S[id].attributes.volume_level||0)*100),sent:0};
+function bigVol(id){bv={id,v:Math.round((S[id].attributes.volume_level||0)*100),sent:0,all:false};
+  const L=lead(myRoom);bv.ids=((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>S[x]&&ok(S[x]));
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
   el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${esc(nm(S[id]))}</b></div>
     <div class="bvnum" id="bvNum">${bv.v}</div>
+    ${bv.ids.length>1?`<label class="bvall"><input type="checkbox" onchange="bvAll(this.checked)"><span>All rooms together</span></label><div class="bvothers muted" id="bvOthers"></div>`:''}
     <div class="bvtrack" id="bvTrack"><i id="bvFill"></i></div>
     <div class="bvbtns"><button class="btn" onclick="bvStep(-1)">−</button><button class="btn" onclick="bvStep(1)">+</button></div>
     <div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
@@ -1040,9 +1069,14 @@ function bigVol(id){bv={id,v:Math.round((S[id].attributes.volume_level||0)*100),
   t.onpointerdown=e=>{down=1;busy=1;x0=e.clientX;v0=bv.v;t.setPointerCapture(e.pointerId)};
   t.onpointermove=e=>{if(!down)return;const W=t.getBoundingClientRect().width;bvSet(v0+(e.clientX-x0)/W*50)};   // full width = 50 steps
   t.onpointerup=t.onpointercancel=()=>{if(!down)return;down=0;busy=0;bvSend(1)}}
-function bvPaint(){$('bvNum').textContent=bv.v;$('bvFill').style.width=bv.v+'%'}
+function bvAll(on){bv.all=on;bv.start=bv.v;bv.base=Object.fromEntries(bv.ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)]));bv.base[bv.id]=bv.v;bvPaint()}
+const bvTarget=x=>Math.max(0,Math.min(100,bv.base[x]+bv.v-bv.start));
+function bvPaint(){$('bvNum').textContent=bv.v;$('bvFill').style.width=bv.v+'%';
+  const o=$('bvOthers');if(o)o.innerHTML=bv.all?bv.ids.filter(x=>x!==bv.id).map(x=>esc(nm(S[x]))+' <b>'+bvTarget(x)+'</b>').join(' · '):''}
 function bvSet(v){v=Math.max(0,Math.min(100,Math.round(v)));if(v===bv.v)return;bv.v=v;bvPaint();bvSend()}
-function bvSend(now){const go=()=>{bv.sent=Date.now();call('media_player','volume_set',{volume_level:bv.v/100},bv.id)};
+function bvSend(now){const go=()=>{bv.sent=Date.now();
+    if(bv.all)bv.ids.forEach(x=>call('media_player','volume_set',{volume_level:(x===bv.id?bv.v:bvTarget(x))/100},x));
+    else call('media_player','volume_set',{volume_level:bv.v/100},bv.id)};
   clearTimeout(bv.t);if(now||Date.now()-bv.sent>350)go();else bv.t=setTimeout(go,350)}
 function bvStep(d){bvSet(bv.v+d);bvSend(1)}
 function bvClose(){const el=$('bvsheet');if(el)el.remove();if(bv)clearTimeout(bv.t);bv=null;busy=0;renderMusicTile()}
@@ -1057,7 +1091,7 @@ function renderMusicTile(){
   $('mRoom').textContent=nm(s)+(ok(s)?'':' · offline');
   $('mTitle').textContent=pl||L.state==='paused'?(a.media_title||a.media_channel||a.source||'Playing'):'Nothing playing';
   $('mSub').textContent=[pl||L.state==='paused'?(a.media_artist||a.source||''):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
-  $('mPP').textContent=pl?'Pause':'Play';
+  $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   const art=(pl||L.state==='paused')&&artURL(a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
   // one slider per room playing together, your room first; leave them alone while a finger is on one
   if(!busy){const ids=[myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))];
@@ -1268,7 +1302,7 @@ function playFav(f){
 function groupNow(){const ids=[...sel].filter(id=>S[id]);if(ids.length<2){flash('Pick at least two rooms.');return}sel.clear();
   const L=ids.find(id=>S[id].state==='playing'||S[id].state==='paused')||ids[0];call('media_player','join',{group_members:ids.filter(x=>x!==L)},L);renderDetail()}
 function joinTo(c){const ids=[...sel];sel.clear();if(ids.length)call('media_player','join',{group_members:ids},c);renderDetail()}
-function flash(t){const e=$('mHint');if(e){e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2600)}}
+function flash(t,ms){const e=$('mHint')||$('mTileHint');clearTimeout(flash.t);if(e){e.textContent=t;e.style.opacity=1;flash.t=setTimeout(()=>e.style.opacity=0,ms||2600)}}
 const artURL = p => !p?'':(/^https?:/.test(p)?p:(location.protocol.startsWith('http')?'':'http://'+HA_HOST)+p);
 function roomTile(s,mode,solo){ // mode: 'grp' (in a playing ring) | 'draft' (new group) | 'idle'
   const a=s.attributes,id=s.entity_id,v=Math.round((a.volume_level||0)*100);
@@ -1313,6 +1347,15 @@ function pushLG(ids,want,tries){ids.forEach(id=>{const st=S[id];if(!st)return;co
       if(want.temp!=null&&+a.temperature!==+want.temp)setTimeout(()=>call('climate','set_temperature',{temperature:want.temp},id),500);
       if(want.fan&&want.fan!==a.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:want.fan},id),1000)}});
   if(tries>0)setTimeout(()=>pushLG(ids,want,tries-1),tries===2?6000:9000)}
+const SONOS_UNAV="{{ integration_entities('sonos') | select('match','media_player\\.') | select('is_state','unavailable') | list | count > 0 }}";
+const SONOS_AUTOMATION={alias:'Sonos auto-reload',description:'Set up by the home dashboard. If any Sonos speaker has been unavailable for 3 minutes, reload the Sonos integration so it reconnects.',
+  mode:'single',triggers:[{trigger:'template',value_template:SONOS_UNAV,for:{minutes:3}},{trigger:'time_pattern',minutes:'/20'}],
+  conditions:[{condition:'template',value_template:SONOS_UNAV}],
+  actions:[{action:'homeassistant.reload_config_entry',target:{entity_id:"{{ integration_entities('sonos') | select('match','media_player\\.') | first }}"}},{delay:{minutes:5}}]};
+async function ensureSonosWatch(){
+  if(Object.values(S).some(s=>s.entity_id.startsWith('automation.')&&s.attributes.id==='sonos_auto_reload'))return;
+  try{await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/sonos_auto_reload`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(SONOS_AUTOMATION)})}catch(e){}}
 async function ensureRT(){ // one-time setup in Home Assistant: helpers + the automation that does the work
   const need=[];
   for(const g of ['garage','shop']){
