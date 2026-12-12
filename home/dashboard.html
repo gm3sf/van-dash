@@ -31,7 +31,9 @@
   .now svg{width:44px;height:44px}
   .now .t{font-size:46px;font-weight:100;line-height:1}
   .now .d{font-size:13px;color:var(--soft);margin-top:4px}
-  .days{display:flex;gap:clamp(2px,.6vw,14px);font-size:13px;text-align:center;overflow:hidden}
+  .days{display:flex;gap:clamp(2px,.6vw,14px);font-size:13px;text-align:center;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  .days::-webkit-scrollbar{display:none}
+  .days>div{flex:0 0 auto;min-width:54px;scroll-snap-align:start}
   .days div{min-width:40px}
   .days svg{width:24px;height:24px;margin:6px auto;display:block}
   .days .hi{font-weight:400}
@@ -243,9 +245,19 @@
   .mcaps .cap:first-child svg{flex:none}
   .mcaps .cap:first-child span:last-child{margin-left:auto}
   .mnow{display:flex;align-items:center;gap:14px}
-  .mnow .mart{width:60px;height:60px}
+  .mnow .mart{width:84px;height:84px;border-radius:12px}
+  .mnow{margin:2px 0 14px}
+  .mtop{margin-bottom:10px}
+  .mvols{margin:6px -20px 4px}.mvols .vrow{grid-template-columns:minmax(96px,36%) 1fr 34px}.mvols .vrow b{font-size:17px}
+  .wxdh{margin:2px 0 10px}
+  .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+  .frow:active,.frow.on{background:var(--hair)}
+  .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
+  .sheet .seg{display:flex}
+  .mctl .btn{flex:1!important}.mctl .btn.go{flex:1.6!important}
   .mtt{min-width:0;flex:1}
-  .mtt #mTitle{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mtt #mTitle,.mtt .muted{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}
+  .mtt #mTitle{font-size:19px}
   .mcaps .cap:first-child #mRoom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .cap.ic{flex:none}
   .mctl{gap:8px}
@@ -280,7 +292,7 @@
   @media (max-width:560px){
     .tile{padding:20px 0}
     .now{width:100%}.now .wring{width:104px;height:104px;margin-left:auto;margin-right:-4px}
-    .days{justify-content:space-between;gap:0}.days>div{min-width:0;flex:1}
+    .days{gap:2px}.days>div{min-width:60px}
     footer{flex-direction:column;align-items:stretch;padding-bottom:20px}
     footer .fl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     footer .fh{display:none}
@@ -356,18 +368,16 @@
   </section>
   <section class="tile" id="mTile">
     <h2>Music</h2>
+    <div class="mnow"><div class="mart" id="mArt"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
     <div class="mtop">
       <div class="mcaps">
         <button class="cap" onclick="roomMenu(this)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg><span id="mRoom">Choose a room</span><span style="opacity:.5">▾</span></button>
         <button class="cap ic" title="Add rooms" onclick="addMenu(this)">+</button>
-        <button class="cap ic" title="Favorites" onclick="favMenu(this)">♪</button>
+        <button class="cap ic" title="Favorites" onclick="favMenu()">♪</button>
       </div>
     </div>
-    <div class="mnow"><div class="mart" id="mArt"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
-    <div class="mctl"><button class="btn" onclick="mCmd('media_previous_track')">‹‹</button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')">Play</button><button class="btn" onclick="mCmd('media_next_track')">››</button>
-      <button class="btn" style="margin-left:auto" onclick="volSheet()">Volumes</button></div>
-    <div class="mvol"><div class="vnum" id="mVol">--</div>
-      <input type="range" min="0" max="100" id="mVolR" oninput="$('mVol').textContent=this.value;mDrag=1" onchange="mDrag=0;mSetVol(this.value)"></div>
+    <div class="mctl"><button class="btn" onclick="mCmd('media_previous_track')">‹‹</button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')">Play</button><button class="btn" onclick="mCmd('media_next_track')">››</button></div>
+    <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
   </section>
   <section class="tile" onclick="openDetail('lights')">
@@ -388,7 +398,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:45p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 2:05p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -565,7 +575,7 @@ function renderWeather(){
     $('nowD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
-  $('days').innerHTML = forecast.slice(0,innerWidth<=560?7:6).map((f,i)=>{const d=new Date(f.datetime);
+  $('days').innerHTML = forecast.slice(0,10).map((f,i)=>{const d=new Date(f.datetime);
     return `<div class="${dayKey(d)===openDay?'sel':''}" onclick="toggleDay('${dayKey(d)}')">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}<svg><use href="#${ICON[f.condition]||'cloud'}"/></svg>
       <div class="hi">${deg(f.temperature)}</div><div class="lo">${deg(f.templow)}</div></div>`}).join('');
   renderHours(); renderRing();
@@ -809,8 +819,12 @@ function renderWxPage(b){
   if(w){$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));
     $('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
     const wn=windNow();$('wxX').innerHTML=[a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
-  $('wxDays').innerHTML=forecast.slice(0,7).map((f,i)=>{const d=new Date(f.datetime);
-    return `<div class="row"><span style="display:flex;align-items:center;gap:12px;min-width:120px">${i===0?'Today':d.toLocaleDateString([], {weekday:'long'})}</span><svg style="width:22px;height:22px"><use href="#${ICON[f.condition]||'cloud'}"/></svg><span class="muted" style="margin:0;min-width:40px">${f.precipitation_probability>=20?f.precipitation_probability+'%':''}</span><b style="font-weight:300">${deg(f.temperature)} <span class="muted" style="margin:0">${deg(f.templow)}</span></b></div>`}).join('')}
+  const wxh=forecast.slice(0,7).map((f,i)=>{const d=new Date(f.datetime),k=dayKey(d),hrs=OM?dayHours(k):[];
+    return `<div class="row" style="cursor:pointer" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span style="display:flex;align-items:center;gap:12px;min-width:120px">${i===0?'Today':d.toLocaleDateString([], {weekday:'long'})}</span><svg style="width:22px;height:22px"><use href="#${ICON[f.condition]||'cloud'}"/></svg><span class="muted" style="margin:0;min-width:40px">${f.precipitation_probability>=20?f.precipitation_probability+'%':''}</span><b style="font-weight:300">${deg(f.temperature)} <span class="muted" style="margin:0">${deg(f.templow)}</span></b><span class="muted" style="margin:0 0 0 10px">${wxOpen===k?'⌃':'⌄'}</span></div>`
+      +(wxOpen===k?(hrs.length?`<div class="hr wxdh" style="display:flex" data-k="${k}">${hourCells(hrs)}</div>`:'<div class="muted" style="padding:8px 0 12px">Hourly forecast only goes out 7 days.</div>'):'')}).join('');
+  // don't rebuild while nothing changed, so a strip you're scrolling stays put
+  if($('wxDays').dataset.h!==wxh){$('wxDays').dataset.h=wxh;$('wxDays').innerHTML=wxh;const st=$('wxDays').querySelector('.wxdh');if(st){if(st.dataset.k===dayKey(new Date()))scrollNow(st);else st.scrollLeft=Math.max(0,(st.children[7]||{offsetLeft:0}).offsetLeft-st.offsetLeft)}}}
+let wxOpen=null;
 function windDetail(){
   const w=windNow(), h=OM&&OM.hourly;
   let head=`<div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
@@ -950,11 +964,48 @@ function toggleRoom(id,on){const L=lead(myRoom);
   else call('media_player','unjoin',{},id);
   if(on&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),800)}
 // ♪ : favorites float over the page
-function favMenu(btn){if($('fmenu')){$('fmenu').remove();return}if(!myRoom){roomMenu(btn);return}
-  const F=favs(),cur=S[lead(myRoom)]&&S[lead(myRoom)].attributes.source;
-  popMenu('fmenu',btn,F.length?`<div class="hd2" style="grid-column:1/-1">Favorites</div>`+F.map(f=>`<button class="${f===cur?'on':''}" onclick="playFavHere(this.dataset.f)" data-f="${esc(f)}"><span>${esc(f)}</span></button>`).join('')
-    :'<div class="muted" style="padding:10px;grid-column:1/-1">No Sonos Favorites yet. Heart a few stations in the Sonos app.</div>')}
-function playFavHere(f){call('media_player','select_source',{source:f},lead(myRoom));const m=$('fmenu');if(m)m.remove()}
+// ♪ : SiriusXM or Spotify. Spotify splits into Gus / Stephanie / Georgie by playlist name.
+let favTab='sirius',favWho='Gus',favList=null,favAt=0;
+const PEOPLE=['Gus','Stephanie','Georgie'];
+const whoOf=t=>/steph/i.test(t)?'Stephanie':/georg/i.test(t)?'Georgie':'Gus';
+const isRadio=(t,cls)=>/audioBroadcast|radio/i.test(cls||'')||/^ch\s*\d|sirius|siriusxm/i.test(t);
+async function loadFavs(force){
+  if(favList&&!force&&Date.now()-favAt<10*60000)return favList;
+  const L=lead(myRoom),out=[];
+  try{const br=(t,id)=>wsReq({type:'media_player/browse_media',entity_id:L,media_content_type:t,media_content_id:id});
+    const root=await br('favorites','');
+    for(const c of root.children||[]){
+      if(c.can_play&&!c.can_expand){out.push({t:c.title,id:c.media_content_id,ty:c.media_content_type,th:c.thumbnail,cls:''});continue}
+      const f=await br(c.media_content_type,c.media_content_id);
+      (f.children||[]).forEach(x=>out.push({t:x.title,id:x.media_content_id,ty:x.media_content_type,th:x.thumbnail,cls:c.media_content_id+' '+c.title}))}
+  }catch(e){}
+  if(!out.length)favs().forEach(t=>out.push({t,src:1}));   // fallback: the room's favorites list
+  favList=out;favAt=Date.now();return out}
+async function favMenu(){if($('fsheet')){closeFav();return}if(!myRoom){roomMenu(document.querySelector('.mcaps .cap'));return}
+  document.querySelectorAll('.menu').forEach(x=>x.remove());
+  const el=document.createElement('div');el.id='fsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeFav()};
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Play in ${esc(nm(S[myRoom]))}</div>
+    <div class="seg" style="margin:10px 0 0"><button data-t="sirius" onclick="favTab='sirius';renderFav()">SiriusXM</button><button data-t="spotify" onclick="favTab='spotify';renderFav()">Spotify</button></div>
+    <div class="seg" id="favWho" style="margin:8px 0 0">${PEOPLE.map(p=>`<button data-w="${p}" onclick="favWho='${p}';renderFav()">${p}</button>`).join('')}</div></div>
+    <div class="list" id="favRows" style="padding:6px 12px 10px"><div class="muted" style="padding:14px">Loading favorites…</div></div>
+    <div class="ft"><button class="btn" onclick="closeFav()">Close</button></div></div>`;
+  document.body.appendChild(el);renderFav();await loadFavs();renderFav()}
+function closeFav(){const el=$('fsheet');if(el)el.remove()}
+function renderFav(){const el=$('fsheet');if(!el)return;
+  el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===favTab));
+  el.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===favWho));
+  $('favWho').style.display=favTab==='spotify'?'flex':'none';
+  if(!favList)return;
+  const cur=S[lead(myRoom)]&&S[lead(myRoom)].attributes,now=cur&&(cur.media_title||cur.source||'');
+  const L=favList.filter(f=>favTab==='sirius'?isRadio(f.t,f.cls):!isRadio(f.t,f.cls)&&whoOf(f.t)===favWho);
+  $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" onclick="playPick(${favList.indexOf(f)})">
+      <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span>${esc(f.t)}</span></button>`}).join('')
+    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos with ${favWho==='Gus'?'any name':'“'+favWho+'” in its name'}.`}</div>`}
+function playPick(i){const f=favList[i];if(!f)return;const L=lead(myRoom);
+  if(f.src)call('media_player','select_source',{source:f.t},L);
+  else call('media_player','play_media',{media_content_type:f.ty,media_content_id:f.id},L);
+  flash('Playing '+f.t);closeFav()}
+function playFavHere(f){call('media_player','select_source',{source:f},lead(myRoom))}
 // Volumes: one slider per speaker in the group, big number floats above your finger while dragging
 let vs=null;
 function volSheet(){if(!myRoom)return;vs=1;renderVol()}
@@ -969,19 +1020,22 @@ function renderVol(){let el=$('vsheet');if(!vs){if(el)el.remove();const v=$('vbi
 function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=$('vbig'),r=el.getBoundingClientRect(),f=(el.value-el.min)/(el.max-el.min);
   v.textContent=el.value;v.style.display='block';v.style.left=(r.left+15+f*(r.width-30))+'px';v.style.top=(r.top-14)+'px'}
 function vHide(){const v=$('vbig');if(v)setTimeout(()=>v.style.display='none',400)}
-function vDone(el,id){busy=0;vHide();call('media_player','volume_set',{volume_level:el.value/100},id);if(id===myRoom){$('mVol').textContent=el.value;$('mVolR').value=el.value}}
+function vDone(el,id){busy=0;vHide();call('media_player','volume_set',{volume_level:el.value/100},id)}
 function mCmd(svc){if(myRoom)call('media_player',svc,{},lead(myRoom))}
 function mSetVol(v){if(myRoom)call('media_player','volume_set',{volume_level:v/100},myRoom)}
 function renderMusicTile(){
   const s=myRoom&&S[myRoom];
-  if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVol').textContent='--';$('mScenes').innerHTML=sceneBtns();return}
+  if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
   const L=S[lead(myRoom)]||s,a=L.attributes,pl=L.state==='playing',grp=(s.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]);
   $('mRoom').textContent=nm(s)+(ok(s)?'':' · offline');
   $('mTitle').textContent=pl||L.state==='paused'?(a.media_title||a.media_channel||a.source||'Playing'):'Nothing playing';
   $('mSub').textContent=[pl||L.state==='paused'?(a.media_artist||a.source||''):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
   $('mPP').textContent=pl?'Pause':'Play';
   const art=(pl||L.state==='paused')&&artURL(a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
-  if(!mDrag){const v=Math.round((s.attributes.volume_level||0)*100);$('mVol').textContent=ok(s)?v:'--';$('mVolR').value=v}
+  // one slider per room playing together, your room first; leave them alone while a finger is on one
+  if(!busy){const ids=[myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))];
+    $('mVols').innerHTML=ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<div class="vrow"><span>${esc(nm(S[id]))}</span>
+      <input type="range" min="0" max="100" value="${v}" ${ok(S[id])?'':'disabled'} oninput="vDrag(this,'${id}')" onchange="vDone(this,'${id}')" ontouchend="vHide()" onpointerup="vHide()"><b>${ok(S[id])?v:'--'}</b></div>`}).join('')}
   $('mScenes').innerHTML=sceneBtns()}
 function sceneBtns(){return scenes.map((sc,i)=>`<button class="btn" onclick="useScene(${i})">${esc(sc.name)}</button>`).join('')+`<button class="btn" onclick="openSceneSheet()">${scenes.length?'Scenes…':'+ Save a scene'}</button>`}
 async function loadScenes(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_dash_scenes'});scenes=(r&&r.value)||[];renderMusicTile()}catch(e){}}
