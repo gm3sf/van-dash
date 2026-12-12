@@ -232,6 +232,26 @@
   #ver{opacity:.6;margin-left:4px}
   .themes button{background:none;border:1px solid var(--line);padding:6px 12px;margin-left:6px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:11px}
   .themes button.on{background:var(--ink);color:var(--bg)}
+  /* one button style everywhere: soft pills */
+  .radar,.themes button{border:1px solid var(--hair);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:11px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .themes button{margin-left:8px}
+  .themes button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  /* music: capsules and art on one line, transport buttons share the width evenly */
+  .mcaps{flex-wrap:nowrap;align-items:center}
+  .mtop{align-items:center}
+  .mcaps .cap:first-child{min-width:0;flex:1 1 auto;justify-content:flex-start}
+  .mcaps .cap:first-child svg{flex:none}
+  .mcaps .cap:first-child span:last-child{margin-left:auto}
+  .mnow{display:flex;align-items:center;gap:14px}
+  .mnow .mart{width:60px;height:60px}
+  .mtt{min-width:0;flex:1}
+  .mtt #mTitle{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mcaps .cap:first-child #mRoom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .cap.ic{flex:none}
+  .mctl{gap:8px}
+  .mctl .btn{flex:1;min-width:0;padding:9px 4px;text-align:center;white-space:nowrap;margin-left:0!important}
+  .scenes{justify-content:center}
+  .mctl .btn{flex:.8}.mctl .btn.go,.mctl .btn:last-child{flex:1.4}
   .full{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
   #cams{background:var(--bg)}
   .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
@@ -342,9 +362,8 @@
         <button class="cap ic" title="Add rooms" onclick="addMenu(this)">+</button>
         <button class="cap ic" title="Favorites" onclick="favMenu(this)">♪</button>
       </div>
-      <div class="mart" id="mArt"></div>
     </div>
-    <div class="mnow"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div>
+    <div class="mnow"><div class="mart" id="mArt"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
     <div class="mctl"><button class="btn" onclick="mCmd('media_previous_track')">‹‹</button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')">Play</button><button class="btn" onclick="mCmd('media_next_track')">››</button>
       <button class="btn" style="margin-left:auto" onclick="volSheet()">Volumes</button></div>
     <div class="mvol"><div class="vnum" id="mVol">--</div>
@@ -369,7 +388,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:25p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:45p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
