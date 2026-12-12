@@ -369,7 +369,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:20p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:25p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -853,6 +853,7 @@ function render(){
     return `<div class="row" style="font-size:20px;padding:12px 0"><span>${n}${sub}</span><b style="font-weight:200">${s?deg(f(s)):'--°'}</b></div>`}).join('');
   // music
   renderMusicTile();
+  if(vs&&!busy)renderVol(); // Volumes window picks up rooms as they join or leave
   // lights
   const li=all('light').filter(ok), on=li.filter(s=>s.state==='on');
   $('lBig').textContent=on.length;
@@ -888,7 +889,8 @@ function sonosAll(){ // every Sonos we've ever seen, including ones that are off
   try{if(live.some(id=>!seen.includes(id)))localStorage.setItem('sonosSeen',JSON.stringify([...new Set([...seen,...live])]))}catch(e){}
   return ids.map(id=>S[id]).sort((a,b)=>nm(a).localeCompare(nm(b)))}
 const lead=id=>{const s=S[id];return s?coordOf(s):id};
-const building=s=>/gym|garage/i.test(nm(s)+s.entity_id)?'Garage':/shop|kitchenette|ceiling/i.test(nm(s)+s.entity_id)?'Shop':'House';
+// Shop is checked first so "Shop Garage Bay" lands in the Shop, not the Garage
+const building=s=>{const t=nm(s)+' '+s.entity_id;return /shop|kitchenette|ceiling/i.test(t)?'Shop':/gym|garage/i.test(t)?'Garage':'House'};
 function popMenu(id,btn,html,cls){document.querySelectorAll('.menu').forEach(x=>x.remove());
   const m=document.createElement('div');m.id=id;m.className='menu'+(cls?' '+cls:'');m.innerHTML=html;document.body.appendChild(m);
   const r=btn.getBoundingClientRect();
@@ -900,15 +902,30 @@ function roomMenu(btn){if($('rmenu')){$('rmenu').remove();return}
 function pickRoom(id){myRoom=id;try{localStorage.setItem('myRoom',id)}catch(e){}const m=$('rmenu');if(m)m.remove();renderMusicTile()}
 // "+" : add or remove rooms from what's playing here. Your building's speakers first, then the rest.
 let addView='list';
-function addMenu(btn){if($('amenu')){$('amenu').remove();return}if(!myRoom){roomMenu(btn);return}
-  const m=popMenu('amenu',btn,'','list');renderAdd(m)}
-function renderAdd(m){m=m||$('amenu');if(!m)return;const me=S[myRoom],L=lead(myRoom),grp=new Set((S[L]&&S[L].attributes.group_members)||[myRoom]);
+let addPick=null; // rooms ticked in the + window, sent together on OK
+function addMenu(btn){if($('asheet')){closeAdd();return}if(!myRoom){roomMenu(btn);return}
+  document.querySelectorAll('.menu').forEach(x=>x.remove());
+  const L=lead(myRoom);addPick=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
+  const el=document.createElement('div');el.id='asheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeAdd()};
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Add rooms</div><b>Playing with ${esc(nm(S[myRoom]))}</b></div>
+    <div class="list menu list" id="amenu" style="position:static;box-shadow:none;border:none;max-height:none;width:auto;padding:4px 12px"></div>
+    <div class="ft"><button class="btn" onclick="closeAdd()">Cancel</button><button class="btn on" style="min-width:90px" onclick="applyAdd()">OK</button></div></div>`;
+  document.body.appendChild(el);renderAdd()}
+function closeAdd(){const el=$('asheet');if(el)el.remove();addPick=null}
+function applyAdd(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
+  const add=[...addPick].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!addPick.has(id));
+  if(add.length)call('media_player','join',{group_members:add},L);
+  drop.forEach(id=>call('media_player','unjoin',{},id));
+  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),900);
+  if(add.length||drop.length)flash((add.length?'Adding '+add.length:'')+(add.length&&drop.length?', ':'')+(drop.length?'removing '+drop.length:'')+(add.length+drop.length>1?' rooms':' room'));
+  closeAdd()}
+function renderAdd(m){m=m||$('amenu');if(!m)return;const me=S[myRoom],grp=addPick||new Set();
   const b=building(me),mine=sonosAll().filter(s=>s.entity_id!==myRoom&&building(s)===b),rest=sonosAll().filter(s=>s.entity_id!==myRoom&&building(s)!==b);
-  const row=s=>`<label class="${ok(s)?'':'off'}"><input type="checkbox" ${grp.has(s.entity_id)?'checked':''} ${ok(s)?'':'disabled'} onchange="toggleRoom('${s.entity_id}',this.checked)"><span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></label>`;
+  const row=s=>`<label class="${ok(s)?'':'off'}"><input type="checkbox" ${grp.has(s.entity_id)?'checked':''} ${ok(s)?'':'disabled'} onchange="this.checked?addPick.add('${s.entity_id}'):addPick.delete('${s.entity_id}')"><span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></label>`;
   m.innerHTML=`<div class="seg"><button class="${addView==='list'?'on':''}" onclick="addView='list';renderAdd()">List</button><button class="${addView==='map'?'on':''}" onclick="addView='map';renderAdd()">Map</button></div>`
    +(addView==='map'?`<div class="muted" style="padding:14px 10px;font-size:13px">The floor plan map goes here once the house, garage and shop sketches are drawn.</div>`
-   :`<div class="hd2">Playing with ${esc(nm(me))}</div>`+(mine.length?`<div class="hd2" style="padding-top:2px">${b}</div>`+mine.map(row).join(''):'')
-     +(rest.length?'<div class="sep"></div><div class="hd2">Rest of the property</div>'+rest.map(row).join(''):''))}
+   :(mine.length?`<div class="hd2">${b}</div>`+mine.map(row).join(''):'')
+     +['House','Garage','Shop'].filter(x=>x!==b).map(x=>{const l=rest.filter(s=>building(s)===x);return l.length?`<div class="sep"></div><div class="hd2">${x}</div>`+l.map(row).join(''):''}).join(''))}
 function toggleRoom(id,on){const L=lead(myRoom);
   if(on)call('media_player','join',{group_members:[id]},L);
   else call('media_player','unjoin',{},id);
