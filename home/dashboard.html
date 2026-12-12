@@ -148,15 +148,36 @@
   .sheet input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
   .sheet .nt{display:block;font-size:12px;color:var(--soft)}
   .sheet .ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--hair)}
+  .vic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;flex:none}
   .cap{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hair);background:var(--panel);border-radius:999px;padding:7px 14px 7px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
   .cap svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4}
+  .mtop{display:flex;align-items:flex-start;gap:12px}
+  .mcaps{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+  .cap.ic{width:38px;height:38px;justify-content:center;padding:0;font-size:18px;line-height:1}
+  .mart{width:64px;height:64px;border-radius:10px;flex:none;background:var(--hair) center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .mart:empty{background-color:var(--hair)}
+  .menu.list{grid-template-columns:1fr;width:min(320px,92vw)}
+  .menu .sep{height:1px;background:var(--hair);margin:4px 2px}
+  .menu .hd2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);padding:6px 6px 2px}
+  .menu label{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;font-size:14px;cursor:pointer}
+  .menu label input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid var(--soft);border-radius:6px;display:grid;place-items:center;margin:0;flex:none}
+  .menu label input:checked{background:var(--wood);border-color:var(--wood)}
+  .menu label input:checked::after{content:"";width:5px;height:9px;border:solid var(--panel);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .menu label.off{opacity:.45}
+  .seg{display:flex;border:1px solid var(--hair);border-radius:999px;padding:2px;margin:2px 2px 6px}
+  .seg button{flex:1;border:none;background:none;border-radius:999px;padding:6px;font:inherit;font-size:12px;color:var(--soft);cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .vrow{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:8px;padding:2px 20px;position:relative}
+  .vrow span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vrow b{font-weight:300;text-align:right}
+  .vbig{position:fixed;z-index:60;pointer-events:none;font-size:54px;font-weight:100;line-height:1;background:var(--panel);border:1px solid var(--hair);border-radius:16px;padding:6px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translate(-50%,-100%);display:none}
   .mnow{margin:14px 0 6px;min-height:42px}.mnow #mTitle{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mnow .muted{margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mctl{display:flex;gap:8px;margin:8px 0}
   .mvol{margin:10px 0 4px}.mvol .vnum{font-size:44px;font-weight:100;line-height:1;text-align:center}
-  .mvol input,.svol input{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent}
-  .mvol input::-webkit-slider-runnable-track,.svol input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--hair)}
-  .mvol input::-webkit-slider-thumb,.svol input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--panel);border:2px solid var(--wood);margin-top:-12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .mvol input,.svol input,.vrow input{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent}
+  .mvol input::-webkit-slider-runnable-track,.svol input::-webkit-slider-runnable-track,.vrow input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--hair)}
+  .mvol input::-webkit-slider-thumb,.svol input::-webkit-slider-thumb,.vrow input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--panel);border:2px solid var(--wood);margin-top:-12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
   .scenes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .menu{position:fixed;z-index:45;background:var(--panel);border:1px solid var(--hair);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:70vh;overflow:auto;width:min(340px,92vw)}
   .menu button{display:flex;align-items:center;gap:8px;border:1px solid var(--hair);background:var(--bg);border-radius:12px;padding:10px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;text-align:left;min-width:0}
@@ -212,6 +233,14 @@
   .themes button{background:none;border:1px solid var(--line);padding:6px 12px;margin-left:6px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:11px}
   .themes button.on{background:var(--ink);color:var(--bg)}
   .full{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
+  #cams{background:var(--bg)}
+  .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
+  .cgrid{flex:1;display:grid;gap:8px;padding:0 14px calc(14px + env(safe-area-inset-bottom));min-height:0}
+  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+  @media (orientation:portrait){.cgrid{grid-template-columns:1fr!important;grid-template-rows:none!important;overflow-y:auto;align-content:start}.cgrid .cell{aspect-ratio:16/9;flex:none;margin-bottom:8px}}
+  .cgrid .cell{position:relative;border-radius:12px;overflow:hidden;background:#111;min-height:0;border:1px solid var(--line)}
+  .cgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
+  .cgrid .cell span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000;z-index:1}
   .full iframe{flex:1;border:0;width:100%}
   .full video{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
   .full .bar{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#000}
@@ -307,13 +336,20 @@
   </section>
   <section class="tile" id="mTile">
     <h2>Music</h2>
-    <button class="cap" onclick="roomMenu(this)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg><span id="mRoom">Choose a room</span><span style="opacity:.5">▾</span></button>
+    <div class="mtop">
+      <div class="mcaps">
+        <button class="cap" onclick="roomMenu(this)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg><span id="mRoom">Choose a room</span><span style="opacity:.5">▾</span></button>
+        <button class="cap ic" title="Add rooms" onclick="addMenu(this)">+</button>
+        <button class="cap ic" title="Favorites" onclick="favMenu(this)">♪</button>
+      </div>
+      <div class="mart" id="mArt"></div>
+    </div>
     <div class="mnow"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div>
-    <div class="mctl"><button class="btn" onclick="mCmd('media_previous_track')">‹‹</button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')">Play</button><button class="btn" onclick="mCmd('media_next_track')">››</button></div>
+    <div class="mctl"><button class="btn" onclick="mCmd('media_previous_track')">‹‹</button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')">Play</button><button class="btn" onclick="mCmd('media_next_track')">››</button>
+      <button class="btn" style="margin-left:auto" onclick="volSheet()">Volumes</button></div>
     <div class="mvol"><div class="vnum" id="mVol">--</div>
       <input type="range" min="0" max="100" id="mVolR" oninput="$('mVol').textContent=this.value;mDrag=1" onchange="mDrag=0;mSetVol(this.value)"></div>
     <div class="scenes" id="mScenes"></div>
-    <div class="row" onclick="openDetail('music')" style="cursor:pointer;margin-top:10px"><span>Rooms &amp; grouping</span><b>›</b></div>
   </section>
   <section class="tile" onclick="openDetail('lights')">
     <h2>Lights</h2>
@@ -322,7 +358,7 @@
     <div id="lRows" style="margin-top:16px"></div>
   </section>
   <section class="tile" onclick="openDetail('outside')">
-    <h2>Outside</h2>
+    <h2 id="oHead">Vacuums</h2>
     <div id="oRows"></div>
   </section>
 </main>
@@ -333,7 +369,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:30p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 1:20p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -342,8 +378,9 @@
 </footer>
 
 <div class="full" id="cams">
-  <div class="bar" id="camBar"></div>
-  <video id="camVid" muted autoplay playsinline></video>
+  <div class="cbar"><button class="cap" onclick="camPick(this)"><span id="camLbl">Front gate</span><span style="opacity:.5">▾</span></button>
+    <button class="cap ic" style="margin-left:auto" onclick="closeFull('cams')" title="Close">✕</button></div>
+  <div class="cgrid" id="camGrid"></div>
 </div>
 
 <div class="full" id="radar">
@@ -433,14 +470,18 @@ setInterval(()=>{const v=$('gateVid');
   else{stalled=0;$('gateDot').style.background='#4cd964'}
   lastT=v.currentTime},5000);
 
-function openCams(src){
-  $('camBar').innerHTML = CAMERAS.map(([k,l])=>`<button data-k="${k}" onclick="showCam('${k}')">${l}</button>`).join('')
-    + `<button class="x" onclick="closeFull('cams')">Close</button>`;
-  showCam(src);$('cams').style.display='flex';
-}
-function showCam(k){play($('camVid'),k);
-  document.querySelectorAll('#camBar button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
-function closeFull(id){$(id).style.display='none';if(id==='cams'){const v=$('camVid');v.pause();v.removeAttribute('src');v.load()}else $('radarFrame').src='about:blank'}
+let camSet=[];
+const camName=k=>(CAMERAS.find(c=>c[0]===k)||[k,k])[1];
+function openCams(src){camSet=[src];$('cams').style.display='flex';showCams()}
+function showCams(){const g=$('camGrid');g.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
+  g.className='cgrid n'+camSet.length;g.innerHTML=camSet.map(k=>`<div class="cell"><span>${esc(camName(k))}</span><video muted autoplay playsinline></video></div>`).join('');
+  g.querySelectorAll('video').forEach((v,i)=>play(v,camSet[i]));
+  $('camLbl').textContent=camSet.length>1?camSet.length+' cameras':camName(camSet[0])}
+function camPick(btn){if($('cpick')){$('cpick').remove();return}
+  const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2">Pick up to 4 · ${camSet.length} chosen</div>`+CAMERAS.map(([k,l])=>`<label class="${!camSet.includes(k)&&camSet.length>=4?'off':''}"><input type="checkbox" ${camSet.includes(k)?'checked':''} ${!camSet.includes(k)&&camSet.length>=4?'disabled':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
+    m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(camSet.length<4)camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
+    m.querySelector('#camGo').onclick=()=>{m.remove();showCams()}};draw()}
+function closeFull(id){$(id).style.display='none';if(id==='cams'){$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else $('radarFrame').src='about:blank'}
 function openRadar(){$('radarFrame').src=`https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricTemp=%C2%B0F&metricWind=mph`;
   $('radar').style.display='flex'}
 
@@ -819,13 +860,15 @@ function render(){
     +`<div class="row"><span>All off</span><b>›</b></div>`;
   // outside
   const out=outside();
-  $('oRows').innerHTML=out.length?out.slice(0,5).map(([n,v])=>`<div class="row"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')
-    :`<div class="muted">Sprinklers, pool and vacuums will show here once they're connected.</div>`;
+  $('oRows').innerHTML=out.length?out.slice(0,5).map(([n,v,raw])=>`<div class="row"><span style="display:flex;align-items:center;gap:10px">${raw?n:esc(n)}</span><b>${esc(v)}</b></div>`).join('')
+    :`<div class="muted">Vacuums will show here once they're connected.</div>`;
   if(detailOpen) renderDetail();
 }
+const VAC_ICON='<svg class="vic" viewBox="0 0 24 24"><circle cx="12" cy="11" r="8.5"/><circle cx="12" cy="7.6" r="2.1"/><path d="M5.2 15.5a8.5 8.5 0 0 0 13.6 0"/><path d="M6.3 18.6l-2.4 1.6M6.3 18.6l-.6 2.8M6.3 18.6l-2.8-.4M17.7 18.6l2.4 1.6M17.7 18.6l.6 2.8M17.7 18.6l2.8-.4"/></svg>';
+const vacName=s=>nm(s).replace(/^\s*roborock\s*[-–:]?\s*/i,'')||nm(s);
 function outside(){
   const r=[];
-  all('vacuum').forEach(s=>{const b=vacBattery(s);r.push([nm(s),vacState(s)+(b!=null?' · '+b+'%':'')])});
+  all('vacuum').forEach(s=>{const b=vacBattery(s);r.push([VAC_ICON+esc(vacName(s)),vacState(s)+(b!=null?' · '+b+'%':''),1])});
   Object.values(S).filter(s=>/bhyve|b_hyve|waterguru|pool/i.test(s.entity_id)&&ok(s)&&!s.entity_id.startsWith('update.'))
     .forEach(s=>r.push([nm(s),s.state+(s.attributes.unit_of_measurement?' '+s.attributes.unit_of_measurement:'')]));
   return r;
@@ -845,23 +888,63 @@ function sonosAll(){ // every Sonos we've ever seen, including ones that are off
   try{if(live.some(id=>!seen.includes(id)))localStorage.setItem('sonosSeen',JSON.stringify([...new Set([...seen,...live])]))}catch(e){}
   return ids.map(id=>S[id]).sort((a,b)=>nm(a).localeCompare(nm(b)))}
 const lead=id=>{const s=S[id];return s?coordOf(s):id};
-function roomMenu(btn){const old=$('rmenu');if(old){old.remove();return}
-  const m=document.createElement('div');m.id='rmenu';m.className='menu';
-  m.innerHTML=sonosAll().map(s=>`<button class="${s.entity_id===myRoom?'on':''} ${ok(s)?'':'off'}" onclick="pickRoom('${s.entity_id}')">${SPK}<span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></button>`).join('');
-  document.body.appendChild(m);const r=btn.getBoundingClientRect();
-  m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';
-  setTimeout(()=>document.addEventListener('click',function c(e){if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('click',c)}}),0)}
+const building=s=>/gym|garage/i.test(nm(s)+s.entity_id)?'Garage':/shop|kitchenette|ceiling/i.test(nm(s)+s.entity_id)?'Shop':'House';
+function popMenu(id,btn,html,cls){document.querySelectorAll('.menu').forEach(x=>x.remove());
+  const m=document.createElement('div');m.id=id;m.className='menu'+(cls?' '+cls:'');m.innerHTML=html;document.body.appendChild(m);
+  const r=btn.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-m.offsetHeight-8))+'px';
+  setTimeout(()=>document.addEventListener('click',function c(e){if(!document.body.contains(m)){document.removeEventListener('click',c);return}if(!m.contains(e.target)&&!btn.contains(e.target)){m.remove();document.removeEventListener('click',c)}}),0);return m}
+function roomMenu(btn){if($('rmenu')){$('rmenu').remove();return}
+  const by={House:[],Garage:[],Shop:[]};sonosAll().forEach(s=>by[building(s)].push(s));
+  popMenu('rmenu',btn,Object.entries(by).filter(([,l])=>l.length).map(([b,l])=>`<div class="hd2" style="grid-column:1/-1">${b}</div>`+l.map(s=>`<button class="${s.entity_id===myRoom?'on':''} ${ok(s)?'':'off'}" onclick="pickRoom('${s.entity_id}')">${SPK}<span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></button>`).join('')).join(''))}
 function pickRoom(id){myRoom=id;try{localStorage.setItem('myRoom',id)}catch(e){}const m=$('rmenu');if(m)m.remove();renderMusicTile()}
+// "+" : add or remove rooms from what's playing here. Your building's speakers first, then the rest.
+let addView='list';
+function addMenu(btn){if($('amenu')){$('amenu').remove();return}if(!myRoom){roomMenu(btn);return}
+  const m=popMenu('amenu',btn,'','list');renderAdd(m)}
+function renderAdd(m){m=m||$('amenu');if(!m)return;const me=S[myRoom],L=lead(myRoom),grp=new Set((S[L]&&S[L].attributes.group_members)||[myRoom]);
+  const b=building(me),mine=sonosAll().filter(s=>s.entity_id!==myRoom&&building(s)===b),rest=sonosAll().filter(s=>s.entity_id!==myRoom&&building(s)!==b);
+  const row=s=>`<label class="${ok(s)?'':'off'}"><input type="checkbox" ${grp.has(s.entity_id)?'checked':''} ${ok(s)?'':'disabled'} onchange="toggleRoom('${s.entity_id}',this.checked)"><span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></label>`;
+  m.innerHTML=`<div class="seg"><button class="${addView==='list'?'on':''}" onclick="addView='list';renderAdd()">List</button><button class="${addView==='map'?'on':''}" onclick="addView='map';renderAdd()">Map</button></div>`
+   +(addView==='map'?`<div class="muted" style="padding:14px 10px;font-size:13px">The floor plan map goes here once the house, garage and shop sketches are drawn.</div>`
+   :`<div class="hd2">Playing with ${esc(nm(me))}</div>`+(mine.length?`<div class="hd2" style="padding-top:2px">${b}</div>`+mine.map(row).join(''):'')
+     +(rest.length?'<div class="sep"></div><div class="hd2">Rest of the property</div>'+rest.map(row).join(''):''))}
+function toggleRoom(id,on){const L=lead(myRoom);
+  if(on)call('media_player','join',{group_members:[id]},L);
+  else call('media_player','unjoin',{},id);
+  if(on&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),800)}
+// ♪ : favorites float over the page
+function favMenu(btn){if($('fmenu')){$('fmenu').remove();return}if(!myRoom){roomMenu(btn);return}
+  const F=favs(),cur=S[lead(myRoom)]&&S[lead(myRoom)].attributes.source;
+  popMenu('fmenu',btn,F.length?`<div class="hd2" style="grid-column:1/-1">Favorites</div>`+F.map(f=>`<button class="${f===cur?'on':''}" onclick="playFavHere(this.dataset.f)" data-f="${esc(f)}"><span>${esc(f)}</span></button>`).join('')
+    :'<div class="muted" style="padding:10px;grid-column:1/-1">No Sonos Favorites yet. Heart a few stations in the Sonos app.</div>')}
+function playFavHere(f){call('media_player','select_source',{source:f},lead(myRoom));const m=$('fmenu');if(m)m.remove()}
+// Volumes: one slider per speaker in the group, big number floats above your finger while dragging
+let vs=null;
+function volSheet(){if(!myRoom)return;vs=1;renderVol()}
+function renderVol(){let el=$('vsheet');if(!vs){if(el)el.remove();const v=$('vbig');if(v)v.style.display='none';return}
+  if(!el){el=document.createElement('div');el.id='vsheet';el.className='sheet';el.onclick=e=>{if(e.target===el){vs=null;renderVol()}};document.body.appendChild(el)}
+  if(!$('vbig')){const v=document.createElement('div');v.id='vbig';v.className='vbig';document.body.appendChild(v)}
+  const L=lead(myRoom),ids=((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>S[x]);
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volumes</div><b>${ids.length>1?ids.length+' rooms playing together':esc(nm(S[myRoom]))}</b></div><div class="list" style="padding:8px 0 12px">
+    ${ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<div class="vrow"><span>${esc(nm(S[id]))}</span>
+      <input type="range" min="0" max="100" value="${v}" oninput="vDrag(this,'${id}')" onchange="vDone(this,'${id}')" ontouchend="vHide()" onpointerup="vHide()"><b>${v}</b></div>`}).join('')}
+    </div><div class="ft"><button class="btn" onclick="vs=null;renderVol()">Done</button></div></div>`}
+function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=$('vbig'),r=el.getBoundingClientRect(),f=(el.value-el.min)/(el.max-el.min);
+  v.textContent=el.value;v.style.display='block';v.style.left=(r.left+15+f*(r.width-30))+'px';v.style.top=(r.top-14)+'px'}
+function vHide(){const v=$('vbig');if(v)setTimeout(()=>v.style.display='none',400)}
+function vDone(el,id){busy=0;vHide();call('media_player','volume_set',{volume_level:el.value/100},id);if(id===myRoom){$('mVol').textContent=el.value;$('mVolR').value=el.value}}
 function mCmd(svc){if(myRoom)call('media_player',svc,{},lead(myRoom))}
 function mSetVol(v){if(myRoom)call('media_player','volume_set',{volume_level:v/100},myRoom)}
 function renderMusicTile(){
   const s=myRoom&&S[myRoom];
-  if(!s){$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVol').textContent='--';$('mScenes').innerHTML=sceneBtns();return}
+  if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVol').textContent='--';$('mScenes').innerHTML=sceneBtns();return}
   const L=S[lead(myRoom)]||s,a=L.attributes,pl=L.state==='playing',grp=(s.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]);
   $('mRoom').textContent=nm(s)+(ok(s)?'':' · offline');
   $('mTitle').textContent=pl||L.state==='paused'?(a.media_title||a.media_channel||a.source||'Playing'):'Nothing playing';
   $('mSub').textContent=[pl||L.state==='paused'?(a.media_artist||a.source||''):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
   $('mPP').textContent=pl?'Pause':'Play';
+  const art=(pl||L.state==='paused')&&artURL(a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
   if(!mDrag){const v=Math.round((s.attributes.volume_level||0)*100);$('mVol').textContent=ok(s)?v:'--';$('mVolR').value=v}
   $('mScenes').innerHTML=sceneBtns()}
 function sceneBtns(){return scenes.map((sc,i)=>`<button class="btn" onclick="useScene(${i})">${esc(sc.name)}</button>`).join('')+`<button class="btn" onclick="openSceneSheet()">${scenes.length?'Scenes…':'+ Save a scene'}</button>`}
@@ -894,7 +977,7 @@ let busy=0; // skip re-render while a slider is being dragged
 function renderDetail(){
   if(busy)return;
   const k=detailOpen, b=$('dBody');
-  $('dTitle').textContent=k;
+  $('dTitle').textContent=k==='outside'?'Vacuums':k;
   if(k==='climate'){
     // three rooms: House (ecobees), Garage and Shop (LG mini splits, room temp from Govee)
     const cl=all('climate').filter(ok), txt=s=>(nm(s)+' '+s.entity_id).toLowerCase();
@@ -964,7 +1047,7 @@ function renderDetail(){
   if(k==='wind'){renderWind(b);return}
   if(k==='weather'){renderWxPage(b);return}
   if(k==='outside'){
-    const vac=all('vacuum'), out=outside().filter(([n])=>!vac.some(v=>nm(v)===n));
+    const vac=all('vacuum'), out=outside().filter(r=>!r[2]);
     if(vac.length){b.innerHTML=vacCards(vac)+(out.length?'<div class="cards" style="margin-top:14px">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>':'');return}
     b.innerHTML=out.length?'<div class="cards">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>'
       :'<div class="muted">Nothing connected yet. Roborock, B-hyve and WaterGuru show here once added in Home Assistant.</div>';
@@ -983,7 +1066,8 @@ function vacCards(list){
   return '<div class="cards">'+list.map(s=>{const a=s.attributes,id=s.entity_id,bat=vacBattery(s),st=vacExtra(s,/_status$/),er=vacExtra(s,/vacuum_error|_error$/);
     const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
     const fans=a.fan_speed_list||[];
-    return `<div class="card"><div class="name">${esc(nm(s))}</div>
+    const rooms=vacRooms[id];if(rooms===undefined)loadVacRooms(id);
+    return `<div class="card"><div class="name" style="display:flex;align-items:center;gap:10px">${VAC_ICON}${esc(vacName(s))}</div>
       <div class="cur" style="font-size:24px">${esc(vacState(s))}</div>
       <div class="muted ${s.state==='error'?'warn':''}">${bat!=null?'Battery '+bat+'%':''}${detail&&detail.toLowerCase()!==s.state?(bat!=null?' · ':'')+esc(detail):''}</div>
       <div class="ctrl">
@@ -993,9 +1077,20 @@ function vacCards(list){
         <button class="btn" onclick="call('vacuum','return_to_base',{},'${id}')">Send home</button>
         <button class="btn" onclick="call('vacuum','locate',{},'${id}')">Find me</button>
       </div>
+      ${rooms&&rooms.length?`<div class="lbl" style="margin:14px 0 6px">Clean just one room</div><div class="ctrl" style="margin-top:0">${rooms.map(([rid,rn])=>`<button class="btn" onclick="cleanRoom('${id}',${rid},this)">${esc(rn)}</button>`).join('')}</div>`:''}
       ${fans.length?`<div class="ctrl">${fans.map(f=>`<button class="btn pill ${a.fan_speed===f?'on':''}" onclick="call('vacuum','set_fan_speed',{fan_speed:'${f}'},'${id}')">${esc(f.replace(/_/g,' '))}</button>`).join('')}</div>`:''}
     </div>`}).join('')+'</div>'}
 
+// rooms saved in the Roborock app, read through Home Assistant
+const vacRooms={};
+async function loadVacRooms(id){if(vacRooms[id]!==undefined)return;vacRooms[id]=null;
+  try{const r=await wsReq({type:'call_service',domain:'roborock',service:'get_maps',target:{entity_id:id},return_response:true});
+    const resp=(r&&r.response&&(r.response[id]||Object.values(r.response)[0]))||{};const maps=resp.maps||[];
+    const mp=maps.find(m=>m.flag===0)||maps[0]||{};
+    vacRooms[id]=Object.entries(mp.rooms||{}).map(([k,v])=>[+k,v]).filter(([,n])=>n&&!/^room$/i.test(n)).sort((a,b)=>a[1].localeCompare(b[1]));
+  }catch(e){vacRooms[id]=[]}
+  if(detailOpen==='outside')renderDetail()}
+function cleanRoom(id,seg,btn){call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[seg],repeat:1}]},id);if(btn){btn.textContent='Sent ✓';setTimeout(()=>renderDetail(),2500)}}
 function bump(id,d){const a=S[id].attributes;
   if(a.temperature!=null) call('climate','set_temperature',{temperature:a.temperature+d},id);
   else if(a.target_temp_low!=null) call('climate','set_temperature',{target_temp_low:a.target_temp_low+d,target_temp_high:a.target_temp_high+d},id);}
