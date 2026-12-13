@@ -66,7 +66,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .gset{text-align:center}.gset b{font-size:50px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
   .gseg{display:flex;background:var(--bg);border:1px solid var(--hair);border-radius:999px;padding:4px;margin-top:12px}
   .gseg button{flex:1;border:none;background:none;border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;color:var(--soft);cursor:pointer;text-transform:capitalize}
-  .gseg button.on{background:var(--ink);color:var(--bg)}
+  .gseg button.on{background:var(--ink);color:var(--bg);font-weight:600}
   .glab{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:10px 0 0}
   .gnow{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--soft)}.gnow b{font-weight:400;color:var(--ink)}
   .gwake{width:100%;border:none;border-radius:16px;background:var(--wood);color:var(--bg);font:inherit;font-size:18px;padding:13px;cursor:pointer}
@@ -640,7 +640,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:50a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
