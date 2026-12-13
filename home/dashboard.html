@@ -493,7 +493,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:20p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:35p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -611,7 +611,7 @@ function camPick(btn){if($('cpick')){$('cpick').remove();return}
     m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(camSet.length<4)camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
     m.querySelector('#camGo').onclick=()=>{m.remove();showCams()}};draw()}
 function closeFull(id){$(id).style.display='none';if(id==='cams'){$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else{clearInterval(radarAnim);const el=$('radarMap');if(el&&el._map){el._map.remove();el._map=null}el.innerHTML=''}}
-// Radar: colourful street/terrain map (CARTO Voyager, OpenStreetMap data) with RainViewer's radar on top, animated.
+// Radar: colourful OpenStreetMap map (no key needed) with RainViewer's radar on top, animated.
 // Falls back to the Windy embed if the map library can't load.
 let LF=null;
 function loadLeaflet(){if(LF)return LF;LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
@@ -621,12 +621,12 @@ let radarAnim=null;
 async function mountRadar(el,big){if(!el)return;
   try{const L=await loadLeaflet();if(el._map){el._map.remove();el._map=null}el.innerHTML='';
     const m=L.map(el,{zoomControl:big,attributionControl:big,dragging:big,scrollWheelZoom:big,doubleClickZoom:big,touchZoom:big,boxZoom:false,keyboard:false}).setView([LAT,LON],big?7:6);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:12,attribution:'© OpenStreetMap © CARTO · Radar © RainViewer'}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap contributors · Weather data by <a href="https://www.rainviewer.com" target="_blank">RainViewer</a>'}).addTo(m);
     L.circleMarker([LAT,LON],{radius:big?7:5,color:'#fff',weight:2,fillColor:'#c0622f',fillOpacity:1}).addTo(m);
     el._map=m;setTimeout(()=>m.invalidateSize(),50);
     const r=await fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json());
     const frames=[...((r.radar&&r.radar.past)||[]),...((r.radar&&r.radar.nowcast)||[])],now=Date.now()/1000;
-    const layers=frames.map(f=>L.tileLayer(r.host+f.path+'/256/{z}/{x}/{y}/4/1_1.png',{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(m));
+    const layers=frames.map(f=>L.tileLayer(r.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(m));
     let lastPast=((r.radar&&r.radar.past)||[]).length-1;if(lastPast<0)return;
     const show=i=>{layers.forEach((l,k)=>l.setOpacity(k===i?.75:0));const t=$('rTime');if(big&&t){const d=new Date(frames[i].time*1000),mins=Math.round((frames[i].time-now)/60);
       t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins<-1?` · ${-mins} min ago`:mins>1?` · in ${mins} min (forecast)`:' · now')}};
