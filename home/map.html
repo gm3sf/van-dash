@@ -79,10 +79,15 @@ const hm=document.createElement('div');hm.className='home';const hmk=new maplibr
 function setHome(ll){if(!ll||!isFinite(ll[0])||!isFinite(ll[1]))return false;HOME[0]=ll[0];HOME[1]=ll[1];hmk.setLngLat(HOME);ls.set('homeLL_v2',HOME);return true}
 
 function mark(){document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}mark();
-map.on('style.load',()=>{MDS.tint(map,cur);MDS.extras(map,cur);rvAdd();trAdd();$('msg').style.display='none'});
+/* satellite hills/3D only when zoomed in: tilted terrain over a whole region loads far too many tiles for the iPad and the map goes blank */
+const CLOSE=10;
+function terr(){if(cur!=='sat')return;try{if(map.getZoom()>=CLOSE){if(!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.4})}else if(map.getTerrain()){map.setTerrain(null)}}catch(e){}}
+map.on('style.load',()=>{MDS.tint(map,cur);if(cur!=='sat')MDS.extras(map,cur);terr();rvAdd();trAdd();$('msg').style.display='none'});
+map.on('zoomend',terr);
+map.on('webglcontextlost',()=>{$('msg').style.display='flex';$('msg').textContent='Reloading map…';setTimeout(()=>location.reload(),600)});
 map.on('error',()=>{if($('msg').style.display!=='none')$('msg').textContent="Map couldn't load. Check the connection."});
 function setSty(k){if(k===cur)return;cur=k;ls.set('homeMapSty',k);mark();try{map.setTerrain(null)}catch(e){}map.setStyle(S[k].style,{diff:false});
-  if(k==='lib'||k==='sat')map.easeTo({pitch:S[k].pitch,duration:900});else if(map.getPitch()>0)map.easeTo({pitch:0,bearing:0,duration:700})}
+  if((k==='lib'||k==='sat')&&map.getZoom()>=CLOSE)map.easeTo({pitch:S[k].pitch,duration:900});else if(map.getPitch()>0)map.easeTo({pitch:0,bearing:0,duration:700})}
 document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>setSty(b.dataset.k));
 $('zIn').onclick=()=>map.zoomIn();$('zOut').onclick=()=>map.zoomOut();
 $('meB').onclick=()=>map.flyTo({center:HOME,zoom:Math.max(map.getZoom(),8),pitch:map.getPitch(),duration:1200});
