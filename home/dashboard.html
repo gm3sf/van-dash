@@ -658,7 +658,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 3:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 3:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2054,6 +2054,9 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   gateCam='shop_guest_porch';try{localStorage.setItem('gateCam',gateCam)}catch(e){}
   const cc=document.querySelector('.camcap');if(cc)cc.innerHTML='<span id="gateLbl">Shop porch</span>';setTimeout(loadGate,300);
   const gf=document.querySelector('.gateframe');if(gf)$('gCam').appendChild(gf);
+  // phone: Music comes before TV (TV moves under Music); iPad keeps TV in the left column
+  const mq=matchMedia('(max-width:900px)'),tvPlace=()=>{const tv=$('gTVwrap');if(mq.matches)$('gAwake').before(tv);else $('gClimate').after(tv)};
+  tvPlace();mq.addEventListener?mq.addEventListener('change',tvPlace):mq.addListener(tvPlace);
   const wxb=document.querySelector('header .wx');if(wxb)wxb.appendChild($('gHours'));
   // dark themes: show the real sketch (light walls) instead of the line mask, like the phone's Walnut fix
   const dk=(document.querySelector('style').textContent.match(/body\.walnut \.hsketch\{[^}]*?background:url\((data:[^)]+)\)/)||[])[1];
