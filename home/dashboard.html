@@ -663,7 +663,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 11:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 11:45a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2183,8 +2183,9 @@ async function guestVideoUpload(inp){const f=inp.files&&inp.files[0];if(!f)retur
 function guestVideoRemove(){if(G.video)wsReq({type:'media_source/local_source/remove',media_content_id:G.video}).catch(()=>{});G.video='';G.videoAt=0;guestSave();const el=$('gsheet');if(el){el.remove();guestSheet()}}
 async function guestVideoPlay(){if(!G.video)return;try{const r=await wsReq({type:'media_source/resolve_media',media_content_id:G.video});
     const url=/^https?:/.test(r.url)?r.url:haBase()+r.url,ov=document.createElement('div');ov.className='sheet';ov.style.background='rgba(0,0,0,.85)';ov.onclick=e=>{if(e.target===ov)ov.remove()};
-    ov.innerHTML=`<div style="width:min(900px,100%);display:flex;flex-direction:column;gap:12px;align-items:flex-end"><video src="${url}" controls autoplay playsinline style="width:100%;max-height:78vh;border-radius:14px;background:#000"></video><button class="btn on" onclick="this.closest('.sheet').remove()">Close</button></div>`;
-    document.body.appendChild(ov)}catch(e){flash('Couldn’t play the video',3000)}}
+    ov.style.zIndex='9999';
+    ov.innerHTML=`<div style="width:min(900px,100%);display:flex;flex-direction:column;gap:12px;align-items:flex-end"><button class="btn on" style="font-size:17px;padding:12px 22px" onclick="this.closest('.sheet').remove()">✕&nbsp; Close</button><video src="${url}" controls autoplay playsinline webkit-playsinline style="width:100%;max-height:68vh;border-radius:14px;background:#000"></video></div>`;
+    document.body.appendChild(ov);const v=ov.querySelector('video');v.onended=()=>{try{if(document.webkitFullscreenElement||v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(e){}setTimeout(()=>ov.remove(),400)}}catch(e){flash('Couldn’t play the video',3000)}}
 /* ---- main dashboard: when the guests tap "We're awake", show it next to Live (checks every minute) ---- */
 async function guestWatch(){if(GUEST||!ws||ws.readyState!==1)return;try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){return}
   const b=$('gUp');if(!b)return;const up=sameMorning(G.awake);b.hidden=!up;if(up){const was=b.dataset.t;b.dataset.t=G.awake;b.textContent='☀ Guests up · '+fmtT(new Date(G.awake));if(was&&was!==String(G.awake))flash('The guests are up',6000)}}
