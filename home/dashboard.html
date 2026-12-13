@@ -633,8 +633,8 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-12 11:55p</span></div>
-  <div class="themes"><button onclick="location.href='?guest'">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:00a</span></div>
+  <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
 <div class="full" id="cams">
@@ -1862,6 +1862,13 @@ function updateDash(){
 }
 
 connect();
+/* the iPad keeps an old copy of this page and opens it from the home-screen icon:
+   check the copy on the hub, and if it's newer, reload it (keeps the guest view) */
+async function freshCheck(){try{if(sessionStorage.getItem('freshAt')&&Date.now()-sessionStorage.getItem('freshAt')<20000)return;
+  const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');
+  const m=t.match(/id="ver"[^>]*>([^<]+)</),mine=$('ver')&&$('ver').textContent;
+  if(m&&mine&&m[1]!==mine){sessionStorage.setItem('freshAt',Date.now());location.replace(location.pathname+'?'+(/[?&]guest\b/.test(location.search)?'guest&':'')+'v='+Date.now())}}catch(e){}}
+setTimeout(freshCheck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshCheck()});
 
 /* ---------- Sports & Scoreboard (ESPN's public feed) ---------- */
 const TEAMS=[{k:'heat',name:'Miami Heat',path:'basketball/nba',id:'mia'},{k:'canes',name:'Miami Hurricanes',path:'football/college-football',id:'2390'},{k:'fins',name:'Miami Dolphins',path:'football/nfl',id:'mia'}];
@@ -2022,7 +2029,7 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   gateCam='shop_guest_porch';try{localStorage.setItem('gateCam',gateCam)}catch(e){}
   const cc=document.querySelector('.camcap');if(cc)cc.innerHTML='<span id="gateLbl">Shop porch</span>';setTimeout(loadGate,300);
   const gf=document.querySelector('.gateframe');if(gf)$('gCam').appendChild(gf);
-  const hd=document.createElement('div');hd.className='ghead';hd.innerHTML='<div class="ghs" id="gHouse" ondblclick="location.href=location.pathname"></div><span>Make yourself at home.</span><button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button>';
+  const hd=document.createElement('div');hd.className='ghead';hd.innerHTML='<div class="ghs" id="gHouse" ondblclick="location.href=location.pathname+\'?v=\'+Date.now()"></div><span>Make yourself at home.</span><button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button>';
   document.querySelector('header').appendChild(hd);
   const m=(document.querySelector('style').textContent.match(/\.hsketch\{display:block[^}]*?mask:url\((data:[^)]+)\)/)||[])[1];
   if(m){const h=$('gHouse');h.style.webkitMaskImage=h.style.maskImage='url('+m+')'}
@@ -2095,7 +2102,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
 /* back to the main dashboard: press and hold the little house for about a second and a half (so guests don't leave by accident) */
 function guestExitBtn(){const b=$('gExit');if(!b||b.dataset.ok)return;b.dataset.ok=1;b.onclick=guestExitAsk}
 function guestExitAsk(){const el=document.createElement('div');el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
-  el.innerHTML=`<div class="win" style="width:min(340px,100%)"><div class="hd"><b>Go back to the main view?</b></div><div class="ft"><button class="btn" onclick="this.closest('.sheet').remove()">Stay here</button><button class="btn on" onclick="location.href=location.pathname">Main view</button></div></div>`;
+  el.innerHTML=`<div class="win" style="width:min(340px,100%)"><div class="hd"><b>Go back to the main view?</b></div><div class="ft"><button class="btn" onclick="this.closest('.sheet').remove()">Stay here</button><button class="btn on" onclick="location.href=location.pathname+'?v='+Date.now()">Main view</button></div></div>`;
   document.body.appendChild(el)}
 function guestCmd(svc){const k=gSpk();if(k)call('media_player',svc,{},lead(k.entity_id))}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
