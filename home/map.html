@@ -88,7 +88,10 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 if(!window.maplibregl||!window.MDS){$('msg').textContent="Map couldn't load. Check the connection.";return}
 const S=MDS.S,TT=MDS.TT;
 let cur=ls.get('homeMapSty',null);if(!S[cur])cur=dark?'md':'pd';
-const map=new maplibregl.Map({container:'map',style:S[cur].style,center:HOME,zoom:+(Q.get('z')||7),pitch:0,attributionControl:{compact:true},maxPitch:75});
+/* switching views rebuilds the map from scratch (a page reload), keeping where you were looking:
+   changing the style in place could get stuck on Satellite and then no view would draw */
+const V=(()=>{const v=ls.get('homeMapView',null);return v&&Date.now()-v.t<20000?v:null})();try{localStorage.removeItem('homeMapView')}catch(e){}
+const map=new maplibregl.Map({container:'map',style:S[cur].style,center:V?V.c:HOME,zoom:V?V.z:+(Q.get('z')||7),pitch:V?V.p:0,bearing:V?V.b:0,attributionControl:{compact:true},maxPitch:75});
 const hm=document.createElement('div');hm.className='home';const hmk=new maplibregl.Marker({element:hm}).setLngLat(HOME).addTo(map);
 function setHome(ll){if(!ll||!isFinite(ll[0])||!isFinite(ll[1]))return false;HOME[0]=ll[0];HOME[1]=ll[1];hmk.setLngLat(HOME);ls.set('homeLL_v2',HOME);return true}
 
@@ -102,8 +105,10 @@ map.on('webglcontextlost',()=>{$('msg').style.display='flex';$('msg').textConten
 map.on('error',()=>{if($('msg').style.display!=='none')$('msg').textContent="Map couldn't load. Check the connection."});
 /* style is in place (isStyleLoaded() stays false while tiles are still loading, which skipped our drawing) */
 function ready(){return !!(map.style&&map.style._loaded)}
-function setSty(k){if(k===cur)return;cur=k;ls.set('homeMapSty',k);mark();try{map.setTerrain(null)}catch(e){}map.setStyle(S[k].style,{diff:false});
-  if((k==='lib'||k==='sat')&&map.getZoom()>=CLOSE)map.easeTo({pitch:S[k].pitch,duration:900});else if(map.getPitch()>0)map.easeTo({pitch:0,bearing:0,duration:700})}
+function setSty(k){if(k===cur)return;if(drawing){msg('Tap Done before changing the map view.');return}
+  const c=map.getCenter(),z=map.getZoom(),near=z>=CLOSE;let p=map.getPitch();if((k==='lib'||k==='sat')&&near)p=S[k].pitch;else if(k!=='lib'&&k!=='sat')p=0;
+  ls.set('homeMapSty',k);ls.set('homeMapView',{c:[c.lng,c.lat],z,p,b:p?map.getBearing():0,t:Date.now()});cur=k;mark();$('msg').style.display='flex';$('msg').textContent='Loading map…';
+  location.reload()}
 document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>setSty(b.dataset.k));
 $('zIn').onclick=()=>map.zoomIn();$('zOut').onclick=()=>map.zoomOut();
 $('meB').onclick=()=>map.flyTo({center:HOME,zoom:Math.max(map.getZoom(),8),pitch:map.getPitch(),duration:1200});

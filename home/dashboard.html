@@ -548,7 +548,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:35p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:50p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -729,7 +729,7 @@ function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.da
 // Full radar = the Macan Dash map (home/map.html on GitHub Pages): Light grey / Slate blue / 3D / Satellite, radar, traffic, TomTom search.
 function openRadar(){$('radar').style.display='flex';const el=$('radarMap');
   const cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue('--'+k).trim(),dark=/walnut|blueprint|slate|vice/.test(document.body.className);
-  const q=new URLSearchParams({lat:LAT,lon:LON,z:7,bg:v('bg'),panel:v('panel'),ink:v('ink'),soft:v('soft'),ac:v('wood'),hair:v('hair'),dark:dark?1:0});
+  const q=new URLSearchParams({lat:LAT,lon:LON,z:7,bg:v('bg'),panel:v('panel'),ink:v('ink'),soft:v('soft'),ac:v('wood'),hair:v('hair'),dark:dark?1:0,v:Date.now()});
   el.innerHTML=`<iframe src="https://gm3sf.github.io/van-dash/home/map.html?${q}" allow="geolocation" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>`}
 
 /* ---------- Home Assistant connection ---------- */
