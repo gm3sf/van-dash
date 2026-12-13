@@ -458,7 +458,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:05p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:15p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -610,7 +610,7 @@ function connect(){
     else if(m.type==='auth_ok'){setConn('Live');pongWait=false;
       pending[send({type:'get_states'})]='states';
       send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);}
-    else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000)}
+    else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000);setTimeout(upgradeRT,4000)}
     else if(m.type==='event' && m.event.event_type==='state_changed'){
       const d=m.event.data; if(d.new_state)S[d.entity_id]=d.new_state; else delete S[d.entity_id]; schedule()}
     else if(m.type==='event' && m.id===weatherSub){forecast=m.event.forecast||[];renderWeather()}
@@ -1248,7 +1248,7 @@ function renderDetail(){
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
       return `<div class="grp" style="border-color:var(--line)"><div class="np" style="justify-content:space-between">
-          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return ` · <b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}${m&&t&&((m.state==='heat'&&+cur>+t.state)||(m.state==='cool'&&+cur<+t.state))?' · boosting':' · holding'}</b>`})():''}</span>${g.sensor&&list.length?`<button class="btn go" style="margin-top:10px" onclick="openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)">Adjust ${list.length>1?'all':''}</button>`:''}</div>
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return ` · <b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}</b>`})():''}</span>${g.sensor&&list.length?`<button class="btn go" style="margin-top:10px" onclick="openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)">Adjust ${list.length>1?'all':''}</button>`:''}</div>
           ${sen?`<div style="text-align:right"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div></div>`:''}
         </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
   }
@@ -1493,6 +1493,10 @@ async function ensureSonosWatch(){
   if(Object.values(S).some(s=>s.entity_id.startsWith('automation.')&&s.attributes.id==='sonos_auto_reload'))return;
   try{await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/sonos_auto_reload`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(SONOS_AUTOMATION)})}catch(e){}}
+async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(e){}if(v==='2'||!S['input_boolean.rt_garage'])return;
+  try{const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/rt_thermostat`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
+    if(r.ok)try{localStorage.setItem('rtv','2')}catch(e){}}catch(e){}}
 async function ensureRT(){ // one-time setup in Home Assistant: helpers + the automation that does the work
   const need=[];
   for(const g of ['garage','shop']){
@@ -1506,11 +1510,11 @@ async function ensureRT(){ // one-time setup in Home Assistant: helpers + the au
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
   if(!r.ok)throw new Error('automation '+r.status);
   if(need.length)await new Promise(r=>setTimeout(r,1500))}
-const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard. Drives the LG mini splits from the Govee room temperature: runs hard (80° heat / 62° cool) until the room reaches the target, then holds at the target.',
+const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard (v2, offset). Makes the room reach your target by the Govee reading: each LG is sent your target plus the gap between its own sensor and the Govee. Re-sent only when that changes by 2° or more (fewer beeps), or right away when you change the target or mode.',
   mode:'queued',max:3,
-  triggers:[{trigger:'time_pattern',minutes:'/2'},
+  triggers:[{trigger:'time_pattern',minutes:'/5'},
     {trigger:'state',entity_id:['input_boolean.rt_garage','input_boolean.rt_shop','input_number.rt_garage_target','input_number.rt_shop_target','input_select.rt_garage_mode','input_select.rt_shop_mode']}],
-  actions:[{repeat:{for_each:['garage','shop'],sequence:[
+  actions:[{variables:{force:"{{ trigger.platform == 'state' }}"}},{repeat:{for_each:['garage','shop'],sequence:[
     {variables:{b:'{{ repeat.item }}'}},
     {variables:{rt_on:"{{ is_state('input_boolean.rt_' ~ b, 'on') }}",
       units:"{{ states('input_text.rt_' ~ b ~ '_units').split(',') | map('trim') | select | list }}",
@@ -1518,13 +1522,14 @@ const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Se
       target:"{{ states('input_number.rt_' ~ b ~ '_target') | float(70) }}",
       mode:"{{ states('input_select.rt_' ~ b ~ '_mode') }}"}},
     {if:[{condition:'template',value_template:'{{ rt_on and room > -90 and units | length > 0 }}'}],
-     then:[
-      {variables:{boost:"{{ ([80, state_attr(units[0], 'max_temp') | float(86)] | min) if mode == 'heat' else ([62, state_attr(units[0], 'min_temp') | float(60)] | max) }}",cur:"{{ state_attr(units[0], 'temperature') | float(0) }}"}},
-      {variables:{want:"{% if mode == 'heat' %}{% if cur == boost %}{{ boost if room < target else target }}{% else %}{{ boost if room <= target - 1 else target }}{% endif %}{% else %}{% if cur == boost %}{{ boost if room > target else target }}{% else %}{{ boost if room >= target + 1 else target }}{% endif %}{% endif %}"}},
-      {repeat:{for_each:'{{ units }}',sequence:[
+     then:[{repeat:{for_each:'{{ units }}',sequence:[
+        {variables:{lg:"{{ state_attr(repeat.item, 'current_temperature') | float(-99) }}",
+          cur:"{{ state_attr(repeat.item, 'temperature') | float(0) }}",
+          lo:"{{ state_attr(repeat.item, 'min_temp') | float(60) }}",hi:"{{ state_attr(repeat.item, 'max_temp') | float(86) }}"}},
+        {variables:{want:"{% set gap = (lg - room) if lg > -90 else 0 %}{{ [[ (target + gap) | round(0), lo ] | max, hi ] | min }}"}},
         {if:[{condition:'template',value_template:'{{ not is_state(repeat.item, mode) }}'}],
          then:[{action:'climate.set_hvac_mode',target:{entity_id:'{{ repeat.item }}'},data:{hvac_mode:'{{ mode }}'}},{delay:{seconds:3}}]},
-        {if:[{condition:'template',value_template:"{{ state_attr(repeat.item, 'temperature') | float(0) != want | float(0) }}"}],
+        {if:[{condition:'template',value_template:"{{ force or ((want | float) - cur) | abs >= 2 }}"}],
          then:[{action:'climate.set_temperature',target:{entity_id:'{{ repeat.item }}'},data:{temperature:'{{ want | float }}'}}]}]}}]}]}}]};
 async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
   if(c.rt){
@@ -1552,7 +1557,7 @@ function renderCS(){let el=$('csheet');
       <b>${cs.ids.length>1?'All units':esc(nm(S[cs.ids[0]]).replace(new RegExp('^\\s*'+cs.group+'\\s*','i'),''))}</b></div>
     <div class="list" style="padding:0">
       ${cs.ids.length>1?`<div class="sec" style="border-top:none;padding-top:0">${cs.ids.map(id=>`<label><input type="checkbox" ${cs.on.has(id)?'checked':''} onchange="this.checked?cs.on.add('${id}'):cs.on.delete('${id}')"><span>${esc(nm(S[id]).replace(new RegExp('^\\s*'+cs.group+'\\s*','i'),''))}</span></label>`).join('')}</div>`:''}
-      ${/garage|shop/i.test(cs.group)?`<div class="sec"><label style="padding:4px 0"><input type="checkbox" ${cs.rt?'checked':''} onchange="csRT(this.checked)"><span>Real-time thermostat<span class="nt">Uses the Govee room temperature. Runs the units hard (up to 80° in heat, as cold as they go in cool) until the room reaches your target, then holds there.</span></span></label></div>`:''}
+      ${/garage|shop/i.test(cs.group)?`<div class="sec"><label style="padding:4px 0"><input type="checkbox" ${cs.rt?'checked':''} onchange="csRT(this.checked)"><span>Real-time thermostat<span class="nt">Matches the room's Govee temperature. The app adjusts for the difference between each LG's own sensor and the Govee, so the temperature you set is what you get.</span></span></label></div>`:''}
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${cs.modes.filter(m=>!cs.rt||m==='heat'||m==='cool').map(m=>`<button class="btn pill ${m===cs.mode?'on':''}" data-m="${m}" onclick="csMode('${m}')">${({fan_only:'fan',heat_cool:'heat/cool',dry:'dry'})[m]||m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div>
         <div class="big" id="csBig">${deg(cs.temp)}</div><div class="sub">${cs.rt?'room target (Govee)':'set point'}</div>
