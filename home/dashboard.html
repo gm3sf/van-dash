@@ -215,7 +215,11 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .camcap{position:absolute;left:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
   .nowloc{display:none}
-.tvblk:empty{display:none}.tvblk{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.tvsec{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.tvblk{padding-top:4px}
+.foldh{display:flex;align-items:center;gap:9px;cursor:pointer;-webkit-user-select:none;user-select:none}.foldh>span{flex:none}.foldh small{margin-left:auto;font-size:11px;letter-spacing:.5px;text-transform:none;font-weight:400;color:var(--soft);max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foldh .fchev{font-style:normal;font-size:16px;margin-left:auto;transition:transform .2s;transform:rotate(90deg);color:var(--wood)}.foldh small+.fchev{margin-left:10px}.foldh.shut .fchev{transform:none}
+button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bottom:0;background:none;font:inherit;font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood);text-align:left}
+.tvhd{min-height:0}
 .tvhd{display:flex;align-items:center;gap:8px;font-size:14px}.tvhd small{margin-left:auto;color:var(--soft);font-size:12px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tvbtns .btn{padding:9px 4px;font-size:13px}
 .tvvrow{padding:4px 0}.tvvn{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.tvvn i{font-style:normal;color:var(--soft);font-size:12px}.tvvn b{font-size:30px;font-weight:200}
@@ -672,7 +676,8 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 
 <main id="tiles">
   <section class="tile" id="mTile">
-    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music</h2>
+    <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
+    <div class="fbody" id="fb-music">
     <div class="mnow"><div class="mart" id="mArt" onclick="favMenu()" style="cursor:pointer" title="Sources"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
     <div class="mtop">
       <div class="mcaps">
@@ -684,7 +689,11 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
-    <div class="tvblk" id="tvBlock" onclick="event.stopPropagation()"></div>
+    </div>
+    <div class="tvsec" onclick="event.stopPropagation()">
+      <h2 class="foldh" data-fold="tv" onclick="fold('tv')"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small id="tvSt"></small><i class="fchev">›</i></h2>
+      <div class="fbody tvblk" id="fb-tv"><div id="tvBlock"></div></div>
+    </div>
   </section>
   <section class="tile" onclick="openDetail('climate')">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
@@ -705,8 +714,8 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
       <button class="scbar" onclick="toggleScores()"><svg class="hi" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Scores</span><i id="scChev">›</i></button>
       <div id="scBody" hidden>
         <div id="sRows"></div>
-        <div class="ph0">Coming up</div>
-        <div id="upRows"><div class="muted" style="margin:6px 0">Loading…</div></div>
+        <button class="ph0 foldh" data-fold="up" onclick="fold('up')"><span>Coming up</span><i class="fchev">›</i></button>
+        <div class="fbody" id="fb-up"><div id="upRows"><div class="muted" style="margin:6px 0">Loading…</div></div></div>
       </div>
     </section>
   </div>
@@ -718,7 +727,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 3:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 3:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2105,6 +2114,9 @@ function renderPrime(){const el=$('upRows');if(!el)return;
   let last='';el.innerHTML=PRIME.map((x,i)=>{const h=x.slot!==last?`<div class="ph">${x.slot}</div>`:'';last=x.slot;return h+gameRow(x.g,'p'+i)}).join('')}
 function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet();renderPrime()}
 
+function fold(k,open){const b=$('fb-'+k);if(!b)return;if(open===undefined)open=b.hidden;b.hidden=!open;document.querySelectorAll(`[data-fold="${k}"]`).forEach(h=>h.classList.toggle('shut',!open));try{localStorage.setItem('fold_'+k,open?'1':'0')}catch(e){}}
+function foldInit(){['music','tv','up'].forEach(k=>{let v=null;try{v=localStorage.getItem('fold_'+k)}catch(e){}fold(k,v!=='0')})}
+document.addEventListener('DOMContentLoaded',foldInit);setTimeout(foldInit,0);
 function toggleScores(on){const b=$('scBody'),bar=document.querySelector('.scbar');if(!b)return;if(on===undefined)on=b.hidden;b.hidden=!on;bar.classList.toggle('open',on);try{localStorage.setItem('scoresOpen',on?'1':'0')}catch(e){}}
 try{toggleScores(localStorage.getItem('scoresOpen')==='1')}catch(e){toggleScores(false)}
 renderSports();loadSports();setInterval(loadSports,20*60000);
@@ -2163,7 +2175,7 @@ function tvShort(s){return /kitchen/i.test(s.entity_id+nm(s))?'Kitchen':'Living 
 function tvArt(a){const at=a&&a.attributes||{};if(at.entity_picture)return /^https?:/.test(at.entity_picture)?at.entity_picture:haBase()+at.entity_picture;
   const app=TV_APPS.find(x=>x[1].includes((at.app_name||'').toLowerCase()));return app&&APPICON[app[0]]||''}
 let tvMem={};
-function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV();if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
+function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(),sec=b.closest('.tvsec');if(sec)sec.style.display=(!tv.length&&!a)?'none':'';if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
   const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},live=aOn&&(a.state==='playing'||a.state==='paused')&&(onL.length||!tv.length);
   if(live){const m=tvMem[a.entity_id]||{};
     if(at.media_title){m.title=at.media_title;m.app=at.app_name;m.pic=tvArt(a)}            // fresh info: remember it
@@ -2172,17 +2184,17 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const art=(at.entity_picture?tvArt(a):m.pic)||tvArt(a),title=m.title||at.media_series_title||at.app_name||'Playing',sub=[m.title?at.app_name||m.app:'',onL.map(tvShort).join(' + ')].filter(Boolean).join(' · ');
     const pp=a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
     if(b.dataset.m!=='live'){b.dataset.m='live';
-      b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span id="tvcRoom"></span><button class="cap ic tvrm" title="Remote" onclick="openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
+      b.innerHTML=`<div class="tvhd"><span id="tvcRoom" class="muted"></span><button class="cap ic tvrm" title="Remote" onclick="openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
         <div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div></div>
         <div class="mctl"><button class="btn" title="Skip back (hold for ×6)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×6)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
         <div class="mvols" id="tvcV"></div>`}
-    const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('tvcRoom','TV · '+tvRoomName(a));set('tvcT',title);set('tvcS',sub);
+    const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('tvcRoom',tvRoomName(a));const ts=$('tvSt');if(ts)ts.textContent=a.state==='paused'?'Paused':'Playing';set('tvcT',title);set('tvcS',sub);
     const ae=$('tvcArt'),bg=art?`url("${art}")`:'';if(ae&&ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg}
     const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);
     const vh=onL.map(s=>{const v=tvVol(s);return `<button class="vtap" onclick="tvVolSheet()"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${v==null?'--':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
-  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small>${st}</small></div>
-    <div class="tvbtns"><button class="btn${onL.length?' on':''}" onclick="tvPowerMenu()">Power</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
+  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=`<div class="tvbtns"><button class="btn${onL.length?' on':''}" onclick="tvPowerMenu()">Power</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
+  {const ts=$('tvSt');if(ts&&ts.innerHTML!==st)ts.innerHTML=st}
   if(b.dataset.m!=='idle'||b.dataset.h!==h){b.dataset.m='idle';b.dataset.h=h;b.innerHTML=h}}
 const TVICO='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>';
 let tp=null;
