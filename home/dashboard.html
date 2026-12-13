@@ -196,7 +196,8 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     .room input[type=range]{min-width:0}
     .detail .room{padding:10px 10px 6px}.detail .room .rn{font-size:13px}
     .detail .presets .btn{padding:9px 13px;font-size:13px}
-    .detail .top{position:sticky;top:0;background:var(--bg);z-index:3;padding:calc(10px + env(safe-area-inset-top)) 0 8px}
+    .detail .top{position:sticky;top:0;background:var(--bg);z-index:3;padding:max(36px,calc(12px + env(safe-area-inset-top))) 4px 10px 0}
+.detail .top .back{margin-right:6px}
     .wcard{padding:12px}.wtop{gap:14px}.plan{flex-basis:100%;max-width:none;aspect-ratio:1.45}
     .winfo{flex-direction:row;align-items:center;gap:16px}.winfo .wbig{width:110px}
     .winfo .cur{font-size:36px!important}
@@ -743,7 +744,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 4:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 4:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
