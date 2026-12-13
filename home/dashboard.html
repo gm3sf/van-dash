@@ -30,7 +30,14 @@
   @media (max-width:560px){.time{font-size:56px;letter-spacing:-2px}}
   .date{font-size:13px;color:var(--soft);margin-top:16px;letter-spacing:2px;text-transform:uppercase}
   .conn{font-size:11px;color:var(--soft);margin-top:10px;letter-spacing:1px}
-  .conn.bad{color:var(--accent)}
+  #conn.bad{color:var(--accent)}
+  .conn{display:flex;align-items:center;gap:6px}
+  .cic{border:none;background:none;padding:2px;margin:0;color:var(--soft);cursor:pointer;display:inline-flex;opacity:.8}
+  .cic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .scbar{display:flex;align-items:center;gap:9px;width:100%;border:none;background:none;padding:0;margin:0;font:inherit;color:var(--wood);font-size:13px;letter-spacing:2.6px;text-transform:uppercase;font-weight:600;cursor:pointer;text-align:left}
+  #scTile{cursor:default}
+  .scbar span{flex:1}.scbar i{font-style:normal;font-size:16px;transition:transform .2s}.scbar.open i{transform:rotate(90deg)}
+  #scBody{margin-top:10px}
   .hsketch{display:none}
   .wx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;border-left:1px solid var(--line);padding-left:24px;min-width:0}
   .now{display:flex;align-items:center;gap:12px}
@@ -479,7 +486,7 @@
     <div class="hsketch" role="img" aria-label="Sketch of the house"></div>
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
-    <div class="conn" id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</div>
+    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="cic" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
   </div>
 
   <div class="wx">
@@ -526,24 +533,26 @@
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
     <div id="cRows"></div>
   </section>
-  <div class="tile stack">
-    <section class="sub" onclick="openDetail('outside')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
-    <div id="oRows"></div>
-    </section>
-    <section class="sub" onclick="openDetail('lights')">
+  <section class="tile" onclick="openDetail('lights')">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Lights</h2>
     <div class="big" id="lBig">0</div>
     <div class="muted">lights on</div>
     <div id="lRows" style="margin-top:16px"></div>
   </section>
+  <div class="tile stack">
+    <section class="sub" onclick="openDetail('outside')">
+    <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
+    <div id="oRows"></div>
+    </section>
+    <section class="sub sportsT" id="scTile">
+      <button class="scbar" onclick="toggleScores()"><svg class="hi" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Scores</span><i id="scChev">›</i></button>
+      <div id="scBody" hidden>
+        <div id="sRows"></div>
+        <div class="ph0">Coming up</div>
+        <div id="upRows"><div class="muted" style="margin:6px 0">Loading…</div></div>
+      </div>
+    </section>
   </div>
-  <section class="tile sportsT">
-    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Scores</h2>
-    <div id="sRows"></div>
-    <div class="ph0">Coming up</div>
-    <div id="upRows"><div class="muted" style="margin:6px 0">Loading…</div></div>
-  </section>
 </main>
 
 <section class="detail" id="detail">
@@ -552,7 +561,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-12 10:55p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1910,6 +1919,8 @@ function renderPrime(){const el=$('upRows');if(!el)return;
   let last='';el.innerHTML=PRIME.map((x,i)=>{const h=x.slot!==last?`<div class="ph">${x.slot}</div>`:'';last=x.slot;return h+gameRow(x.g,'p'+i)}).join('')}
 function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet();renderPrime()}
 
+function toggleScores(on){const b=$('scBody'),bar=document.querySelector('.scbar');if(!b)return;if(on===undefined)on=b.hidden;b.hidden=!on;bar.classList.toggle('open',on);try{localStorage.setItem('scoresOpen',on?'1':'0')}catch(e){}}
+try{toggleScores(localStorage.getItem('scoresOpen')==='1')}catch(e){toggleScores(false)}
 renderSports();loadSports();setInterval(loadSports,20*60000);
 /* while a game is live: refresh it every 15 s from ESPN's live scoreboard (the team schedule feed lags behind) */
 async function liveTick(){if(document.hidden)return;
