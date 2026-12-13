@@ -718,7 +718,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 3:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 3:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2162,16 +2162,28 @@ function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player
 function tvShort(s){return /kitchen/i.test(s.entity_id+nm(s))?'Kitchen':'Living room'}
 function tvArt(a){const at=a&&a.attributes||{};if(at.entity_picture)return /^https?:/.test(at.entity_picture)?at.entity_picture:haBase()+at.entity_picture;
   const app=TV_APPS.find(x=>x[1].includes((at.app_name||'').toLowerCase()));return app&&APPICON[app[0]]||''}
-function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV();if(!tv.length&&!a){b.innerHTML='';return}
+let tvMem={};
+function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV();if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
   const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},live=aOn&&(a.state==='playing'||a.state==='paused')&&(onL.length||!tv.length);
-  if(live){const art=tvArt(a),title=at.media_title||at.media_series_title||at.app_name||'Playing',sub=[at.media_title?at.app_name:'',onL.map(tvShort).join(' + ')].filter(Boolean).join(' · ');
-    const pp=a.state==='playing'?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
-    b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV · ${esc(tvRoomName(a))}</span><button class="cap ic tvrm" title="Remote" onclick="openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
-      <div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" style="${art?`background-image:url('${art}')`:''}"></div><div class="mtt"><div>${esc(title)}</div><div class="muted">${esc(sub)}</div></div></div>
-      <div class="mctl"><button class="btn" title="Skip back" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')">${pp}</button><button class="btn" title="Skip forward" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
-      <div class="mvols">${onL.map(s=>{const v=tvVol(s);return `<button class="vtap" onclick="tvVolSheet()"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${v==null?'--':v}</b></button>`}).join('')}</div>`;return}
-  b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small>${onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off'}</small></div>
-    <div class="tvbtns"><button class="btn${onL.length?' on':''}" onclick="tvPowerMenu()">Power</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`}
+  if(live){const m=tvMem[a.entity_id]||{};
+    if(at.media_title){m.title=at.media_title;m.app=at.app_name;m.pic=tvArt(a)}            // fresh info: remember it
+    else if(m.app&&at.app_name&&at.app_name!==m.app){m.title=null;m.pic=null;m.app=at.app_name} // different app: forget
+    tvMem[a.entity_id]=m;
+    const art=(at.entity_picture?tvArt(a):m.pic)||tvArt(a),title=m.title||at.media_series_title||at.app_name||'Playing',sub=[m.title?at.app_name||m.app:'',onL.map(tvShort).join(' + ')].filter(Boolean).join(' · ');
+    const pp=a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
+    if(b.dataset.m!=='live'){b.dataset.m='live';
+      b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span id="tvcRoom"></span><button class="cap ic tvrm" title="Remote" onclick="openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
+        <div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div></div>
+        <div class="mctl"><button class="btn" title="Skip back (hold for ×6)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×6)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
+        <div class="mvols" id="tvcV"></div>`}
+    const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('tvcRoom','TV · '+tvRoomName(a));set('tvcT',title);set('tvcS',sub);
+    const ae=$('tvcArt'),bg=art?`url("${art}")`:'';if(ae&&ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg}
+    const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);
+    const vh=onL.map(s=>{const v=tvVol(s);return `<button class="vtap" onclick="tvVolSheet()"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${v==null?'--':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
+    return}
+  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small>${st}</small></div>
+    <div class="tvbtns"><button class="btn${onL.length?' on':''}" onclick="tvPowerMenu()">Power</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
+  if(b.dataset.m!=='idle'||b.dataset.h!==h){b.dataset.m='idle';b.dataset.h=h;b.innerHTML=h}}
 const TVICO='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>';
 let tp=null;
 function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(!tv.length){const isOn=a&&!['off','standby','unavailable'].includes(a.state);return tvPower(isOn?0:1)}tvPick(null)}
@@ -2242,12 +2254,13 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
       </div></div>`;loadAppIcons();
     tvPadWire($('tvPad'))}
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
-  const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?(a&&a.state==='playing'?(at.media_title||at.app_name||''):(at.app_name||'TVs on')):'TVs off';$('rmPow').classList.toggle('on',on)}
+  const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on)}
+function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
   let lt=0;pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy,dist=Math.hypot(dx,dy);if(dist>32){const now=Date.now(),v=dist/Math.max(16,now-(lt||st));
-    const n=v>1.6?4:v>0.9?3:v>0.45?2:1;tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
-  pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450)tvCmd('select')});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
+    const n=v>1.6?4:v>0.9?3:v>0.45?2:1;padHit();tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
+  pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450){padHit();tvCmd('select')}});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
 function tvRock(d){const a2=tvSams(),o2=a2.filter(tvOn),tv=o2.length?o2:a2;if(!tv.length){const r=tvRemote();if(r)tvCmd(d>0?'volume_up':'volume_down');return}let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
   const step=list=>list.forEach(s=>{const v=tvVol(s);if(v!=null&&(s.attributes.supported_features&4))call('media_player','volume_set',{volume_level:Math.max(0,Math.min(100,v+d))/100},s.entity_id);else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)});
   if(both||tv.length<2)return step(tv);const t=tv.find(x=>x.entity_id===f)||tv[0];step([t]);flash(tvShort(t)+' volume',900)}
@@ -2279,7 +2292,7 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
   await W(waited?2500:0);call('media_player','select_source',{source:yt},a.entity_id);await W(7000);
   send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
   if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
-function tvCmd(c,n){const r=tvRemote();if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
+function tvCmd(c,n){const r=tvRemote();if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
