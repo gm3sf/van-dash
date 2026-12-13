@@ -215,6 +215,13 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .camcap{position:absolute;left:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
   .nowloc{display:none}
+.tvblk:empty{display:none}.tvblk{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.tvhd{display:flex;align-items:center;gap:8px;font-size:14px}.tvhd small{margin-left:auto;color:var(--soft);font-size:12px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tvbtns .btn{padding:9px 4px;font-size:13px}
+.tvvrow{padding:4px 0}.tvvn{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.tvvn i{font-style:normal;color:var(--soft);font-size:12px}.tvvn b{font-size:30px;font-weight:200}
+.tvpad{height:230px;border-radius:22px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:12px;color:var(--soft);font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.tvpad.hit{animation:tvhit .25s}@keyframes tvhit{50%{background:var(--hair)}}
+.tvkeys{display:flex;gap:10px;justify-content:center;margin-top:12px}.tvk{min-width:64px;height:52px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px}.tvk small{font-size:12px}.tvi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
 .wxalert[hidden]{display:none}.wxalert.msg{background:rgba(156,186,209,.82);color:#17324a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,70,100,.22)}.wxalert.msg svg{stroke:#17324a}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
 .wxalert svg{width:26px;height:26px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -649,6 +656,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
+    <div class="tvblk" id="tvBlock" onclick="event.stopPropagation()"></div>
   </section>
   <section class="tile" onclick="openDetail('climate')">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
@@ -682,7 +690,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 1:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1239,7 +1247,7 @@ function roomTemp(s){ // Govee reading for the building an LG unit is in
 function sonos(){return all('media_player').filter(s=>Array.isArray(s.attributes.group_members)&&ok(s))}
 
 function render(){
-  renderWeather();
+  renderWeather();try{renderTV()}catch(e){}
   // climate
   // Exactly four readings, in this order: Kitchen & Bedroom (ecobee), Garage & Shop (Govee only)
   const eco=re=>all('climate').filter(s=>ok(s)&&!isLG(s)).find(s=>re.test(nm(s)+s.entity_id));
@@ -2111,6 +2119,47 @@ function guestModeSheet(){const e=gLG();if(!e)return;const el=document.createEle
     <div class="list" style="padding:4px 16px 12px">${opts.map(m=>`<label class="bvall" style="justify-content:flex-start;margin:0;padding:14px 4px;border-bottom:1px solid var(--hair);font-size:17px"><input type="radio" name="gm" ${e.state===m?'checked':''} onchange="guestMode('${m}');setTimeout(()=>{const x=$('gmsheet');if(x)x.remove()},250)"><span style="text-transform:capitalize">${m}</span></label>`).join('')}</div>
     <div class="ft"><button class="btn on" onclick="$('gmsheet').remove()">Done</button></div></div>`;
   document.body.appendChild(el)}
+
+// ---- TV: great room Apple TV feeding the kitchen + living room Samsungs (on a splitter) ----
+function tvSams(){return all('media_player').filter(s=>/kitchen.?tv|living.?room.?tv/i.test(s.entity_id+' '+nm(s))&&!/apple/i.test(s.entity_id+nm(s)))
+  .sort((a,b)=>/kitchen/i.test(a.entity_id+nm(a))?-1:1)}
+function tvATV(){return all('media_player').find(s=>/great.?room/i.test(s.entity_id+nm(s))&&/apple|atv/i.test(s.entity_id+nm(s)))||all('media_player').find(s=>/great.?room/i.test(s.entity_id+nm(s)))}
+function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:all('remote').find(s=>/great.?room/i.test(s.entity_id+nm(s)))}
+function tvShort(s){return /kitchen/i.test(s.entity_id+nm(s))?'Kitchen':'Living room'}
+function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV();if(!tv.length&&!a){b.innerHTML='';return}
+  const on=tv.some(s=>s.state==='on'||s.state==='playing'),at=a&&a.attributes||{},what=a&&a.state==='playing'?(at.media_title||at.app_name||'Playing'):(a&&a.state!=='off'&&a.state!=='standby'&&at.app_name)||'';
+  b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small>${on?(what?esc(what):'On'):'Off'}</small></div>
+    <div class="tvbtns"><button class="btn${on?' on':''}" onclick="tvPower(${on?0:1})">${on?'Turn off':'Turn on'}</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="tvRemoteSheet()">Remote</button></div>`}
+function tvPower(on){const tv=tvSams(),r=tvRemote();
+  tv.forEach(s=>call('media_player',on?'turn_on':'turn_off',{},s.entity_id));
+  if(r)call('remote',on?'turn_on':'turn_off',{},r.entity_id);flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
+function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
+function tvVolSheet(){const tv=tvSams();if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
+  let el=$('tvsheet');if(!el){el=document.createElement('div');el.id='tvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el){el.remove();busy=0}};document.body.appendChild(el)}
+  const row=(s,i)=>{const v=tvVol(s),off=!(s.state==='on'||s.state==='playing');return `<div class="tvvrow"><div class="tvvn"><span>${tvShort(s)}${off?' <i>off</i>':''}</span><b id="tvN${i}">${v==null?'':v}</b></div>
+      <div class="gvrow" style="padding:4px 0 10px"><button class="btn" onclick="tvStep(${i},-1)">−</button>${v==null?'<div class="muted" style="flex:1;text-align:center">Use − and +</div>':`<input type="range" min="0" max="100" value="${v}" id="tvR${i}" oninput="busy=1;$('tvN${i}').textContent=this.value" onchange="busy=0;tvSet(${i},this.value)">`}<button class="btn" onclick="tvStep(${i},1)">+</button></div></div>`};
+  el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">TV volume</div><b>Kitchen and living room</b></div><div class="list" style="padding:6px 20px 4px">
+    ${tv.map(row).join('')}
+    ${tv.length>1?`<div class="tvvrow" style="border-top:1px solid var(--hair);padding-top:10px"><div class="tvvn"><span>Both together</span></div><div class="gvrow" style="padding:4px 0 10px"><button class="btn" onclick="tvStep(-1,-1)">−</button><div class="muted" style="flex:1;text-align:center;font-size:13px">moves both, keeps the gap</div><button class="btn" onclick="tvStep(-1,1)">+</button></div></div>`:''}
+    </div><div class="ft"><button class="btn on" onclick="$('tvsheet').remove();busy=0">Done</button></div></div>`}
+function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
+function tvStep(i,d){const tv=tvSams(),list=i<0?tv:[tv[i]];list.forEach((s,k)=>{const j=i<0?k:i,v=tvVol(s);
+    if(v!=null&&(s.attributes.supported_features&4)){const n=Math.max(0,Math.min(100,v+d*2));call('media_player','volume_set',{volume_level:n/100},s.entity_id);const N=$('tvN'+j),Rg=$('tvR'+j);if(N)N.textContent=n;if(Rg)Rg.value=n}
+    else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)})}
+// remote: swipe the pad to move, tap to select
+function tvRemoteSheet(){const r=tvRemote();if(!r)return flash('The Apple TV isn’t connected to the hub',3000);
+  const el=document.createElement('div');el.id='tvrsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  const ic=(d,t,c,x)=>`<button class="btn tvk" title="${t}" onclick="tvCmd('${c}')"><svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>${x||''}</button>`;
+  el.innerHTML=`<div class="win" style="width:min(420px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">Remote</div><b>${esc(nm(tvATV()||r))}</b></div>
+    <div style="padding:6px 20px 4px"><div class="tvpad" id="tvPad"><span>Swipe to move · tap to select</span></div>
+    <div class="tvkeys">${ic('M15 6l-6 6 6 6','Back / Menu','menu','<small>Menu</small>')}${ic('M4 11l8-7 8 7v9H4z M10 20v-5h4v5','Home','home')}${ic('M5 6v12l8-6z M16 6v12 M20 6v12','Play / pause','play_pause')}</div>
+    <div class="tvkeys">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3','Back 10 seconds','skip_backward','<small>10</small>')}${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3','Forward 10 seconds','skip_forward','<small>10</small>')}</div></div>
+    <div class="ft"><button class="btn on" onclick="$('tvrsheet').remove()">Done</button></div></div>`;
+  document.body.appendChild(el);const pad=$('tvPad');let sx=0,sy=0,st=0,moved=0,dn=0;
+  pad.addEventListener('pointerdown',e=>{dn=1;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
+  pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>60){tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));sx=e.clientX;sy=e.clientY;moved=1}});
+  pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<500)tvCmd('select')});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
+function tvCmd(c){const r=tvRemote();if(!r)return;call('remote','send_command',{command:c},r.entity_id);const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
