@@ -690,7 +690,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 1:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1449,13 +1449,13 @@ function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=
 // Big volume window: a large slider for every room in the group. Drag one on its own; with "All rooms together"
 // ticked, ± and dragging move every room by the same amount, keeping their gaps. Half the sensitivity of a normal slider.
 let bv=null;
-function bigVol(id){const L=lead(myRoom),ids=[id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))];
-  let keepAll=false;try{keepAll=localStorage.getItem('volAll')==='1'}catch(e){}
-  bv={focus:id,ids,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
+function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||[id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))];const key=o.key||'volAll',lab=o.name||(x=>nm(S[x]));
+  let keepAll=false;try{keepAll=localStorage.getItem(key)==='1'}catch(e){}
+  bv={focus:id,ids,key,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${ids.length>1?ids.length+' rooms playing together':esc(nm(S[id]))}</b></div>
-    <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(nm(S[x]))}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
-    ${ids.length>1?`<label class="bvall"><input type="checkbox" ${bv.all?'checked':''} onchange="bv.all=this.checked;try{localStorage.setItem('volAll',this.checked?'1':'0')}catch(e){}bvPaint()"><span>All rooms together</span></label>`:''}
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${o.title||(ids.length>1?ids.length+' rooms playing together':esc(nm(S[id])))}</b></div>
+    <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(lab(x))}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
+    ${ids.length>1?`<label class="bvall"><input type="checkbox" ${bv.all?'checked':''} onchange="bv.all=this.checked;try{localStorage.setItem(bv.key,this.checked?'1':'0')}catch(e){}bvPaint()"><span>${o.allLabel||'All rooms together'}</span></label>`:''}
     <div class="bvbtns"><button class="btn" onclick="bvStep(-1)">−</button><button class="btn" onclick="bvStep(1)">+</button></div>
     <div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
   document.body.appendChild(el);
@@ -1470,7 +1470,8 @@ function bvMove(x,d,base){(bv.all?bv.ids:[x]).forEach(y=>{const nv=clampV(base[y
 function bvStep(d){const base={...bv.v};bvMove(bv.focus,d,base);bvFlush()}
 function bvPaint(){document.querySelectorAll('#bvsheet .bvrow').forEach(r=>{const x=r.dataset.id;r.querySelector('b').textContent=bv.v[x];
   r.querySelector('.bvtrack>i').style.width=bv.v[x]+'%';r.classList.toggle('foc',bv.all||x===bv.focus)})}
-function bvSend(x){const go=()=>{bv.sent[x]=Date.now();call('media_player','volume_set',{volume_level:bv.v[x]/100},x)};
+function bvSend(x){const st=S[x];if(st&&st.attributes.supported_features!=null&&!(st.attributes.supported_features&4)){const was=bv.last&&bv.last[x]!=null?bv.last[x]:Math.round((st.attributes.volume_level||0)*100);bv.last=bv.last||{};bv.last[x]=bv.v[x];if(bv.v[x]!==was)call('media_player',bv.v[x]>was?'volume_up':'volume_down',{},x);return}
+  const go=()=>{bv.sent[x]=Date.now();call('media_player','volume_set',{volume_level:bv.v[x]/100},x)};
   clearTimeout(bv.t[x]);if(Date.now()-(bv.sent[x]||0)>350)go();else bv.t[x]=setTimeout(go,350)}
 function bvFlush(){bv.ids.forEach(x=>{if(bv.t[x]){clearTimeout(bv.t[x]);bv.t[x]=0;call('media_player','volume_set',{volume_level:bv.v[x]/100},x)}})}
 function bvClose(){const el=$('bvsheet');if(el)el.remove();if(bv)bvFlush();bv=null;busy=0;renderMusicTile()}
@@ -2121,7 +2122,7 @@ function guestModeSheet(){const e=gLG();if(!e)return;const el=document.createEle
   document.body.appendChild(el)}
 
 // ---- TV: great room Apple TV feeding the kitchen + living room Samsungs (on a splitter) ----
-function tvSams(){return all('media_player').filter(s=>/kitchen.?tv|living.?room.?tv/i.test(s.entity_id+' '+nm(s))&&!/apple/i.test(s.entity_id+nm(s)))
+function tvSams(){return all('media_player').filter(s=>{const t=s.entity_id+' '+nm(s);return !/apple|sonos|denon|heos|avr|receiver/i.test(t)&&(s.attributes.device_class==='tv'||/samsung|qn\d|q60|kitchen.?tv|living.?room.?tv/i.test(t))})
   .sort((a,b)=>/kitchen/i.test(a.entity_id+nm(a))?-1:1)}
 function tvATV(){return all('media_player').find(s=>/great.?room/i.test(s.entity_id+nm(s))&&/apple|atv/i.test(s.entity_id+nm(s)))||all('media_player').find(s=>/great.?room/i.test(s.entity_id+nm(s)))}
 function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:all('remote').find(s=>/great.?room/i.test(s.entity_id+nm(s)))}
@@ -2135,13 +2136,7 @@ function tvPower(on){const tv=tvSams(),r=tvRemote();
   if(r)call('remote',on?'turn_on':'turn_off',{},r.entity_id);flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
 function tvVolSheet(){const tv=tvSams();if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
-  let el=$('tvsheet');if(!el){el=document.createElement('div');el.id='tvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el){el.remove();busy=0}};document.body.appendChild(el)}
-  const row=(s,i)=>{const v=tvVol(s),off=!(s.state==='on'||s.state==='playing');return `<div class="tvvrow"><div class="tvvn"><span>${tvShort(s)}${off?' <i>off</i>':''}</span><b id="tvN${i}">${v==null?'':v}</b></div>
-      <div class="gvrow" style="padding:4px 0 10px"><button class="btn" onclick="tvStep(${i},-1)">−</button>${v==null?'<div class="muted" style="flex:1;text-align:center">Use − and +</div>':`<input type="range" min="0" max="100" value="${v}" id="tvR${i}" oninput="busy=1;$('tvN${i}').textContent=this.value" onchange="busy=0;tvSet(${i},this.value)">`}<button class="btn" onclick="tvStep(${i},1)">+</button></div></div>`};
-  el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">TV volume</div><b>Kitchen and living room</b></div><div class="list" style="padding:6px 20px 4px">
-    ${tv.map(row).join('')}
-    ${tv.length>1?`<div class="tvvrow" style="border-top:1px solid var(--hair);padding-top:10px"><div class="tvvn"><span>Both together</span></div><div class="gvrow" style="padding:4px 0 10px"><button class="btn" onclick="tvStep(-1,-1)">−</button><div class="muted" style="flex:1;text-align:center;font-size:13px">moves both, keeps the gap</div><button class="btn" onclick="tvStep(-1,1)">+</button></div></div>`:''}
-    </div><div class="ft"><button class="btn on" onclick="$('tvsheet').remove();busy=0">Done</button></div></div>`}
+  bigVol(tv[0].entity_id,{ids:tv.map(x=>x.entity_id),title:'Kitchen and living room TVs',allLabel:'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
 function tvStep(i,d){const tv=tvSams(),list=i<0?tv:[tv[i]];list.forEach((s,k)=>{const j=i<0?k:i,v=tvVol(s);
     if(v!=null&&(s.attributes.supported_features&4)){const n=Math.max(0,Math.min(100,v+d*2));call('media_player','volume_set',{volume_level:n/100},s.entity_id);const N=$('tvN'+j),Rg=$('tvR'+j);if(N)N.textContent=n;if(Rg)Rg.value=n}
