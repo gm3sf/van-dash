@@ -254,6 +254,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .lyA .rmsel{flex:none;width:auto;padding:0 30px}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
 .hvol{display:flex;align-items:center;height:56px;width:100%;border-radius:28px;border:1px solid var(--hair);background:var(--panel);overflow:hidden}.hvol button{border:0;background:none;flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;font:inherit;padding:0}.hvol .rmvol{flex:.8;font-size:10px;letter-spacing:1.5px;color:var(--soft)}.hvol button:active{background:var(--hair)}
 [data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
+.mart .mtiles{width:100%;height:100%;border-radius:inherit;overflow:hidden;display:grid;gap:2px;background:var(--bg)}.mtiles.n2,.mtiles.n3,.mtiles.n4{grid-template-columns:1fr 1fr}.mtiles.n3 .mtl:first-child{grid-row:span 2}
+.mtl{position:relative;overflow:hidden}.mtl i{position:absolute;inset:0}.mtl i+i{box-shadow:inset 0 0 0 0}
+.mtl img{position:absolute;width:46%;height:46%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.mtl .m1{left:5%;top:5%}.mtl .m2{right:5%;bottom:5%}
 .tvrm{margin-left:auto;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}.tvrm .tvi{width:18px;height:18px}
 .rmrow3{display:flex;align-items:center;justify-content:space-between;gap:12px}.rmsel{flex:1;height:52px;font-size:16px}
 .rmgrid{display:grid;grid-template-columns:64px 64px;grid-template-rows:64px 64px 64px;gap:16px 56px;justify-content:center}
@@ -736,7 +739,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 4:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 4:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2187,6 +2190,24 @@ function tvShort(s){return /kitchen/i.test(s.entity_id+nm(s))?'Kitchen':'Living 
 function tvArt(a){const at=a&&a.attributes||{};if(at.entity_picture)return /^https?:/.test(at.entity_picture)?at.entity_picture:haBase()+at.entity_picture;
   const app=TV_APPS.find(x=>x[1].includes((at.app_name||'').toLowerCase()));return app&&APPICON[app[0]]||''}
 let tvMem={};
+// ---- matchup tiles: "Chicago Bears • Miami Dolphins" -> split square in team colours with ESPN logos ----
+const TEAMDB_LEAGUES=['football/nfl','basketball/nba','hockey/nhl','baseball/mlb','football/college-football','basketball/mens-college-basketball','soccer/usa.1'];
+let TEAMDB=null,teamdbLoading=0;
+async function loadTeamDB(){if(TEAMDB||teamdbLoading)return;teamdbLoading=1;
+  try{const c=JSON.parse(localStorage.getItem('teamdb1')||'null');if(c&&Date.now()-c.at<7*864e5){TEAMDB=c.t;return}}catch(e){}
+  const out=[];await Promise.all(TEAMDB_LEAGUES.map(async l=>{const j=await jget(ESPN+l+'/teams?limit=1000');((((j||{}).sports||[])[0]||{}).leagues||[{}])[0].teams?.forEach(x=>{const t=x.team||{};const lg=(t.logos||[]).find(z=>(z.rel||[]).includes('default'))||(t.logos||[])[0];
+      out.push({l,full:t.displayName||'',short:t.shortDisplayName||'',nick:t.name||'',ab:t.abbreviation||'',loc:t.location||'',c:t.color||'444444',c2:t.alternateColor||'888888',logo:lg&&lg.href||''})})}));
+  if(out.length){TEAMDB=out;try{localStorage.setItem('teamdb1',JSON.stringify({at:Date.now(),t:out}))}catch(e){}}teamdbLoading=0;renderTV()}
+function findTeam(name,pref){if(!TEAMDB)return null;const n=name.trim().toLowerCase().replace(/^(the|no\.?\s*\d+)\s+/,'');if(!n)return null;
+  const pool=pref?[...TEAMDB.filter(t=>t.l===pref),...TEAMDB.filter(t=>t.l!==pref)]:TEAMDB;
+  return pool.find(t=>t.full.toLowerCase()===n)||pool.find(t=>t.ab.toLowerCase()===n&&n.length<=4)||pool.find(t=>t.short.toLowerCase()===n)||pool.find(t=>t.nick.toLowerCase()===n)
+    ||pool.find(t=>n.endsWith(' '+t.nick.toLowerCase())&&n.startsWith(t.loc.toLowerCase().split(' ')[0]))||null}
+function matchTile(title){if(!title)return null;if(!TEAMDB){loadTeamDB();return null}
+  const games=title.split(/\s*,\s*/).slice(0,4).map(g=>{const m=g.split(/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i);if(m.length!==2)return null;const a=findTeam(m[0]);if(!a)return null;const b=findTeam(m[1],a.l);return b?[a,b]:null});
+  if(!games.length||games.some(g=>!g))return null;
+  const one=([a,b])=>`<div class="mtl"><i style="background:#${a.c};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${b.c};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()"></div>`;
+  return {k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`}}
+
 function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(),sec=b.closest('.tvsec');if(sec)sec.style.display=(!tv.length&&!a)?'none':'';if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
   const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},live=aOn&&(a.state==='playing'||a.state==='paused')&&(onL.length||!tv.length);
   if(live){const m=tvMem[a.entity_id]||{};
@@ -2201,7 +2222,8 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
         <div class="mctl"><button class="btn" title="Skip back (hold for ×6)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×6)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
         <div class="mvols" id="tvcV"></div>`}
     const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('tvcRoom',tvRoomName(a));const ts=$('tvSt');if(ts)ts.textContent=a.state==='paused'?'Paused':'Playing';set('tvcT',title);set('tvcS',sub);
-    const ae=$('tvcArt'),bg=art?`url("${art}")`:'';if(ae&&ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg}
+    const ae=$('tvcArt'),mu=matchTile(title);
+    if(ae){if(mu){if(ae.dataset.u!==mu.k){ae.dataset.u=mu.k;ae.style.backgroundImage='';ae.innerHTML=mu.html}}else{const bg=art?`url("${art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.innerHTML='';ae.style.backgroundImage=bg}}}
     const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);
     const vh=onL.map(s=>{const v=tvVol(s);return `<button class="vtap" onclick="tvVolSheet()"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${v==null?'--':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
