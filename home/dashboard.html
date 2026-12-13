@@ -50,7 +50,9 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gwt{flex:1}.gwt b{display:block;font-weight:300;font-size:28px}.gwt span{color:var(--soft);font-size:14px}
   .gbed{display:flex;align-items:center;gap:8px;padding:10px 18px}.gbed svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
   .ghr{grid-column:1/-1;border-top:1px solid var(--hair);margin:10px 0 0;padding:8px 0 0}
-  html.guest .wring,html.guest header .hsketch{display:none!important}html.guest #gHours{overflow:hidden}
+  html.guest .wring{display:none!important}
+  @media (min-width:901px){html.guest header .hsketch{display:none!important}}
+  @media (max-width:900px){html.guest .ghs{display:none!important}}html.guest #gHours{overflow:hidden}
   .gvolbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start}.gvolbtn b{margin-left:auto;font-weight:500;font-size:18px}
   .gvwin{width:min(520px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
   .gvrow{display:flex;align-items:center;gap:14px;padding:6px 20px 22px}.gvrow .btn{width:56px;height:56px;font-size:26px;flex:none;padding:0}
@@ -639,7 +641,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 1:30a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 1:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
