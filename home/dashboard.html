@@ -240,6 +240,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 .lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:"sb sel sf" "back play home" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
 .lyA .rmsel{flex:none;width:auto;padding:0 30px}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
 .hvol{display:flex;align-items:center;height:56px;width:100%;border-radius:28px;border:1px solid var(--hair);background:var(--panel);overflow:hidden}.hvol button{border:0;background:none;flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;font:inherit;padding:0}.hvol .rmvol{flex:.8;font-size:10px;letter-spacing:1.5px;color:var(--soft)}.hvol button:active{background:var(--hair)}
+[data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
 .tvrm{margin-left:auto;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}.tvrm .tvi{width:18px;height:18px}
 .rmrow3{display:flex;align-items:center;justify-content:space-between;gap:12px}.rmsel{flex:1;height:52px;font-size:16px}
 .rmgrid{display:grid;grid-template-columns:64px 64px;grid-template-rows:64px 64px 64px;gap:16px 56px;justify-content:center}
@@ -717,7 +718,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 3:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 3:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2167,7 +2168,7 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const pp=a.state==='playing'?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
     b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV · ${esc(tvRoomName(a))}</span><button class="cap ic tvrm" title="Remote" onclick="openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
       <div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" style="${art?`background-image:url('${art}')`:''}"></div><div class="mtt"><div>${esc(title)}</div><div class="muted">${esc(sub)}</div></div></div>
-      <div class="mctl"><button class="btn" title="Skip back" onclick="tvCmd('skip_backward')"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')">${pp}</button><button class="btn" title="Skip forward" onclick="tvCmd('skip_forward')"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
+      <div class="mctl"><button class="btn" title="Skip back" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')">${pp}</button><button class="btn" title="Skip forward" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
       <div class="mvols">${onL.map(s=>{const v=tvVol(s);return `<button class="vtap" onclick="tvVolSheet()"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${v==null?'--':v}</b></button>`}).join('')}</div>`;return}
   b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small>${onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off'}</small></div>
     <div class="tvbtns"><button class="btn${onL.length?' on':''}" onclick="tvPowerMenu()">Power</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`}
@@ -2229,9 +2230,9 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
       <div class="rmbody"><div class="rmtop"><div class="rmroomw"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><span class="muted" id="rmNow"></span></div><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
         <div class="lyA">
-          <div style="grid-area:sb"><button class="btn rmround" title="Skip back" onclick="tvCmd('skip_backward')">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}</button></div>
+          <div style="grid-area:sb"><button class="btn rmround" title="Skip back" data-skip="skip_backward">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}</button></div>
           <div style="grid-area:sel"><button class="btn rmsel" onclick="tvCmd('select')">Select</button></div>
-          <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" onclick="tvCmd('skip_forward')">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
+          <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
           <div style="grid-area:back"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button></div>
           <div style="grid-area:play"><button class="btn rmround rmplay" title="Play / pause" onclick="tvCmd('play_pause')">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button></div>
           <div style="grid-area:home"><button class="btn rmround" title="TV / Home" onclick="tvCmd('home')">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
@@ -2256,6 +2257,13 @@ async function ytSheet(){let ch=YT_DEFAULT;try{const r=await wsReq({type:'fronte
   const el=document.createElement('div');el.id='ytsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
   el.innerHTML=`<div class="win" style="width:min(380px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">YouTube</div><b>My channels</b></div><div class="list" style="padding:6px 16px 10px">${ch.map((c,i)=>`<button class="btn pmrow" data-i="${i}">${esc(c.name)}</button>`).join('')}</div><div class="ft"><button class="btn" onclick="$('ytsheet').remove()">Close</button></div></div>`;
   document.body.appendChild(el);el.querySelectorAll('.pmrow').forEach(b=>b.onclick=()=>{const c=ch[+b.dataset.i],a=tvATV();if(a)call('media_player','play_media',{media_content_type:'url',media_content_id:c.url},a.entity_id);flash('Opening '+c.name+'…',2500);el.remove()})}
+// skip buttons: tap = one skip, press and hold = six skips (a minute on YouTube TV)
+(function(){let t=0,fired=0,btn=null;const end=()=>{clearTimeout(t);t=0};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-skip]');if(!b)return;btn=b;fired=0;end();
+    t=setTimeout(()=>{fired=1;tvCmd(b.dataset.skip,6);b.classList.add('held');setTimeout(()=>b.classList.remove('held'),600);flash(b.dataset.skip==='skip_forward'?'Skipping ahead ×6':'Skipping back ×6',1500);if(navigator.vibrate)navigator.vibrate(20)},500)});
+  document.addEventListener('pointerup',e=>{if(!btn)return;const b=btn;btn=null;end();if(!fired&&e.target.closest('[data-skip]')===b)tvCmd(b.dataset.skip)});
+  document.addEventListener('pointercancel',()=>{btn=null;end()});
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-skip]'))e.preventDefault()})})();
 function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>call('media_player','turn_on',{},s.entity_id));if(r&&r.state!=='on')call('remote','turn_on',{},r.entity_id);return off||(r&&r.state!=='on')}
 function tvApp(i){const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
@@ -2271,7 +2279,7 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
   await W(waited?2500:0);call('media_player','select_source',{source:yt},a.entity_id);await W(7000);
   send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
   if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
-function tvCmd(c,n){const r=tvRemote();if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:0.04}:{command:c},r.entity_id);const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
+function tvCmd(c,n){const r=tvRemote();if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
