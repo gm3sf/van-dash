@@ -357,13 +357,23 @@
   .full .bar button.on{background:#eee;color:#000}
   .full .bar .x{margin-left:auto;background:#333;color:#fff}
   #radar{background:var(--bg)}
-  #radar .bar{background:transparent;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;overflow:visible}
+  .srec{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:400}
+  #radar .bar{background:transparent;border:none;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;overflow:visible}
   #radar .bar .x{background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:9px 22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 1px 2px rgba(0,0,0,.08)}
   #radar .rmap{flex:1;position:relative;margin:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:16px;border:1px solid var(--hair);overflow:hidden;background:#e8e4da}
   .wxp .pane .rmap{position:absolute;inset:0;pointer-events:none}
   .rctl{position:absolute;left:32px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:500;display:flex;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:6px 14px 6px 6px;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:13px}
   .rplay{width:32px;height:32px;border-radius:50%;border:none;background:var(--wood);color:var(--bg);font-size:12px;cursor:pointer}
-  body.walnut .rmap .leaflet-tile-pane,body.olive .rmap .leaflet-tile-pane{filter:brightness(.88)}
+  body.walnut .rmap canvas,body.olive .rmap canvas{filter:brightness(.9)}
+  .rdot{width:14px;height:14px;border-radius:50%;background:#c0622f;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .rpin{width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--wood);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-bottom:6px}
+  .rsearch{position:absolute;left:32px;top:calc(76px + env(safe-area-inset-top));z-index:500;width:min(360px,calc(100% - 64px))}
+  .rsearch input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 16px;border-radius:999px;border:1px solid var(--hair);background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15);outline:none}
+  #rRes{margin-top:6px;background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18)}#rRes:empty{display:none}
+  #rRes button{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--hair);background:none;padding:10px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+  .rsty{position:absolute;right:76px;top:calc(76px + env(safe-area-inset-top));z-index:500;display:flex;background:var(--panel);border:1px solid var(--hair);border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .rsty button{border:none;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;color:var(--soft);cursor:pointer}.rsty button.on{background:var(--ink);color:var(--bg)}
+  @media (max-width:560px){.rsearch{top:calc(126px + env(safe-area-inset-top))}.rsty{right:auto;left:32px}}
   .login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
   .login div{max-width:520px;width:100%}
   .login textarea{width:100%;height:110px;font:13px monospace;margin:14px 0;padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -493,7 +503,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:35p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 7:05p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -510,6 +520,8 @@
 <div class="full" id="radar">
   <div class="bar"><button class="x" onclick="closeFull('radar')">Close</button></div>
   <div id="radarMap" class="rmap big"></div>
+  <div class="rsearch"><input id="rQ" placeholder="Search a place or business" autocomplete="off" oninput="rqInput()"><div id="rRes"></div></div>
+  <div class="rsty"><button data-s="map" class="on" onclick="radarStyle('map')">Map</button><button data-s="sat" onclick="radarStyle('sat')">Satellite</button></div>
   <div class="rctl"><button class="rplay" id="rPlay" onclick="radarToggle()">❚❚</button><span id="rTime"></span></div>
 </div>
 
@@ -610,31 +622,55 @@ function camPick(btn){if($('cpick')){$('cpick').remove();return}
   const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2">Pick up to 4 · ${camSet.length} chosen</div>`+CAMERAS.map(([k,l])=>`<label class="${!camSet.includes(k)&&camSet.length>=4?'off':''}"><input type="checkbox" ${camSet.includes(k)?'checked':''} ${!camSet.includes(k)&&camSet.length>=4?'disabled':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
     m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(camSet.length<4)camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
     m.querySelector('#camGo').onclick=()=>{m.remove();showCams()}};draw()}
-function closeFull(id){$(id).style.display='none';if(id==='cams'){$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else{clearInterval(radarAnim);const el=$('radarMap');if(el&&el._map){el._map.remove();el._map=null}el.innerHTML=''}}
-// Radar: colourful OpenStreetMap map (no key needed) with RainViewer's radar on top, animated.
-// Falls back to the Windy embed if the map library can't load.
-let LF=null;
-function loadLeaflet(){if(LF)return LF;LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
-  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';sc.onload=()=>res(window.L);sc.onerror=()=>{LF=null;rej(new Error('leaflet'))};document.head.appendChild(sc);
-  setTimeout(()=>{if(!window.L){LF=null;rej(new Error('timeout'))}},9000)});return LF}
-let radarAnim=null;
+function closeFull(id){$(id).style.display='none';if(id==='cams'){$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else{clearInterval(radarAnim);const el=$('radarMap');if(el&&el._map){el._map.remove();el._map=null}el.innerHTML='';if(rqMk){rqMk.remove();rqMk=null}$('rQ').value='';$('rRes').innerHTML=''}}
+// Radar: same map as Macan Dash — OpenFreeMap "Liberty" (or Esri satellite) drawn with MapLibre, RainViewer radar on top.
+// Lookups like Macan Dash: TomTom (businesses), Photon and OpenStreetMap. Falls back to the Windy embed if MapLibre can't load.
+const TT_KEY='Dn5W6ZqDcAV1o6aPqLHLshz7cxIXPptx';
+const SAT_STYLE={version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}},layers:[{id:'sat',type:'raster',source:'sat'}]};
+const LIB_STYLE='https://tiles.openfreemap.org/styles/liberty';
+let ML=null;
+function loadML(){if(ML)return ML;ML=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(c);
+  const sc=document.createElement('script');sc.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';sc.onload=()=>res(window.maplibregl);sc.onerror=()=>{ML=null;rej(new Error('maplibre'))};document.head.appendChild(sc);
+  setTimeout(()=>{if(!window.maplibregl){ML=null;rej(new Error('timeout'))}},10000)});return ML}
+let radarAnim=null,RVF=null;
+async function rvFrames(){if(RVF&&Date.now()-RVF.at<5*60000)return RVF;const r=await fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json());
+  RVF={host:r.host||'https://tilecache.rainviewer.com',fr:((r.radar&&r.radar.past)||[]).slice(-10),at:Date.now()};return RVF}
+function addRadar(m){if(!RVF)return;RVF.fr.forEach((f,k)=>{const id='rv'+k;if(m.getSource(id))return;
+  m.addSource(id,{type:'raster',tiles:[RVF.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'],tileSize:256,maxzoom:7,attribution:'Weather data by <a href="https://www.rainviewer.com" target="_blank">RainViewer</a>'});
+  m.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0}}})});m._rvShow&&m._rvShow(m._rvI??RVF.fr.length-1)}
 async function mountRadar(el,big){if(!el)return;
-  try{const L=await loadLeaflet();if(el._map){el._map.remove();el._map=null}el.innerHTML='';
-    const m=L.map(el,{zoomControl:big,attributionControl:big,dragging:big,scrollWheelZoom:big,doubleClickZoom:big,touchZoom:big,boxZoom:false,keyboard:false}).setView([LAT,LON],big?7:6);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap contributors · Weather data by <a href="https://www.rainviewer.com" target="_blank">RainViewer</a>'}).addTo(m);
-    L.circleMarker([LAT,LON],{radius:big?7:5,color:'#fff',weight:2,fillColor:'#c0622f',fillOpacity:1}).addTo(m);
-    el._map=m;setTimeout(()=>m.invalidateSize(),50);
-    const r=await fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json());
-    const frames=[...((r.radar&&r.radar.past)||[]),...((r.radar&&r.radar.nowcast)||[])],now=Date.now()/1000;
-    const layers=frames.map(f=>L.tileLayer(r.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(m));
-    let lastPast=((r.radar&&r.radar.past)||[]).length-1;if(lastPast<0)return;
-    const show=i=>{layers.forEach((l,k)=>l.setOpacity(k===i?.75:0));const t=$('rTime');if(big&&t){const d=new Date(frames[i].time*1000),mins=Math.round((frames[i].time-now)/60);
-      t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins<-1?` · ${-mins} min ago`:mins>1?` · in ${mins} min (forecast)`:' · now')}};
-    show(lastPast);
-    if(big){let i=Math.max(0,frames.length-12);clearInterval(radarAnim);
-      radarAnim=setInterval(()=>{if(el.dataset.paused)return;i=(i+1)%frames.length;show(i);if(i===lastPast){el.dataset.hold=Date.now()}},700);
-      $('rPlay').textContent='❚❚';delete el.dataset.paused}
+  try{const gl=await loadML();if(el._map){el._map.remove();el._map=null}el.innerHTML='';
+    const sty=(()=>{try{return localStorage.getItem('radarSty')||'map'}catch(e){return 'map'}})();
+    const m=new gl.Map({container:el,style:sty==='sat'?SAT_STYLE:LIB_STYLE,center:[LON,LAT],zoom:big?7:6,interactive:big,attributionControl:big?{compact:true}:false});
+    if(big)m.addControl(new gl.NavigationControl({showCompass:false}),'top-right');
+    const dot=document.createElement('div');dot.className='rdot';new gl.Marker({element:dot}).setLngLat([LON,LAT]).addTo(m);
+    el._map=m;el._big=big;document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===sty));
+    await rvFrames().catch(()=>null);
+    m._rvShow=i=>{if(!RVF||!RVF.fr.length)return;m._rvI=i;RVF.fr.forEach((f,k)=>{if(m.getLayer('rv'+k))m.setPaintProperty('rv'+k,'raster-opacity',k===i?.75:0)});
+      const t=$('rTime');if(big&&t){const d=new Date(RVF.fr[i].time*1000),mins=Math.round((Date.now()/1000-RVF.fr[i].time)/60);t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins>1?` · ${mins} min ago`:' · now')}};
+    m.on('style.load',()=>addRadar(m));if(m.isStyleLoaded())addRadar(m);
+    if(big&&RVF&&RVF.fr.length){let i=RVF.fr.length-1;clearInterval(radarAnim);delete el.dataset.paused;$('rPlay').textContent='❚❚';
+      radarAnim=setInterval(()=>{if(el.dataset.paused||!el._map)return;i=(i+1)%RVF.fr.length;m._rvShow(i)},700)}
   }catch(e){el.innerHTML=`<iframe src="${radarURL()}" style="position:absolute;inset:0;width:100%;height:100%;border:0;${big?'':'pointer-events:none'}"></iframe>`}}
+function radarStyle(s){try{localStorage.setItem('radarSty',s)}catch(e){}document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  [$('radarMap'),$('wxRadar')].forEach(el=>{if(el&&el._map)el._map.setStyle(s==='sat'?SAT_STYLE:LIB_STYLE)})}
+// place / business lookup (same sources as Macan Dash)
+function placeSearch(q){const c=[LON,LAT],m=$('radarMap')._map;if(m){const cc=m.getCenter();c[0]=cc.lng;c[1]=cc.lat}
+  const num=(q.match(/^\s*(\d+[a-z]?)\s+/i)||[])[1];
+  const ph=fetch('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q)+'&lat='+c[1]+'&lon='+c[0]).then(r=>r.json()).then(j=>(j.features||[]).map(f=>{const p=f.properties||{};
+    const st=p.street?(p.housenumber?p.housenumber+' '+p.street:p.street):'';return {t:[p.name&&p.name!==p.street?p.name:'',st||p.name,p.city||p.county,p.state].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', '),ll:f.geometry.coordinates,hn:!!p.housenumber}})).catch(()=>[]);
+  const nm=!num?Promise.resolve([]):fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=4&countrycodes=us&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>(j||[]).map(x=>{const a=x.address||{},st=[a.house_number,a.road].filter(Boolean).join(' ');
+    return {t:[st||x.name,a.city||a.town||a.village||a.hamlet||a.county,a.state].filter(Boolean).join(', '),ll:[+x.lon,+x.lat],hn:!!a.house_number}})).catch(()=>[]);
+  const tt=fetch('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q)+'.json?key='+TT_KEY+'&lat='+c[1]+'&lon='+c[0]+'&limit=6&countrySet=US&typeahead=true&language=en-US').then(r=>r.ok?r.json():{results:[]}).then(j=>(j.results||[]).filter(x=>x.position).map(x=>{const a=x.address||{},st=[a.streetNumber,a.streetName].filter(Boolean).join(' '),n=x.poi&&x.poi.name;
+    return {t:[n,st,a.municipality||a.municipalitySubdivision||a.countrySecondarySubdivision,a.countrySubdivisionCode||a.countrySubdivision].filter(Boolean).filter((v,i,z)=>z.indexOf(v)===i).join(', '),ll:[x.position.lon,x.position.lat],hn:!!a.streetNumber,poi:!!n}})).catch(()=>[]);
+  return Promise.all([nm,ph,tt]).then(([n,p,T])=>{const all=T.filter(x=>x.poi||(num&&x.hn)).concat(n.filter(x=>x.hn),p.filter(x=>x.hn),T.filter(x=>!(x.poi||(num&&x.hn))),p.filter(x=>!x.hn),n.filter(x=>!x.hn));
+    const seen={};return all.filter(x=>{const k=x.t.toLowerCase();if(!x.t||seen[k])return false;seen[k]=1;return true}).slice(0,7)})}
+let rqT=0,rqRes=[],rqMk=null;
+function rqInput(){clearTimeout(rqT);const q=$('rQ').value.trim(),box=$('rRes');if(q.length<3){box.innerHTML='';return}
+  rqT=setTimeout(()=>placeSearch(q).then(r=>{if($('rQ').value.trim()!==q)return;rqRes=r;box.innerHTML=r.length?r.map((x,n)=>`<button onclick="rqPick(${n})">${esc(x.t)}</button>`).join(''):'<div class="muted" style="padding:10px 12px;margin:0">No matches</div>'}),350)}
+function rqPick(n){const x=rqRes[n],m=$('radarMap')._map;if(!x||!m)return;$('rRes').innerHTML='';$('rQ').value=x.t;$('rQ').blur();
+  if(rqMk)rqMk.remove();const el=document.createElement('div');el.className='rpin';rqMk=new window.maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(x.ll).addTo(m);
+  m.flyTo({center:x.ll,zoom:Math.max(m.getZoom(),9),speed:1.4})}
 function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.dataset.paused;$('rPlay').textContent='❚❚'}else{el.dataset.paused=1;$('rPlay').textContent='▶'}}
 function openRadar(){$('radar').style.display='flex';mountRadar($('radarMap'),true)}
 
@@ -1691,11 +1727,14 @@ async function loadSports(){
     const today=new Date();today.setHours(0,0,0,0);
     const last=G.filter(g=>g.done).sort((a,b)=>b.date-a.date)[0]||null;
     let next=G.filter(g=>!g.done&&g.date>=today).sort((a,b)=>a.date-b.date)[0]||null;
-    if(!next){const tm=await jget(base);const ne=tm&&tm.team&&tm.team.nextEvent&&tm.team.nextEvent[0];if(ne){const g=gameOf(ne,t);if(g&&!g.done)next=g}}
+    const tmI=await jget(base),tmT=(tmI&&tmI.team)||{};
+    if(!next){const ne=tmT.nextEvent&&tmT.nextEvent[0];if(ne){const g=gameOf(ne,t);if(g&&!g.done)next=g}}
     const tm0=(lists.find(l=>l&&l.team)||{}).team||{};
+    const recIt=(tmT.record&&tmT.record.items||[]).find(x=>x.type==='total')||(tmT.record&&tmT.record.items||[])[0];
+    const record=(recIt&&recIt.summary)||tm0.recordSummary||'';
     const past=G.filter(g=>g.done).sort((a,b)=>b.date-a.date).slice(0,2).reverse(),fut=G.filter(g=>!g.done&&g.date>=today).sort((a,b)=>a.date-b.date).slice(0,2);
     if(!fut.length&&next)fut.push(next);
-    SPORT[t.k]={last,next,games:[...past,...fut],ok:lists.some(Boolean),logo:tm0.logo||(tm0.logos&&tm0.logos[0]&&tm0.logos[0].href)||''}}
+    SPORT[t.k]={last,next,record,games:[...past,...fut],ok:lists.some(Boolean),logo:tm0.logo||(tm0.logos&&tm0.logos[0]&&tm0.logos[0].href)||''}}
   const f1=await jget(ESPN+'racing/f1/scoreboard');let race=null;
   if(f1){const now=Date.now(),cal=(f1.leagues&&f1.leagues[0]&&f1.leagues[0].calendar)||[];
     const c=cal.map(x=>({name:x.label,start:new Date(x.startDate),end:new Date(x.endDate||x.startDate)})).filter(x=>x.end.getTime()+864e5>=now).sort((a,b)=>a.start-b.start)[0];
@@ -1724,7 +1763,7 @@ function renderSportSheet(){const el=$('spsheet');if(!el||!spK)return;const t=SP
   else if(!d.ok)body='<div class="muted">Not available right now.</div>';
   else if(spK==='f1'){const r=d.race;body=r?`<div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div>`:'<div class="muted">Schedule not out yet.</div>'}
   else body=(d.games&&d.games.length?d.games:[d.last,d.next].filter(Boolean)).map((g,i)=>gameRow(g,spK+i)).join('')||'<div class="muted">No games scheduled.</div>';
-  el.innerHTML=`<div class="win"><div class="hd" style="display:flex;align-items:center;gap:12px">${logoImg(spK,'slogo big')}<b>${esc(t.name)}</b></div>
+  el.innerHTML=`<div class="win"><div class="hd" style="display:flex;align-items:center;gap:12px">${logoImg(spK,'slogo big')}<b>${esc(t.name)}</b>${d&&d.record?`<span class="srec">${esc(d.record)}</span>`:''}</div>
     <div class="list" style="padding:6px 22px 14px">${body}</div>
     ${spK!=='f1'?`<label class="bvall" style="justify-content:flex-start;padding:0 22px 12px;margin:0"><input type="checkbox" ${hideScores?'checked':''} onchange="setHide(this.checked)"><span>Hide scores</span></label>`:''}
     <div class="ft"><button class="btn on" style="min-width:90px" onclick="closeSport()">Done</button></div></div>`}
