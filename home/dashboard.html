@@ -231,6 +231,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .lggames .grow{border:1px solid var(--hair);border-radius:16px;background:var(--panel);padding:12px 14px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .lggames .grow+.grow{border-top:1px solid var(--hair)}
 @media (max-width:560px){.lggames{padding:6px 0 10px;gap:10px}}.lgdivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px 28px}
+.lgseed{display:inline-block;width:18px;font-size:11px;color:var(--soft)}.lgseed.po{color:var(--wood);font-weight:600}.lgseed.pi{color:var(--ink)}
 .lgdh{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft);margin:12px 0 6px}
 .lgt{width:100%;border-collapse:collapse;font-size:14px}.lgt th{font-size:11px;font-weight:500;color:var(--soft);text-align:right;padding:4px 6px;letter-spacing:.5px;cursor:pointer}.lgt td{text-align:right;padding:7px 6px;border-top:1px solid var(--hair);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lgt th:nth-child(-n+2),.lgt td.lgtm{text-align:left}.lgtm img{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:8px}.lgt th.srt{color:var(--wood);font-weight:700}
@@ -742,7 +743,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 4:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 4:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1995,7 +1996,7 @@ async function freshCheck(){try{if(sessionStorage.getItem('freshAt')&&Date.now()
 setTimeout(freshCheck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshCheck()});
 
 /* ---------- Sports & Scoreboard (ESPN's public feed) ---------- */
-const LEAGUES=[{k:'nfl',name:'NFL',abbr:'NFL',path:'football/nfl',full:'National Football League'}];
+const LEAGUES=[{k:'nfl',name:'NFL',abbr:'NFL',path:'football/nfl',full:'National Football League',stand:'?level=3'},{k:'nba',name:'NBA',abbr:'NBA',path:'basketball/nba',full:'National Basketball Association',stand:''}];
 const TEAMS=[{k:'heat',name:'Miami Heat',path:'basketball/nba',id:'mia'},{k:'canes',name:'Miami Hurricanes',path:'football/college-football',id:'2390'},{k:'fins',name:'Miami Dolphins',path:'football/nfl',id:'mia'}];
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/';
 let SPORT={},hideScores=false,reveal=new Set();try{hideScores=localStorage.getItem('hideScores')==='1'}catch(e){}
@@ -2205,11 +2206,14 @@ function findTeam(name,pref){if(!TEAMDB)return null;const n=name.trim().toLowerC
   const pool=pref?[...TEAMDB.filter(t=>t.l===pref),...TEAMDB.filter(t=>t.l!==pref)]:TEAMDB;
   return pool.find(t=>t.full.toLowerCase()===n)||pool.find(t=>t.ab.toLowerCase()===n&&n.length<=4)||pool.find(t=>t.short.toLowerCase()===n)||pool.find(t=>t.nick.toLowerCase()===n)
     ||pool.find(t=>n.endsWith(' '+t.nick.toLowerCase())&&n.startsWith(t.loc.toLowerCase().split(' ')[0]))||null}
-function matchTile(title){if(!title)return null;if(!TEAMDB){loadTeamDB();return null}
+let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc1')||'{}')}catch(e){}
+function matchTile(title){if(!title)return null;if(MTC[title])return MTC[title];if(!TEAMDB){loadTeamDB();return null}
   const games=title.split(/\s*,\s*/).slice(0,4).map(g=>{const m=g.split(/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i);if(m.length!==2)return null;const a=findTeam(m[0]);if(!a)return null;const b=findTeam(m[1],a.l);return b?[a,b]:null});
   if(!games.length||games.some(g=>!g))return null;
   const one=([a,b])=>`<div class="mtl"><i style="background:#${a.c};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${b.c};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()"></div>`;
-  return {k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`}}
+  const r={k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
+  MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc1',JSON.stringify(MTC))}catch(e){}return r}
+setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
 
 function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(),sec=b.closest('.tvsec');if(sec)sec.style.display=(!tv.length&&!a)?'none':'';if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
   const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},live=aOn&&(a.state==='playing'||a.state==='paused')&&(onL.length||!tv.length);
@@ -2275,7 +2279,7 @@ function tvStep(i,d){const tv=tvSams(),list=i<0?tv:[tv[i]];list.forEach((s,k)=>{
 const LG={};
 function lgState(k){return LG[k]||(LG[k]={tab:'scores',side:'off',data:{},busy:{}})}
 async function lgLoad(k,what){const L=LEAGUES.find(x=>x.k===k),st=lgState(k);if(st.busy[what])return;st.busy[what]=1;
-  const u={scores:ESPN+L.path+'/scoreboard',standings:'https://site.api.espn.com/apis/v2/sports/'+L.path+'/standings?level=3',
+  const u={scores:ESPN+L.path+'/scoreboard',standings:'https://site.api.espn.com/apis/v2/sports/'+L.path+'/standings'+L.stand,
     leaders:'https://site.web.api.espn.com/apis/site/v3/sports/'+L.path+'/leaders?limit=5',teams:'https://site.web.api.espn.com/apis/common/v3/sports/'+L.path+'/statistics/byteam'}[what];
   const j=await jget(u);st.busy[what]=0;st.data[what]=j||{err:1};st.at=Date.now();if(detailOpen===k)lgPaint(k)}
 function renderLeague(b,k){const L=LEAGUES.find(x=>x.k===k),st=lgState(k);$('dTitle').textContent=L.name;
@@ -2285,24 +2289,32 @@ function lgPaint(k){const st=lgState(k),b=$('lgBody');if(!b)return;document.quer
   const d=st.data[st.tab];if(!d||(st.tab==='scores'&&Date.now()-(st.sAt||0)>60000)){if(st.tab==='scores')st.sAt=Date.now();lgLoad(k,st.tab);if(!d){b.innerHTML='<div class="muted" style="padding:20px 0">Loading…</div>';return}}
   if(d.err){b.innerHTML='<div class="muted" style="padding:20px 0">Couldn’t load from ESPN. Try again in a minute.</div>';return}
   const L=LEAGUES.find(x=>x.k===k),logo=t=>(t&&(t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)))||'';
-  if(st.tab==='scores'){const evs=d.events||[],wk=d.week&&d.week.number?`Week ${d.week.number}`:'';
+  if(st.tab==='scores'){const evs=d.events||[],wk=d.week&&d.week.number?`Week ${d.week.number}`:(evs[0]?new Date(evs[0].date).toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}):'');
     b.innerHTML=`<div class="ph0" style="margin-top:6px">${wk||'Games'}</div><div class="lggames">${evs.map((ev,i)=>gameRow(gameOf(ev,{path:L.path,id:'-'}),k+'g'+i)).join('')||'<div class="muted">No games right now.</div>'}</div>`;
     clearTimeout(st.tm);if(evs.some(e=>((e.status||{}).type||{}).state==='in'))st.tm=setTimeout(()=>{if(detailOpen===k&&st.tab==='scores'){st.sAt=0;lgPaint(k)}},30000);return}
   if(st.tab==='standings'){const confs=d.children||[];
     b.innerHTML=confs.map(c=>`<div class="ph0">${esc(c.abbreviation||c.name)}</div><div class="lgdivs">${(c.children||[c]).map(dv=>{const en=((dv.standings||{}).entries||[]).slice();
       const sv=(e,n)=>{const x=(e.stats||[]).find(z=>z.name===n||z.type===n);return x?(x.displayValue??x.value):''};
       en.sort((a,b2)=>(+sv(b2,'winPercent')||0)-(+sv(a,'winPercent')||0));
-      return `<div class="lgdiv"><div class="lgdh">${esc((dv.name||'').replace(/^(American|National) Football Conference\s*/,''))}</div><table class="lgt"><tr><th></th><th>W</th><th>L</th>${k==='nfl'?'<th>T</th>':''}<th>PCT</th><th>DIFF</th><th>STRK</th></tr>${en.map(e=>`<tr><td class="lgtm"><img src="${esc(logo(e.team))}" alt="" onerror="this.style.visibility='hidden'">${esc(e.team.shortDisplayName||e.team.name)}</td><td>${sv(e,'wins')}</td><td>${sv(e,'losses')}</td>${k==='nfl'?`<td>${sv(e,'ties')}</td>`:''}<td>${sv(e,'winPercent')}</td><td>${sv(e,'pointDifferential')||sv(e,'differential')}</td><td>${sv(e,'streak')}</td></tr>`).join('')}</table></div>`}).join('')}</div>`).join('')||'<div class="muted">No standings yet.</div>';return}
+      const nba=k==='nba',hd=nba?['W','L','PCT','GB','L10','STRK']:['W','L','T','PCT','DIFF','STRK'];
+      const cells=e=>nba?[sv(e,'wins'),sv(e,'losses'),sv(e,'winPercent'),sv(e,'gamesBehind'),((e.stats||[]).find(z=>/last ?ten|lasttengames/i.test((z.name||'')+(z.type||'')+(z.displayName||'')))||{}).summary||((e.stats||[]).find(z=>/last ?ten/i.test(z.name||''))||{}).displayValue||'',sv(e,'streak')]
+        :[sv(e,'wins'),sv(e,'losses'),sv(e,'ties'),sv(e,'winPercent'),sv(e,'pointDifferential')||sv(e,'differential'),sv(e,'streak')];
+      return `<div class="lgdiv"><div class="lgdh">${dv===c?'':esc((dv.name||'').replace(/^(American|National) Football Conference\s*/,''))}</div><table class="lgt"><tr><th>${nba?'#':''}</th>${hd.map(h=>`<th>${h}</th>`).join('')}</tr>${en.map((e,i)=>`<tr><td class="lgtm">${nba?`<span class="lgseed ${i<6?'po':i<10?'pi':''}">${i+1}</span>`:''}<img src="${esc(logo(e.team))}" alt="" onerror="this.style.visibility='hidden'">${esc(e.team.shortDisplayName||e.team.name)}</td>${cells(e).map(x=>`<td>${esc(String(x??''))}</td>`).join('')}</tr>`).join('')}</table>${nba&&dv===c?'<div class="muted" style="font-size:11px;margin-top:6px">1–6 playoffs · 7–10 play-in</div>':''}</div>`}).join('')}</div>`).join('')||'<div class="muted">No standings yet.</div>';return}
   if(st.tab==='leaders'){const cats=(d.leaders&&(d.leaders.categories||d.leaders))||d.categories||[];const list=Array.isArray(cats)?cats:[];
     b.innerHTML=`<div class="lgcats">${list.slice(0,12).map(c=>`<div class="lgcat"><div class="lgdh">${esc(c.displayName||c.name)}</div>${(c.leaders||[]).slice(0,5).map((l,i)=>{const a=l.athlete||{},t=l.team||(a.team)||{};
       return `<div class="lgld"><span class="lgrk">${i+1}</span>${a.headshot&&a.headshot.href?`<img class="lghs" src="${esc(a.headshot.href)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="lghs"></span>'}<span class="lgnm">${esc(a.displayName||a.shortName||'')}<small>${esc(t.abbreviation||'')}${a.position&&a.position.abbreviation?' · '+esc(a.position.abbreviation):''}</small></span><b>${esc(l.displayValue||'')}</b></div>`}).join('')}</div>`).join('')||'<div class="muted">No leaders yet.</div>'}</div>`;return}
   if(st.tab==='teams'){const lab=d.categories||[],teams=d.teams||[],def=st.side==='def';
     const idx=(cat,name)=>{const c=lab.find(x=>x.name===cat);return c?c.names.indexOf(name):-1};
-    const get=(t,cat,name)=>{const c=(t.categories||[]).find(x=>x.name===cat&&(def?/^opp/i.test(x.displayName||'')||x.splitId==='900':!(/^opp/i.test(x.displayName||''))&&x.splitId!=='900'));const i=idx(cat,name);return c&&i>=0?{v:c.values[i],t:c.totals[i],r:c.ranks&&c.ranks[i]}:null};
-    const cols=[['PTS/G','passing','totalPointsPerGame'],['YDS/G','passing','yardsPerGame'],['PASS/G','passing','passingYardsPerGame'],['RUSH/G','rushing','rushingYardsPerGame'],[def?'INT':'TD','passing',def?'interceptions':'passingTouchdowns'],[def?'SACK':'SACKED','passing','sacks']];
-    const rows=teams.map(t=>({t:t.team,c:cols.map(x=>get(t,x[1],x[2]))})).filter(r=>r.c[0]);
-    const sk=st.sort==null?0:st.sort;rows.sort((a,b2)=>((b2.c[sk]&&b2.c[sk].v)||0)-((a.c[sk]&&a.c[sk].v)||0));if(def&&sk<4)rows.reverse();
-    b.innerHTML=`<div class="lgseg"><button class="btn ${def?'':'on'}" onclick="lgState('${k}').side='off';lgPaint('${k}')">Offense</button><button class="btn ${def?'on':''}" onclick="lgState('${k}').side='def';lgPaint('${k}')">Defense</button><span class="muted">${def?'Allowed per game · best first':'Per game · best first'} · tap a column to sort</span></div>
+    const get=(t,cat,name,opp)=>{const c=(t.categories||[]).find(x=>x.name===cat&&(opp?/^opp/i.test(x.displayName||'')||x.splitId==='900':!(/^opp/i.test(x.displayName||''))&&x.splitId!=='900'));const i=idx(cat,name);return c&&i>=0?{v:c.values[i],t:c.totals[i],r:c.ranks&&c.ranks[i]}:null};
+    // [label, category, stat, opponent's numbers?, lower is better?]
+    const COLS={nfl:{off:[['PTS/G','passing','totalPointsPerGame',0,0],['YDS/G','passing','yardsPerGame',0,0],['PASS/G','passing','passingYardsPerGame',0,0],['RUSH/G','rushing','rushingYardsPerGame',0,0],['TD','passing','passingTouchdowns',0,0],['SACKED','passing','sacks',0,1]],
+                     def:[['PTS/G','passing','totalPointsPerGame',1,1],['YDS/G','passing','yardsPerGame',1,1],['PASS/G','passing','passingYardsPerGame',1,1],['RUSH/G','rushing','rushingYardsPerGame',1,1],['INT','passing','interceptions',1,0],['SACKS','passing','sacks',1,0]]},
+                nba:{off:[['PTS','offensive','avgPoints',0,0],['FG%','offensive','fieldGoalPct',0,0],['3P%','offensive','threePointFieldGoalPct',0,0],['FT%','offensive','freeThrowPct',0,0],['REB','general','avgRebounds',0,0],['AST','offensive','avgAssists',0,0],['TO','offensive','avgTurnovers',0,1]],
+                     def:[['OPP PTS','offensive','avgPoints',1,1],['OPP FG%','offensive','fieldGoalPct',1,1],['OPP 3P%','offensive','threePointFieldGoalPct',1,1],['OPP REB','general','avgRebounds',1,1],['STL','defensive','avgSteals',0,0],['BLK','defensive','avgBlocks',0,0],['FORCED TO','offensive','avgTurnovers',1,0]]}};
+    const cols=(COLS[k]||COLS.nfl)[def?'def':'off'];
+    const rows=teams.map(t=>({t:t.team,c:cols.map(x=>get(t,x[1],x[2],x[3]))})).filter(r=>r.c[0]);
+    const sk=st.sort==null||st.sort>=cols.length?0:st.sort;rows.sort((a,b2)=>((b2.c[sk]&&b2.c[sk].v)||0)-((a.c[sk]&&a.c[sk].v)||0));if(cols[sk][4])rows.reverse();
+    b.innerHTML=`<div class="lgseg"><button class="btn ${def?'':'on'}" onclick="lgState('${k}').side='off';lgPaint('${k}')">Offense</button><button class="btn ${def?'on':''}" onclick="lgState('${k}').side='def';lgPaint('${k}')">Defense</button><span class="muted">${def?'What teams allow · best first':'Per game · best first'} · tap a column to sort</span></div>
       <div class="lgscroll"><table class="lgt lgwide"><tr><th>#</th><th></th>${cols.map((c,i)=>`<th class="${i===sk?'srt':''}" onclick="lgState('${k}').sort=${i};lgPaint('${k}')">${c[0]}</th>`).join('')}</tr>
       ${rows.map((r,i)=>`<tr><td class="muted">${i+1}</td><td class="lgtm"><img src="${esc(logo(r.t))}" alt="" onerror="this.style.visibility='hidden'">${esc(r.t.abbreviation||r.t.shortDisplayName)}</td>${r.c.map(x=>`<td>${x?esc(x.t):''}</td>`).join('')}</tr>`).join('')}</table></div>`||'<div class="muted">No team stats yet.</div>'}}
 // ---- full-page remote (Apple TV layout) with app shortcuts down the left ----
