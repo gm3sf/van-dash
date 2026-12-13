@@ -118,6 +118,10 @@
   main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);align-content:start}
   .tile{padding:22px;border-right:1px solid var(--line);cursor:pointer;min-width:0}
   .tile:last-child{border-right:none}
+  .stack{padding:0;cursor:default;display:flex;flex-direction:column}.stack .sub{padding:22px;cursor:pointer}.stack .sub+.sub{border-top:1px solid var(--line)}
+  .sportsT{cursor:default}
+  .ph0{margin:30px 0 4px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood)}
+  .ph{margin:14px 0 0;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--soft)}
   .tile h2,.detail h2{font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood);margin:0 0 16px;display:flex;align-items:center;gap:9px}
   .hi{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .big{font-size:42px;font-weight:100;line-height:1}
@@ -301,6 +305,9 @@
   .gs small{font-size:12px;font-weight:400;color:var(--soft)}.gw{font-size:11px;color:var(--ink)}
   .gl.lose .gn,.gl.lose .gs{color:var(--soft);font-weight:400}
   .gstat{display:flex;flex-direction:column;gap:2px;font-size:13px}.gstat b{font-weight:600}.gstat span{color:var(--soft)}
+  .sportsT .grow{grid-template-columns:minmax(0,1fr) 84px;gap:0 10px}.sportsT .gteams{padding-right:8px}
+  .sportsT .gl{grid-template-columns:20px minmax(0,1fr) auto;gap:6px}.sportsT .gw{display:none}.sportsT .glogo{width:20px;height:20px}
+  .sportsT .gn{font-size:15px}.sportsT .gs{font-size:15px}.sportsT .gs small{font-size:11px}.sportsT .gstat{font-size:12px}
   .slogo{width:24px;height:24px;object-fit:contain;flex:none;display:inline-block}.slogo.big{width:40px;height:40px}.srh .ss{flex:1;min-width:0;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
   .srh .ss b{color:var(--ink)}.srh i{font-style:normal;color:var(--soft);font-size:12px;width:12px}
   .sbody{padding:0 0 10px}
@@ -357,6 +364,7 @@
   }
   @media (max-width:560px){
     .tile{padding:20px 0}
+    .stack{padding:0}.stack .sub{padding:20px 0}
     .now{width:100%}.now .wring{width:104px;height:104px;margin-left:auto;margin-right:-4px}
     .days{gap:2px}.days>div{min-width:60px}
     footer{flex-direction:column;align-items:stretch;padding-bottom:20px}
@@ -447,17 +455,23 @@
     <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
   </section>
-  <section class="tile" onclick="openDetail('lights')">
+  <div class="tile stack">
+    <section class="sub" onclick="openDetail('outside')">
+    <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
+    <div id="oRows"></div>
+    </section>
+    <section class="sub" onclick="openDetail('lights')">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Lights</h2>
     <div class="big" id="lBig">0</div>
     <div class="muted">lights on</div>
     <div id="lRows" style="margin-top:16px"></div>
   </section>
-  <section class="tile" onclick="openDetail('outside')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
-    <div id="oRows"></div>
-    <div class="shead" onclick="event.stopPropagation()"><span><svg class="hi" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Scores</span></div>
-    <div id="sRows" onclick="event.stopPropagation()"></div>
+  </div>
+  <section class="tile sportsT">
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Scores</h2>
+    <div id="sRows"></div>
+    <div class="ph0">Coming up</div>
+    <div id="upRows"><div class="muted" style="margin:6px 0">Loading…</div></div>
   </section>
 </main>
 
@@ -467,7 +481,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:30p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:50p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -1651,6 +1665,7 @@ async function loadSports(){
     const ev=f1.events&&f1.events[0];
     if(c)race=c;else if(ev)race={name:ev.name,start:new Date(ev.date)}}
   const lg=f1&&f1.leagues&&f1.leagues[0];
+  loadPrime();
   SPORT.f1={race,ok:!!f1,logo:(lg&&lg.logos&&lg.logos[0]&&lg.logos[0].href)||''};renderSports()}
 const gDay=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 function gLine(g,lab,k){if(!g)return `<div class="scl"><i>${lab}</i><span class="muted" style="margin:0">—</span></div>`;
@@ -1682,8 +1697,22 @@ function gameRow(g,k){const hid=hideScores&&!reveal.has(k)&&(g.done||g.live),sho
     <span class="gn">${esc(t.name)}</span><span class="gs">${shown?(hid?'–':esc(t.score??'')):`<small>${esc(t.rec)}</small>`}</span><span class="gw">${w?'◂':''}</span></div>`};
   const right=g.live?`<b class="live">Live</b><span>${esc(g.detail)}</span>`:g.done?`<b>Final</b><span>${wd(g.date)}, ${md(g.date)}</span>`
     :`<b>${(()=>{const t=new Date();t.setHours(0,0,0,0);const x=new Date(g.date);x.setHours(0,0,0,0);return x-t===0?'Today':wd(g.date)+', '+md(g.date)})()}</b><span>${fmtT(g.date)}${/AM|PM/i.test(g.date.toLocaleTimeString())?(g.date.getHours()<12?' AM':' PM'):''}${g.tv?' · '+esc(g.tv):''}</span>`;
-  return `<div class="grow" ${hid?`onclick="reveal.add('${k}');renderSportSheet()" title="Tap to show score"`:''}><div class="gteams">${line(g.away)}${line(g.homeT)}</div><div class="gstat">${right}</div></div>`}
-function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet()}
+  return `<div class="grow" ${hid?`onclick="reveal.add('${k}');renderSportSheet();renderPrime()" title="Tap to show score"`:''}><div class="gteams">${line(g.away)}${line(g.homeT)}</div><div class="gstat">${right}</div></div>`}
+let PRIME=null;
+async function loadPrime(){const base=ESPN+'football/nfl/scoreboard',today=new Date();today.setHours(0,0,0,0);
+  const pick=sb=>{const out=[];(sb&&sb.events||[]).forEach(ev=>{const d=new Date(ev.date),dow=d.getDay(),h=d.getHours();
+      const slot=dow===4&&h>=15?'Thursday night':dow===0&&h>=16?'Sunday night':dow===1&&h>=15?'Monday night':null;if(!slot)return;
+      const g=gameOf(ev,{id:'-'});if(g&&g.date>=today)out.push({slot,g})});return out};
+  const sb=await jget(base);if(!sb){PRIME=false;renderPrime();return}
+  let up=pick(sb);
+  if(sb.week&&sb.season){const nx=await jget(base+'?seasontype='+sb.season.type+'&week='+(sb.week.number+1));up=up.concat(pick(nx))}
+  const seen=new Set(),days=[];up.sort((a,b)=>a.g.date-b.g.date).forEach(x=>{const k=dayKey(x.g.date);if(!seen.has(k)){seen.add(k);days.push(k)}});
+  const keep=new Set(days.slice(0,3));PRIME=up.filter(x=>keep.has(dayKey(x.g.date)));renderPrime()}
+function renderPrime(){const el=$('upRows');if(!el)return;
+  if(PRIME===null){el.innerHTML='<div class="muted" style="margin:6px 0">Loading…</div>';return}
+  if(!PRIME||!PRIME.length){el.innerHTML='<div class="muted" style="margin:6px 0">No night games this week.</div>';return}
+  let last='';el.innerHTML=PRIME.map((x,i)=>{const h=x.slot!==last?`<div class="ph">${x.slot}</div>`:'';last=x.slot;return h+gameRow(x.g,'p'+i)}).join('')}
+function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet();renderPrime()}
 
 renderSports();loadSports();setInterval(loadSports,20*60000);
 </script>
