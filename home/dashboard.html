@@ -517,7 +517,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:45p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:50p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1616,10 +1616,10 @@ async function ensureSonosWatch(){
   if(Object.values(S).some(s=>s.entity_id.startsWith('automation.')&&s.attributes.id==='sonos_auto_reload'))return;
   try{await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/sonos_auto_reload`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(SONOS_AUTOMATION)})}catch(e){}}
-async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(e){}if(v==='3'||!S['input_boolean.rt_garage'])return;
+async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(e){}if(v==='4'||!S['input_boolean.rt_garage'])return;
   try{const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/rt_thermostat`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
-    if(r.ok)try{localStorage.setItem('rtv','3')}catch(e){}}catch(e){}}
+    if(r.ok)try{localStorage.setItem('rtv','4')}catch(e){}}catch(e){}}
 async function ensureRT(){ // one-time setup in Home Assistant: helpers + the automation that does the work
   const need=[];
   for(const g of ['garage','shop']){
@@ -1633,7 +1633,7 @@ async function ensureRT(){ // one-time setup in Home Assistant: helpers + the au
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
   if(!r.ok)throw new Error('automation '+r.status);
   if(need.length)await new Promise(r=>setTimeout(r,1500))}
-const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard (v3). Runs by the Govee reading. Heating: once the room reaches your target the LGs are turned down to their lowest so they stop, and they start again when the room drops half a degree below. Cooling works the same the other way. While working, each LG gets your target plus the gap between its own sensor and the Govee, re-sent when that changes by 2° or more. Checks every 2 minutes.',
+const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard (v4). Runs by the Govee reading. Heating: once the room reaches your target the LGs are turned down to their lowest so they stop, and they start again when the room drops three-quarters of a degree below. Cooling works the same the other way. While working, each LG gets your target plus the gap between its own sensor and the Govee, re-sent when that changes by 2° or more. Checks every 2 minutes.',
   mode:'queued',max:3,
   triggers:[{trigger:'time_pattern',minutes:'/2'},
     {trigger:'state',entity_id:['input_boolean.rt_garage','input_boolean.rt_shop','input_number.rt_garage_target','input_number.rt_shop_target','input_select.rt_garage_mode','input_select.rt_shop_mode']}],
@@ -1651,7 +1651,7 @@ const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Se
           lo:"{{ state_attr(repeat.item, 'min_temp') | float(60) }}",hi:"{{ state_attr(repeat.item, 'max_temp') | float(86) }}"}},
         {variables:{run:"{% set gap = (lg - room) if lg > -90 else 0 %}{{ [[ (target + gap) | round(0), lo ] | max, hi ] | min }}",
           idle_heat:"{{ cur <= lo + 0.5 }}",idle_cool:"{{ cur >= hi - 0.5 }}"}},
-        {variables:{want:"{% if mode == 'heat' %}{% if room >= target %}{{ lo }}{% elif room <= target - 0.5 or not idle_heat %}{{ run }}{% else %}{{ cur }}{% endif %}{% elif mode == 'cool' %}{% if room <= target %}{{ hi }}{% elif room >= target + 0.5 or not idle_cool %}{{ run }}{% else %}{{ cur }}{% endif %}{% else %}{{ run }}{% endif %}",
+        {variables:{want:"{% if mode == 'heat' %}{% if room >= target %}{{ lo }}{% elif room <= target - 0.75 or not idle_heat %}{{ run }}{% else %}{{ cur }}{% endif %}{% elif mode == 'cool' %}{% if room <= target %}{{ hi }}{% elif room >= target + 0.75 or not idle_cool %}{{ run }}{% else %}{{ cur }}{% endif %}{% else %}{{ run }}{% endif %}",
           stopping:"{{ (mode == 'heat' and room >= target) or (mode == 'cool' and room <= target) }}"}},
         {if:[{condition:'template',value_template:'{{ not is_state(repeat.item, mode) }}'}],
          then:[{action:'climate.set_hvac_mode',target:{entity_id:'{{ repeat.item }}'},data:{hvac_mode:'{{ mode }}'}},{delay:{seconds:3}}]},
