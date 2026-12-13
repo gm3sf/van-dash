@@ -463,7 +463,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .mctl .btn{flex:.8}.mctl .btn.go,.mctl .btn:last-child{flex:1.4}
   .full{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
   #cams{background:var(--bg)}
-  .camxl{display:none}html.guest .camxl{display:inline}html.guest .camx{padding:10px 20px;font-size:16px}
+  .camxl{display:none}html.guest .camxl{display:inline}html.guest .camx{width:auto!important;height:auto!important;border-radius:999px!important;display:inline-flex;align-items:center;white-space:nowrap;padding:10px 20px!important;font-size:16px}
 .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
   .cgrid{flex:1;display:grid;gap:8px;padding:0 14px calc(14px + env(safe-area-inset-bottom));min-height:0}
   .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
@@ -664,7 +664,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 11:50a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 11:55a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
