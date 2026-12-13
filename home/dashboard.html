@@ -516,6 +516,11 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     .tile{padding:20px 0}
     .stack{padding:0}.stack .sub{padding:20px 0}
     .now{width:100%}.now .wring{width:104px;height:104px;margin-left:auto;margin-right:-4px}
+  html:not(.guest) .wx>div:first-child{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center}
+  html:not(.guest) .wx .now{display:contents}
+  html:not(.guest) .wx .nowtap{grid-column:1;grid-row:1}
+  html:not(.guest) .wx .wring{grid-column:2;grid-row:1/span 2;margin:0}
+  html:not(.guest) .wx .sunst{grid-column:1;grid-row:2;margin-top:10px}
     .days{gap:2px}.days>div{min-width:60px}
     footer{flex-direction:column;align-items:stretch;padding-bottom:20px}
     footer .fl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -658,7 +663,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 3:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 11:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
