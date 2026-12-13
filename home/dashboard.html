@@ -634,7 +634,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -789,7 +789,7 @@ async function mountRadar(el,big){if(!el)return;
     m._rvShow=i=>{if(!RVF||!RVF.fr.length)return;m._rvI=i;RVF.fr.forEach((f,k)=>{if(m.getLayer('rv'+k))m.setPaintProperty('rv'+k,'raster-opacity',k===i?.75:0)});
       const t=$('rTime');if(big&&t){const d=new Date(RVF.fr[i].time*1000),mins=Math.round((Date.now()/1000-RVF.fr[i].time)/60);t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins>1?` · ${mins} min ago`:' · now')}};
     m.on('style.load',()=>addRadar(m));if(m.isStyleLoaded())addRadar(m);
-    if(big&&RVF&&RVF.fr.length){let i=RVF.fr.length-1;clearInterval(radarAnim);delete el.dataset.paused;$('rPlay').textContent='❚❚';
+    if(big&&RVF&&RVF.fr.length){let i=RVF.fr.length-1;clearInterval(radarAnim);delete el.dataset.paused;$('rPlay').innerHTML='<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
       radarAnim=setInterval(()=>{if(el.dataset.paused||!el._map)return;i=(i+1)%RVF.fr.length;m._rvShow(i)},700)}
   }catch(e){el.innerHTML=`<iframe src="${radarURL()}" style="position:absolute;inset:0;width:100%;height:100%;border:0;${big?'':'pointer-events:none'}"></iframe>`}}
 function radarStyle(s){try{localStorage.setItem('radarSty',s)}catch(e){}document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
@@ -811,7 +811,7 @@ function rqInput(){clearTimeout(rqT);const q=$('rQ').value.trim(),box=$('rRes');
 function rqPick(n){const x=rqRes[n],m=$('radarMap')._map;if(!x||!m)return;$('rRes').innerHTML='';$('rQ').value=x.t;$('rQ').blur();
   if(rqMk)rqMk.remove();const el=document.createElement('div');el.className='rpin';rqMk=new window.maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(x.ll).addTo(m);
   m.flyTo({center:x.ll,zoom:Math.max(m.getZoom(),9),speed:1.4})}
-function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.dataset.paused;$('rPlay').textContent='❚❚'}else{el.dataset.paused=1;$('rPlay').textContent='▶'}}
+function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.dataset.paused;$('rPlay').innerHTML='<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'}else{el.dataset.paused=1;$('rPlay').innerHTML='<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>'}}
 // Full radar = the Macan Dash map (home/map.html on GitHub Pages): Light grey / Slate blue / 3D / Satellite, radar, traffic, TomTom search.
 function openRadar(){$('radar').style.display='flex';const el=$('radarMap');
   const cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue('--'+k).trim(),dark=/walnut|blueprint|slate|vice/.test(document.body.className);
@@ -2083,7 +2083,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   // good morning
   const up=sameMorning(G.awake),note=G.note&&String(G.note).trim();
   $('gAwake').innerHTML=`<h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Good morning</h2>`+
-    (up?`<div class="gsent"><i></i>Gus &amp; Stephanie know you’re up · ${fmtT(new Date(G.awake))}</div>${note?`<div class="gmsg"><b>A note for you</b><p>${esc(note)}</p></div>`:''}${G.video?`<button class="gcap" style="justify-content:center;gap:10px" onclick="guestVideoPlay()"><span style="font-size:18px">▶</span><span>Play a video message from Gus &amp; Stephanie</span></button>`:''}${!note&&!G.video?'<div class="muted" style="margin-top:8px">No notes this morning. Enjoy!</div>':''}`
+    (up?`<div class="gsent"><i></i>Gus &amp; Stephanie know you’re up · ${fmtT(new Date(G.awake))}</div>${note?`<div class="gmsg"><b>A note for you</b><p>${esc(note)}</p></div>`:''}${G.video?`<button class="gcap" style="justify-content:center;gap:10px" onclick="guestVideoPlay()"><svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg><span>Play a video message from Gus &amp; Stephanie</span></button>`:''}${!note&&!G.video?'<div class="muted" style="margin-top:8px">No notes this morning. Enjoy!</div>':''}`
       :`<button class="gwake" onclick="guestAwake()">We’re awake</button><div class="muted" style="margin-top:8px;text-align:center">Lets Gus &amp; Stephanie know you’re up${note||G.video?', and shows a message they left you':''}</div>`);
   // music (kitchenette only)
   const k=gSpk();
@@ -2091,7 +2091,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   else{const L=S[lead(k.entity_id)]||k,a=L.attributes,art=artURL(a.entity_picture),vol=Math.round((k.attributes.volume_level||0)*100),playing=L.state==='playing';
     $('gMusic').innerHTML=`<div class="gnp"><div class="gart" style="${art?`background-image:url('${art}')`:''}"></div><div><b>${esc(a.media_title||a.source||'Nothing playing')}</b><span class="muted">${esc(a.media_artist||a.media_channel||'')}</span></div></div>
       <button class="gcap" onclick="guestChannels()"><span>♪ &nbsp;Choose a SiriusXM channel</span><span style="opacity:.5">▾</span></button>
-      <div class="gctl"><button class="btn" onclick="guestCmd('media_previous_track')">⏮</button><button class="btn go" onclick="guestCmd('media_play_pause')">${playing?'❚❚':'▶'}</button><button class="btn" onclick="guestCmd('media_next_track')">⏭</button></div>
+      <div class="gctl"><button class="btn" onclick="guestCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" onclick="guestCmd('media_play_pause')">${playing?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>'}</button><button class="btn" onclick="guestCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
       <div class="gvol"><span>Volume</span><input type="range" min="0" max="60" value="${vol}" oninput="busy=1;this.nextElementSibling.textContent=this.value" onchange="busy=0;guestVol(this.value)"><b>${vol}</b></div>`}
   // vacuum (living space only)
   const v=gVacE();
@@ -2100,7 +2100,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
     $('gVac').innerHTML=`<div class="grow2"><span class="muted" style="font-size:14px">${esc(vacState(v))}${b!=null?' · '+b+'%':''}</span><button class="btn go" id="gVacBtn" onclick="guestVac()" ${v.state==='cleaning'?'disabled':''}>${v.state==='cleaning'?'Cleaning…':'Clean the living space'}</button></div>`}
   // Apple TV basics
   const tv=gTVe();$('gTVwrap').style.display=tv?'':'none';
-  if(tv)$('gTV').innerHTML=`<div class="gtv">${tv.state==='off'||tv.state==='standby'?'<button class="btn" onclick="guestTV(\'turn_on\')">Turn on</button>':''}<button class="btn" onclick="guestTV('select_source',{source:'YouTube TV'})">YouTube TV</button><button class="btn" onclick="guestTV('media_play_pause')">▶ ❚❚</button><button class="btn" onclick="guestTV('turn_off')">Off</button></div>`;
+  if(tv)$('gTV').innerHTML=`<div class="gtv">${tv.state==='off'||tv.state==='standby'?'<button class="btn" onclick="guestTV(\'turn_on\')">Turn on</button>':''}<button class="btn" onclick="guestTV('select_source',{source:'YouTube TV'})">YouTube TV</button><button class="btn" onclick="guestTV('media_play_pause')" title="Play / pause"><svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg><svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="btn" onclick="guestTV('turn_off')">Off</button></div>`;
   // Wi-Fi
   $('gWifiWrap').style.display=GUEST_WIFI.ssid?'':'none';
   if(GUEST_WIFI.ssid)$('gWifi').innerHTML=`<div class="muted">Network</div><div style="font-size:16px">${esc(GUEST_WIFI.ssid)}</div><div class="muted" style="margin-top:6px">Password</div><div style="font-size:16px;letter-spacing:1px">${esc(GUEST_WIFI.pass)}</div>`;
