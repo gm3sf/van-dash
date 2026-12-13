@@ -39,7 +39,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .cic{border:none;background:none;padding:2px;margin:0;color:var(--soft);cursor:pointer;display:inline-flex;opacity:.8}
   .cic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   /* ---- guest page (dashboard.html?guest) ---- */
-  html.guest #tiles,html.guest .cic,html.guest .camcap span+*,html.guest footer,html.guest #detail .back{display:none!important}
+  html.guest #tiles,html.guest .cic+.cic,html.guest .camcap span+*,html.guest footer,html.guest #detail .back{display:none!important}
   html.guest .camcap{pointer-events:none}html.guest #cams .cbar .cap{display:none}
   #guest[hidden]{display:none}
   .ghead{display:none}html.guest .ghead{display:flex;flex-direction:column;align-items:flex-end;justify-self:end;gap:6px}
@@ -1858,7 +1858,7 @@ function allStop(){sonos().filter(s=>s.state==='playing').forEach(s=>call('media
 function updateDash(){
   if(!ws||ws.readyState!==1){alert('Not connected to Home Assistant.');return}
   call('shell_command','update_dashboard');setConn('Updating…');
-  setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),5000);
+  setTimeout(()=>location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now()),5000);
 }
 
 connect();
