@@ -52,10 +52,16 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .gbed{display:flex;align-items:center;gap:8px;padding:10px 18px}.gbed svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
   .ghr{grid-column:1/-1;border-top:1px solid var(--hair);margin:10px 0 0;padding:8px 0 0}
   html.guest .wring{display:none}
+  .gvolbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start}.gvolbtn b{margin-left:auto;font-weight:500;font-size:18px}
+  .gvwin{width:min(520px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
+  .gvrow{display:flex;align-items:center;gap:14px;padding:6px 20px 22px}.gvrow .btn{width:56px;height:56px;font-size:26px;flex:none;padding:0}
+  .gvrow input[type=range]{flex:1;height:44px;-webkit-appearance:none;appearance:none;background:transparent}
+  .gvrow input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--hair)}
+  .gvrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;border-radius:50%;margin-top:-14px;background:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .gcols{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .gcol{padding:14px 22px;border-right:1px solid var(--line);min-width:0}.gcol:last-child{border-right:0}.gcol:first-child{padding-left:0}.gcol:last-child{padding-right:0}
   .gsub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-  .gtemp{display:flex;align-items:center;justify-content:space-between}
+  .gtemp{display:flex;align-items:center;justify-content:center;gap:22px}
   .grnd{width:52px;height:52px;border-radius:50%;border:1px solid var(--hair);background:var(--panel);font-size:28px;font-weight:200;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
   .gset{text-align:center}.gset b{font-size:50px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
   .gseg{display:flex;background:var(--bg);border:1px solid var(--hair);border-radius:999px;padding:4px;margin-top:12px}
@@ -634,7 +640,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:30a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2092,7 +2098,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
     $('gMusic').innerHTML=`<div class="gnp"><div class="gart" style="${art?`background-image:url('${art}')`:''}"></div><div><b>${esc(a.media_title||a.source||'Nothing playing')}</b><span class="muted">${esc(a.media_artist||a.media_channel||'')}</span></div></div>
       <button class="gcap" onclick="guestChannels()"><span>♪ &nbsp;Choose a SiriusXM channel</span><span style="opacity:.5">▾</span></button>
       <div class="gctl"><button class="btn" onclick="guestCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" onclick="guestCmd('media_play_pause')">${playing?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>'}</button><button class="btn" onclick="guestCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
-      <div class="gvol"><span>Volume</span><input type="range" min="0" max="60" value="${vol}" oninput="busy=1;this.nextElementSibling.textContent=this.value" onchange="busy=0;guestVol(this.value)"><b>${vol}</b></div>`}
+      <button class="btn gvolbtn" onclick="guestVolSheet()"><svg class="tic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg><span>Volume</span><b>${vol}</b></button>`}
   // vacuum (living space only)
   const v=gVacE();
   if(!v)$('gVac').innerHTML='<div class="muted">Shop vacuum not found.</div>';
@@ -2112,6 +2118,15 @@ function guestExitAsk(){const el=document.createElement('div');el.className='she
   el.innerHTML=`<div class="win" style="width:min(340px,100%)"><div class="hd"><b>Go back to the main view?</b></div><div class="ft"><button class="btn" onclick="this.closest('.sheet').remove()">Stay here</button><button class="btn on" onclick="location.href=location.pathname+'?v='+Date.now()">Main view</button></div></div>`;
   document.body.appendChild(el)}
 function guestCmd(svc){const k=gSpk();if(k)call('media_player',svc,{},lead(k.entity_id))}
+function guestVolSheet(){const k=gSpk();if(!k)return;const v=Math.round((k.attributes.volume_level||0)*100);
+  const el=document.createElement('div');el.id='gvsheet';el.className='sheet';const close=()=>{busy=0;el.remove()};el.onclick=e=>{if(e.target===el)close()};
+  el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${esc(nm(k))}</b></div>
+    <div class="gvbig" id="gvNum">${v}</div>
+    <div class="gvrow"><button class="btn" onclick="guestVolStep(-2)">−</button><input type="range" id="gvR" min="0" max="60" value="${Math.min(v,60)}" oninput="busy=1;$('gvNum').textContent=this.value;guestVolLive(this.value)" onchange="guestVolLive(this.value,1)"><button class="btn" onclick="guestVolStep(2)">+</button></div>
+    <div class="ft"><button class="btn on" id="gvDone">Done</button></div></div>`;
+  document.body.appendChild(el);$('gvDone').onclick=close}
+function guestVolStep(d){const r=$('gvR');r.value=Math.max(0,Math.min(60,+r.value+d));$('gvNum').textContent=r.value;guestVolLive(r.value,1)}
+function guestVolLive(v,now){clearTimeout(guestVolLive.t);if(now){guestVol(v);return}guestVolLive.t=setTimeout(()=>guestVol(v),150)}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
 function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
 /* ---- video message: recorded with the phone/iPad camera, saved in Home Assistant's own media folder (stays on your network) ---- */
