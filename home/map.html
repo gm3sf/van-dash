@@ -80,7 +80,7 @@
 const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
 /* home = the house on Gina Lynn Court: looked up once, then remembered on this device */
 const HOME_ADDR='15400 Gina Lynn Court, Jackson, CA';
-const HOME=(()=>{try{const h=JSON.parse(localStorage.getItem('homeLL_v2'));if(h&&h.length===2)return h}catch(e){}return [-120.74131,38.34558]})(); // the house end of the traced driveway
+const HOME=(()=>{try{const h=JSON.parse(localStorage.getItem('homeLL_v2'));if(h&&h.length===2)return h}catch(e){}return [-120.74153,38.34506]})(); // the house (traced outline)
 // colours from the dashboard's theme
 ['bg','panel','ink','soft','ac','hair'].forEach(k=>{const v=Q.get(k);if(v)document.documentElement.style.setProperty('--'+k,v)});
 const dark=Q.get('dark')==='1';

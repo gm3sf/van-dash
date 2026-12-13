@@ -548,7 +548,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:25p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:35p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1842,7 +1842,7 @@ let PRIME=null;
 const GAMES={};let ST=null,stTimer=0;
 async function openStats(k){const g=GAMES[k];if(!g)return;
   if(!$('spsheet')){spK=null;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el)}
-  ST={k,g,j:null,tab:0,back:spK};renderStats();await loadStats();
+  ST={k,g,j:null,tab:g.homeT&&g.homeT.us?1:0,back:spK};/* players open on our team (Heat, Canes, Dolphins) */renderStats();await loadStats();
   clearInterval(stTimer);stTimer=setInterval(()=>{if(!ST||!$('spsheet')){clearInterval(stTimer);return}if(ST.g.live||(ST.j&&!stDone(ST.j)))loadStats()},30000)}
 const stDone=j=>{const c=j&&j.header&&j.header.competitions&&j.header.competitions[0];return !!(c&&c.status&&c.status.type&&c.status.type.completed)};
 async function loadStats(){if(!ST)return;const j=await jget(ESPN+ST.g.path+'/summary?event='+ST.g.id);if(!ST)return;if(j)ST.j=j;ST.err=!j;renderStats()}
