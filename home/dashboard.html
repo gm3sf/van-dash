@@ -359,8 +359,10 @@
   .scl>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .scs{font-weight:600;white-space:nowrap;flex:none}.scs.w{color:var(--olive,#5f6b3a)}.scs.hid{font-weight:400;color:var(--soft);cursor:pointer;text-decoration:underline dotted}
   .live{color:var(--accent);font-weight:600}
-  .vmap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:#fff}
-  .vmap img{display:block;width:100%;height:auto}.vmap svg{position:absolute;inset:0;width:100%;height:100%}
+  .vmap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:var(--panel)}
+  .vmap img{display:block;width:100%;height:auto;visibility:hidden}
+  /* the floor plan as ink lines in the theme's text colour: light lines on dark themes, dark on light */
+  .vink{position:absolute;inset:0;background:var(--ink);opacity:.85;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}.vmap svg{position:absolute;inset:0;width:100%;height:100%}
   .vz{fill:transparent;stroke:transparent;cursor:pointer}.vz:hover{fill:rgba(0,0,0,.04)}
   .vz.on{fill:var(--wood);fill-opacity:.2;stroke:var(--wood);stroke-width:6}
   .vzc{fill:var(--wood)}.vzk{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
@@ -550,7 +552,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:15p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:25p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1531,7 +1533,8 @@ function renderVacRooms(){if(!vr||!$('vrsheet'))return;const rooms=vacRooms[vr.i
   if(vr.view==='list'||!vr.plan){el.innerHTML=`<div class="rpgrid">${rooms.map(btn).join('')}</div>`;return}
   const P=vr.plan,used=new Set(),zones=P.zones.map(z=>{const r=rooms.find(([rid,rn])=>!used.has(rid)&&z.re.test(rn));if(r)used.add(r[0]);return r?{z,r}:null}).filter(Boolean);
   const left=rooms.filter(([rid])=>!used.has(rid));
-  el.innerHTML=`<div class="vmap"><img src="${PLAN_URL}${vr.bname.toLowerCase()}.png" alt=""><svg viewBox="${P.vb.join(' ')}" preserveAspectRatio="none">
+  const pu=PLAN_URL+vr.bname.toLowerCase();
+  el.innerHTML=`<div class="vmap"><img src="${pu}.png" alt=""><div class="vink" style="-webkit-mask-image:url('${pu}-a.png');mask-image:url('${pu}-a.png')"></div><svg viewBox="${P.vb.join(' ')}" preserveAspectRatio="none">
     ${zones.map(({z,r})=>{const on=vr.sel.has(r[0]),pts=z.p.map(q=>q.join(',')).join(' '),cx=z.p.reduce((a,q)=>a+q[0],0)/z.p.length,cy=z.p.reduce((a,q)=>a+q[1],0)/z.p.length;
       return `<polygon class="vz ${on?'on':''}" points="${pts}" onclick="vrTap(${r[0]})"/>${on?`<circle cx="${cx}" cy="${cy}" r="${P.vb[2]/50}" class="vzc"/><path d="M${cx-P.vb[2]/110} ${cy} l${P.vb[2]/220} ${P.vb[2]/220} l${P.vb[2]/110} -${P.vb[2]/110}" class="vzk"/>`:''}`}).join('')}</svg></div>
     ${left.length?`<div class="hd2" style="padding:10px 2px 6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft)">Other rooms</div><div class="rpgrid">${left.map(btn).join('')}</div>`:''}`}
