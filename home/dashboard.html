@@ -44,7 +44,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   #guest[hidden]{display:none}
   .ghead{display:none}html.guest .ghead{display:flex;flex-direction:column;align-items:flex-end;justify-self:end;gap:6px}
   html.guest .ghead .ghs{width:210px}html.guest .sunst{display:none}html.guest .ghead span{color:var(--soft);font-size:15px}
-  html.guest #gCam .gateframe{padding:5px}html.guest #gCam .gate{width:100%;aspect-ratio:2.3/1}html.guest body{padding-top:calc(16px + env(safe-area-inset-top))!important;padding-bottom:6px!important;min-height:0!important;gap:8px!important}html.guest .gfoot{padding:8px 0 0}
+  html.guest #gCam .gateframe{padding:5px}html.guest #gCam .gate{width:100%;aspect-ratio:16/9}html.guest body{padding-top:calc(16px + env(safe-area-inset-top))!important;padding-bottom:6px!important;min-height:0!important;gap:8px!important}html.guest .gfoot{padding:8px 0 0}
   #guest h2{font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood);margin:0 0 12px;display:flex;align-items:center;gap:9px}
   .gwel{display:flex;align-items:flex-end;gap:22px;padding:6px 0 8px}
   .ghs{width:190px;aspect-ratio:760/350;background:var(--ink);opacity:.92;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;flex:none}
@@ -575,6 +575,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/></svg>Temperature</h2>
       <div id="gClimate"></div>
+      <div class="gsub" id="gTVwrap"><h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>TV</h2><div id="gTV"></div></div>
     </div>
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music · Kitchenette</h2>
@@ -585,7 +586,6 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
       <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg>Vacuum</h2>
       <div id="gVac"></div>
       <div class="gsub" id="gCam"><h2><svg class="hi" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg>Front porch</h2></div>
-      <div class="gsub" id="gTVwrap"><h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>TV</h2><div id="gTV"></div></div>
       <div class="gsub" id="gWifiWrap"><h2><svg class="hi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M11 18.5a2 2 0 0 1 2 0"/></svg>Wi-Fi</h2><div id="gWifi"></div></div>
     </div>
   </div>
@@ -640,7 +640,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:30a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
