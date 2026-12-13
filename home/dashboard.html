@@ -52,7 +52,12 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .ghr{grid-column:1/-1;border-top:1px solid var(--hair);margin:10px 0 0;padding:8px 0 0}
   html.guest .wring{display:none!important}
   @media (min-width:901px){html.guest header .hsketch{display:none!important}}
-  @media (max-width:900px){html.guest .ghs{display:none!important}}html.guest #gHours{display:none!important}
+  @media (max-width:900px){html.guest .ghead{display:none!important}}
+  .gwph,.gbedph{display:none}
+  @media (max-width:900px){html.guest .gwph{display:block;position:absolute;right:0;top:calc(10px + min(62vw,245px)*350/760);font-size:14px;color:var(--soft);text-align:right}
+    html.guest .gbedph{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:16px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink);padding:12px 22px}
+    html.guest .date{letter-spacing:2px!important;white-space:nowrap;font-size:12px!important}
+    html.guest .gbedph svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}}html.guest #gHours{display:none!important}
   .gvolbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start}.gvolbtn b{margin-left:auto;font-weight:500;font-size:18px}
   .gvwin{width:min(520px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
   .gvrow{display:flex;align-items:center;gap:14px;padding:6px 20px 22px}.gvrow .btn{width:56px;height:56px;font-size:26px;flex:none;padding:0}
@@ -540,6 +545,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 <header>
   <div class="clockcell">
     <div class="hsketch" role="img" aria-label="Sketch of the house"></div>
+    <div class="gwph">Make yourself at home.</div>
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
     <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
@@ -574,7 +580,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   <div class="hr ghr" id="gHours"></div>
   <div class="gcols">
     <div class="gcol">
-      <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/></svg>Temperature</h2>
+      <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/></svg>Temperature<button class="btn gbedph" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button></h2>
       <div id="gClimate"></div>
       <div class="gsub" id="gTVwrap"><h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>TV</h2><div id="gTV"></div></div>
     </div>
@@ -641,7 +647,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 1:50a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:00a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
