@@ -21,8 +21,9 @@
   svg{stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   button{font:inherit;color:inherit}
   header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:start}
-  .time{font-size:clamp(48px,6vw,68px);font-weight:100;letter-spacing:-2px;line-height:1;margin-left:-.06em}
-  .date{font-size:13px;color:var(--soft);margin-top:8px;letter-spacing:2px;text-transform:uppercase}
+  .time{font-size:clamp(54px,10vw,124px);font-weight:200;letter-spacing:-3px;line-height:.92;margin-left:-.06em}
+  @media (max-width:560px){.time{font-size:56px;letter-spacing:-2px}}
+  .date{font-size:13px;color:var(--soft);margin-top:16px;letter-spacing:2px;text-transform:uppercase}
   .conn{font-size:11px;color:var(--soft);margin-top:10px;letter-spacing:1px}
   .conn.bad{color:var(--accent)}
   .hsketch{display:none}
@@ -457,7 +458,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 4:55p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:05p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -523,6 +524,10 @@ function tick(){const d=new Date();$('time').textContent=fmtT(d);
   if(innerWidth<=560){ // phone: two date lines stretched to the clock's exact width
     $('date').innerHTML=`<span class="dl">${wd}</span><span class="dl">${md}</span>`;fitDate();
   } else $('date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
+function fitPlace(){const top=document.querySelector('.nowtop'),d=$('nowD');if(!top||!d)return;
+  d.style.fontSize='13px';d.style.display='inline-block';d.style.whiteSpace='nowrap';
+  const W=top.getBoundingClientRect().width,w=d.getBoundingClientRect().width;if(W>0&&w>0)d.style.fontSize=Math.min(22,13*W/w)+'px'}
+addEventListener('resize',()=>setTimeout(fitPlace,50));
 function fitDate(){
   const t=$('time'),r=document.createRange();r.selectNodeContents(t);const W=r.getBoundingClientRect().width-5;
   document.querySelectorAll('#date .dl').forEach(el=>{el.style.letterSpacing='0px';
@@ -631,7 +636,7 @@ function subWeather(){const w=wx();if(!w||weatherSub)return;
 function renderWeather(){
   const w=wx(); if(w){
     $('nowT').textContent=deg(w.attributes.temperature);
-    $('nowD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));
+    $('nowD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));setTimeout(fitPlace,0);
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
   $('days').innerHTML = forecast.slice(0,10).map((f,i)=>{const d=new Date(f.datetime);
@@ -1308,7 +1313,7 @@ function vacCards(list){
     const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
     const fans=a.fan_speed_list||[];
     const rooms=vacRooms[id];if(rooms===undefined)loadVacRooms(id);
-    return `<div class="card"><div class="name" style="display:flex;align-items:center;gap:10px">${VAC_ICON}${esc(vacName(s))}${rooms&&rooms.length?`<button class="back" style="margin-left:auto" onclick="openVacRooms('${id}')">Clean</button>`:''}</div>
+    return `<div class="card"><div class="name" style="display:flex;align-items:center;gap:10px">${VAC_ICON}${esc(vacName(s))}${rooms&&rooms.length?`<button class="back" style="margin-left:auto;font-size:9px;line-height:1.15;padding:3px 10px" onclick="openVacRooms('${id}')">Select<br>rooms</button>`:''}</div>
       <div class="cur" style="font-size:24px">${esc(vacState(s))}</div>
       <div class="muted ${s.state==='error'?'warn':''}">${bat!=null?'Battery '+bat+'%':''}${detail&&detail.toLowerCase()!==s.state?(bat!=null?' · ':'')+esc(detail):''}</div>
       <div class="ctrl">
