@@ -86,6 +86,22 @@
   .winfo{flex:1 1 220px;display:flex;flex-direction:column;gap:10px}
   .winfo .wbig{width:min(150px,40vw)}
   .wcard .hr{margin-top:6px}
+  .wside{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:10px}
+  /* landscape iPad / Mac: bigger plan on the left; ring, numbers and the 24-hour grid stacked on the right */
+  @media (orientation:landscape) and (min-width:901px){
+    .wtop{flex-wrap:nowrap;align-items:flex-start;gap:22px}
+    .wtop{align-items:stretch}
+    .wcard .plan{flex:1 1 auto;max-width:none;aspect-ratio:auto;height:max(380px,calc(100svh - 330px))}
+    .wcard .plan img{object-position:85% 50%}
+    .wside{flex:0 0 320px;justify-content:center}
+    .wside .winfo{flex-direction:row;align-items:center;gap:16px;flex:none}
+    .wside .winfo .wbig{width:104px;flex:none}
+    .wside .winfo .cur{font-size:38px!important}
+    .wside .winfo>div{font-size:14px}
+    .wside .whr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;overflow:visible}
+    .wside .whr>div{width:auto}
+    .wside .wsl{margin-top:4px!important}
+  }
   @media (orientation:portrait) and (min-width:701px){
     .plan{flex-basis:100%;max-width:none}.winfo{flex-direction:row;align-items:center;gap:28px}
   }
@@ -517,7 +533,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:50p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:00p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -979,12 +995,12 @@ function windInfo(){
   else t+='<div class="muted">Wind data not available yet.</div>';
   return t+'</div>'}
 function windStrip(){const h=OM&&OM.hourly;if(!h)return'';
-  return '<div class="muted" style="margin-top:14px;letter-spacing:2px;font-size:11px;text-transform:uppercase">Next 24 hours · arrows point where the wind is blowing</div><div class="hr whr">'
+  return '<div class="muted wsl" style="margin-top:14px;letter-spacing:2px;font-size:11px;text-transform:uppercase;line-height:1.6">Next 24 hours · arrows point where the wind is blowing</div><div class="hr whr">'
     +upcoming(null).slice(0,24).map(i=>{const sp=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],d=h.wind_direction_10m[i];
     return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>'}
 function renderWind(b){
   if(!$('windCanvas')){ // build once so the animation keeps running; after that only the numbers update
-    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div><div class="winfo" id="wInfo"></div></div><div id="wStrip"></div><div id="wHb" class="muted" style="font-size:10px;opacity:.5;margin-top:6px"></div></div>`;
+    b.innerHTML=`<div class="card wcard"><div class="wtop"><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div><div class="wside"><div class="winfo" id="wInfo"></div><div id="wStrip"></div></div></div><div id="wHb" class="muted" style="font-size:10px;opacity:.5;margin-top:6px"></div></div>`;
     planKey='';paintPlan();startWind()}
   $('wInfo').innerHTML=windInfo();$('wStrip').innerHTML=windStrip();
 }
