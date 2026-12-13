@@ -11,7 +11,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
  :'<meta name="apple-mobile-web-app-title" content="Home"><link rel="apple-touch-icon" href="'+B+'icon-180.png?v=2"><link rel="icon" type="image/png" href="'+B+'icon-512.png?v=2">')})()</script>
 <meta name="mobile-web-app-capable" content="yes">
 <title>Home</title>
-<script>if(/[?&]guest/.test(location.search))document.title='Shop'</script>
+<script>if(/[?&]guest(&|=|$)/.test(location.search))document.title='Shop'</script>
 <style>
   :root{--bg:#fafaf8;--ink:#111;--soft:#8a8a86;--line:#1a1a1a;--hair:rgba(0,0,0,.09);--wood:#4a3426;--accent:#c4622d;--panel:#fff}
   body.walnut{--bg:#1c1814;--ink:#f1ebe3;--soft:#9b8f82;--line:#3a3129;--hair:rgba(255,255,255,.08);--wood:#d9a35b;--accent:#e08a4a;--panel:#241f1a}
