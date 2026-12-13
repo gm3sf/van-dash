@@ -78,7 +78,7 @@
 const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
 /* home = the house on Gina Lynn Court: looked up once, then remembered on this device */
 const HOME_ADDR='15400 Gina Lynn Court, Jackson, CA';
-const HOME=(()=>{try{const h=JSON.parse(localStorage.getItem('homeLL_v2'));if(h&&h.length===2)return h}catch(e){}return [+(Q.get('lon')||-120.7741),+(Q.get('lat')||38.3488)]})();
+const HOME=(()=>{try{const h=JSON.parse(localStorage.getItem('homeLL_v2'));if(h&&h.length===2)return h}catch(e){}return [-120.74131,38.34558]})(); // the house end of the traced driveway
 // colours from the dashboard's theme
 ['bg','panel','ink','soft','ac','hair'].forEach(k=>{const v=Q.get(k);if(v)document.documentElement.style.setProperty('--'+k,v)});
 const dark=Q.get('dark')==='1';
@@ -170,8 +170,10 @@ function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='
 $('pinX').onclick=()=>{if(pin)pin.remove();pinLL=null;$('pinC').classList.remove('on');$('srQ').value='';$('srX').style.display='none'};
 /* ---- our driveway and buildings: private, so the street maps don't have them. Traced on satellite, drawn on every view ---- */
 let DRIVE=ls.get('homeDrive',null),BLDS=ls.get('homeBlds',[]),PAVE=ls.get('homePave',[]),drawing=null,dk='pave';
+/* the shared copy (driveway.json in the repo) wins unless this device traced something newer */
 fetch('driveway.json?'+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
-  if(j.coords&&j.coords.length>1&&!ls.get('homeDrive',null))DRIVE=j.coords;if(j.buildings&&j.buildings.length&&!ls.get('homeBlds',null))BLDS=j.buildings;if(j.paved&&j.paved.length&&!ls.get('homePave',null))PAVE=j.paved;dwPaint()}).catch(()=>{});
+  if(!(ls.get('homeDrawAt',0)>(j.updated||0))){DRIVE=j.coords||null;PAVE=j.paved||[];BLDS=j.buildings||[];['homeDrive','homePave','homeBlds','homeDrawAt'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+  dwPaint()}).catch(()=>{});
 function dwLook(){const s=S[cur]||{};if(cur==='sat')return {fill:'#ffffff',out:'rgba(0,0,0,.55)',op:0.85,bld:'rgba(255,255,255,.18)',bOut:'#ffffff'};
   if(cur==='lib')return {fill:'#ffffff',out:'#c9c3b8',op:1,bld:'#d9d0c9',bOut:'#bfb6ad'};
   return {fill:s.road||'#ffffff',out:s.out||'#a9aeb5',op:1,bld:s.bld||'#d6d2ca',bOut:s.out||'#a9aeb5'}}
@@ -215,7 +217,7 @@ $('dwS').onclick=()=>{const need=dk==='road'?2:3;if(!drawing||drawing.length<nee
   if(dk==='pave'){PAVE=(PAVE||[]).concat([drawing.slice()]);ls.set('homePave',PAVE);$('dwOutT').textContent='Driveway section saved on this device ('+PAVE.length+' so far)'}
   else if(dk==='bld'){BLDS=(BLDS||[]).concat([drawing.slice()]);ls.set('homeBlds',BLDS);$('dwOutT').textContent='Building saved on this device ('+BLDS.length+' so far)'}
   else{DRIVE=drawing.slice();ls.set('homeDrive',DRIVE);$('dwOutT').textContent='Driveway saved on this device'}
-  drawing=[];dwPaint();$('dwTxt').value=exportTxt();$('dwOut').classList.add('on')};
+  ls.set('homeDrawAt',Date.now());drawing=[];dwPaint();$('dwTxt').value=exportTxt();$('dwOut').classList.add('on')};
 $('dwOk').onclick=()=>{$('dwOut').classList.remove('on');if(drawing){$('dwMsg').textContent=dk==='bld'?'Next building: tap its corners, or tap Cancel when you’re finished.':dk==='pave'?'Next section: tap around its edge, or tap Cancel when you’re finished.':HINT.road}};
 $('dwCp').onclick=()=>{const t=$('dwTxt');t.select();t.setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
   if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('dwCp').textContent='Copied ✓'},()=>{});else if(ok)$('dwCp').textContent='Copied ✓';setTimeout(()=>$('dwCp').textContent='Copy',2500)};
