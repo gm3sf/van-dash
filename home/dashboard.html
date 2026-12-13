@@ -10,6 +10,10 @@
 <link rel="icon" type="image/png" href="https://gm3sf.github.io/van-dash/home/icon-512.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Home</title>
+<script>/* guest view: its own name and icon when added to the home screen */
+if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>document.querySelector(x);
+  q('link[rel="apple-touch-icon"]').href='https://gm3sf.github.io/van-dash/home/icon-guest-180.png?v=1';
+  q('meta[name="apple-mobile-web-app-title"]').content='Shop';q('link[rel="icon"]').href='https://gm3sf.github.io/van-dash/home/icon-guest-512.png?v=1'}</script>
 <style>
   :root{--bg:#fafaf8;--ink:#111;--soft:#8a8a86;--line:#1a1a1a;--hair:rgba(0,0,0,.09);--wood:#4a3426;--accent:#c4622d;--panel:#fff}
   body.walnut{--bg:#1c1814;--ink:#f1ebe3;--soft:#9b8f82;--line:#3a3129;--hair:rgba(255,255,255,.08);--wood:#d9a35b;--accent:#e08a4a;--panel:#241f1a}
