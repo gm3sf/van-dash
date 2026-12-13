@@ -744,7 +744,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 4:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 5:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2046,7 +2046,7 @@ const SPORTS_LIST=[...TEAMS.map(t=>({k:t.k,name:t.name})),{k:'f1',name:'Formula 
 const logoImg=(k,cls)=>{const d=SPORT[k];return d&&d.logo?`<img class="${cls}" src="${esc(d.logo)}" alt="" onerror="this.style.visibility='hidden'">`:`<span class="${cls}"></span>`};
 function renderSports(){const el=$('sRows');if(!el)return;
   el.innerHTML=SPORTS_LIST.map(t=>`<button class="srh" onclick="openSport('${t.k}')">${logoImg(t.k,'slogo')}<span class="sn">${t.name}</span><i>›</i></button>`).join('')
-    +LEAGUES.map(l=>`<button class="srh" onclick="openDetail('${l.k}')"><span class="slogo lgb">${l.abbr}</span><span class="sn">${l.name}</span><i>›</i></button>`).join('');
+    +LEAGUES.map(l=>`<button class="srh" onclick="openDetail('${l.k}')"><img class="slogo" src="https://a.espncdn.com/i/teamlogos/leagues/500/${l.k}.png" alt="" onerror="this.outerHTML='<span class=&quot;slogo lgb&quot;>${l.abbr}</span>'"><span class="sn">${l.name}</span><i>›</i></button>`).join('');
   if($('spsheet'))renderSportSheet()}
 let spK=null;
 function openSport(k){spK=k;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el);renderSportSheet()}
