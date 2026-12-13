@@ -2069,8 +2069,8 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   // good morning
   const up=sameMorning(G.awake),note=G.note&&String(G.note).trim();
   $('gAwake').innerHTML=`<h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Good morning</h2>`+
-    (up?`<div class="gsent"><i></i>Gus &amp; Stephanie know you’re up · ${fmtT(new Date(G.awake))}</div>${note?`<div class="gmsg"><b>A note for you</b><p>${esc(note)}</p></div>`:'<div class="muted" style="margin-top:8px">No notes this morning. Enjoy!</div>'}`
-      :`<button class="gwake" onclick="guestAwake()">We’re awake</button><div class="muted" style="margin-top:8px;text-align:center">Lets Gus &amp; Stephanie know you’re up${note?', and shows a note they left you':''}</div>`);
+    (up?`<div class="gsent"><i></i>Gus &amp; Stephanie know you’re up · ${fmtT(new Date(G.awake))}</div>${note?`<div class="gmsg"><b>A note for you</b><p>${esc(note)}</p></div>`:''}${G.video?`<button class="gcap" style="justify-content:center;gap:10px" onclick="guestVideoPlay()"><span style="font-size:18px">▶</span><span>Play a video message from Gus &amp; Stephanie</span></button>`:''}${!note&&!G.video?'<div class="muted" style="margin-top:8px">No notes this morning. Enjoy!</div>':''}`
+      :`<button class="gwake" onclick="guestAwake()">We’re awake</button><div class="muted" style="margin-top:8px;text-align:center">Lets Gus &amp; Stephanie know you’re up${note||G.video?', and shows a message they left you':''}</div>`);
   // music (kitchenette only)
   const k=gSpk();
   if(!k)$('gMusic').innerHTML='<div class="muted">Kitchenette speaker not found.</div>';
@@ -2099,6 +2099,21 @@ function guestExitBtn(){const b=$('gExit');if(!b||b.dataset.ok)return;b.dataset.
 function guestCmd(svc){const k=gSpk();if(k)call('media_player',svc,{},lead(k.entity_id))}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
 function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
+/* ---- video message: recorded with the phone/iPad camera, saved in Home Assistant's own media folder (stays on your network) ---- */
+const haBase=()=>(location.protocol.startsWith('http')?location.protocol:'http:')+'//'+HA_HOST;
+async function guestVideoUpload(inp){const f=inp.files&&inp.files[0];if(!f)return;const row=$('gVidRow');if(row)row.innerHTML='<span class="muted" style="margin:0">Uploading the video… keep this open</span>';
+  try{const fd=new FormData();fd.append('media_content_id','media-source://media_source/local/.');
+    const ext=(f.name.match(/\.[a-z0-9]+$/i)||['.mov'])[0];fd.append('file',new File([f],'guest-message-'+Date.now()+ext,{type:f.type||'video/quicktime'}));
+    const r=await fetch(haBase()+'/api/media_source/local_source/upload',{method:'POST',headers:{Authorization:'Bearer '+token()},body:fd});
+    if(!r.ok)throw new Error(r.status);const j=await r.json();
+    if(G.video)wsReq({type:'media_source/local_source/remove',media_content_id:G.video}).catch(()=>{});
+    G.video=j.media_content_id;G.videoAt=Date.now();guestSave();flash('Video saved for the guests',3000);const el=$('gsheet');if(el){el.remove();guestSheet()}}
+  catch(e){if(row)row.innerHTML='<span class="muted" style="margin:0;color:var(--accent)">Couldn’t save the video ('+(e.message||'error')+'). Try a shorter clip.</span>'}}
+function guestVideoRemove(){if(G.video)wsReq({type:'media_source/local_source/remove',media_content_id:G.video}).catch(()=>{});G.video='';G.videoAt=0;guestSave();const el=$('gsheet');if(el){el.remove();guestSheet()}}
+async function guestVideoPlay(){if(!G.video)return;try{const r=await wsReq({type:'media_source/resolve_media',media_content_id:G.video});
+    const url=/^https?:/.test(r.url)?r.url:haBase()+r.url,ov=document.createElement('div');ov.className='sheet';ov.style.background='rgba(0,0,0,.85)';ov.onclick=e=>{if(e.target===ov)ov.remove()};
+    ov.innerHTML=`<div style="width:min(900px,100%);display:flex;flex-direction:column;gap:12px;align-items:flex-end"><video src="${url}" controls autoplay playsinline style="width:100%;max-height:78vh;border-radius:14px;background:#000"></video><button class="btn on" onclick="this.closest('.sheet').remove()">Close</button></div>`;
+    document.body.appendChild(ov)}catch(e){flash('Couldn’t play the video',3000)}}
 /* ---- main dashboard: when the guests tap "We're awake", show it next to Live (checks every minute) ---- */
 async function guestWatch(){if(GUEST||!ws||ws.readyState!==1)return;try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){return}
   const b=$('gUp');if(!b)return;const up=sameMorning(G.awake);b.hidden=!up;if(up){const was=b.dataset.t;b.dataset.t=G.awake;b.textContent='☀ Guests up · '+fmtT(new Date(G.awake));if(was&&was!==String(G.awake))flash('The guests are up',6000)}}
@@ -2110,7 +2125,10 @@ async function guestSheet(){try{const r=await wsReq({type:'frontend/get_user_dat
   el.innerHTML=`<div class="win"><div class="hd"><b>Guests</b><div class="muted" style="margin:4px 0 0;font-size:13px">${up?'Guests tapped “We’re awake” at '+fmtT(new Date(G.awake)):'Guests haven’t tapped “We’re awake” yet this morning.'}</div></div>
     <div style="padding:6px 20px 14px"><div class="lbl" style="margin:0 0 6px">Note for the guests (they see it after tapping “We’re awake”)</div>
       <textarea id="gNote" rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink)">${esc(G.note||'')}</textarea>
-      <a href="?guest" target="_blank" style="display:inline-block;margin-top:10px;font-size:13px;color:var(--wood)">Open the guest page ›</a></div>
+      <div class="lbl" style="margin:14px 0 6px">Video message</div>
+      <div id="gVidRow" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${G.video?`<span class="muted" style="margin:0">Saved ${new Date(G.videoAt).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</span><button class="btn" onclick="guestVideoPlay()">Play</button><button class="btn" onclick="guestVideoRemove()">Remove</button>`:''}
+        <label class="btn" style="cursor:pointer">${G.video?'Record a new one':'Record a video'}<input type="file" accept="video/*" capture="user" hidden onchange="guestVideoUpload(this)"></label></div>
+      <a href="?guest" style="display:inline-block;margin-top:12px;font-size:13px;color:var(--wood)">Open the guest page ›</a></div>
     <div class="ft"><button class="btn" onclick="G.awake=0;guestSave();$('gsheet').remove();setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash('Note saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
   document.body.appendChild(el)}
 /* while a game is live: refresh it every 15 s from ESPN's live scoreboard (the team schedule feed lags behind) */
