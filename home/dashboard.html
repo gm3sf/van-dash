@@ -72,7 +72,10 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gcols{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .gcol{padding:14px 22px;border-right:1px solid var(--line);min-width:0}.gcol:last-child{border-right:0}.gcol:first-child{padding-left:0}.gcol:last-child{padding-right:0}
   .gsub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-  .gtemp{display:flex;align-items:center;justify-content:center;margin-top:16px}
+  .gtrow{display:flex;align-items:center;gap:20px;margin-top:6px}
+  .gtrow .gset{flex:none}.gtrow .gset b{font-size:56px}
+  .gmode{flex:1;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--hair);background:var(--panel);border-radius:999px;padding:14px 20px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;min-width:0}
+  .gmode>span:last-child{display:flex;align-items:center;gap:8px}.gmode i{width:9px;height:9px;border-radius:50%;background:var(--soft)}.gmode i.heat{background:#e08a4a}.gmode i.cool{background:#6f9bd1}
   .gset em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:4px}
   .gtcap{display:flex;align-items:center;gap:0;border:1px solid var(--hair);background:var(--panel);border-radius:999px;padding:0;color:var(--ink);cursor:pointer;font:inherit;height:56px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .gtcap .gpm{font-size:28px;font-weight:200;width:58px;line-height:56px;text-align:center}.gtcap i{width:1px;height:28px;background:var(--hair)}
@@ -655,7 +658,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 3:00a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 3:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2063,6 +2066,12 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   if(m){const h=$('gHouse');h.style.webkitMaskImage=h.style.maskImage='url('+m+')'}
   setInterval(guestAuto,60000)}
 guestInit();
+function guestModeSheet(){const e=gLG();if(!e)return;const el=document.createElement('div');el.id='gmsheet';el.className='sheet';el.onclick=x=>{if(x.target===el)el.remove()};
+  const opts=['heat','cool'].filter(m=>!e.attributes.hvac_modes||e.attributes.hvac_modes.includes(m));
+  el.innerHTML=`<div class="win" style="width:min(360px,100%)"><div class="hd"><b>Mode</b></div>
+    <div class="list" style="padding:4px 16px 12px">${opts.map(m=>`<label class="bvall" style="justify-content:flex-start;margin:0;padding:14px 4px;border-bottom:1px solid var(--hair);font-size:17px"><input type="radio" name="gm" ${e.state===m?'checked':''} onchange="guestMode('${m}');setTimeout(()=>{const x=$('gmsheet');if(x)x.remove()},250)"><span style="text-transform:capitalize">${m}</span></label>`).join('')}</div>
+    <div class="ft"><button class="btn on" onclick="$('gmsheet').remove()">Done</button></div></div>`;
+  document.body.appendChild(el)}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
@@ -2105,9 +2114,9 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   const e=gLG();let h='';
   if(!e)h='<div class="muted">Living space mini split not found.</div>';
   else{const a=e.attributes,room=roomTemp(e),modes=['off','heat','cool'].filter(m=>!a.hvac_modes||a.hvac_modes.includes(m)),sw=a.swing_modes||[];
-    h=`<div class="gtemp"><div class="gset" onclick="guestTempSheet()" style="cursor:pointer"><b>${G.target}°</b><small>Tap to set temp</small><em>Current room temp ${room!=null?Math.round(room)+'°':'--'}</em></div></div>
-      <div class="gseg">${modes.map(m=>`<button class="${e.state===m?'on':''}" onclick="guestMode('${m}')">${m}</button>`).join('')}</div>
-      ${sw.length?`<div class="glab">Air direction</div><div class="gseg" style="margin-top:10px">${sw.slice(0,4).map(v=>`<button class="${a.swing_mode===v?'on':''}" onclick="guestSwing('${esc(v)}')">${esc(String(v).replace(/_/g,' ').toLowerCase())}</button>`).join('')}</div>`:''}
+    const md=e.state==='cool'?'Cool':e.state==='heat'?'Heat':'Off';
+    h=`<div class="gtrow"><div class="gset" onclick="guestTempSheet()" style="cursor:pointer;text-align:left"><b>${G.target}°</b><small>Tap to set temp</small><em>Current room temp ${room!=null?Math.round(room)+'°':'--'}</em></div>
+      <button class="gmode" onclick="guestModeSheet()"><span>Mode</span><span><i class="${md.toLowerCase()}"></i>${md} ›</span></button></div>
 `}
   $('gClimate').innerHTML=h;
   // good morning
