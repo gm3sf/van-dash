@@ -318,6 +318,21 @@
   .shead span{display:flex;align-items:center;gap:7px}.shead .linkbtn{font-size:11px;letter-spacing:0;text-transform:none;font-weight:400}
   .srh{display:flex;align-items:center;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:none;padding:8px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .srh .sn{font-size:15px;flex:1}
+  .stwin{width:min(560px,100%)!important}
+  .stsc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 0 12px}
+  .stt{display:flex;align-items:center;gap:8px;font-size:15px}.stt.r{justify-content:flex-end}.stt img{width:30px;height:30px;object-fit:contain}.stt b{font-size:30px;font-weight:300}
+  .stmid{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--soft);text-align:center}
+  .sth{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:16px 0 6px}
+  .stcat{font-size:12px;margin:10px 0 2px;text-transform:capitalize}
+  .sttab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .sttab th{font-weight:400;color:var(--soft);font-size:11px;padding:4px 6px;text-align:center}
+  .sttab td{padding:5px 6px;text-align:center;border-top:1px solid var(--hair);white-space:nowrap}
+  .sttab td:first-child,.sttab th:first-child{text-align:left}
+  .sttab.ts td:last-child,.sttab.ts th:last-child{text-align:right}.sttab.ts td.lab{color:var(--soft);font-size:12px}
+  .sttab.pl td:first-child{white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}.sttab.pl tr.st1 td:first-child{font-weight:500}
+  .stscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sttabs{display:flex;gap:6px;margin-bottom:4px}.sttabs button{flex:1;border:1px solid var(--hair);background:var(--bg);color:var(--soft);border-radius:999px;padding:7px;font:inherit;font-size:13px;cursor:pointer}.sttabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .stpl{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--hair)}.stpl span{color:var(--soft);font-size:12px}.stpl i{color:var(--soft);font-style:normal;margin-left:4px}
   .grow{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:0 14px;padding:12px 0;border-bottom:1px dashed var(--hair);align-items:center}
   .grow:last-child{border-bottom:none}
   .gteams{border-right:1px solid var(--hair);padding-right:10px}
@@ -533,7 +548,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:00p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:25p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1764,7 +1779,7 @@ function gameOf(ev,t){const c=ev.competitions&&ev.competitions[0];if(!c)return n
     score:scoreOf(x),win:x.winner===true,rec:rec&&(rec.displayValue||rec.summary)||'',us:x===us}};
   const aw=cs.find(x=>x.homeAway==='away')||cs[0],hm=cs.find(x=>x.homeAway==='home')||cs[1]||{};
   const bc=(c.broadcasts||[]).map(b=>(b.media&&b.media.shortName)||(b.names&&b.names[0])).filter(Boolean)[0]||'';
-  return {away:side(aw),homeT:side(hm),tv:bc,date:new Date(ev.date),done:!!st.completed,live:st.state==='in',detail:st.shortDetail||'',home:us.homeAway==='home',
+  return {id:ev.id,path:t.path,away:side(aw),homeT:side(hm),tv:bc,date:new Date(ev.date),done:!!st.completed,live:st.state==='in',detail:st.shortDetail||'',home:us.homeAway==='home',
     opp:(them.team&&(them.team.abbreviation||them.team.shortDisplayName))||'',us:scoreOf(us),them:scoreOf(them),win:us.winner===true,loss:them.winner===true}}
 async function loadSports(){
   for(const t of TEAMS){const base=ESPN+t.path+'/teams/'+t.id;
@@ -1803,8 +1818,8 @@ function renderSports(){const el=$('sRows');if(!el)return;
   if($('spsheet'))renderSportSheet()}
 let spK=null;
 function openSport(k){spK=k;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el);renderSportSheet()}
-function closeSport(){const el=$('spsheet');if(el)el.remove();spK=null}
-function renderSportSheet(){const el=$('spsheet');if(!el||!spK)return;const t=SPORTS_LIST.find(x=>x.k===spK),d=SPORT[spK];let body;
+function closeSport(){const el=$('spsheet');if(el)el.remove();spK=null;ST=null;clearInterval(stTimer)}
+function renderSportSheet(){const el=$('spsheet');if(!el||!spK||ST)return;const t=SPORTS_LIST.find(x=>x.k===spK),d=SPORT[spK];let body;
   if(!d)body='<div class="muted">Loading…</div>';
   else if(!d.ok)body='<div class="muted">Not available right now.</div>';
   else if(spK==='f1'){const r=d.race;body=r?`<div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div>`:'<div class="muted">Schedule not out yet.</div>'}
@@ -1819,12 +1834,61 @@ function gameRow(g,k){const hid=hideScores&&!reveal.has(k)&&(g.done||g.live),sho
     <span class="gn">${esc(t.name)}</span><span class="gs">${shown?(hid?'–':esc(t.score??'')):`<small>${esc(t.rec)}</small>`}</span><span class="gw">${w?'◂':''}</span></div>`};
   const right=g.live?`<b class="live">Live</b><span>${esc(g.detail)}</span>`:g.done?`<b>Final</b><span>${wd(g.date)}, ${md(g.date)}</span>`
     :`<b>${(()=>{const t=new Date();t.setHours(0,0,0,0);const x=new Date(g.date);x.setHours(0,0,0,0);return x-t===0?'Today':wd(g.date)+', '+md(g.date)})()}</b><span>${fmtT(g.date)}${/AM|PM/i.test(g.date.toLocaleTimeString())?(g.date.getHours()<12?' AM':' PM'):''}${g.tv?' · '+esc(g.tv):''}</span>`;
-  return `<div class="grow" ${hid?`onclick="reveal.add('${k}');renderSportSheet();renderPrime()" title="Tap to show score"`:''}><div class="gteams">${line(g.away)}${line(g.homeT)}</div><div class="gstat">${right}</div></div>`}
+  if(g.id&&g.path)GAMES[k]=g;
+  const tap=hid?`onclick="reveal.add('${k}');renderSportSheet();renderPrime()" title="Tap to show score"`:shown&&g.id?`onclick="openStats('${k}')" style="cursor:pointer" title="Tap for stats"`:'';
+  return `<div class="grow" ${tap}><div class="gteams">${line(g.away)}${line(g.homeT)}</div><div class="gstat">${right}</div></div>`}
 let PRIME=null;
+/* ---------- live / final game stats (ESPN game summary, same data as their app) ---------- */
+const GAMES={};let ST=null,stTimer=0;
+async function openStats(k){const g=GAMES[k];if(!g)return;
+  if(!$('spsheet')){spK=null;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el)}
+  ST={k,g,j:null,tab:0,back:spK};renderStats();await loadStats();
+  clearInterval(stTimer);stTimer=setInterval(()=>{if(!ST||!$('spsheet')){clearInterval(stTimer);return}if(ST.g.live||(ST.j&&!stDone(ST.j)))loadStats()},30000)}
+const stDone=j=>{const c=j&&j.header&&j.header.competitions&&j.header.competitions[0];return !!(c&&c.status&&c.status.type&&c.status.type.completed)};
+async function loadStats(){if(!ST)return;const j=await jget(ESPN+ST.g.path+'/summary?event='+ST.g.id);if(!ST)return;if(j)ST.j=j;ST.err=!j;renderStats()}
+function statsBack(){clearInterval(stTimer);const b=ST&&ST.back;ST=null;if(b){spK=b;renderSportSheet()}else closeSport()}
+function stTab(n){if(ST){ST.tab=n;renderStats()}}
+function renderStats(){const el=$('spsheet');if(!el||!ST)return;const j=ST.j,g=ST.g;
+  let top=`<div class="hd" style="display:flex;align-items:center;gap:10px"><button class="btn" style="padding:6px 14px" onclick="statsBack()">‹ Back</button><b style="flex:1;font-size:16px">${esc(g.away.name)} at ${esc(g.homeT.name)}</b></div>`;
+  if(!j){el.innerHTML=`<div class="win stwin">${top}<div class="list" style="padding:10px 22px 18px"><div class="muted">${ST.err?'Stats not available right now.':'Loading stats…'}</div></div></div>`;return}
+  const c=(j.header&&j.header.competitions&&j.header.competitions[0])||{},cs=c.competitors||[],aw=cs.find(x=>x.homeAway==='away')||cs[0]||{},hm=cs.find(x=>x.homeAway==='home')||cs[1]||{};
+  const nmT=x=>(x.team&&(x.team.shortDisplayName||x.team.name))||'';if(nmT(aw)&&nmT(hm))top=top.replace(/<b style="flex:1;font-size:16px">.*?<\/b>/,`<b style="flex:1;font-size:16px">${esc(nmT(aw))} at ${esc(nmT(hm))}</b>`);
+  const st=(c.status&&c.status.type)||{},live=st.state==='in',logo=x=>{const t=x.team||{};return t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||''};
+  const ab=x=>(x.team&&(x.team.abbreviation||x.team.shortDisplayName))||'',sc=x=>x.score!=null?(typeof x.score==='object'?x.score.displayValue:x.score):'';
+  // score + status
+  let h=`<div class="stsc"><div class="stt">${logo(aw)?`<img src="${esc(logo(aw))}" alt="">`:''}<span>${esc(ab(aw))}</span><b>${esc(sc(aw))}</b></div>
+    <div class="stmid">${live?'<span class="live">Live</span>':''}<span>${esc(st.shortDetail||st.detail||'')}</span></div>
+    <div class="stt r"><b>${esc(sc(hm))}</b><span>${esc(ab(hm))}</span>${logo(hm)?`<img src="${esc(logo(hm))}" alt="">`:''}</div></div>`;
+  // score by period
+  const la=aw.linescores||[],lh=hm.linescores||[],np=Math.max(la.length,lh.length);
+  if(np){const pl=i=>g.path.includes('basketball')?(i<4?i+1:'OT'+(i>4?i-3:'')):(i<4?i+1:'OT');const v=(l,i)=>l[i]?(l[i].displayValue??l[i].value??''):'';
+    h+=`<table class="sttab ls"><tr><th></th>${[...Array(np)].map((_,i)=>`<th>${pl(i)}</th>`).join('')}<th>T</th></tr>
+      ${[[aw,la],[hm,lh]].map(([x,l])=>`<tr><td>${esc(ab(x))}</td>${[...Array(np)].map((_,i)=>`<td>${esc(v(l,i))}</td>`).join('')}<td><b>${esc(sc(x))}</b></td></tr>`).join('')}</table>`}
+  // team stats side by side
+  const bt=(j.boxscore&&j.boxscore.teams)||[],ta=bt.find(t=>t.homeAway==='away'||(t.team&&aw.team&&t.team.id===aw.team.id))||bt[0],th=bt.find(t=>t!==ta)||bt[1];
+  if(ta&&th&&ta.statistics){const hs={};(th.statistics||[]).forEach(x=>hs[x.name||x.label]=x);
+    const rows=ta.statistics.filter(x=>x.displayValue!=null&&hs[x.name||x.label]).slice(0,14);
+    if(rows.length)h+=`<div class="sth">Team stats</div><table class="sttab ts"><tr><th>${esc(ab(aw))}</th><th></th><th>${esc(ab(hm))}</th></tr>${rows.map(x=>`<tr><td>${esc(x.displayValue)}</td><td class="lab">${esc(x.label||x.abbreviation||x.name)}</td><td>${esc(hs[x.name||x.label].displayValue)}</td></tr>`).join('')}</table>`}
+  // players
+  const bp=(j.boxscore&&j.boxscore.players)||[];
+  if(bp.length){const pa=bp.find(p=>p.team&&aw.team&&p.team.id===aw.team.id)||bp[0],ph=bp.find(p=>p!==pa)||bp[1],P=[pa,ph][ST.tab]||pa;
+    h+=`<div class="sth">Players</div><div class="sttabs">${[[pa,aw],[ph,hm]].map(([p,x],i)=>p?`<button class="${ST.tab===i?'on':''}" onclick="stTab(${i})">${esc((x.team&&x.team.shortDisplayName)||ab(x))}</button>`:'').join('')}</div>`;
+    const want=['MIN','PTS','REB','AST','FG','3PT','STL','BLK','TO','+/-'];
+    (P.statistics||[]).forEach(cat=>{const lab=cat.labels||cat.names||[];if(!lab.length||!(cat.athletes||[]).length)return;
+      let idx=g.path.includes('basketball')?want.map(w=>lab.indexOf(w)).filter(i=>i>=0):lab.map((_,i)=>i).slice(0,6);if(!idx.length)idx=lab.map((_,i)=>i).slice(0,6);
+      const ath=cat.athletes.filter(a=>!a.didNotPlay&&a.stats&&a.stats.length);if(!ath.length)return;
+      h+=`${cat.name&&!g.path.includes('basketball')?`<div class="stcat">${esc(cat.text||cat.name)}</div>`:''}<div class="stscroll"><table class="sttab pl"><tr><th></th>${idx.map(i=>`<th>${esc(lab[i])}</th>`).join('')}</tr>
+        ${ath.map(a=>`<tr${a.starter?' class="st1"':''}><td>${esc((a.athlete&&(a.athlete.shortName||a.athlete.displayName))||'')}</td>${idx.map(i=>`<td>${esc(a.stats[i]??'')}</td>`).join('')}</tr>`).join('')}</table></div>`})}
+  // recent plays (basketball) or scoring plays (football)
+  const plays=(j.plays&&j.plays.length?j.plays.slice(-10).reverse():(j.scoringPlays||[]).slice().reverse().slice(0,10));
+  if(plays.length)h+=`<div class="sth">${j.plays&&j.plays.length?'Recent plays':'Scoring plays'}</div>`+plays.map(pl=>`<div class="stpl"><span>${esc((pl.period&&(pl.period.displayValue||('Q'+pl.period.number)))||'')} ${esc((pl.clock&&pl.clock.displayValue)||'')}</span><div>${esc(pl.text||'')}${pl.awayScore!=null?` <i>${pl.awayScore}–${pl.homeScore}</i>`:''}</div></div>`).join('');
+  const keep=el.querySelector('.list');const y=keep?keep.scrollTop:0;
+  el.innerHTML=`<div class="win stwin">${top}<div class="list" style="padding:4px 18px 16px">${h}</div><div class="ft"><span class="muted" style="margin:0 auto 0 0;font-size:11px">${live?'Updates every 30 seconds':st.completed?'Final':''}</span><button class="btn on" style="min-width:90px" onclick="clearInterval(stTimer);ST=null;closeSport()">Done</button></div></div>`;
+  const nl=el.querySelector('.list');if(nl)nl.scrollTop=y}
 async function loadPrime(){const base=ESPN+'football/nfl/scoreboard',today=new Date();today.setHours(0,0,0,0);
   const pick=sb=>{const out=[];(sb&&sb.events||[]).forEach(ev=>{const d=new Date(ev.date),dow=d.getDay(),h=d.getHours();
       const slot=dow===4&&h>=15?'Thursday night':dow===0&&h>=16?'Sunday night':dow===1&&h>=15?'Monday night':null;if(!slot)return;
-      const g=gameOf(ev,{id:'-'});if(g&&g.date>=today)out.push({slot,g})});return out};
+      const g=gameOf(ev,{id:'-',path:'football/nfl'});if(g&&g.date>=today)out.push({slot,g})});return out};
   const sb=await jget(base);if(!sb){PRIME=false;renderPrime();return}
   let up=pick(sb);
   if(sb.week&&sb.season){const nx=await jget(base+'?seasontype='+sb.season.type+'&week='+(sb.week.number+1));up=up.concat(pick(nx))}
