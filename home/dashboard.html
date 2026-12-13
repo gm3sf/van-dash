@@ -364,10 +364,10 @@
   .full .bar .x{margin-left:auto;background:#333;color:#fff}
   #radar{background:var(--bg)}
   .srec{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:400}
-  #radar .bar{background:transparent;border:none;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 12px calc(20px + env(safe-area-inset-left));overflow:visible;margin:0}
+  #radar .bar{flex:none;position:relative;z-index:600;background:transparent;border:none;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 12px calc(20px + env(safe-area-inset-left));overflow:visible;margin:0}
   #radar .rtitle{font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:600;color:var(--ink)}
   #radar .bar .x{margin:0;background:var(--ink);color:var(--bg);border:none;border-radius:999px;padding:12px 24px;font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
-  #radar .rmap{flex:1;position:relative;margin:0 calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));border-radius:16px;border:1px solid var(--hair);overflow:hidden;background:#e8e4da}
+  #radar .rmap{flex:1 1 0;min-height:0;position:relative;margin:0 calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));border-radius:16px;border:1px solid var(--hair);overflow:hidden;background:#e8e4da}
   .wxp .pane .rmap{position:absolute;inset:0;pointer-events:none}
   .rctl{position:absolute;left:32px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:500;display:flex;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:6px 14px 6px 6px;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:13px}
   .rplay{width:32px;height:32px;border-radius:50%;border:none;background:var(--wood);color:var(--bg);font-size:12px;cursor:pointer}
@@ -517,7 +517,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:00p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:10p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -668,7 +668,8 @@ async function mountRadar(el,big){if(!el)return;
     const m=new gl.Map({container:el,style:sty==='sat'?SAT_STYLE:LIB_STYLE,center:[LON,LAT],zoom:big?7:6,interactive:big,attributionControl:big?{compact:true}:false});
     if(big)m.addControl(new gl.NavigationControl({showCompass:false}),'top-right');
     const dot=document.createElement('div');dot.className='rdot';new gl.Marker({element:dot}).setLngLat([LON,LAT]).addTo(m);
-    el._map=m;el._big=big;document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===sty));
+    el._map=m;el._big=big;if(big){const ro=new ResizeObserver(()=>m.resize());ro.observe(el);m.on('remove',()=>ro.disconnect())}
+    document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===sty));
     await rvFrames().catch(()=>null);
     m._rvShow=i=>{if(!RVF||!RVF.fr.length)return;m._rvI=i;RVF.fr.forEach((f,k)=>{if(m.getLayer('rv'+k))m.setPaintProperty('rv'+k,'raster-opacity',k===i?.75:0)});
       const t=$('rTime');if(big&&t){const d=new Date(RVF.fr[i].time*1000),mins=Math.round((Date.now()/1000-RVF.fr[i].time)/60);t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins>1?` · ${mins} min ago`:' · now')}};
