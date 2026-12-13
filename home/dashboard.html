@@ -216,7 +216,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
   .nowloc{display:none}
 .wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
-.wxalert[hidden]{display:none}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
+.wxalert[hidden]{display:none}.wxalert.msg{background:rgba(156,186,209,.82);color:#17324a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,70,100,.22)}.wxalert.msg svg{stroke:#17324a}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
 .wxalert svg{width:26px;height:26px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .wxalert span{flex:1;min-width:0;display:flex;flex-direction:column}.wxalert b{font-size:17px;font-weight:600}.wxalert small{font-size:13px;opacity:.9;margin-top:2px}
 .wxalert i{font-style:normal;font-size:16px;padding:6px 8px;opacity:.85}
@@ -530,7 +530,10 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   html:not(.guest) .wx .nowtap{grid-column:1;grid-row:1}
   html:not(.guest) .wx .nowtop{gap:6px}html:not(.guest) .wx .nowtop svg{width:34px;height:34px}
   html:not(.guest) .wx .now .t{font-size:44px}
-  html:not(.guest) .nowloc{display:block;font-size:11px;color:var(--soft);margin-top:3px;white-space:nowrap}
+  html:not(.guest) .nowloc{display:block;font-size:11px;color:var(--soft);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.guest) .wx .nowtap{max-width:140px;min-width:0;overflow:hidden}
+  html:not(.guest) .wx #nowD{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  html:not(.guest) .wx #moonName{font-weight:300!important;font-size:11px;white-space:nowrap}
   html:not(.guest) .wx .sunst{grid-column:2;grid-row:1;margin:0;font-size:12px;gap:4px 6px;justify-self:center}
   html:not(.guest) .wx .sunst .si{width:14px;height:14px}
   html:not(.guest) .wx .wring{grid-column:3;grid-row:1;margin:0}
@@ -679,7 +682,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -759,7 +762,7 @@ function tick(){const d=new Date();$('time').textContent=fmtT(d);
 const PHONE=()=>matchMedia('(max-width:560px)').matches&&!/[?&]guest/.test(location.search);
 function fitPlace(){const top=document.querySelector('.nowtop'),d=$('nowD');if(!top||!d)return;
   d.style.fontSize='13px';d.style.display='inline-block';d.style.whiteSpace='nowrap';
-  const W=top.getBoundingClientRect().width,w=d.getBoundingClientRect().width;if(W>0&&w>0)d.style.fontSize=Math.min(22,13*W/w)+'px'}
+  const W=top.getBoundingClientRect().width,w=d.getBoundingClientRect().width;if(W>0&&w>0){const f=Math.min(22,13*W/w);if(PHONE()&&f<11){d.style.fontSize='12px';d.style.whiteSpace='normal';d.style.display='block'}else d.style.fontSize=f+'px'}}
 addEventListener('resize',()=>setTimeout(fitPlace,50));
 function fitDate(){
   const t=$('time'),r=document.createRange();r.selectNodeContents(t);const W=r.getBoundingClientRect().width-5;
@@ -1210,7 +1213,7 @@ async function alerts(){
 }
 function alertHidden(){try{return JSON.parse(localStorage.getItem('wxAlertHide')||'[]')}catch(e){return[]}}
 function paintAlert(){$('alert').style.display='none';const b=$('wxAlert');if(!b)return;const hid=alertHidden(),list=ALERTS.filter(p=>!hid.includes(p.id));
-  if(!list.length||GUEST_ALERT_OFF()){b.hidden=true;return}const p=list[0],sev=/warning/i.test(p.event)?'warn':/watch/i.test(p.event)?'watch':'adv';
+  if(!list.length||GUEST_ALERT_OFF()){b.hidden=true;return}const p=list[0],sev=/warning/i.test(p.event)?'warn':/watch/i.test(p.event)?'watch':/advisory/i.test(p.event)?'adv':'msg';
   b.className='wxalert '+sev;$('wxaT').textContent=p.event+(list.length>1?` +${list.length-1} more`:'');
   $('wxaS').textContent=(p.ends?'Until '+new Date(p.ends).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+' · ':'')+'Tap for details';b.hidden=false}
 function GUEST_ALERT_OFF(){return false}
