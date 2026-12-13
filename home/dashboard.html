@@ -356,6 +356,10 @@
   .full .bar button{background:#111;border:1px solid #333;color:#ccc;padding:8px 12px;font-size:12px;white-space:nowrap;cursor:pointer}
   .full .bar button.on{background:#eee;color:#000}
   .full .bar .x{margin-left:auto;background:#333;color:#fff}
+  #radar{background:var(--bg)}
+  #radar .bar{background:transparent;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;overflow:visible}
+  #radar .bar .x{background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:9px 22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  #radar iframe{margin:0 16px calc(16px + env(safe-area-inset-bottom));width:auto;border-radius:16px;border:1px solid var(--hair)}
   .login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
   .login div{max-width:520px;width:100%}
   .login textarea{width:100%;height:110px;font:13px monospace;margin:14px 0;padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -485,7 +489,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:05p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:10p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
