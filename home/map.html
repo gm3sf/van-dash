@@ -40,6 +40,7 @@
   .dwk{display:flex;gap:6px}.dwk button{flex:1;border:1px solid var(--hair);background:var(--bg);color:var(--soft);border-radius:10px;padding:7px;font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.dwk button.on{color:var(--ink);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
   .dwb{display:flex;gap:8px;justify-content:flex-end}
   .dwb button{border:1px solid var(--hair);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer}
+  .dwb{flex-wrap:wrap}.dwb button.warn{color:#c0392b;border-color:#c0392b}
   .dwb button.pri{background:var(--ac);border-color:var(--ac);color:var(--panel)}
   #dwOut{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none;flex-direction:column;gap:10px;border-radius:18px;padding:18px;width:min(460px,calc(100% - 24px));box-sizing:border-box;font-size:14px}
   #dwOut.on{display:flex}#dwOut .muted{color:var(--soft);font-size:13px}
@@ -62,8 +63,9 @@
   <button class="rnd glass" id="trB" aria-label="Traffic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="16.5" r="1.3"/></svg></button>
 </div>
 <div id="pinC" class="glass"><div class="t"><b id="pinN"></b><span><em id="pinD"></em><i id="pinA"></i></span></div><button id="pinH">Set as home</button><button id="pinX" aria-label="Clear pin">✕</button></div>
-<div id="dwBar" class="glass"><div class="dwk"><button data-k="pave" class="on">Driveway</button><button data-k="bld">Building</button></div><div id="dwMsg"></div><div class="dwb"><button id="dwU">Undo</button><button id="dwC">Cancel</button><button id="dwS" class="pri">Save</button></div></div>
-<div id="dwOut" class="glass"><b id="dwOutT">Saved on this device</b><div class="muted">To put it on every screen and in the Macan app, tap Copy and paste it to Claude.</div><textarea id="dwTxt" readonly></textarea><div class="dwb"><button id="dwDel">Remove all</button><button id="dwOk">Done</button><button id="dwCp" class="pri">Copy</button></div></div>
+<div id="dwBar" class="glass"><div class="dwk"><button data-k="pave" class="on">Driveway</button><button data-k="bld">Building</button></div><div id="dwMsg"></div>
+  <div class="dwb"><button id="dwClr" style="margin-right:auto">Clear all</button><button id="dwX">Copy saved</button><button id="dwDelS" class="warn">Delete</button><button id="dwU">Undo</button><button id="dwC">Done</button><button id="dwS" class="pri">Save</button></div></div>
+<div id="dwOut" class="glass"><b id="dwOutT">Saved on this device</b><div class="muted">To put it on every screen and in the Macan app, tap Copy and paste it to Claude.</div><textarea id="dwTxt" readonly></textarea><div class="dwb"><button id="dwOk">Close</button><button id="dwCp" class="pri">Copy</button></div></div>
 <div id="rvBar" class="glass"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
 <div id="bar">
   <button class="glass" data-k="pd">Light<br>grey</button>
@@ -168,8 +170,9 @@ $('pinH').onclick=()=>{if(!pinLL)return;setHome(pinLL.slice());if(pin)pin.remove
 function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='glass';e.style.cssText='position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:9;border-radius:14px;padding:12px 16px;font-size:14px;max-width:90%;text-align:center';document.body.appendChild(e)}
   e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',12000)}
 $('pinX').onclick=()=>{if(pin)pin.remove();pinLL=null;$('pinC').classList.remove('on');$('srQ').value='';$('srX').style.display='none'};
-/* ---- our driveway and buildings: private, so the street maps don't have them. Traced on satellite, drawn on every view ---- */
-let DRIVE=ls.get('homeDrive',null),BLDS=ls.get('homeBlds',[]),PAVE=ls.get('homePave',[]),drawing=null,dk='pave';
+/* ---- our driveway and buildings: private, so the street maps don't have them. Traced on satellite, drawn on every view ----
+   Tap points to trace; drag any dot to move it; tap a saved shape to reshape or delete it. */
+let DRIVE=ls.get('homeDrive',null),BLDS=ls.get('homeBlds',[])||[],PAVE=ls.get('homePave',[])||[],drawing=null,dk='pave',sel=null,drag=null,dragEnd=0,clrArm=0;
 /* the shared copy (driveway.json in the repo) wins unless this device traced something newer */
 fetch('driveway.json?'+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
   if(!(ls.get('homeDrawAt',0)>(j.updated||0))){DRIVE=j.coords||null;PAVE=j.paved||[];BLDS=j.buildings||[];['homeDrive','homePave','homeBlds','homeDrawAt'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
@@ -181,47 +184,74 @@ const W=['interpolate',['exponential',1.6],['zoom'],12,1.2,15,4,17,10,19,26];
 function src(id,fc){if(map.getSource(id))map.getSource(id).setData(fc);else map.addSource(id,{type:'geojson',data:fc})}
 const FC=f=>({type:'FeatureCollection',features:f});
 function lay(o){if(map.getLayer(o.id))map.removeLayer(o.id);map.addLayer(o,topSym())}
-function dwPaint(){if(!map.isStyleLoaded())return;try{const L=dwLook();
-  src('dw',FC(DRIVE&&DRIVE.length>1?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:DRIVE}}]:[]));
-  const poly=b=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[b.concat([b[0]])]}});
-  src('pv',FC((PAVE||[]).filter(b=>b.length>2).map(poly)));
-  src('bl',FC((BLDS||[]).filter(b=>b.length>2).map(b=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[b.concat([b[0]])]}}))));
+const poly=(b,p)=>({type:'Feature',properties:p||{},geometry:{type:'Polygon',coordinates:[b.concat([b[0]])]}});
+const hidden=(k,i)=>sel&&sel.k===k&&sel.i===i; // the shape being edited is shown as the red draft instead
+function saved(){
+  src('dw',FC(DRIVE&&DRIVE.length>1&&!hidden('road',0)?[{type:'Feature',properties:{k:'road',i:0},geometry:{type:'LineString',coordinates:DRIVE}}]:[]));
+  src('pv',FC((PAVE||[]).map((b,i)=>b.length>2&&!hidden('pave',i)?poly(b,{k:'pave',i}):null).filter(Boolean)));
+  src('bl',FC((BLDS||[]).map((b,i)=>b.length>2&&!hidden('bld',i)?poly(b,{k:'bld',i}):null).filter(Boolean)))}
+function draft(){if(!drawing){src('dwD',FC([]));src('dwP',FC([]));return}
+  const geo=drawing.length>1?[{type:'Feature',properties:{},geometry:dk!=='road'&&drawing.length>2?{type:'Polygon',coordinates:[drawing.concat([drawing[0]])]}:{type:'LineString',coordinates:drawing}}]:[];
+  src('dwD',FC(geo));src('dwP',FC(drawing.map((c,i)=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:c}}))))}
+function dwPaint(){if(!map.isStyleLoaded())return;try{const L=dwLook();saved();draft();
   lay({id:'pvFill',type:'fill',source:'pv',paint:{'fill-color':L.fill,'fill-opacity':cur==='sat'?0.35:1}});
   lay({id:'pvLine',type:'line',source:'pv',paint:{'line-color':L.out,'line-width':['interpolate',['linear'],['zoom'],14,0.6,18,1.6]}});
   lay({id:'dwOut',type:'line',source:'dw',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':L.out,'line-width':['+',W,2]}});
   lay({id:'dwLine',type:'line',source:'dw',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':L.fill,'line-opacity':L.op,'line-width':W}});
-  if(cur==='lib')lay({id:'blFill',type:'fill-extrusion',source:'bl',paint:{'fill-extrusion-color':L.bld,'fill-extrusion-height':6,'fill-extrusion-opacity':0.9}});
+  if(cur==='lib'){lay({id:'blFill',type:'fill-extrusion',source:'bl',paint:{'fill-extrusion-color':L.bld,'fill-extrusion-height':6,'fill-extrusion-opacity':0.9}});if(map.getLayer('blLine'))map.removeLayer('blLine')}
   else{lay({id:'blFill',type:'fill',source:'bl',paint:{'fill-color':L.bld,'fill-opacity':1}});lay({id:'blLine',type:'line',source:'bl',paint:{'line-color':L.bOut,'line-width':1.2}})}
-  if(cur==='lib'&&map.getLayer('blLine'))map.removeLayer('blLine');
   ['dwPt','dwDLine','dwDFill'].forEach(l=>{if(map.getLayer(l))map.removeLayer(l)});
-  if(drawing){const geo=drawing.length>1?[{type:'Feature',properties:{},geometry:dk!=='road'&&drawing.length>2?{type:'Polygon',coordinates:[drawing.concat([drawing[0]])]}:{type:'LineString',coordinates:drawing}}]:[];
-    src('dwD',FC(geo));src('dwP',FC(drawing.map(c=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:c}}))));
-    if(dk!=='road')map.addLayer({id:'dwDFill',type:'fill',source:'dwD',paint:{'fill-color':'#d5001c','fill-opacity':0.25}});
+  if(drawing){if(dk!=='road')map.addLayer({id:'dwDFill',type:'fill',source:'dwD',paint:{'fill-color':'#d5001c','fill-opacity':0.25}});
     map.addLayer({id:'dwDLine',type:'line',source:'dwD',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#d5001c','line-width':3}});
-    map.addLayer({id:'dwPt',type:'circle',source:'dwP',paint:{'circle-radius':6,'circle-color':'#d5001c','circle-stroke-color':'#fff','circle-stroke-width':2}})}
+    map.addLayer({id:'dwPt',type:'circle',source:'dwP',paint:{'circle-radius':9,'circle-color':'#d5001c','circle-stroke-color':'#fff','circle-stroke-width':2.5}})}
   }catch(e){}}
 map.on('style.load',dwPaint);
-const HINT={road:'Tap along the driveway, from the street to the house.',pave:'Tap around the edge of the driveway, going all the way around, including the wide spots and parking pads. You can do it in sections.',bld:'Tap each corner of one building, going around it.'};
-function dwKind(k){dk=k;drawing=drawing?[]:null;document.querySelectorAll('.dwk button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('dwMsg').textContent=HINT[k];dwPaint()}
+const HINT={road:'Tap along the driveway.',pave:'Tap around the edge of the driveway, going all the way around. You can do it in sections. Drag any dot to move it. Tap a saved section to change or delete it.',
+  bld:'Tap each corner of one building, going around it. Drag any dot to move it. Tap a saved building to change or delete it.'};
+function bar(){const n=drawing?drawing.length:0;$('dwDelS').style.display=sel?'':'none';$('dwU').style.display=n?'':'none';$('dwS').style.display=n?'':'none';
+  $('dwClr').textContent=clrArm&&Date.now()-clrArm<4000?'Sure? Tap again':'Clear all'}
+function msg(t){$('dwMsg').textContent=t;bar()}
+function dwKind(k){if(sel)return;dk=k;drawing=drawing?[]:null;document.querySelectorAll('.dwk button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));msg(HINT[k]);dwPaint()}
 document.querySelectorAll('.dwk button').forEach(b=>b.onclick=()=>dwKind(b.dataset.k));
-function dwStart(){drawing=[];document.body.classList.add('drawing');$('dwBar').classList.add('on');$('dwB').classList.add('on');dwKind(dk);
+function dwStart(){drawing=[];sel=null;document.body.classList.add('drawing');$('dwBar').classList.add('on');$('dwB').classList.add('on');dwKind(dk);
   if(map.getZoom()<16)map.flyTo({center:HOME,zoom:17.5,pitch:0,bearing:0,duration:1200});dwPaint()}
-function dwEnd(){drawing=null;document.body.classList.remove('drawing');$('dwBar').classList.remove('on');$('dwB').classList.remove('on');dwPaint()}
+function dwEnd(){drawing=null;sel=null;drag=null;try{map.dragPan.enable()}catch(e){}document.body.classList.remove('drawing');$('dwBar').classList.remove('on');$('dwB').classList.remove('on');dwPaint()}
 $('dwB').onclick=()=>drawing?dwEnd():dwStart();
-map.on('click',e=>{if(!drawing)return;drawing.push([+e.lngLat.lng.toFixed(6),+e.lngLat.lat.toFixed(6)]);const n=drawing.length;
-  $('dwMsg').textContent=n+(dk==='bld'?' corner':' point')+(n>1?'s':'')+(dk==='bld'?' · tap the rest of the corners, then Save':dk==='pave'?' · keep going around the edge, then Save':' · keep tapping along it, then Save');dwPaint()});
-$('dwU').onclick=()=>{if(drawing&&drawing.length){drawing.pop();dwPaint()}};
+function hit(pt,layers){try{return map.queryRenderedFeatures(pt,{layers:layers.filter(l=>map.getLayer(l))})}catch(e){return []}}
+map.on('click',e=>{if(!drawing||Date.now()-dragEnd<400)return;
+  if(hit(e.point,['dwPt']).length)return; // tapped a dot: that's for dragging, not a new point
+  if(!drawing.length&&!sel){const f=hit(e.point,['blFill','pvFill','dwLine'])[0];
+    if(f&&f.properties&&f.properties.k){const k=f.properties.k,i=+f.properties.i,arr=k==='bld'?BLDS:k==='pave'?PAVE:[DRIVE];
+      sel={k,i};dk=k;drawing=arr[i].map(c=>c.slice());document.querySelectorAll('.dwk button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+      msg('Editing this '+(k==='bld'?'building':'driveway section')+': drag the dots to reshape it, then Save. Or Delete it.');dwPaint();return}}
+  drawing.push([+e.lngLat.lng.toFixed(6),+e.lngLat.lat.toFixed(6)]);const n=drawing.length;
+  msg(n+(dk==='bld'?' corner':' point')+(n>1?'s':'')+(dk==='bld'?' · tap the rest of the corners, then Save':' · keep going around the edge, then Save'));draft()});
+/* drag a dot */
+function grab(e){if(!drawing)return;const f=hit(e.point,['dwPt'])[0];if(!f)return;if(e.originalEvent&&e.originalEvent.touches&&e.originalEvent.touches.length>1)return;
+  e.preventDefault();drag=+f.properties.i;map.dragPan.disable()}
+function move(e){if(drag==null)return;drawing[drag]=[+e.lngLat.lng.toFixed(6),+e.lngLat.lat.toFixed(6)];draft()}
+function drop(){if(drag==null)return;drag=null;dragEnd=Date.now();map.dragPan.enable()}
+map.on('mousedown',grab);map.on('touchstart',grab);map.on('mousemove',move);map.on('touchmove',move);map.on('mouseup',drop);map.on('touchend',drop);map.on('touchcancel',drop);
+$('dwU').onclick=()=>{if(drawing&&drawing.length){drawing.pop();bar();draft()}};
 $('dwC').onclick=dwEnd;
 function exportTxt(){return JSON.stringify({coords:DRIVE||[],paved:PAVE||[],buildings:BLDS||[]})}
-$('dwS').onclick=()=>{const need=dk==='road'?2:3;if(!drawing||drawing.length<need){$('dwMsg').textContent=dk!=='road'?'Tap at least three points first.':'Tap at least two points along the driveway first.';return}
-  if(dk==='pave'){PAVE=(PAVE||[]).concat([drawing.slice()]);ls.set('homePave',PAVE);$('dwOutT').textContent='Driveway section saved on this device ('+PAVE.length+' so far)'}
-  else if(dk==='bld'){BLDS=(BLDS||[]).concat([drawing.slice()]);ls.set('homeBlds',BLDS);$('dwOutT').textContent='Building saved on this device ('+BLDS.length+' so far)'}
-  else{DRIVE=drawing.slice();ls.set('homeDrive',DRIVE);$('dwOutT').textContent='Driveway saved on this device'}
-  ls.set('homeDrawAt',Date.now());drawing=[];dwPaint();$('dwTxt').value=exportTxt();$('dwOut').classList.add('on')};
-$('dwOk').onclick=()=>{$('dwOut').classList.remove('on');if(drawing){$('dwMsg').textContent=dk==='bld'?'Next building: tap its corners, or tap Cancel when you’re finished.':dk==='pave'?'Next section: tap around its edge, or tap Cancel when you’re finished.':HINT.road}};
-$('dwCp').onclick=()=>{const t=$('dwTxt');t.select();t.setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+function store(){ls.set('homeDrive',DRIVE);ls.set('homePave',PAVE);ls.set('homeBlds',BLDS);ls.set('homeDrawAt',Date.now())}
+function after(t){store();sel=null;drawing=[];document.querySelectorAll('.dwk button').forEach(b=>b.classList.toggle('on',b.dataset.k===dk));dwPaint();
+  $('dwOutT').textContent=t;$('dwTxt').value=exportTxt();$('dwOut').classList.add('on');msg(HINT[dk==='road'?'pave':dk])}
+$('dwS').onclick=()=>{const need=dk==='road'?2:3;if(!drawing||drawing.length<need){msg('Tap at least '+need+' points first.');return}
+  const pts=drawing.map(c=>c.slice());
+  if(sel){if(sel.k==='bld')BLDS[sel.i]=pts;else if(sel.k==='pave')PAVE[sel.i]=pts;else DRIVE=pts;after('Change saved on this device');return}
+  if(dk==='pave'){PAVE=(PAVE||[]).concat([pts]);after('Driveway section saved on this device ('+PAVE.length+' so far)')}
+  else if(dk==='bld'){BLDS=(BLDS||[]).concat([pts]);after('Building saved on this device ('+BLDS.length+' so far)')}
+  else{DRIVE=pts;after('Driveway saved on this device')}};
+$('dwDelS').onclick=()=>{if(!sel)return;if(sel.k==='bld')BLDS.splice(sel.i,1);else if(sel.k==='pave')PAVE.splice(sel.i,1);else DRIVE=null;
+  after(sel&&sel.k==='bld'?'Building deleted on this device':'Section deleted on this device')};
+$('dwClr').onclick=()=>{if(!(clrArm&&Date.now()-clrArm<4000)){clrArm=Date.now();bar();setTimeout(bar,4100);return}
+  clrArm=0;DRIVE=null;PAVE=[];BLDS=[];sel=null;drawing=[];store();dwPaint();msg('Cleared. '+HINT[dk==='road'?'pave':dk])};
+$('dwX').onclick=()=>{$('dwOutT').textContent='Everything traced so far';$('dwTxt').value=exportTxt();$('dwOut').classList.add('on')};
+$('dwOk').onclick=()=>$('dwOut').classList.remove('on');
+$('dwCp').onclick=()=>{const t=$('dwTxt');t.select();t.setSelectionRange(0,999999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
   if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('dwCp').textContent='Copied ✓'},()=>{});else if(ok)$('dwCp').textContent='Copied ✓';setTimeout(()=>$('dwCp').textContent='Copy',2500)};
-$('dwDel').onclick=()=>{DRIVE=null;BLDS=[];PAVE=[];try{localStorage.removeItem('homeDrive');localStorage.removeItem('homeBlds');localStorage.removeItem('homePave')}catch(e){}$('dwOut').classList.remove('on');dwPaint()};
 /* press and hold on the map to drop a pin there, like Macan Dash */
 (function(){const box=map.getContainer();let tm=0,sx=0,sy=0;const stop=()=>{clearTimeout(tm);tm=0};
   box.addEventListener('touchstart',e=>{stop();if(e.touches.length!==1)return;const t=e.touches[0],r=box.getBoundingClientRect();sx=t.clientX;sy=t.clientY;
