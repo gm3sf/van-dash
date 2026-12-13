@@ -364,9 +364,10 @@
   .full .bar .x{margin-left:auto;background:#333;color:#fff}
   #radar{background:var(--bg)}
   .srec{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:400}
-  #radar .bar{background:transparent;border:none;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;overflow:visible}
-  #radar .bar .x{background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:9px 22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-  #radar .rmap{flex:1;position:relative;margin:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:16px;border:1px solid var(--hair);overflow:hidden;background:#e8e4da}
+  #radar .bar{background:transparent;border:none;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 12px calc(20px + env(safe-area-inset-left));overflow:visible;margin:0}
+  #radar .rtitle{font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:600;color:var(--ink)}
+  #radar .bar .x{margin:0;background:var(--ink);color:var(--bg);border:none;border-radius:999px;padding:12px 24px;font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+  #radar .rmap{flex:1;position:relative;margin:0 calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));border-radius:16px;border:1px solid var(--hair);overflow:hidden;background:#e8e4da}
   .wxp .pane .rmap{position:absolute;inset:0;pointer-events:none}
   .rctl{position:absolute;left:32px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:500;display:flex;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:6px 14px 6px 6px;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:13px}
   .rplay{width:32px;height:32px;border-radius:50%;border:none;background:var(--wood);color:var(--bg);font-size:12px;cursor:pointer}
@@ -380,11 +381,11 @@
   .thb .ck{margin-left:auto;color:var(--wood);font-size:16px;visibility:hidden}.thb.on .ck{visibility:visible}
   .rdot{width:14px;height:14px;border-radius:50%;background:#c0622f;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .rpin{width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--wood);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-bottom:6px}
-  .rsearch{position:absolute;left:32px;top:calc(76px + env(safe-area-inset-top));z-index:500;width:min(360px,calc(100% - 64px))}
+  .rsearch{position:absolute;left:calc(32px + env(safe-area-inset-left));top:calc(76px + env(safe-area-inset-top));z-index:500;width:min(360px,calc(100% - 64px))}
   .rsearch input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 16px;border-radius:999px;border:1px solid var(--hair);background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15);outline:none}
   #rRes{margin-top:6px;background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18)}#rRes:empty{display:none}
   #rRes button{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--hair);background:none;padding:10px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
-  .rsty{position:absolute;right:76px;top:calc(76px + env(safe-area-inset-top));z-index:500;display:flex;background:var(--panel);border:1px solid var(--hair);border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .rsty{position:absolute;right:calc(76px + env(safe-area-inset-right));top:calc(76px + env(safe-area-inset-top));z-index:500;display:flex;background:var(--panel);border:1px solid var(--hair);border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .rsty button{border:none;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;color:var(--soft);cursor:pointer}.rsty button.on{background:var(--ink);color:var(--bg)}
   @media (max-width:560px){.rsearch{top:calc(126px + env(safe-area-inset-top))}.rsty{right:auto;left:32px}}
   .login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
@@ -516,7 +517,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 7:50p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:00p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -527,7 +528,7 @@
 </div>
 
 <div class="full" id="radar">
-  <div class="bar"><button class="x" onclick="closeFull('radar')">Close</button></div>
+  <div class="bar"><span class="rtitle">Radar</span><button class="x" onclick="closeFull('radar')">✕&nbsp; Close</button></div>
   <div id="radarMap" class="rmap big"></div>
   <div class="rsearch"><input id="rQ" placeholder="Search a place or business" autocomplete="off" oninput="rqInput()"><div id="rRes"></div></div>
   <div class="rsty"><button data-s="map" class="on" onclick="radarStyle('map')">Map</button><button data-s="sat" onclick="radarStyle('sat')">Satellite</button></div>
