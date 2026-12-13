@@ -39,7 +39,8 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .cic{border:none;background:none;padding:2px;margin:0;color:var(--soft);cursor:pointer;display:inline-flex;opacity:.8}
   .cic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   /* ---- guest page (dashboard.html?guest) ---- */
-  html.guest #tiles,html.guest .cic+.cic,html.guest .camcap span+*,html.guest footer,html.guest #detail .back{display:none!important}
+  html.guest #tiles,html.guest .cic+.cic,html.guest .camcap span+*,html.guest footer{display:none!important}
+  html.guest.gdet #guest{display:none!important}
   html.guest .camcap{pointer-events:none}html.guest #cams .cbar .cap{display:none}
   #guest[hidden]{display:none}
   .ghead{display:none}html.guest .ghead{display:flex;flex-direction:column;align-items:flex-end;justify-self:end;gap:6px}
@@ -640,7 +641,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 1:00a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 1:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1227,9 +1228,9 @@ function outside(){
 }
 
 /* ---------- detail views (open in place) ---------- */
-function openDetail(k){if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
+function openDetail(k){document.documentElement.classList.add('gdet');if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
   if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
-function closeDetail(){detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
+function closeDetail(){document.documentElement.classList.remove('gdet');detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
 /* ---------- Music tile: one room, big volume, saved scenes ---------- */
 const SPK='<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg>';
 let myRoom=null,mDrag=0,scenes=[];
