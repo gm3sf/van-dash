@@ -548,7 +548,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 9:50p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:00p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1843,7 +1843,7 @@ const GAMES={};let ST=null,stTimer=0;
 async function openStats(k){const g=GAMES[k];if(!g)return;
   if(!$('spsheet')){spK=null;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el)}
   ST={k,g,j:null,tab:g.homeT&&g.homeT.us?1:0,back:spK};/* players open on our team (Heat, Canes, Dolphins) */renderStats();await loadStats();
-  clearInterval(stTimer);stTimer=setInterval(()=>{if(!ST||!$('spsheet')){clearInterval(stTimer);return}if(ST.g.live||(ST.j&&!stDone(ST.j)))loadStats()},30000)}
+  clearInterval(stTimer);stTimer=setInterval(()=>{if(!ST||!$('spsheet')){clearInterval(stTimer);return}if(ST.g.live||(ST.j&&!stDone(ST.j)))loadStats()},15000)}
 const stDone=j=>{const c=j&&j.header&&j.header.competitions&&j.header.competitions[0];return !!(c&&c.status&&c.status.type&&c.status.type.completed)};
 async function loadStats(){if(!ST)return;const j=await jget(ESPN+ST.g.path+'/summary?event='+ST.g.id);if(!ST)return;if(j)ST.j=j;ST.err=!j;renderStats()}
 function statsBack(){clearInterval(stTimer);const b=ST&&ST.back;ST=null;if(b){spK=b;renderSportSheet()}else closeSport()}
@@ -1883,7 +1883,7 @@ function renderStats(){const el=$('spsheet');if(!el||!ST)return;const j=ST.j,g=S
   const plays=(j.plays&&j.plays.length?j.plays.slice(-10).reverse():(j.scoringPlays||[]).slice().reverse().slice(0,10));
   if(plays.length)h+=`<div class="sth">${j.plays&&j.plays.length?'Recent plays':'Scoring plays'}</div>`+plays.map(pl=>`<div class="stpl"><span>${esc((pl.period&&(pl.period.displayValue||('Q'+pl.period.number)))||'')} ${esc((pl.clock&&pl.clock.displayValue)||'')}</span><div>${esc(pl.text||'')}${pl.awayScore!=null?` <i>${pl.awayScore}–${pl.homeScore}</i>`:''}</div></div>`).join('');
   const keep=el.querySelector('.list');const y=keep?keep.scrollTop:0;
-  el.innerHTML=`<div class="win stwin">${top}<div class="list" style="padding:4px 18px 16px">${h}</div><div class="ft"><span class="muted" style="margin:0 auto 0 0;font-size:11px">${live?'Updates every 30 seconds':st.completed?'Final':''}</span><button class="btn on" style="min-width:90px" onclick="clearInterval(stTimer);ST=null;closeSport()">Done</button></div></div>`;
+  el.innerHTML=`<div class="win stwin">${top}<div class="list" style="padding:4px 18px 16px">${h}</div><div class="ft"><span class="muted" style="margin:0 auto 0 0;font-size:11px">${live?'Updates every 15 seconds':st.completed?'Final':''}</span><button class="btn on" style="min-width:90px" onclick="clearInterval(stTimer);ST=null;closeSport()">Done</button></div></div>`;
   const nl=el.querySelector('.list');if(nl)nl.scrollTop=y}
 async function loadPrime(){const base=ESPN+'football/nfl/scoreboard',today=new Date();today.setHours(0,0,0,0);
   const pick=sb=>{const out=[];(sb&&sb.events||[]).forEach(ev=>{const d=new Date(ev.date),dow=d.getDay(),h=d.getHours();
@@ -1901,6 +1901,19 @@ function renderPrime(){const el=$('upRows');if(!el)return;
 function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet();renderPrime()}
 
 renderSports();loadSports();setInterval(loadSports,20*60000);
+/* while a game is live: refresh it every 15 s from ESPN's live scoreboard (the team schedule feed lags behind) */
+async function liveTick(){if(document.hidden)return;
+  const jobs=[];
+  TEAMS.forEach(t=>{const d=SPORT[t.k];if(!d||!d.games)return;if(d.games.some(g=>g&&g.live)||d.games.some(g=>g&&!g.done&&Math.abs(g.date-Date.now())<15*60000))jobs.push([t,d])});
+  const nflLive=PRIME&&PRIME.some(x=>x.g.live||(!x.g.done&&Math.abs(x.g.date-Date.now())<15*60000));
+  if(!jobs.length&&!nflLive)return;
+  const boards={};const board=path=>boards[path]||(boards[path]=jget(ESPN+path+'/scoreboard'));
+  for(const [t,d] of jobs){const sb=await board(t.path);if(!sb)continue;
+    (sb.events||[]).forEach(ev=>{const i=d.games.findIndex(g=>g&&String(g.id)===String(ev.id));if(i<0)return;const g=gameOf(ev,t);if(!g)return;
+      d.games[i]=g;if(d.last&&d.last.id===g.id)d.last=g;if(d.next&&d.next.id===g.id)d.next=g})}
+  if(nflLive){const sb=await board('football/nfl');if(sb)(sb.events||[]).forEach(ev=>{const x=PRIME.find(p=>String(p.g.id)===String(ev.id));if(x){const g=gameOf(ev,{id:'-',path:'football/nfl'});if(g)x.g=g}})}
+  renderSports();renderPrime()}
+setInterval(liveTick,15000);
 </script>
 </body>
 </html>
