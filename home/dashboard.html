@@ -72,7 +72,9 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gcols{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .gcol{padding:14px 22px;border-right:1px solid var(--line);min-width:0}.gcol:last-child{border-right:0}.gcol:first-child{padding-left:0}.gcol:last-child{padding-right:0}
   .gsub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-  .gtemp{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
+  .gtemp{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:16px}
+  .gtcap{display:flex;align-items:center;gap:0;border:1px solid var(--hair);background:var(--panel);border-radius:999px;padding:0;color:var(--ink);cursor:pointer;font:inherit;height:56px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .gtcap .gpm{font-size:28px;font-weight:200;width:58px;line-height:56px;text-align:center}.gtcap i{width:1px;height:28px;background:var(--hair)}
   .grnd{width:52px;height:52px;border-radius:50%;border:1px solid var(--hair);background:var(--panel);font-size:28px;font-weight:200;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
   .gset{text-align:center}.gset b{font-size:50px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:8px}
   .gseg{display:flex;background:var(--bg);border:1px solid var(--hair);border-radius:999px;padding:5px;margin-top:24px;gap:6px}
@@ -652,7 +654,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 2:30a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:50a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2060,6 +2062,15 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   if(m){const h=$('gHouse');h.style.webkitMaskImage=h.style.maskImage='url('+m+')'}
   setInterval(guestAuto,60000)}
 guestInit();
+function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
+  const t=G.target||70;
+  el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
+    <div class="gvbig" id="gtNum">${t}°</div>
+    <div class="gvrow"><button class="btn" onclick="guestTempStep(-1)">−</button><input type="range" id="gtR" min="60" max="85" step="1" value="${t}" oninput="$('gtNum').textContent=this.value+'°';guestTempLive(this.value)" onchange="guestTempLive(this.value,1)"><button class="btn" onclick="guestTempStep(1)">+</button></div>
+    <div class="ft"><button class="btn on" id="gtDone">Done</button></div></div>`;
+  document.body.appendChild(el);$('gtDone').onclick=close}
+function guestTempStep(d){const r=$('gtR');r.value=Math.max(60,Math.min(85,+r.value+d));$('gtNum').textContent=r.value+'°';guestTempLive(r.value,1)}
+function guestTempLive(v,now){G.target=+v;clearTimeout(guestTempLive.t);guestTempLive.t=setTimeout(()=>{guestSave();guestSend()},now?300:800)}
 function guestTarget(d){G.target=Math.max(60,Math.min(85,(G.target||70)+d));guestSave();guestSend();renderGuest()}
 function guestMode(m){const e=gLG();if(!e)return;call('climate','set_hvac_mode',{hvac_mode:m},e.entity_id);
   const fm=(e.attributes.fan_modes||[]).find(f=>/auto/i.test(f));if(fm&&m!=='off')setTimeout(()=>call('climate','set_fan_mode',{fan_mode:fm},e.entity_id),2500);
@@ -2093,7 +2104,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   const e=gLG();let h='';
   if(!e)h='<div class="muted">Living space mini split not found.</div>';
   else{const a=e.attributes,room=roomTemp(e),modes=['off','heat','cool'].filter(m=>!a.hvac_modes||a.hvac_modes.includes(m)),sw=a.swing_modes||[];
-    h=`<div class="gtemp"><button class="grnd" onclick="guestTarget(-1)">−</button><div class="gset"><b>${G.target}°</b><small>${e.state==='off'?'off':'set to'} · room ${room!=null?Math.round(room)+'°':'--'}</small></div><button class="grnd" onclick="guestTarget(1)">+</button></div>
+    h=`<div class="gtemp"><div class="gset" onclick="guestTempSheet()" style="cursor:pointer"><b>${G.target}°</b><small>${e.state==='off'?'off':'set to'} · room ${room!=null?Math.round(room)+'°':'--'}</small></div><button class="gtcap" onclick="guestTempSheet()" aria-label="Change temperature"><span class="gpm">−</span><i></i><span class="gpm">+</span></button></div>
       <div class="gseg">${modes.map(m=>`<button class="${e.state===m?'on':''}" onclick="guestMode('${m}')">${m}</button>`).join('')}</div>
       ${sw.length?`<div class="glab">Air direction</div><div class="gseg" style="margin-top:10px">${sw.slice(0,4).map(v=>`<button class="${a.swing_mode===v?'on':''}" onclick="guestSwing('${esc(v)}')">${esc(String(v).replace(/_/g,' ').toLowerCase())}</button>`).join('')}</div>`:''}
 `}
