@@ -50,7 +50,8 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .ghs{width:190px;aspect-ratio:760/350;background:var(--ink);opacity:.92;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;flex:none}
   .gwt{flex:1}.gwt b{display:block;font-weight:300;font-size:28px}.gwt span{color:var(--soft);font-size:14px}
   .gbed{display:flex;align-items:center;gap:8px;padding:10px 18px}.gbed svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
-  .ghr{border-top:1px solid var(--line);margin:8px 0 0;padding:8px 0 8px}
+  .ghr{grid-column:1/-1;border-top:1px solid var(--hair);margin:10px 0 0;padding:8px 0 0}
+  html.guest .wring{display:none}
   .gcols{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .gcol{padding:14px 22px;border-right:1px solid var(--line);min-width:0}.gcol:last-child{border-right:0}.gcol:first-child{padding-left:0}.gcol:last-child{padding-right:0}
   .gsub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
@@ -568,7 +569,6 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/></svg>Temperature</h2>
       <div id="gClimate"></div>
-      <div class="gsub" id="gCam"><h2><svg class="hi" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg>Front porch</h2></div>
     </div>
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music · Kitchenette</h2>
@@ -578,6 +578,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg>Vacuum</h2>
       <div id="gVac"></div>
+      <div class="gsub" id="gCam"><h2><svg class="hi" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg>Front porch</h2></div>
       <div class="gsub" id="gTVwrap"><h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>TV</h2><div id="gTV"></div></div>
       <div class="gsub" id="gWifiWrap"><h2><svg class="hi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M11 18.5a2 2 0 0 1 2 0"/></svg>Wi-Fi</h2><div id="gWifi"></div></div>
     </div>
@@ -633,7 +634,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:00a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2029,6 +2030,12 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   gateCam='shop_guest_porch';try{localStorage.setItem('gateCam',gateCam)}catch(e){}
   const cc=document.querySelector('.camcap');if(cc)cc.innerHTML='<span id="gateLbl">Shop porch</span>';setTimeout(loadGate,300);
   const gf=document.querySelector('.gateframe');if(gf)$('gCam').appendChild(gf);
+  const wxb=document.querySelector('header .wx');if(wxb)wxb.appendChild($('gHours'));
+  // dark themes: show the real sketch (light walls) instead of the line mask, like the phone's Walnut fix
+  const dk=(document.querySelector('style').textContent.match(/body\.walnut \.hsketch\{[^}]*?background:url\((data:[^)]+)\)/)||[])[1];
+  if(dk){const st=document.createElement('style');st.textContent='html.guest body.walnut .ghs,html.guest body.slate .ghs,html.guest body.blueprint .ghs,html.guest body.vice .ghs{-webkit-mask:none!important;mask:none!important;background:url('+dk+') center/contain no-repeat!important;opacity:1!important}';document.head.appendChild(st)}
+  // open straight in the right theme (no flash): use the last decision until the forecast loads
+  try{if(localStorage.getItem('guestDark')==='1')showTheme('walnut')}catch(e){}
   const hd=document.createElement('div');hd.className='ghead';hd.innerHTML='<div class="ghs" id="gHouse" ondblclick="location.href=location.pathname+\'?v=\'+Date.now()"></div><span>Make yourself at home.</span><button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button>';
   document.querySelector('header').appendChild(hd);
   const m=(document.querySelector('style').textContent.match(/\.hsketch\{display:block[^}]*?mask:url\((data:[^)]+)\)/)||[])[1];
@@ -2054,7 +2061,7 @@ function guestNightPaint(){if(!$('gNight').classList.contains('on'))return;const
 function guestAuto(){if(!GUEST)return;guestNightPaint();const d=OM&&OM.daily;if(!d||!d.time)return;const k=dayKey(new Date()),i=d.time.indexOf(k);if(i<0)return;
   const now=Date.now(),dark=now>new Date(d.sunset[i]).getTime()+45*60000||now<new Date(d.sunrise[i]).getTime();
   // dark theme from 45 minutes after sunset until sunrise (not saved, so the guest iPad goes back to light by itself)
-  showTheme(dark?'walnut':'');if(!dark&&G.bed)guestBed(false)}
+  showTheme(dark?'walnut':'');try{localStorage.setItem('guestDark',dark?'1':'0')}catch(e){}if(!dark&&G.bed)guestBed(false)}
 function guestPlay(i){playPick(i)}
 async function guestChannels(){const k=gSpk();if(!k)return;if(myRoom!==k.entity_id)pickRoom(k.entity_id);favTab='sirius';await favMenu();
   const f=$('fsheet');if(f)f.querySelectorAll('.seg').forEach(x=>x.style.display='none')}
@@ -2063,7 +2070,7 @@ function guestVac(){const v=gVacE();if(!v)return;const rooms=vacRooms[v.entity_i
   const b=$('gVacBtn');if(b){b.textContent='Starting ✓';b.disabled=true}}
 function renderGuest(){if(!GUEST||!$('guest'))return;
   // hourly strip: the next 14 hours
-  if(OM&&OM.hourly){const ix=upcoming(null).slice(0,14);$('gHours').innerHTML=hourCells(ix)}
+  if(OM&&OM.hourly){const ix=upcoming(null).slice(0,14);$('gHours').innerHTML=hourCells(ix);if(!renderGuest.th){renderGuest.th=1;guestAuto()}}
   // temperature
   const e=gLG();let h='';
   if(!e)h='<div class="muted">Living space mini split not found.</div>';
