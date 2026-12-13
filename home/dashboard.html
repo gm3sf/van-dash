@@ -551,7 +551,7 @@
 <div class="alert" id="alert"><span id="alertText"></span><span style="color:var(--soft)" id="alertEnd"></span></div>
 
 <section id="guest" hidden>
-  <div class="gwel"><div class="ghs" id="gHouse"></div><div class="gwt"><b>Welcome to the shop</b><span>Make yourself at home. Everything for your stay is right here.</span></div>
+  <div class="gwel"><div class="ghs" id="gHouse"></div><div class="gwt" ondblclick="location.href=location.pathname" title=""><b>Welcome to the shop</b><span>Make yourself at home. Everything for your stay is right here.</span></div>
     <button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button></div>
   <div class="hr ghr" id="gHours"></div>
   <div class="gcols">
@@ -622,8 +622,8 @@
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-12 11:30p</span></div>
-  <div class="themes"><button onclick="guestSheet()">Guests</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
+  <div class="fl"><span id="ver" hidden>v12-12 11:45p</span></div>
+  <div class="themes"><button onclick="location.href='?guest'">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
 <div class="full" id="cams">
@@ -1555,7 +1555,7 @@ function vacCards(list){
         <button class="btn" onclick="call('vacuum','return_to_base',{},'${id}')">Send home</button>
         <button class="btn" onclick="call('vacuum','locate',{},'${id}')">Find me</button>
       </div>
-      ${fans.length?`<div class="ctrl">${fans.map(f=>`<button class="btn pill ${a.fan_speed===f?'on':''}" onclick="call('vacuum','set_fan_speed',{fan_speed:'${f}'},'${id}')">${esc(f.replace(/_/g,' '))}</button>`).join('')}</div>`:''}
+      ${fans.length?`<div class="ctrl"><button class="btn" onclick="vacMode('${id}')">Mode · ${esc(String(a.fan_speed||'').replace(/_/g,' '))}</button></div>`:''}
     </div>`}).join('')+'</div>'}
 
 // rooms saved in the Roborock app, read through Home Assistant
@@ -1609,6 +1609,13 @@ function renderVacRooms(){if(!vr||!$('vrsheet'))return;const rooms=vacRooms[vr.i
     ${zones.map(({z,r})=>{const on=vr.sel.has(r[0]),pts=z.p.map(q=>q.join(',')).join(' '),cx=z.p.reduce((a,q)=>a+q[0],0)/z.p.length,cy=z.p.reduce((a,q)=>a+q[1],0)/z.p.length;
       return `<polygon class="vz ${on?'on':''}" points="${pts}" onclick="vrTap(${r[0]})"/>${on?`<circle cx="${cx}" cy="${cy}" r="${P.vb[2]/50}" class="vzc"/><path d="M${cx-P.vb[2]/110} ${cy} l${P.vb[2]/220} ${P.vb[2]/220} l${P.vb[2]/110} -${P.vb[2]/110}" class="vzk"/>`:''}`}).join('')}</svg></div>
     ${left.length?`<div class="hd2" style="padding:10px 2px 6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft)">Other rooms</div><div class="rpgrid">${left.map(btn).join('')}</div>`:''}`}
+/* suction mode: one Mode button that opens the choices (it's almost always on max) */
+function vacMode(id){const s=S[id];if(!s)return;const a=s.attributes,fans=a.fan_speed_list||[];
+  const el=document.createElement('div');el.id='vmsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="win" style="width:min(360px,100%)"><div class="hd"><b>${esc(vacName(s))} · Mode</b></div>
+    <div class="list" style="padding:4px 16px 12px">${fans.map(f=>`<label class="bvall" style="justify-content:flex-start;margin:0;padding:11px 4px;border-bottom:1px solid var(--hair)"><input type="radio" name="vm" ${a.fan_speed===f?'checked':''} onchange="call('vacuum','set_fan_speed',{fan_speed:'${f}'},'${id}');setTimeout(()=>{const x=$('vmsheet');if(x)x.remove()},250)"><span style="text-transform:capitalize">${esc(f.replace(/_/g,' '))}</span></label>`).join('')}</div>
+    <div class="ft"><button class="btn on" onclick="$('vmsheet').remove()">Done</button></div></div>`;
+  document.body.appendChild(el)}
 function startVacRooms(){if(!vr||!vr.sel.size)return;call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[...vr.sel],repeat:1}]},vr.id);closeVacRooms();setTimeout(()=>renderDetail(),300)}
 function cleanRoom(id,seg,btn){call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[seg],repeat:1}]},id);if(btn){btn.textContent='Sent ✓';setTimeout(()=>renderDetail(),2500)}}
 function bump(id,d){const a=S[id].attributes;
