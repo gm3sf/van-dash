@@ -56,7 +56,12 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gwph,.gbedph{display:none}
   @media (max-width:900px){html.guest .gwph{display:block;position:absolute;right:0;top:calc(10px + min(62vw,245px)*350/760);font-size:14px;color:var(--soft);text-align:right}
     html.guest .gbedph{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:16px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink);padding:12px 22px}
-    html.guest .date{letter-spacing:2px!important;white-space:nowrap;font-size:12px!important}
+    html.guest .date,html.guest .date .dl{letter-spacing:2.5px!important;word-spacing:0!important;font-size:12px!important}
+    html.guest .wx{grid-template-columns:auto minmax(0,1fr)!important;gap:16px!important;align-items:center}
+    html.guest .now{width:auto!important;flex-direction:column;align-items:flex-start}
+    html.guest .now .t{font-size:40px}html.guest .now svg{width:34px;height:34px}
+    html.guest .days{overflow-x:auto!important;gap:4px!important;justify-content:flex-start}
+    html.guest .days>div{min-width:52px!important}
     html.guest .gbedph svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}}html.guest #gHours{display:none!important}
   .gvolbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start}.gvolbtn b{margin-left:auto;font-weight:500;font-size:18px}
   .gvwin{width:min(520px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
@@ -647,7 +652,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 2:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:30a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
