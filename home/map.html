@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar map</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<!-- Home dashboard radar: the same maps, layers and lookups as Macan Dash (shares macan/mapstyle.js).
+     Lives on gm3sf.github.io so the TomTom key (locked to this site) works for business search and traffic. -->
+<style>
+  :root{--bg:#fafaf8;--panel:#fff;--ink:#111;--soft:#8a8a86;--ac:#4a3426;--hair:rgba(0,0,0,.1)}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:"Helvetica Neue",Helvetica,sans-serif;font-weight:300;color:var(--ink);-webkit-tap-highlight-color:transparent}
+  #map{position:absolute;inset:0}
+  .glass{background:var(--panel);border:1px solid var(--hair);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  #srBox{position:absolute;left:12px;top:12px;z-index:5;width:min(380px,calc(100% - 90px))}
+  #srBox .in{display:flex;align-items:center;gap:8px;border-radius:999px;padding:0 8px 0 14px}
+  #srBox svg{width:18px;height:18px;flex:none;stroke:var(--soft);fill:none;stroke-width:2}
+  #srQ{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:11px 0;outline:none}
+  #srX{border:0;background:none;color:var(--soft);font-size:16px;padding:6px 8px;cursor:pointer;display:none}
+  #srL{margin-top:6px;border-radius:16px;overflow:hidden}#srL:empty{display:none}
+  #srL button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);font:inherit;font-size:15px;padding:11px 16px;cursor:pointer}
+  #srL button:first-child{border-top:0}#srL small{display:block;color:var(--soft);font-size:11px;margin-top:2px}
+  #side{position:absolute;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;gap:8px}
+  .rnd{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);font:inherit;padding:0}
+  .rnd svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rnd.on{background:var(--ac);border-color:var(--ac);color:var(--panel)}
+  .rnd small{display:none}
+  #bar{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;justify-content:center;pointer-events:none}
+  #bar button{pointer-events:auto;border-radius:14px;padding:9px 14px;font:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;line-height:1.25;color:var(--soft);cursor:pointer;min-width:86px}
+  #bar button.on{color:var(--ink);border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac)}
+  #rvBar{position:absolute;left:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;border-radius:999px;padding:5px 14px 5px 5px;font-size:13px}
+  #rvP{width:34px;height:34px;border-radius:50%;border:0;background:var(--ac);color:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #rvP svg{width:16px;height:16px;fill:currentColor}
+  #pinC{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:10px;border-radius:18px;padding:9px 9px 9px 16px;width:min(440px,calc(100% - 24px));box-sizing:border-box}
+  #pinC.on{display:flex}#pinC .t{flex:1;min-width:0}#pinC b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pinC span{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pinD{color:var(--ac);margin-right:6px;font-style:normal}#pinA{font-style:normal}#pinD:empty{display:none}
+  #pinX{border:0;background:none;color:var(--soft);font-size:16px;padding:8px;cursor:pointer}
+  body.rvOn #pinC.on~#rvBar{bottom:calc(140px + env(safe-area-inset-bottom))}
+  .home{width:14px;height:14px;border-radius:50%;background:#c0622f;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .pin{width:34px;height:44px;pointer-events:none}.pin svg{width:34px;height:44px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+  #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;z-index:1}
+  .maplibregl-ctrl-bottom-right{bottom:calc(60px + env(safe-area-inset-bottom))}
+  @media (max-width:560px){#bar button{min-width:0;flex:1;padding:8px 4px;font-size:10px}#srBox{width:calc(100% - 82px)}}
+</style></head><body>
+<div id="msg">Loading map…</div>
+<div id="map"></div>
+<div id="srBox"><div class="in glass"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="srQ" placeholder="Search an address or business" autocomplete="off" enterkeyhint="search"><button id="srX" aria-label="Clear">✕</button></div><div id="srL" class="glass"></div></div>
+<div id="side">
+  <button class="rnd glass" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="rnd glass" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button class="rnd glass" id="meB" aria-label="Back home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg></button>
+  <button class="rnd glass" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24"><path d="M7 16a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 7a4 4 0 0 1 1 8M8 19l1-2M12 21l1-2M16 19l1-2"/></svg></button>
+  <button class="rnd glass" id="trB" aria-label="Traffic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="16.5" r="1.3"/></svg></button>
+</div>
+<div id="pinC" class="glass"><div class="t"><b id="pinN"></b><span><em id="pinD"></em><i id="pinA"></i></span></div><button id="pinX" aria-label="Clear pin">✕</button></div>
+<div id="rvBar" class="glass"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
+<div id="bar">
+  <button class="glass" data-k="pd">Light<br>grey</button>
+  <button class="glass" data-k="md">Slate<br>blue</button>
+  <button class="glass" data-k="lib">3D<br>view</button>
+  <button class="glass" data-k="sat">Satellite<br>terrain</button>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="../macan/mapstyle.js"></script>
+<script>
+(function(){
+const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
+const HOME=[+(Q.get('lon')||-120.7741),+(Q.get('lat')||38.3488)];
+// colours from the dashboard's theme
+['bg','panel','ink','soft','ac','hair'].forEach(k=>{const v=Q.get(k);if(v)document.documentElement.style.setProperty('--'+k,v)});
+const dark=Q.get('dark')==='1';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+if(!window.maplibregl||!window.MDS){$('msg').textContent="Map couldn't load. Check the connection.";return}
+const S=MDS.S,TT=MDS.TT;
+let cur=ls.get('homeMapSty',null);if(!S[cur])cur=dark?'md':'pd';
+const map=new maplibregl.Map({container:'map',style:S[cur].style,center:HOME,zoom:+(Q.get('z')||7),pitch:0,attributionControl:{compact:true},maxPitch:75});
+const hm=document.createElement('div');hm.className='home';new maplibregl.Marker({element:hm}).setLngLat(HOME).addTo(map);
+function mark(){document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}mark();
+map.on('style.load',()=>{MDS.tint(map,cur);MDS.extras(map,cur);rvAdd();trAdd();$('msg').style.display='none'});
+map.on('error',()=>{if($('msg').style.display!=='none')$('msg').textContent="Map couldn't load. Check the connection."});
+function setSty(k){if(k===cur)return;cur=k;ls.set('homeMapSty',k);mark();try{map.setTerrain(null)}catch(e){}map.setStyle(S[k].style,{diff:false});
+  if(k==='lib'||k==='sat')map.easeTo({pitch:S[k].pitch,duration:900});else if(map.getPitch()>0)map.easeTo({pitch:0,bearing:0,duration:700})}
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>setSty(b.dataset.k));
+$('zIn').onclick=()=>map.zoomIn();$('zOut').onclick=()=>map.zoomOut();
+$('meB').onclick=()=>map.flyTo({center:HOME,zoom:Math.max(map.getZoom(),8),pitch:map.getPitch(),duration:1200});
+function topSym(){const l=map.getStyle().layers.find(x=>x.type==='symbol');return l?l.id:undefined}
+/* ---- rain radar (RainViewer), animated like Macan Dash ---- */
+let rdOn=ls.get('homeMapRadar',true),RV=null,rI=0,rPlay=true,rLast=0;
+function rvLoad(){if(RV&&Date.now()-RV.at<600000)return Promise.resolve(RV);
+  return fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(j=>{rvDrop();RV={host:j.host||'https://tilecache.rainviewer.com',fr:(j.radar&&j.radar.past||[]).slice(-8),at:Date.now()};rI=RV.fr.length-1;rvAdd();return RV})
+  .catch(()=>{$('rvT').textContent='Radar offline'})}
+function rvDrop(){for(let i=0;i<12;i++){try{if(map.getLayer('rv'+i))map.removeLayer('rv'+i);if(map.getSource('rv'+i))map.removeSource('rv'+i)}catch(e){}}}
+function rvAdd(){if(!rdOn||!RV||!map.isStyleLoaded())return;RV.fr.forEach((f,i)=>{const id='rv'+i;if(map.getSource(id))return;
+  try{map.addSource(id,{type:'raster',tiles:[RV.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'],tileSize:256,maxzoom:7,attribution:'RainViewer'});
+    map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0,delay:0},'raster-fade-duration':0}},topSym())}catch(e){}});rvShow()}
+function rvShow(){if(!RV||!RV.fr.length)return;RV.fr.forEach((f,i)=>{try{map.setPaintProperty('rv'+i,'raster-opacity',i===rI?0.72:0)}catch(e){}});
+  const f=RV.fr[rI],d=new Date(f.time*1000),ago=Math.round((Date.now()/1000-f.time)/60);
+  $('rvT').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(rI===RV.fr.length-1?' · latest':' · '+ago+' min ago')}
+setInterval(()=>{if(!rdOn||!RV||!rPlay||document.hidden)return;const now=Date.now(),last=rI===RV.fr.length-1;if(now-rLast>=(last?1600:650)){rLast=now;rI=(rI+1)%RV.fr.length;rvShow()}},200);
+setInterval(()=>{if(rdOn){RV=null;rvLoad()}},300000);
+function rvSync(){$('rdB').classList.toggle('on',rdOn);$('rvBar').style.display=rdOn?'flex':'none';document.body.classList.toggle('rvOn',rdOn);if(rdOn)rvLoad().then(rvAdd);else rvDrop()}
+$('rdB').onclick=()=>{rdOn=!rdOn;ls.set('homeMapRadar',rdOn);rvSync()};
+$('rvP').onclick=()=>{rPlay=!rPlay;$('rvP').querySelector('path').setAttribute('d',rPlay?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5v14l11-7z')};
+rvSync();
+/* ---- traffic (TomTom), same as Macan Dash ---- */
+let trOn=ls.get('homeMapTraf',false);
+function trAdd(){if(map.isStyleLoaded())MDS.traffic(map,trOn,{type:'FeatureCollection',features:[]})}
+$('trB').classList.toggle('on',trOn);
+$('trB').onclick=()=>{trOn=!trOn;ls.set('homeMapTraf',trOn);$('trB').classList.toggle('on',trOn);trAdd()};
+map.on('idle',()=>{if(trOn&&!map.getLayer('trf'))trAdd()});
+/* ---- search: TomTom (businesses), Photon and OpenStreetMap — the Macan Dash lookup ---- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function distM(a,b){const R=6371000,r=Math.PI/180,x=(b[0]-a[0])*r*Math.cos((a[1]+b[1])/2*r),y=(b[1]-a[1])*r;return Math.sqrt(x*x+y*y)*R}
+function search(q){
+  const cc=map.getCenter(),c=map.getZoom()>=9?[cc.lng,cc.lat]:HOME,num=(q.match(/^\s*(\d+[a-z]?)\s+/i)||[])[1];
+  const ph=fetch('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q)+'&lat='+c[1]+'&lon='+c[0]).then(r=>r.json()).then(j=>(j.features||[]).map(f=>{
+    const p=f.properties||{},street=p.street?(p.housenumber?p.housenumber+' '+p.street:p.street):'';
+    const t=[p.name&&p.name!==p.street?p.name:'',street||p.name,p.city||p.county,p.state].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
+    return {t,ll:f.geometry.coordinates,hn:!!p.housenumber}})).catch(()=>[]);
+  const nm=!num?Promise.resolve([]):fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=4&countrycodes=us&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>(j||[]).map(x=>{
+    const a=x.address||{},st=[a.house_number,a.road].filter(Boolean).join(' ');
+    return {t:[st||x.name,a.city||a.town||a.village||a.hamlet||a.county,a.state].filter(Boolean).join(', '),ll:[+x.lon,+x.lat],hn:!!a.house_number}})).catch(()=>[]);
+  const tt=fetch('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q)+'.json?key='+TT+'&lat='+c[1]+'&lon='+c[0]+'&limit=6&countrySet=US&typeahead=true&language=en-US').then(r=>r.ok?r.json():{results:[]}).then(j=>(j.results||[]).filter(x=>x.position).map(x=>{
+    const a=x.address||{},st=[a.streetNumber,a.streetName].filter(Boolean).join(' '),n=x.poi&&x.poi.name;
+    const t=[n,st,a.municipality||a.municipalitySubdivision||a.countrySecondarySubdivision,a.countrySubdivisionCode||a.countrySubdivision].filter(Boolean).filter((v,i,z)=>z.indexOf(v)===i).join(', ');
+    return {t,ll:[x.position.lon,x.position.lat],hn:!!a.streetNumber,poi:!!n}})).catch(()=>[]);
+  return Promise.all([nm,ph,tt]).then(([n,p,T])=>{
+    let all=T.filter(x=>x.poi||(num&&x.hn)).concat(n.filter(x=>x.hn),p.filter(x=>x.hn),T.filter(x=>!(x.poi||(num&&x.hn))),p.filter(x=>!x.hn),n.filter(x=>!x.hn));
+    if(num)all=all.map(x=>x.hn||/^\d/.test(x.t)?x:{t:num+' '+x.t,ll:x.ll,hn:false,approx:true});
+    const seen={};return all.filter(x=>{const k=x.t.toLowerCase();if(!x.t||seen[k])return false;seen[k]=1;return true}).slice(0,7).map(x=>(x.mi=distM(HOME,x.ll)/1609.34,x))})}
+let srT=0,pin=null,pinLL=null;
+const pinEl=document.createElement('div');pinEl.className='pin';
+pinEl.innerHTML='<svg viewBox="0 0 34 44"><path d="M17 1C8.2 1 1.5 7.6 1.5 16.2 1.5 27.6 17 43 17 43s15.5-15.4 15.5-26.8C32.5 7.6 25.8 1 17 1z" fill="#d5001c" stroke="#fff" stroke-width="2.2"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
+const fmtMi=m=>m<0.1?Math.round(m*5280)+' ft':m<10?m.toFixed(1)+' mi':Math.round(m)+' mi';
+$('srQ').addEventListener('input',()=>{clearTimeout(srT);const q=$('srQ').value.trim();$('srX').style.display=$('srQ').value?'block':'none';
+  if(q.length<3){$('srL').innerHTML='';return}
+  srT=setTimeout(()=>search(q).then(r=>{if($('srQ').value.trim()!==q)return;
+    $('srL').innerHTML=r.map((x,n)=>'<button data-n="'+n+'">'+esc(x.t)+(x.approx?'<small>street located, number from what you typed</small>':'<small>'+fmtMi(x.mi)+' from home</small>')+'</button>').join('')||'<button disabled>No matches yet. Try adding the city.</button>';
+    $('srL').querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>dropPin(r[+b.dataset.n]))}).catch(()=>{}),300)});
+$('srQ').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('srL').querySelector('button[data-n]');if(b)b.click()}});
+$('srX').onclick=()=>{$('srQ').value='';$('srL').innerHTML='';$('srX').style.display='none'};
+function dropPin(x,stay){$('srL').innerHTML='';$('srQ').blur();pinLL=x.ll;
+  if(!pin)pin=new maplibregl.Marker({element:pinEl,anchor:'bottom'});pin.setLngLat(x.ll).addTo(map);
+  const parts=x.t.split(', ');$('pinN').textContent=parts[0];$('pinA').textContent=parts.slice(1).join(', ');$('pinD').textContent=fmtMi(distM(HOME,x.ll)/1609.34)+' from home';
+  $('pinC').classList.add('on');if(!stay){map.stop();map.flyTo({center:x.ll,zoom:15,duration:1400})}}
+$('pinX').onclick=()=>{if(pin)pin.remove();pinLL=null;$('pinC').classList.remove('on');$('srQ').value='';$('srX').style.display='none'};
+/* press and hold on the map to drop a pin there, like Macan Dash */
+(function(){const box=map.getContainer();let tm=0,sx=0,sy=0;const stop=()=>{clearTimeout(tm);tm=0};
+  box.addEventListener('touchstart',e=>{stop();if(e.touches.length!==1)return;const t=e.touches[0],r=box.getBoundingClientRect();sx=t.clientX;sy=t.clientY;
+    tm=setTimeout(()=>{tm=0;hold(map.unproject([sx-r.left,sy-r.top]))},550)},{passive:true});
+  box.addEventListener('touchmove',e=>{const t=e.touches[0];if(e.touches.length!==1||Math.hypot(t.clientX-sx,t.clientY-sy)>10)stop()},{passive:true});
+  box.addEventListener('touchend',stop);box.addEventListener('touchcancel',stop);map.on('contextmenu',e=>hold(e.lngLat));
+  function hold(ll){const c=[ll.lng,ll.lat];dropPin({t:'Dropped pin, '+c[1].toFixed(5)+', '+c[0].toFixed(5),ll:c},true);
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat='+c[1]+'&lon='+c[0]).then(r=>r.json()).then(j=>{
+      if(pinLL!==c||!j||!j.address)return;const a=j.address,st=[a.house_number,a.road].filter(Boolean).join(' ');
+      const t=[j.name&&j.name!==a.road?j.name:'',st,a.city||a.town||a.village||a.hamlet||a.county,a.state].filter(Boolean).filter((x,i,l)=>l.indexOf(x)===i).join(', ');
+      if(t){const p=t.split(', ');$('pinN').textContent=p[0];$('pinA').textContent=p.slice(1).join(', ')}}).catch(()=>{})}})();
+})();
+</script>
+</body></html>

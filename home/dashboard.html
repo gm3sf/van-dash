@@ -517,7 +517,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:10p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 8:25p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -530,9 +530,7 @@
 <div class="full" id="radar">
   <div class="bar"><span class="rtitle">Radar</span><button class="x" onclick="closeFull('radar')">✕&nbsp; Close</button></div>
   <div id="radarMap" class="rmap big"></div>
-  <div class="rsearch"><input id="rQ" placeholder="Search a place or business" autocomplete="off" oninput="rqInput()"><div id="rRes"></div></div>
-  <div class="rsty"><button data-s="map" class="on" onclick="radarStyle('map')">Map</button><button data-s="sat" onclick="radarStyle('sat')">Satellite</button></div>
-  <div class="rctl"><button class="rplay" id="rPlay" onclick="radarToggle()">❚❚</button><span id="rTime"></span></div>
+  <span id="rPlay" hidden></span><span id="rTime" hidden></span><input id="rQ" hidden><div id="rRes" hidden></div>
 </div>
 
 <div class="login" id="login">
@@ -697,7 +695,11 @@ function rqPick(n){const x=rqRes[n],m=$('radarMap')._map;if(!x||!m)return;$('rRe
   if(rqMk)rqMk.remove();const el=document.createElement('div');el.className='rpin';rqMk=new window.maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(x.ll).addTo(m);
   m.flyTo({center:x.ll,zoom:Math.max(m.getZoom(),9),speed:1.4})}
 function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.dataset.paused;$('rPlay').textContent='❚❚'}else{el.dataset.paused=1;$('rPlay').textContent='▶'}}
-function openRadar(){$('radar').style.display='flex';mountRadar($('radarMap'),true)}
+// Full radar = the Macan Dash map (home/map.html on GitHub Pages): Light grey / Slate blue / 3D / Satellite, radar, traffic, TomTom search.
+function openRadar(){$('radar').style.display='flex';const el=$('radarMap');
+  const cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue('--'+k).trim(),dark=/walnut|blueprint|slate|vice/.test(document.body.className);
+  const q=new URLSearchParams({lat:LAT,lon:LON,z:7,bg:v('bg'),panel:v('panel'),ink:v('ink'),soft:v('soft'),ac:v('wood'),hair:v('hair'),dark:dark?1:0});
+  el.innerHTML=`<iframe src="https://gm3sf.github.io/van-dash/home/map.html?${q}" allow="geolocation" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>`}
 
 /* ---------- Home Assistant connection ---------- */
 function token(){try{return localStorage.getItem('ha_token')}catch(e){return null}}
