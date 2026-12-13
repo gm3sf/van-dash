@@ -42,22 +42,25 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   html.guest #tiles,html.guest .cic,html.guest .camcap span+*,html.guest footer,html.guest #detail .back{display:none!important}
   html.guest .camcap{pointer-events:none}html.guest #cams .cbar .cap{display:none}
   #guest[hidden]{display:none}
+  .ghead{display:none}html.guest .ghead{display:flex;flex-direction:column;align-items:flex-end;justify-self:end;gap:6px}
+  html.guest .ghead .ghs{width:210px}html.guest .sunst{display:none}html.guest .ghead span{color:var(--soft);font-size:15px}
+  html.guest #gCam .gateframe{padding:5px}html.guest #gCam .gate{width:100%;aspect-ratio:2.3/1}html.guest body{padding-top:calc(16px + env(safe-area-inset-top))!important;padding-bottom:6px!important;min-height:0!important;gap:8px!important}html.guest .gfoot{padding:8px 0 0}
   #guest h2{font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood);margin:0 0 12px;display:flex;align-items:center;gap:9px}
   .gwel{display:flex;align-items:flex-end;gap:22px;padding:6px 0 8px}
   .ghs{width:190px;aspect-ratio:760/350;background:var(--ink);opacity:.92;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;flex:none}
   .gwt{flex:1}.gwt b{display:block;font-weight:300;font-size:28px}.gwt span{color:var(--soft);font-size:14px}
   .gbed{display:flex;align-items:center;gap:8px;padding:10px 18px}.gbed svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
-  .ghr{border-top:1px solid var(--line);margin:0;padding:10px 0 12px}
+  .ghr{border-top:1px solid var(--line);margin:8px 0 0;padding:8px 0 8px}
   .gcols{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .gcol{padding:14px 22px;border-right:1px solid var(--line);min-width:0}.gcol:last-child{border-right:0}.gcol:first-child{padding-left:0}.gcol:last-child{padding-right:0}
   .gsub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
   .gtemp{display:flex;align-items:center;justify-content:space-between}
   .grnd{width:52px;height:52px;border-radius:50%;border:1px solid var(--hair);background:var(--panel);font-size:28px;font-weight:200;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
-  .gset{text-align:center}.gset b{font-size:64px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+  .gset{text-align:center}.gset b{font-size:50px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
   .gseg{display:flex;background:var(--bg);border:1px solid var(--hair);border-radius:999px;padding:4px;margin-top:12px}
-  .gseg button{flex:1;border:none;background:none;border-radius:999px;padding:10px 6px;font:inherit;font-size:14px;color:var(--soft);cursor:pointer;text-transform:capitalize}
+  .gseg button{flex:1;border:none;background:none;border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;color:var(--soft);cursor:pointer;text-transform:capitalize}
   .gseg button.on{background:var(--ink);color:var(--bg)}
-  .glab{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:14px 0 0}
+  .glab{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:10px 0 0}
   .gnow{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--soft)}.gnow b{font-weight:400;color:var(--ink)}
   .gwake{width:100%;border:none;border-radius:16px;background:var(--wood);color:var(--bg);font:inherit;font-size:18px;padding:13px;cursor:pointer}
   .gmsg{background:var(--panel);border:1px solid var(--hair);border-radius:16px;padding:12px 14px;margin-top:10px}
@@ -74,6 +77,8 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   #gNight{position:fixed;inset:0;z-index:60;background:#000;color:#8a4a22;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
   #gNight.on{display:flex}.gnt{font-size:120px;font-weight:100;letter-spacing:-2px}.gnd{font-size:16px;letter-spacing:3px;text-transform:uppercase;opacity:.8;margin-top:8px}.gnh{position:absolute;bottom:30px;font-size:11px;letter-spacing:2px;opacity:.35;text-transform:uppercase}
   @media (max-width:900px){.gcols{grid-template-columns:1fr}.gcol{padding:18px 0;border-right:0}.gcol+.gcol{border-top:1px solid var(--line)}.gwel{flex-wrap:wrap}.ghs{width:200px}}
+  .gup{border:none;background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent);border-radius:999px;padding:3px 10px;font:inherit;font-size:11px;letter-spacing:1px;cursor:pointer}
+  html.guest .gup{display:none!important}
   .scbar{display:flex;align-items:center;gap:9px;width:100%;border:none;background:none;padding:0;margin:0;font:inherit;color:var(--wood);font-size:13px;letter-spacing:2.6px;text-transform:uppercase;font-weight:600;cursor:pointer;text-align:left}
   #scTile{cursor:default}
   .scbar span{flex:1}.scbar i{font-style:normal;font-size:16px;transition:transform .2s}.scbar.open i{transform:rotate(90deg)}
@@ -526,7 +531,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
     <div class="hsketch" role="img" aria-label="Sketch of the house"></div>
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
-    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="cic" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
   </div>
 
   <div class="wx">
@@ -555,18 +560,17 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 <div class="alert" id="alert"><span id="alertText"></span><span style="color:var(--soft)" id="alertEnd"></span></div>
 
 <section id="guest" hidden>
-  <div class="gwel"><div class="ghs" id="gHouse"></div><div class="gwt" ondblclick="location.href=location.pathname" title=""><b>Welcome to the shop</b><span>Make yourself at home. Everything for your stay is right here.</span></div>
-    <button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button></div>
   <div class="hr ghr" id="gHours"></div>
   <div class="gcols">
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/></svg>Temperature</h2>
       <div id="gClimate"></div>
-      <div class="gsub" id="gAwake"></div>
+      <div class="gsub" id="gCam"><h2><svg class="hi" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg>Front porch</h2></div>
     </div>
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music · Kitchenette</h2>
       <div id="gMusic"></div>
+      <div class="gsub" id="gAwake"></div>
     </div>
     <div class="gcol">
       <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg>Vacuum</h2>
@@ -626,7 +630,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-12 11:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-12 11:55p</span></div>
   <div class="themes"><button onclick="location.href='?guest'">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -839,7 +843,7 @@ function connect(){
     if(m.type==='result'&&waiters[m.id]){waiters[m.id](m);delete waiters[m.id];return}
     if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:token()}));
     else if(m.type==='auth_invalid'){try{localStorage.removeItem('ha_token')}catch(x){}setConn('Token rejected',1);$('login').style.display='flex'}
-    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;if(GUEST)setTimeout(guestLoad,500);
+    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;setTimeout(GUEST?guestLoad:guestWatch,800);
       pending[send({type:'get_states'})]='states';
       send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);}
     else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000);setTimeout(upgradeRT,4000)}
@@ -2014,6 +2018,9 @@ const sameMorning=t=>{if(!t)return false;const a=new Date(t),n=new Date(),m=new 
 function guestInit(){if(!GUEST)return;document.documentElement.classList.add('guest');$('guest').hidden=false;
   gateCam='shop_guest_porch';try{localStorage.setItem('gateCam',gateCam)}catch(e){}
   const cc=document.querySelector('.camcap');if(cc)cc.innerHTML='<span id="gateLbl">Shop porch</span>';setTimeout(loadGate,300);
+  const gf=document.querySelector('.gateframe');if(gf)$('gCam').appendChild(gf);
+  const hd=document.createElement('div');hd.className='ghead';hd.innerHTML='<div class="ghs" id="gHouse" ondblclick="location.href=location.pathname"></div><span>Make yourself at home.</span><button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button>';
+  document.querySelector('header').appendChild(hd);
   const m=(document.querySelector('style').textContent.match(/\.hsketch\{display:block[^}]*?mask:url\((data:[^)]+)\)/)||[])[1];
   if(m){const h=$('gHouse');h.style.webkitMaskImage=h.style.maskImage='url('+m+')'}
   setInterval(guestAuto,60000)}
@@ -2051,10 +2058,10 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   const e=gLG();let h='';
   if(!e)h='<div class="muted">Living space mini split not found.</div>';
   else{const a=e.attributes,room=roomTemp(e),modes=['off','heat','cool'].filter(m=>!a.hvac_modes||a.hvac_modes.includes(m)),sw=a.swing_modes||[];
-    h=`<div class="gtemp"><button class="grnd" onclick="guestTarget(-1)">−</button><div class="gset"><b>${G.target}°</b><small>${e.state==='off'?'off':'set to'}</small></div><button class="grnd" onclick="guestTarget(1)">+</button></div>
+    h=`<div class="gtemp"><button class="grnd" onclick="guestTarget(-1)">−</button><div class="gset"><b>${G.target}°</b><small>${e.state==='off'?'off':'set to'} · room ${room!=null?Math.round(room)+'°':'--'}</small></div><button class="grnd" onclick="guestTarget(1)">+</button></div>
       <div class="gseg">${modes.map(m=>`<button class="${e.state===m?'on':''}" onclick="guestMode('${m}')">${m}</button>`).join('')}</div>
       ${sw.length?`<div class="glab">Air direction</div><div class="gseg" style="margin-top:6px">${sw.slice(0,4).map(v=>`<button class="${a.swing_mode===v?'on':''}" onclick="guestSwing('${esc(v)}')">${esc(String(v).replace(/_/g,' ').toLowerCase())}</button>`).join('')}</div>`:''}
-      <div class="gnow"><span>Room is now</span><b>${room!=null?Math.round(room)+'°':'--'}</b></div>`}
+`}
   $('gClimate').innerHTML=h;
   // good morning
   const up=sameMorning(G.awake),note=G.note&&String(G.note).trim();
@@ -2085,6 +2092,10 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
 function guestCmd(svc){const k=gSpk();if(k)call('media_player',svc,{},lead(k.entity_id))}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
 function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
+/* ---- main dashboard: when the guests tap "We're awake", show it next to Live (checks every minute) ---- */
+async function guestWatch(){if(GUEST||!ws||ws.readyState!==1)return;try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){return}
+  const b=$('gUp');if(!b)return;const up=sameMorning(G.awake);b.hidden=!up;if(up){const was=b.dataset.t;b.dataset.t=G.awake;b.textContent='☀ Guests up · '+fmtT(new Date(G.awake));if(was&&was!==String(G.awake))flash('The guests are up',6000)}}
+setInterval(guestWatch,60000);
 /* ---- main dashboard: Guests window (note for the guests, see when they're up, open the guest page) ---- */
 async function guestSheet(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){}
   const el=document.createElement('div');el.id='gsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
@@ -2093,7 +2104,7 @@ async function guestSheet(){try{const r=await wsReq({type:'frontend/get_user_dat
     <div style="padding:6px 20px 14px"><div class="lbl" style="margin:0 0 6px">Note for the guests (they see it after tapping “We’re awake”)</div>
       <textarea id="gNote" rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink)">${esc(G.note||'')}</textarea>
       <a href="?guest" target="_blank" style="display:inline-block;margin-top:10px;font-size:13px;color:var(--wood)">Open the guest page ›</a></div>
-    <div class="ft"><button class="btn" onclick="G.awake=0;guestSave();$('gsheet').remove()">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash('Note saved for the guests',2500)">Save</button></div></div>`;
+    <div class="ft"><button class="btn" onclick="G.awake=0;guestSave();$('gsheet').remove();setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash('Note saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
   document.body.appendChild(el)}
 /* while a game is live: refresh it every 15 s from ESPN's live scoreboard (the team schedule feed lags behind) */
 async function liveTick(){if(document.hidden)return;
