@@ -51,7 +51,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .gwt{flex:1}.gwt b{display:block;font-weight:300;font-size:28px}.gwt span{color:var(--soft);font-size:14px}
   .gbed{display:flex;align-items:center;gap:8px;padding:10px 18px}.gbed svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
   .ghr{grid-column:1/-1;border-top:1px solid var(--hair);margin:10px 0 0;padding:8px 0 0}
-  html.guest .wring{display:none}
+  html.guest .wring{display:none}html.guest #gHours{overflow:hidden}
   .gvolbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start}.gvolbtn b{margin-left:auto;font-weight:500;font-size:18px}
   .gvwin{width:min(520px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
   .gvrow{display:flex;align-items:center;gap:14px;padding:6px 20px 22px}.gvrow .btn{width:56px;height:56px;font-size:26px;flex:none;padding:0}
@@ -61,13 +61,13 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .gcols{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .gcol{padding:14px 22px;border-right:1px solid var(--line);min-width:0}.gcol:last-child{border-right:0}.gcol:first-child{padding-left:0}.gcol:last-child{padding-right:0}
   .gsub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-  .gtemp{display:flex;align-items:center;justify-content:center;gap:22px}
+  .gtemp{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
   .grnd{width:52px;height:52px;border-radius:50%;border:1px solid var(--hair);background:var(--panel);font-size:28px;font-weight:200;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
-  .gset{text-align:center}.gset b{font-size:50px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
-  .gseg{display:flex;background:var(--bg);border:1px solid var(--hair);border-radius:999px;padding:4px;margin-top:12px}
-  .gseg button{flex:1;border:none;background:none;border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;color:var(--soft);cursor:pointer;text-transform:capitalize}
+  .gset{text-align:center}.gset b{font-size:50px;font-weight:100;line-height:1}.gset small{display:block;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;margin-top:8px}
+  .gseg{display:flex;background:var(--bg);border:1px solid var(--hair);border-radius:999px;padding:5px;margin-top:24px;gap:6px}
+  .gseg button{flex:1;border:none;background:none;border-radius:999px;padding:10px 6px;font:inherit;font-size:15px;color:var(--soft);cursor:pointer;text-transform:capitalize}
   .gseg button.on{background:var(--ink);color:var(--bg);font-weight:600}
-  .glab{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:10px 0 0}
+  .glab{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:28px 0 0}
   .gnow{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--soft)}.gnow b{font-weight:400;color:var(--ink)}
   .gwake{width:100%;border:none;border-radius:16px;background:var(--wood);color:var(--bg);font:inherit;font-size:18px;padding:13px;cursor:pointer}
   .gmsg{background:var(--panel);border:1px solid var(--hair);border-radius:16px;padding:12px 14px;margin-top:10px}
@@ -640,7 +640,7 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:50a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 1:00a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2076,14 +2076,14 @@ function guestVac(){const v=gVacE();if(!v)return;const rooms=vacRooms[v.entity_i
   const b=$('gVacBtn');if(b){b.textContent='Starting ✓';b.disabled=true}}
 function renderGuest(){if(!GUEST||!$('guest'))return;
   // hourly strip: the next 14 hours
-  if(OM&&OM.hourly){const ix=upcoming(null).slice(0,14);$('gHours').innerHTML=hourCells(ix);if(!renderGuest.th){renderGuest.th=1;guestAuto()}}
+  if(OM&&OM.hourly){const ix=upcoming(null).slice(0,11);$('gHours').innerHTML=hourCells(ix);if(!renderGuest.th){renderGuest.th=1;guestAuto()}}
   // temperature
   const e=gLG();let h='';
   if(!e)h='<div class="muted">Living space mini split not found.</div>';
   else{const a=e.attributes,room=roomTemp(e),modes=['off','heat','cool'].filter(m=>!a.hvac_modes||a.hvac_modes.includes(m)),sw=a.swing_modes||[];
     h=`<div class="gtemp"><button class="grnd" onclick="guestTarget(-1)">−</button><div class="gset"><b>${G.target}°</b><small>${e.state==='off'?'off':'set to'} · room ${room!=null?Math.round(room)+'°':'--'}</small></div><button class="grnd" onclick="guestTarget(1)">+</button></div>
       <div class="gseg">${modes.map(m=>`<button class="${e.state===m?'on':''}" onclick="guestMode('${m}')">${m}</button>`).join('')}</div>
-      ${sw.length?`<div class="glab">Air direction</div><div class="gseg" style="margin-top:6px">${sw.slice(0,4).map(v=>`<button class="${a.swing_mode===v?'on':''}" onclick="guestSwing('${esc(v)}')">${esc(String(v).replace(/_/g,' ').toLowerCase())}</button>`).join('')}</div>`:''}
+      ${sw.length?`<div class="glab">Air direction</div><div class="gseg" style="margin-top:10px">${sw.slice(0,4).map(v=>`<button class="${a.swing_mode===v?'on':''}" onclick="guestSwing('${esc(v)}')">${esc(String(v).replace(/_/g,' ').toLowerCase())}</button>`).join('')}</div>`:''}
 `}
   $('gClimate').innerHTML=h;
   // good morning
@@ -2105,7 +2105,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   else{if(vacRooms[v.entity_id]===undefined)loadVacRooms(v.entity_id);const b=vacBattery(v);
     $('gVac').innerHTML=`<div class="grow2"><span class="muted" style="font-size:14px">${esc(vacState(v))}${b!=null?' · '+b+'%':''}</span><button class="btn go" id="gVacBtn" onclick="guestVac()" ${v.state==='cleaning'?'disabled':''}>${v.state==='cleaning'?'Cleaning…':'Clean the living space'}</button></div>`}
   // Apple TV basics
-  const tv=gTVe();$('gTVwrap').style.display=tv?'':'none';
+  const tv=gTVe();if(!tv)$('gTV').innerHTML='<div class="gsent" style="margin-top:4px">TV isn’t connected to the hub yet</div>';
   if(tv)$('gTV').innerHTML=`<div class="gtv">${tv.state==='off'||tv.state==='standby'?'<button class="btn" onclick="guestTV(\'turn_on\')">Turn on</button>':''}<button class="btn" onclick="guestTV('select_source',{source:'YouTube TV'})">YouTube TV</button><button class="btn" onclick="guestTV('media_play_pause')" title="Play / pause"><svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg><svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="btn" onclick="guestTV('turn_off')">Off</button></div>`;
   // Wi-Fi
   $('gWifiWrap').style.display=GUEST_WIFI.ssid?'':'none';
