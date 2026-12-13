@@ -221,22 +221,27 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 .tvvrow{padding:4px 0}.tvvn{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.tvvn i{font-style:normal;color:var(--soft);font-size:12px}.tvvn b{font-size:30px;font-weight:200}
 .tvpad{height:230px;border-radius:22px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:12px;color:var(--soft);font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .tvpad.hit{animation:tvhit .25s}@keyframes tvhit{50%{background:var(--hair)}}
-.rmpage{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0;min-height:calc(100vh - 140px)}
-.rmapps{display:flex;flex-direction:column;gap:8px;padding:4px 18px 20px 0;border-right:1px solid var(--line)}
-.rmapp{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:9px 14px;font-size:14px;text-align:left}.rmapp .tvi{flex:none}.rmtest{margin-top:10px;border-style:dashed}
-.rmbody{width:min(360px,100%);margin:0 auto;padding:4px 22px 24px;display:flex;flex-direction:column;gap:16px}
+.rmpage{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 140px)}
+.rmapps{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;align-content:start;padding:4px 20px 20px 0;border-right:1px solid var(--line)}
+.rmapp{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+.rmico{width:58px;height:58px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);background:var(--panel);flex:none}
+.rmico img{width:100%;height:100%;object-fit:cover;display:block}.rmico .tvi{width:26px;height:26px}
+.rmnm{font-size:11px;line-height:1.15;text-align:center;color:var(--soft);max-width:100%}.rmapp:active .rmico{transform:scale(.94)}
+.rmtest .rmico{border-style:dashed}
+.rmbody{width:min(340px,100%);margin:0 auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:18px}
 .rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rmtop .muted{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.rmround{width:64px;height:64px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;justify-self:center}.rmround .tvi{width:24px;height:24px}
-.rmpad{position:relative;aspect-ratio:1/1;border-radius:32px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:16px;color:var(--soft);font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.rmround{width:64px;height:64px;border-radius:50%!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:2px;flex:none}.rmround .tvi{width:24px;height:24px}.rmround small{font-size:10px}
+.rmpow{width:48px;height:48px}.rmpow .tvi{width:20px;height:20px}
+.rmpad{position:relative;aspect-ratio:1/1;border-radius:34px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:18px;color:var(--soft);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .rmpad i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--soft);transform:translate(-50%,-50%);opacity:.6}.rmpad i:nth-child(2){transform:translate(-50%,50%)}.rmpad i:nth-child(4){transform:translate(50%,-50%)}
 .rmpad.hit{animation:tvhit .25s}
-.rmsel{align-self:center;min-width:60%;min-height:48px;font-size:16px}
-.rmgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:64px 64px 64px;gap:14px 20px;justify-items:center}
-.rmrock{grid-column:2;grid-row:2/span 2;width:64px;height:142px;border-radius:32px;border:1px solid var(--hair);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
-.rmrock button{flex:1;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;padding:0}.rmrock .rmvol{flex:.7;font-size:10px;letter-spacing:1.5px;color:var(--soft)}
+.rmrow3{display:flex;align-items:center;justify-content:space-between;gap:12px}.rmsel{flex:1;height:52px;font-size:16px}
+.rmgrid{display:grid;grid-template-columns:64px 64px;grid-template-rows:64px 64px 64px;gap:16px 56px;justify-content:center}
+.rmrock{grid-column:2;grid-row:2/span 2;height:144px;border-radius:32px;border:1px solid var(--hair);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.rmrock button{flex:1;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;padding:0}.rmrock .rmvol{flex:.6;font-size:10px;letter-spacing:1.5px;color:var(--soft)}
 .rmrock button:active{background:var(--hair)}
-.rmskip{display:flex;gap:14px;justify-content:center}.rmskip .btn{display:flex;align-items:center;gap:8px;padding:10px 20px}
-@media (max-width:560px){.rmpage{grid-template-columns:104px minmax(0,1fr)}.rmapps{padding-right:10px;gap:6px}.rmpage{grid-template-columns:78px minmax(0,1fr)}.rmapp{flex-direction:column;justify-content:center;text-align:center;padding:7px 2px;font-size:10px;gap:3px;border-radius:14px;line-height:1.15}.rmapp .tvi{width:20px;height:20px}.rmbody{padding:0 0 20px 12px;gap:12px}.rmround{width:56px;height:56px}.rmgrid{grid-template-rows:56px 56px 56px;gap:12px}.rmrock{width:56px;height:124px}}
+@media (max-width:560px){.rmpage{grid-template-columns:70px minmax(0,1fr)}.rmapps{grid-template-columns:1fr;padding-right:10px;gap:8px}.rmico{width:46px;height:46px;border-radius:11px}.rmnm{font-size:9px}
+  .rmbody{padding:0 0 20px 14px;gap:14px}.rmround{width:56px;height:56px}.rmgrid{grid-template-columns:56px 56px;grid-template-rows:56px 56px 56px;gap:12px 48px}.rmrock{height:124px}.rmsel{height:48px}}
 .tvkeys{display:flex;gap:10px;justify-content:center;margin-top:12px}.tvk{min-width:64px;height:52px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px}.tvk small{font-size:12px}.tvi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
 .wxalert[hidden]{display:none}.wxalert.msg{background:rgba(156,186,209,.82);color:#17324a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,70,100,.22)}.wxalert.msg svg{stroke:#17324a}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
@@ -706,7 +711,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 2:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1490,7 +1495,7 @@ function bvSend(x){const st=S[x];if(st&&st.attributes.supported_features!=null&&
   const go=()=>{bv.sent[x]=Date.now();call('media_player','volume_set',{volume_level:bv.v[x]/100},x)};
   clearTimeout(bv.t[x]);if(Date.now()-(bv.sent[x]||0)>350)go();else bv.t[x]=setTimeout(go,350)}
 function bvFlush(){bv.ids.forEach(x=>{if(bv.t[x]){clearTimeout(bv.t[x]);bv.t[x]=0;call('media_player','volume_set',{volume_level:bv.v[x]/100},x)}})}
-function bvClose(){const el=$('bvsheet');if(el)el.remove();if(bv)bvFlush();bv=null;busy=0;renderMusicTile()}
+function bvClose(){const el=$('bvsheet');if(el)el.remove();if(bv){bvFlush();if(bv.key==='tvVolAll')try{localStorage.setItem('tvVolFocus',bv.focus)}catch(e){}}bv=null;busy=0;renderMusicTile()}
 function vHide(){const v=$('vbig');if(v)setTimeout(()=>v.style.display='none',400)}
 function vDone(el,id){busy=0;vHide();call('media_player','volume_set',{volume_level:el.value/100},id)}
 function mCmd(svc){if(myRoom)call('media_player',svc,{},lead(myRoom))}
@@ -2153,7 +2158,8 @@ function tvPower(on){const tv=tvSams(),r=tvRemote();
   if(r)call('remote',on?'turn_on':'turn_off',{},r.entity_id);flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
 function tvVolSheet(){const tv=tvSams();if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
-  bigVol(tv[0].entity_id,{ids:tv.map(x=>x.entity_id),title:'Kitchen and living room TVs',allLabel:'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
+  let f=null;try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
+  bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:'Kitchen and living room TVs',allLabel:'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
 function tvStep(i,d){const tv=tvSams(),list=i<0?tv:[tv[i]];list.forEach((s,k)=>{const j=i<0?k:i,v=tvVol(s);
     if(v!=null&&(s.attributes.supported_features&4)){const n=Math.max(0,Math.min(100,v+d));call('media_player','volume_set',{volume_level:n/100},s.entity_id);const N=$('tvN'+j),Rg=$('tvR'+j);if(N)N.textContent=n;if(Rg)Rg.value=n}
@@ -2164,37 +2170,51 @@ const TV_APPS=[['YouTube TV',['youtube tv'],'M3 6h18v11H3z M8 20h8 M10 9.5v4l3.5
   ['Netflix',['netflix'],'M8 4v16 M16 4v16 M8 4l8 16'],['NBA',['nba'],'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3v18 M6 5.5q4 6.5 0 13 M18 5.5q-4 6.5 0 13'],
   ['Apple TV',['tv','apple tv'],'M4 5h16v11H4z M9 20h6 M12 16v4'],['Hulu',['hulu'],'M7 4v16 M7 12q0-3 4-3t4 3v8'],['Prime Video',['prime video','prime','amazon'],'M4 15q8 5 16 0 M17 13l3 2-1 3 M8 4h5a3 3 0 0 1 0 6H8V4zm0 6v4'],
   ['HBO Max',['hbo max','max'],'M4 17V7l4 6 4-6v10 M15 7l5 10 M20 7l-5 10'],['Paramount+',['paramount+','paramount plus','paramount'],'M3 18l6-10 3 4 3-6 6 12z M18 4v4 M16 6h4'],['Disney+',['disney+','disney plus','disney'],'M4 15q2-8 9-8t7 5-7 5q-5 0-6-4 M18 4v4 M16 6h4']];
+const APP_IDS={'YouTube TV':1193350206,'YouTube':544007664,'Netflix':363590051,'NBA':484672289,'Apple TV':1174078549,'Hulu':376510438,'Prime Video':545519333,'Paramount+':530168168,'Disney+':1446075923};
+let APPICON={};try{APPICON=JSON.parse(localStorage.getItem('appIcons2')||'{}')}catch(e){}
+function jsonp(u){return new Promise((ok,no)=>{const cb='jp'+Math.random().toString(36).slice(2),sc=document.createElement('script');window[cb]=d=>{ok(d);delete window[cb];sc.remove()};sc.onerror=()=>{no();sc.remove()};sc.src=u+'&callback='+cb;document.head.appendChild(sc);setTimeout(()=>no('t'),8000)})}
+async function loadAppIcons(){if(Object.keys(APPICON).length>=TV_APPS.length)return;try{const d=await jsonp('https://itunes.apple.com/lookup?country=us&id='+Object.values(APP_IDS).join(','));
+    (d.results||[]).forEach(r=>{const k=Object.keys(APP_IDS).find(k=>APP_IDS[k]===r.trackId);if(k)APPICON[k]=r.artworkUrl512||r.artworkUrl100});
+    if(!APPICON['HBO Max']){const h=await jsonp('https://itunes.apple.com/search?country=us&entity=software&limit=5&term=hbo%20max');const r=(h.results||[]).find(x=>/warner|hbo|max/i.test(x.sellerName+x.trackName));if(r)APPICON['HBO Max']=r.artworkUrl512||r.artworkUrl100}
+    try{localStorage.setItem('appIcons2',JSON.stringify(APPICON))}catch(e){}document.querySelectorAll('.rmapp').forEach((b,i)=>{const a=TV_APPS[i];if(a&&APPICON[a[0]])b.querySelector('.rmico').innerHTML=`<img src="${APPICON[a[0]]}" alt="">`})}catch(e){}}
 function tvRemoteSheet(){openDetail('remote')}
 function renderRemotePage(b){const on=tvSams().some(s=>s.state==='on'||s.state==='playing');
   if(!b.querySelector('.rmpage')){const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-    b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="btn rmapp" onclick="tvApp(${i})">${ic(a[2])}<span>${a[0]}</span></button>`).join('')}
-        <button class="btn rmapp rmtest" onclick="tvChannel('espn')">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}<span>ESPN · test</span></button></div>
-      <div class="rmbody"><div class="rmtop"><span class="muted" id="rmNow"></span><button class="btn rmround" id="rmPow" title="Power" onclick="tvPower(tvSams().some(s=>s.state==='on'||s.state==='playing')?0:1)">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
-        <div class="rmpad" id="tvPad"><i style="top:10px;left:50%"></i><i style="bottom:10px;left:50%"></i><i style="left:10px;top:50%"></i><i style="right:10px;top:50%"></i><span>Swipe to move</span></div>
-        <button class="btn rmsel" onclick="tvCmd('select')">Select</button>
-        <div class="rmgrid"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button><button class="btn rmround" title="TV / Home" onclick="tvCmd('home')">${ic('M4 5h16v11H4z M9 20h6')}</button>
+    const ico=a=>APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:ic(a[2]);
+    b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}
+        <button class="rmapp rmtest" onclick="tvChannel('espn')"><span class="rmico">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}</span><span class="rmnm">ESPN test</span></button></div>
+      <div class="rmbody"><div class="rmtop"><span class="muted" id="rmNow"></span><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPower(tvSams().some(s=>s.state==='on'||s.state==='playing')?0:1)">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
+        <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
+        <div class="rmrow3"><button class="btn rmround" title="Back 10 seconds" onclick="tvCmd('skip_backward')">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}<small>10</small></button><button class="btn rmsel" onclick="tvCmd('select')">Select</button><button class="btn rmround" title="Forward 10 seconds" onclick="tvCmd('skip_forward')"><small>10</small>${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
+        <div class="rmgrid">
+          <button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button><button class="btn rmround" title="TV / Home" onclick="tvCmd('home')">${ic('M4 5h16v11H4z M9 20h6')}</button>
           <button class="btn rmround" title="Play / pause" onclick="tvCmd('play_pause')">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button>
-          <div class="rmrock"><button title="Volume up" onclick="tvStep(-1,1)">${ic('M12 6v12 M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume down" onclick="tvStep(-1,-1)">${ic('M6 12h12')}</button></div>
+          <div class="rmrock"><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button></div>
           <button class="btn rmround" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
-        <div class="rmskip"><button class="btn" title="Back 10 seconds" onclick="tvCmd('skip_backward')">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}<small>10</small></button><button class="btn" title="Forward 10 seconds" onclick="tvCmd('skip_forward')"><small>10</small>${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
-      </div></div>`;
+      </div></div>`;loadAppIcons();
     tvPadWire($('tvPad'))}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?(a&&a.state==='playing'?(at.media_title||at.app_name||''):(at.app_name||'TVs on')):'TVs off';$('rmPow').classList.toggle('on',on)}
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
-  pad.addEventListener('pointerdown',e=>{dn=1;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
-  pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>55){tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));sx=e.clientX;sy=e.clientY;moved=1}});
+  pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
+  let lt=0;pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy,dist=Math.hypot(dx,dy);if(dist>32){const now=Date.now(),v=dist/Math.max(16,now-(lt||st));
+    const n=v>1.6?4:v>0.9?3:v>0.45?2:1;tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
   pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450)tvCmd('select')});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
+function tvRock(d){const tv=tvSams();let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
+  if(both||tv.length<2)return tvStep(-1,d);const i=Math.max(0,tv.findIndex(x=>x.entity_id===f));tvStep(i,d);flash(tvShort(tv[i])+' volume',900)}
 function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>call('media_player','turn_on',{},s.entity_id));if(r&&r.state!=='on')call('remote','turn_on',{},r.entity_id);return off||(r&&r.state!=='on')}
 function tvApp(i){const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
   const waited=tvWake();flash('Opening '+name+'…',2500);setTimeout(()=>call('media_player','select_source',{source:pick},a.entity_id),waited?2500:0)}
-// channel test: send a YouTube TV link to the Apple TV
-async function tvChannel(k){const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);
-  let links={};try{const r=await wsReq({type:'frontend/get_user_data',key:'home_tv_channels'});links=(r&&r.value)||{}}catch(e){}
-  const url=links[k]||'https://tv.youtube.com/browse/espn';const waited=tvWake();flash('Trying ESPN…',2500);
-  setTimeout(()=>call('media_player','play_media',{media_content_type:'url',media_content_id:url},a.entity_id),waited?2500:0)}
-function tvCmd(c){const r=tvRemote();if(!r)return;call('remote','send_command',{command:c},r.entity_id);const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
+// channel test: open YouTube TV, step to the Live guide, then down to the channel's row (rows saved per channel)
+async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash('The Apple TV isn’t connected to the hub',3000);
+  let ch={};try{const x=await wsReq({type:'frontend/get_user_data',key:'home_tv_channels'});ch=(x&&x.value)||{}}catch(e){}
+  const rows=(ch[k]&&ch[k].rows)||0,list=a.attributes.source_list||[],yt=list.find(x=>/^youtube tv$/i.test(x))||'YouTube TV';
+  const waited=tvWake();flash('Opening YouTube TV → Live…',4000);const W=ms=>new Promise(f=>setTimeout(f,ms)),send=(c,n)=>call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:0.35}:{command:c},r.entity_id);
+  await W(waited?2500:0);call('media_player','select_source',{source:yt},a.entity_id);await W(7000);
+  send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
+  if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
+function tvCmd(c,n){const r=tvRemote();if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:0.04}:{command:c},r.entity_id);const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
