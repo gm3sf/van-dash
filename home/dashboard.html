@@ -504,7 +504,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 7:25p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 7:35p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -1118,7 +1118,7 @@ function renderRooms(){if(!rp||!$('rsheet'))return;const COL=groupLook(),grp=rp.
   const b0=me?building(me):'House',order=[b0,...['House','Garage','Shop'].filter(x=>x!==b0)],by={House:[],Garage:[],Shop:[]};sonosAll().forEach(x=>by[building(x)].push(x));
   $('rpList').innerHTML=order.filter(b=>by[b].length).map(b=>`<div class="hd2">${b}</div><div class="rpgrid">`+by[b].map(x=>{const id=x.entity_id,m=x.attributes.group_members||[],c=m.length>1?COL[m[0]]:null,
       play=S[coordOf(x)]&&S[coordOf(x)].state==='playing',sel=grp&&rp.pending.has(id),locked=grp&&(id===myRoom||id===L);
-      const st=sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:c?`border:1.5px dashed ${c}`:'';
+      const st=sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:c?`border:1.5px dashed ${c};background:color-mix(in srgb,${c} 9%,var(--panel))`:'';
       const bold=(grp?(id===L):(m.length>1&&m[0]===id))?'font-weight:600':'';
       return `<button class="rpb ${ok(x)?'':'off'} ${!grp&&id===myRoom?'cur':''}" style="${st};${bold}" ${ok(x)?`onclick="rpTap('${id}')"`:'disabled'}>${play?SPKP:SPK}<span>${esc(nm(x))}${ok(x)?'':' · offline'}</span>${locked?'<i class="lk">main</i>':''}</button>`}).join('')+'</div>').join('')
     +`<button class="linkbtn" onclick="reloadSonos()">Speaker missing? Reload speakers</button>`}
