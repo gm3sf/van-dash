@@ -122,6 +122,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .days div{min-width:40px}
   .days svg{width:24px;height:24px;margin:6px auto;display:block}
   .days .hi{font-weight:400}
+.days>div{text-align:center}.days .hi,.days .lo{text-align:center;padding-left:.3em;width:auto;height:auto;fill:initial;stroke:none}
   .days .lo{color:var(--soft)}
   .days>div{cursor:pointer;padding:4px 4px 6px;border-radius:10px;transition:background .15s}
   .days>div.sel{background:var(--hair)}
@@ -213,7 +214,14 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gate>span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
   .camcap{position:absolute;left:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
-  .alert{border-left:3px solid var(--accent);padding:8px 14px;font-size:14px;display:none;justify-content:space-between;gap:16px}
+  .nowloc{display:none}
+.wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
+.wxalert[hidden]{display:none}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
+.wxalert svg{width:26px;height:26px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.wxalert span{flex:1;min-width:0;display:flex;flex-direction:column}.wxalert b{font-size:17px;font-weight:600}.wxalert small{font-size:13px;opacity:.9;margin-top:2px}
+.wxalert i{font-style:normal;font-size:16px;padding:6px 8px;opacity:.85}
+@media (min-width:561px){.wxalert{left:auto;width:min(460px,100%);top:auto;bottom:-14px;right:0}}
+.alert{border-left:3px solid var(--accent);padding:8px 14px;font-size:14px;display:none;justify-content:space-between;gap:16px}
   .alert b{color:var(--accent);font-weight:400;letter-spacing:2px;text-transform:uppercase;font-size:12px;margin-right:12px}
   main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);align-content:start}
   .tile{padding:22px;border-right:1px solid var(--line);cursor:pointer;min-width:0}
@@ -517,11 +525,17 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     .tile{padding:20px 0}
     .stack{padding:0}.stack .sub{padding:20px 0}
     .now{width:100%}.now .wring{width:104px;height:104px;margin-left:auto;margin-right:-4px}
-  html:not(.guest) .wx>div:first-child{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center}
+  html:not(.guest) .wx>div:first-of-type{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center}
   html:not(.guest) .wx .now{display:contents}
   html:not(.guest) .wx .nowtap{grid-column:1;grid-row:1}
-  html:not(.guest) .wx .wring{grid-column:2;grid-row:1/span 2;margin:0}
-  html:not(.guest) .wx .sunst{grid-column:1;grid-row:2;margin-top:10px}
+  html:not(.guest) .wx .nowtop{gap:6px}html:not(.guest) .wx .nowtop svg{width:34px;height:34px}
+  html:not(.guest) .wx .now .t{font-size:44px}
+  html:not(.guest) .nowloc{display:block;font-size:11px;color:var(--soft);margin-top:3px;white-space:nowrap}
+  html:not(.guest) .wx .sunst{grid-column:2;grid-row:1;margin:0;font-size:12px;gap:4px 6px;justify-self:center}
+  html:not(.guest) .wx .sunst .si{width:14px;height:14px}
+  html:not(.guest) .wx .wring{grid-column:3;grid-row:1;margin:0}
+  html:not(.guest) .days{margin-top:14px;gap:0!important}
+  html:not(.guest) .days>div{min-width:56px!important;padding:2px 0 4px!important}
     .days{gap:2px}.days>div{min-width:60px}
     footer{flex-direction:column;align-items:stretch;padding-bottom:20px}
     footer .fl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -568,9 +582,10 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
   </div>
 
-  <div class="wx">
+  <div class="wx" style="position:relative">
+    <button class="wxalert" id="wxAlert" hidden onclick="alertSheet()"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="wxaT"></b><small id="wxaS"></small></span><i onclick="event.stopPropagation();alertHide()" title="Hide">✕</i></button>
     <div>
-      <div class="now"><div class="nowtap" onclick="openDetail('weather')"><div class="nowtop"><svg id="nowIcon"><use href="#sun"/></svg><div class="t" id="nowT">--°</div></div><div class="d" id="nowD">Jackson</div></div><svg class="wring" id="wRing" viewBox="0 0 64 64" onclick="openDetail('wind')"></svg></div>
+      <div class="now"><div class="nowtap" onclick="openDetail('weather')"><div class="nowtop"><svg id="nowIcon"><use href="#sun"/></svg><div class="t" id="nowT">--°</div></div><div class="d" id="nowD">Jackson</div><div class="nowloc">Jackson, California</div></div><svg class="wring" id="wRing" viewBox="0 0 64 64" onclick="openDetail('wind')"></svg></div>
       <div class="sunst">
         <div><svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M6 15a4 4 0 0 1 8 0M10 3v5M7.5 5.5 10 3l2.5 2.5"/></svg><span>Sunrise</span><b id="rise">--</b></div>
         <div><svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M6 15a4 4 0 0 1 8 0M10 3v5M7.5 5.5 10 8l2.5-2.5"/></svg><span>Sunset</span><b id="set">--</b></div>
@@ -664,7 +679,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 12:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 12:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -741,6 +756,7 @@ function tick(){const d=new Date();$('time').textContent=fmtT(d);
   if(innerWidth<=560){ // phone: two date lines stretched to the clock's exact width
     $('date').innerHTML=`<span class="dl">${wd}</span><span class="dl">${md}</span>`;fitDate();
   } else $('date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
+const PHONE=()=>matchMedia('(max-width:560px)').matches&&!/[?&]guest/.test(location.search);
 function fitPlace(){const top=document.querySelector('.nowtop'),d=$('nowD');if(!top||!d)return;
   d.style.fontSize='13px';d.style.display='inline-block';d.style.whiteSpace='nowrap';
   const W=top.getBoundingClientRect().width,w=d.getBoundingClientRect().width;if(W>0&&w>0)d.style.fontSize=Math.min(22,13*W/w)+'px'}
@@ -906,7 +922,7 @@ function subWeather(){const w=wx();if(!w||weatherSub)return;
 function renderWeather(){
   const w=wx(); if(w){
     $('nowT').textContent=deg(w.attributes.temperature);
-    $('nowD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));setTimeout(fitPlace,0);
+    {const c=(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('nowD').textContent=(PHONE()?'':'Jackson · ')+c}setTimeout(fitPlace,0);
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
   $('days').innerHTML = forecast.slice(0,10).map((f,i)=>{const d=new Date(f.datetime);
@@ -1187,15 +1203,23 @@ function moon(){ // phase 0..1 (0=new)
   $('moonIcon').innerHTML=`<circle cx="7" cy="7" r="6"/><path fill="currentColor" stroke="none" d="M7 1 A6 6 0 0 ${lit} 7 13 A${Math.abs(k)} 6 0 0 ${(p<.25||p>.75)?lit:1-lit} 7 1Z"/>`;
 }
 moon();setInterval(moon,36e5);
+let ALERTS=[];
 async function alerts(){
-  try{const r=await fetch(`https://api.weather.gov/alerts/active?point=${LAT},${LON}`);const j=await r.json();
-    const f=(j.features||[])[0];
-    if(!f){$('alert').style.display='none';return}
-    const p=f.properties;$('alertText').innerHTML=`<b>${esc(p.event)}</b>${esc(p.headline||'')}`;
-    $('alertEnd').textContent=p.ends?'Until '+new Date(p.ends).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):'';
-    $('alert').style.display='flex';
-  }catch(e){}
+  try{const r=await fetch(`https://api.weather.gov/alerts/active?point=${LAT},${LON}`,{headers:{Accept:'application/geo+json'}});const j=await r.json();
+    ALERTS=(j.features||[]).map(f=>f.properties);paintAlert()}catch(e){}
 }
+function alertHidden(){try{return JSON.parse(localStorage.getItem('wxAlertHide')||'[]')}catch(e){return[]}}
+function paintAlert(){$('alert').style.display='none';const b=$('wxAlert');if(!b)return;const hid=alertHidden(),list=ALERTS.filter(p=>!hid.includes(p.id));
+  if(!list.length||GUEST_ALERT_OFF()){b.hidden=true;return}const p=list[0],sev=/warning/i.test(p.event)?'warn':/watch/i.test(p.event)?'watch':'adv';
+  b.className='wxalert '+sev;$('wxaT').textContent=p.event+(list.length>1?` +${list.length-1} more`:'');
+  $('wxaS').textContent=(p.ends?'Until '+new Date(p.ends).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+' · ':'')+'Tap for details';b.hidden=false}
+function GUEST_ALERT_OFF(){return false}
+function alertHide(){const h=alertHidden();ALERTS.forEach(p=>{if(!h.includes(p.id))h.push(p.id)});try{localStorage.setItem('wxAlertHide',JSON.stringify(h.slice(-30)))}catch(e){}paintAlert()}
+function alertSheet(){if(!ALERTS.length)return;const el=document.createElement('div');el.id='alsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  const fmt=t=>esc(t||'').replace(/\n{2,}/g,'</p><p>').replace(/\n/g,' ');
+  el.innerHTML=`<div class="win" style="width:min(640px,100%)"><div class="hd"><b>Weather alert${ALERTS.length>1?'s':''}</b></div><div class="list" style="padding:4px 22px 14px;max-height:62vh;overflow:auto">${ALERTS.map(p=>`<div style="padding:12px 0;border-bottom:1px solid var(--hair)"><div style="font-size:18px;font-weight:600">${esc(p.event)}</div><div class="muted" style="margin:4px 0 8px">${p.ends?'Until '+new Date(p.ends).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}${p.senderName?' · '+esc(p.senderName):''}</div>${p.headline?`<p style="font-weight:500">${esc(p.headline)}</p>`:''}<p>${fmt(p.description)}</p>${p.instruction?`<p><b>What to do:</b> ${fmt(p.instruction)}</p>`:''}</div>`).join('')}</div>
+    <div class="ft"><button class="btn" onclick="alertHide();$('alsheet').remove()">Hide banner</button><button class="btn on" onclick="$('alsheet').remove()">Done</button></div></div>`;
+  document.body.appendChild(el)}
 alerts();setInterval(alerts,15*60000);
 
 /* ---------- tiles ---------- */
