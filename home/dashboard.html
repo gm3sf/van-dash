@@ -304,6 +304,8 @@
   .vz{fill:transparent;stroke:transparent;cursor:pointer}.vz:hover{fill:rgba(0,0,0,.04)}
   .vz.on{fill:var(--wood);fill-opacity:.2;stroke:var(--wood);stroke-width:6}
   .vzc{fill:var(--wood)}.vzk{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+  .ibtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--hair);background:var(--bg);border-radius:12px;color:var(--ink);cursor:pointer;flex:none;padding:0}
+  .ibtn .hi{width:18px;height:18px}
   .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
   .frow:active,.frow.on{background:var(--hair)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -455,7 +457,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 4:50p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 4:55p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -1131,11 +1133,12 @@ function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=
 // ticked, ± and dragging move every room by the same amount, keeping their gaps. Half the sensitivity of a normal slider.
 let bv=null;
 function bigVol(id){const L=lead(myRoom),ids=[id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))];
-  bv={focus:id,ids,all:false,v:Object.fromEntries(ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
+  let keepAll=false;try{keepAll=localStorage.getItem('volAll')==='1'}catch(e){}
+  bv={focus:id,ids,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
   el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${ids.length>1?ids.length+' rooms playing together':esc(nm(S[id]))}</b></div>
     <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(nm(S[x]))}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
-    ${ids.length>1?`<label class="bvall"><input type="checkbox" onchange="bv.all=this.checked;bvPaint()"><span>All rooms together</span></label>`:''}
+    ${ids.length>1?`<label class="bvall"><input type="checkbox" ${bv.all?'checked':''} onchange="bv.all=this.checked;try{localStorage.setItem('volAll',this.checked?'1':'0')}catch(e){}bvPaint()"><span>All rooms together</span></label>`:''}
     <div class="bvbtns"><button class="btn" onclick="bvStep(-1)">−</button><button class="btn" onclick="bvStep(1)">+</button></div>
     <div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
   document.body.appendChild(el);
@@ -1202,10 +1205,10 @@ function renderSceneSheet(){let el=$('ssheet');if(!sceneSheet){if(el)el.remove()
       :'<div class="muted" style="font-size:13px">Pick your room first.</div>'}</div>
     ${scenes.length?`<div class="sec" style="padding:8px 20px"><div class="lbl" style="margin:0 0 4px">Saved</div>${scenes.map((sc,i)=>`<div class="scrow">
       <button class="scplay" onclick="useScene(${i});sceneSheet=null;renderSceneSheet()"><b>${esc(sc.name)}</b><span class="muted">${Object.keys(sc.vols).map(x=>esc(S[x]?nm(S[x]):x)+' '+sc.vols[x]).join(' · ')}</span></button>
-      <button class="btn" onclick="sceneSheet.edit={i:${i},name:scenes[${i}].name,vols:{...scenes[${i}].vols}};renderSceneSheet()">Edit</button>
-      <button class="btn" onclick="if(confirmDel(this)){scenes.splice(${i},1);saveScenes();renderSceneSheet();renderMusicTile()}">Delete</button></div>`).join('')}</div>`:''}
+      <button class="ibtn" title="Edit" onclick="sceneSheet.edit={i:${i},name:scenes[${i}].name,vols:{...scenes[${i}].vols}};renderSceneSheet()"><svg class="hi" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>
+      <button class="ibtn" title="Delete" onclick="if(confirmDel(this)){scenes.splice(${i},1);saveScenes();renderSceneSheet();renderMusicTile()}"><svg class="hi" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg></button></div>`).join('')}</div>`:''}
   </div><div class="ft"><button class="btn" onclick="sceneSheet=null;renderSceneSheet()">Close</button></div></div>`}
-function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Sure?';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Delete'}},2500);return false}
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;const h=b.innerHTML;b.innerHTML='<span style="font-size:11px;color:var(--accent)">Sure?</span>';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.innerHTML=h}},2500);return false}
 function saveScene(n){n=(n||'').trim();if(!n){$('scNew').focus();return}const cur=curRooms();if(!cur.length)return;
   const sc={name:n,vols:Object.fromEntries(cur.map(x=>[x,volOf(x)]))},i=scenes.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());
   if(i>=0)scenes[i]=sc;else scenes.push(sc);saveScenes();renderSceneSheet();renderMusicTile();flash('Saved “'+n+'”')}
@@ -1305,7 +1308,7 @@ function vacCards(list){
     const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
     const fans=a.fan_speed_list||[];
     const rooms=vacRooms[id];if(rooms===undefined)loadVacRooms(id);
-    return `<div class="card"><div class="name" style="display:flex;align-items:center;gap:10px">${VAC_ICON}${esc(vacName(s))}</div>
+    return `<div class="card"><div class="name" style="display:flex;align-items:center;gap:10px">${VAC_ICON}${esc(vacName(s))}${rooms&&rooms.length?`<button class="back" style="margin-left:auto" onclick="openVacRooms('${id}')">Clean</button>`:''}</div>
       <div class="cur" style="font-size:24px">${esc(vacState(s))}</div>
       <div class="muted ${s.state==='error'?'warn':''}">${bat!=null?'Battery '+bat+'%':''}${detail&&detail.toLowerCase()!==s.state?(bat!=null?' · ':'')+esc(detail):''}</div>
       <div class="ctrl">
@@ -1315,7 +1318,6 @@ function vacCards(list){
         <button class="btn" onclick="call('vacuum','return_to_base',{},'${id}')">Send home</button>
         <button class="btn" onclick="call('vacuum','locate',{},'${id}')">Find me</button>
       </div>
-      ${rooms&&rooms.length?`<div class="ctrl"><button class="btn" onclick="openVacRooms('${id}')"><svg class="hi" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v4h-7zM14 12h7v8h-7zM3 15h7v5H3z"/></svg>Clean rooms…</button></div>`:''}
       ${fans.length?`<div class="ctrl">${fans.map(f=>`<button class="btn pill ${a.fan_speed===f?'on':''}" onclick="call('vacuum','set_fan_speed',{fan_speed:'${f}'},'${id}')">${esc(f.replace(/_/g,' '))}</button>`).join('')}</div>`:''}
     </div>`}).join('')+'</div>'}
 
