@@ -73,7 +73,10 @@ if(/[?&]guest\b/.test(location.search)){document.title='Shop';const q=x=>documen
   .gvol{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--soft)}.gvol input{flex:1;accent-color:var(--wood)}.gvol b{color:var(--ink);font-weight:400;min-width:26px;text-align:right}
   .grow2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .gtv{display:flex;gap:8px;flex-wrap:wrap}
-  .gfoot{display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);padding:12px 0}
+  .gexit{display:flex;align-items:center;gap:6px;border:1px solid var(--hair);background:none;color:var(--soft);border-radius:999px;padding:5px 12px;font:inherit;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  .gexit svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .gexit::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--wood)}.gexit.hold::after{width:100%;transition:width 1.5s linear}
+  .gfoot{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);padding:12px 0}
   #gNight{position:fixed;inset:0;z-index:60;background:#000;color:#8a4a22;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
   #gNight.on{display:flex}.gnt{font-size:120px;font-weight:100;letter-spacing:-2px}.gnd{font-size:16px;letter-spacing:3px;text-transform:uppercase;opacity:.8;margin-top:8px}.gnh{position:absolute;bottom:30px;font-size:11px;letter-spacing:2px;opacity:.35;text-transform:uppercase}
   @media (max-width:900px){.gcols{grid-template-columns:1fr}.gcol{padding:18px 0;border-right:0}.gcol+.gcol{border-top:1px solid var(--line)}.gwel{flex-wrap:wrap}.ghs{width:200px}}
@@ -2087,8 +2090,12 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   // Wi-Fi
   $('gWifiWrap').style.display=GUEST_WIFI.ssid?'':'none';
   if(GUEST_WIFI.ssid)$('gWifi').innerHTML=`<div class="muted">Network</div><div style="font-size:16px">${esc(GUEST_WIFI.ssid)}</div><div class="muted" style="margin-top:6px">Password</div><div style="font-size:16px;letter-spacing:1px">${esc(GUEST_WIFI.pass)}</div>`;
-  $('gFoot').innerHTML=`<span>${esc(GUEST_CONTACT)}</span><span></span>`;
+  if(!$('gExit'))$('gFoot').innerHTML=`<span>${esc(GUEST_CONTACT)}</span><button class="gexit" id="gExit" title="Press and hold to go back to the main view"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg><span>Main view</span></button>`,guestExitBtn();
   guestNightPaint()}
+/* back to the main dashboard: press and hold the little house for about a second and a half (so guests don't leave by accident) */
+function guestExitBtn(){const b=$('gExit');if(!b||b.dataset.ok)return;b.dataset.ok=1;let t=0;
+  const down=e=>{e.preventDefault();b.classList.add('hold');t=setTimeout(()=>{location.href=location.pathname},1500)},up=()=>{clearTimeout(t);b.classList.remove('hold')};
+  b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,up))}
 function guestCmd(svc){const k=gSpk();if(k)call('media_player',svc,{},lead(k.entity_id))}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
 function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
