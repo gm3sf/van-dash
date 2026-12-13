@@ -550,7 +550,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:10p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:15p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1123,10 +1123,13 @@ function render(){
   if(detailOpen) renderDetail();
 }
 const VAC_ICON='<svg class="vic" viewBox="0 0 24 24"><circle cx="12" cy="11" r="8.5"/><circle cx="12" cy="7.6" r="2.1"/><path d="M5.2 15.5a8.5 8.5 0 0 0 13.6 0"/><path d="M6.3 18.6l-2.4 1.6M6.3 18.6l-.6 2.8M6.3 18.6l-2.8-.4M17.7 18.6l2.4 1.6M17.7 18.6l.6 2.8M17.7 18.6l2.8-.4"/></svg>';
+/* vacuums always in the order House, Garage, Shop (then anything else) */
+const VAC_ORDER=['house','garage','shop'];
+function vacs(){const rank=s=>{const n=(vacName(s)+' '+s.entity_id).toLowerCase(),i=VAC_ORDER.findIndex(k=>n.includes(k));return i<0?9:i};return all('vacuum').sort((a,b)=>rank(a)-rank(b))}
 const vacName=s=>nm(s).replace(/^\s*roborock\s*[-–:]?\s*/i,'')||nm(s);
 function outside(){
   const r=[];
-  all('vacuum').forEach(s=>{const b=vacBattery(s);r.push([VAC_ICON+esc(vacName(s)),vacState(s)+(b!=null?' · '+b+'%':''),1])});
+  vacs().forEach(s=>{const b=vacBattery(s);r.push([VAC_ICON+esc(vacName(s)),vacState(s)+(b!=null?' · '+b+'%':''),1])});
   Object.values(S).filter(s=>/bhyve|b_hyve|waterguru|pool/i.test(s.entity_id)&&ok(s)&&!s.entity_id.startsWith('update.'))
     .forEach(s=>r.push([nm(s),s.state+(s.attributes.unit_of_measurement?' '+s.attributes.unit_of_measurement:'')]));
   return r;
@@ -1449,7 +1452,7 @@ function renderDetail(){
   if(k==='wind'){renderWind(b);return}
   if(k==='weather'){renderWxPage(b);return}
   if(k==='outside'){
-    const vac=all('vacuum'), out=outside().filter(r=>!r[2]);
+    const vac=vacs(), out=outside().filter(r=>!r[2]);
     if(vac.length){b.innerHTML=vacCards(vac)+(out.length?'<div class="cards" style="margin-top:14px">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>':'');return}
     b.innerHTML=out.length?'<div class="cards">'+out.map(([n,v])=>`<div class="card"><div class="name">${esc(n)}</div><div class="muted">${esc(v)}</div></div>`).join('')+'</div>'
       :'<div class="muted">Nothing connected yet. Roborock, B-hyve and WaterGuru show here once added in Home Assistant.</div>';
