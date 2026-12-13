@@ -229,7 +229,9 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 .rmnm{font-size:11px;line-height:1.15;text-align:center;color:var(--soft);max-width:100%}.rmapp:active .rmico{transform:scale(.94)}
 .rmtest .rmico{border-style:dashed}
 .rmbody{width:min(340px,100%);margin:0 auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:18px}
-.rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rmtop .muted{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rmroomw{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rmroom{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:999px;padding:8px 32px 8px 14px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;max-width:200px}
+.pmrow{display:block;width:100%;text-align:left;padding:14px 16px;margin:6px 0;font-size:16px}.rmtop .muted{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rmround{width:64px;height:64px;border-radius:50%!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:2px;flex:none}.rmround .tvi{width:24px;height:24px}.rmround small{font-size:10px}
 .rmpow{width:48px;height:48px}.rmpow .tvi{width:20px;height:20px}
 .rmpad{position:relative;aspect-ratio:1/1;border-radius:34px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:18px;color:var(--soft);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
@@ -711,7 +713,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 2:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2144,20 +2146,33 @@ function guestModeSheet(){const e=gLG();if(!e)return;const el=document.createEle
   document.body.appendChild(el)}
 
 // ---- TV: great room Apple TV feeding the kitchen + living room Samsungs (on a splitter) ----
-function tvSams(){return all('media_player').filter(s=>{const t=s.entity_id+' '+nm(s);return !/apple|sonos|denon|heos|avr|receiver/i.test(t)&&(s.attributes.device_class==='tv'||/samsung|qn\d|q60|kitchen.?tv|living.?room.?tv/i.test(t))})
+function tvSams(){if(!tvIsGreat())return[];return all('media_player').filter(s=>{const t=s.entity_id+' '+nm(s);return !/apple|sonos|denon|heos|avr|receiver/i.test(t)&&(s.attributes.device_class==='tv'||/samsung|qn\d|q60|kitchen.?tv|living.?room.?tv/i.test(t))})
   .sort((a,b)=>/kitchen/i.test(a.entity_id+nm(a))?-1:1)}
-function tvATV(){return all('media_player').find(s=>/great.?room/i.test(s.entity_id+nm(s))&&/apple|atv/i.test(s.entity_id+nm(s)))||all('media_player').find(s=>/great.?room/i.test(s.entity_id+nm(s)))}
-function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:all('remote').find(s=>/great.?room/i.test(s.entity_id+nm(s)))}
+function tvRooms(){return all('media_player').filter(s=>/apple.?tv|appletv|\batv\b/i.test(s.entity_id+' '+nm(s))&&!/samsung/i.test(s.entity_id+nm(s)))}
+function tvRoomName(a){return a?(nm(a).replace(/apple\s*tv/i,'').trim()||'Apple TV').replace(/\b\w/g,c=>c.toUpperCase()):''}
+function tvATV(){const r=tvRooms();let k=null;try{k=localStorage.getItem('tvRoom')}catch(e){}return r.find(s=>s.entity_id===k)||r.find(s=>/great.?room/i.test(s.entity_id+nm(s)))||r[0]}
+function tvIsGreat(){const a=tvATV();return !a||/great.?room/i.test(a.entity_id+nm(a))}
+function tvOn(s){return s.state==='on'||s.state==='playing'}
+function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:a&&all('remote').find(s=>tvRoomName(a)&&new RegExp(tvRoomName(a).replace(/\s+/g,'.?'),'i').test(s.entity_id+nm(s)))}
 function tvShort(s){return /kitchen/i.test(s.entity_id+nm(s))?'Kitchen':'Living room'}
 function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV();if(!tv.length&&!a){b.innerHTML='';return}
   const on=tv.some(s=>s.state==='on'||s.state==='playing'),at=a&&a.attributes||{},what=a&&a.state==='playing'?(at.media_title||at.app_name||'Playing'):(a&&a.state!=='off'&&a.state!=='standby'&&at.app_name)||'';
   b.innerHTML=`<div class="tvhd"><svg class="hi" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg><span>TV</span><small>${on?(what?esc(what):'On'):'Off'}</small></div>
-    <div class="tvbtns"><button class="btn${on?' on':''}" onclick="tvPower(${on?0:1})">${on?'Turn off':'Turn on'}</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`}
+    <div class="tvbtns"><button class="btn${on?' on':''}" onclick="tvPowerMenu()">Power</button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`}
+function tvPowerMenu(){const tv=tvSams(),a=tvATV(),r=tvRemote(),onL=tv.filter(tvOn),opts=[];
+  if(!tv.length){const isOn=a&&!['off','standby','unavailable'].includes(a.state);opts.push([isOn?'Turn off '+tvRoomName(a):'Turn on '+tvRoomName(a),()=>tvPower(isOn?0:1)])}
+  else if(!onL.length){tv.forEach(s=>opts.push(['Turn on '+tvShort(s),()=>tvPowerSet([s],1)]));if(tv.length>1)opts.push(['Turn on both',()=>tvPowerSet(tv,1)])}
+  else{onL.forEach(s=>opts.push(['Turn off '+tvShort(s),()=>tvPowerSet([s],0)]));tv.filter(s=>!tvOn(s)).forEach(s=>opts.push(['Add '+tvShort(s),()=>tvPowerSet([s],1)]));opts.push(['Turn everything off',()=>tvPower(0)])}
+  const el=document.createElement('div');el.id='tvpm';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="win" style="width:min(360px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">Power</div><b>${esc(tvRoomName(a)||'TV')}</b></div><div class="list" style="padding:6px 16px 10px">${opts.map((o,i)=>`<button class="btn pmrow" data-i="${i}">${o[0]}</button>`).join('')}</div><div class="ft"><button class="btn" onclick="$('tvpm').remove()">Cancel</button></div></div>`;
+  document.body.appendChild(el);el.querySelectorAll('.pmrow').forEach(b=>b.onclick=()=>{opts[+b.dataset.i][1]();el.remove()})}
+function tvPowerSet(list,on){const r=tvRemote(),tv=tvSams();list.forEach(s=>call('media_player',on?'turn_on':'turn_off',{},s.entity_id));
+  const stillOn=tv.filter(s=>tvOn(s)&&!list.includes(s)).length;if(r&&(on||!stillOn))call('remote',on?'turn_on':'turn_off',{},r.entity_id);flash((on?'Turning on ':'Turning off ')+list.map(tvShort).join(' and ')+'…',2500)}
 function tvPower(on){const tv=tvSams(),r=tvRemote();
   tv.forEach(s=>call('media_player',on?'turn_on':'turn_off',{},s.entity_id));
   if(r)call('remote',on?'turn_on':'turn_off',{},r.entity_id);flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
-function tvVolSheet(){const tv=tvSams();if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
+function tvVolSheet(){const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
   let f=null;try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
   bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:'Kitchen and living room TVs',allLabel:'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
@@ -2178,12 +2193,12 @@ async function loadAppIcons(){if(Object.keys(APPICON).length>=TV_APPS.length)ret
     if(!APPICON['HBO Max']){const h=await jsonp('https://itunes.apple.com/search?country=us&entity=software&limit=5&term=hbo%20max');const r=(h.results||[]).find(x=>/warner|hbo|max/i.test(x.sellerName+x.trackName));if(r)APPICON['HBO Max']=r.artworkUrl512||r.artworkUrl100}
     try{localStorage.setItem('appIcons2',JSON.stringify(APPICON))}catch(e){}document.querySelectorAll('.rmapp').forEach((b,i)=>{const a=TV_APPS[i];if(a&&APPICON[a[0]])b.querySelector('.rmico').innerHTML=`<img src="${APPICON[a[0]]}" alt="">`})}catch(e){}}
 function tvRemoteSheet(){openDetail('remote')}
-function renderRemotePage(b){const on=tvSams().some(s=>s.state==='on'||s.state==='playing');
+function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams().length&&a0&&!['off','standby','unavailable'].includes(a0.state));
   if(!b.querySelector('.rmpage')){const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
     const ico=a=>APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:ic(a[2]);
     b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}
         <button class="rmapp rmtest" onclick="tvChannel('espn')"><span class="rmico">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}</span><span class="rmnm">ESPN test</span></button></div>
-      <div class="rmbody"><div class="rmtop"><span class="muted" id="rmNow"></span><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPower(tvSams().some(s=>s.state==='on'||s.state==='playing')?0:1)">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
+      <div class="rmbody"><div class="rmtop"><div class="rmroomw"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><span class="muted" id="rmNow"></span></div><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
         <div class="rmrow3"><button class="btn rmround" title="Back 10 seconds" onclick="tvCmd('skip_backward')">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}<small>10</small></button><button class="btn rmsel" onclick="tvCmd('select')">Select</button><button class="btn rmround" title="Forward 10 seconds" onclick="tvCmd('skip_forward')"><small>10</small>${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
         <div class="rmgrid">
@@ -2193,17 +2208,26 @@ function renderRemotePage(b){const on=tvSams().some(s=>s.state==='on'||s.state==
           <button class="btn rmround" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
       </div></div>`;loadAppIcons();
     tvPadWire($('tvPad'))}
+  const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?(a&&a.state==='playing'?(at.media_title||at.app_name||''):(at.app_name||'TVs on')):'TVs off';$('rmPow').classList.toggle('on',on)}
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
   let lt=0;pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy,dist=Math.hypot(dx,dy);if(dist>32){const now=Date.now(),v=dist/Math.max(16,now-(lt||st));
     const n=v>1.6?4:v>0.9?3:v>0.45?2:1;tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
   pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450)tvCmd('select')});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
-function tvRock(d){const tv=tvSams();let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
-  if(both||tv.length<2)return tvStep(-1,d);const i=Math.max(0,tv.findIndex(x=>x.entity_id===f));tvStep(i,d);flash(tvShort(tv[i])+' volume',900)}
+function tvRock(d){const a2=tvSams(),o2=a2.filter(tvOn),tv=o2.length?o2:a2;if(!tv.length){const r=tvRemote();if(r)tvCmd(d>0?'volume_up':'volume_down');return}let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
+  const step=list=>list.forEach(s=>{const v=tvVol(s);if(v!=null&&(s.attributes.supported_features&4))call('media_player','volume_set',{volume_level:Math.max(0,Math.min(100,v+d))/100},s.entity_id);else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)});
+  if(both||tv.length<2)return step(tv);const t=tv.find(x=>x.entity_id===f)||tv[0];step([t]);flash(tvShort(t)+' volume',900)}
+function tvSetRoom(k){try{localStorage.setItem('tvRoom',k)}catch(e){}renderTV();const b=$('dBody');if(b&&detailOpen==='remote')renderRemotePage(b)}
+const YT_DEFAULT=[{name:'Doug DeMuro · test A',url:'https://www.youtube.com/@DougDeMuro'},{name:'Doug DeMuro · test B',url:'youtube://www.youtube.com/@DougDeMuro'}];
+async function ytSheet(){let ch=YT_DEFAULT;try{const r=await wsReq({type:'frontend/get_user_data',key:'home_yt_channels'});if(r&&r.value&&r.value.length)ch=r.value}catch(e){}
+  const el=document.createElement('div');el.id='ytsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="win" style="width:min(380px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">YouTube</div><b>My channels</b></div><div class="list" style="padding:6px 16px 10px">${ch.map((c,i)=>`<button class="btn pmrow" data-i="${i}">${esc(c.name)}</button>`).join('')}</div><div class="ft"><button class="btn" onclick="$('ytsheet').remove()">Close</button></div></div>`;
+  document.body.appendChild(el);el.querySelectorAll('.pmrow').forEach(b=>b.onclick=()=>{const c=ch[+b.dataset.i],a=tvATV();if(a)call('media_player','play_media',{media_content_type:'url',media_content_id:c.url},a.entity_id);flash('Opening '+c.name+'…',2500);el.remove()})}
 function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>call('media_player','turn_on',{},s.entity_id));if(r&&r.state!=='on')call('remote','turn_on',{},r.entity_id);return off||(r&&r.state!=='on')}
 function tvApp(i){const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
+  if(name==='YouTube'&&(/^youtube$/i.test(a.attributes.app_name||a.attributes.source||'')||(tvApp.lastYT&&Date.now()-tvApp.lastYT<10*60000)))return ytSheet();if(name==='YouTube')tvApp.lastYT=Date.now();
   const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
   const waited=tvWake();flash('Opening '+name+'…',2500);setTimeout(()=>call('media_player','select_source',{source:pick},a.entity_id),waited?2500:0)}
 // channel test: open YouTube TV, step to the Live guide, then down to the channel's row (rows saved per channel)
