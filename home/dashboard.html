@@ -290,9 +290,9 @@
   .scplay b{font-weight:500;font-size:15px}.scplay span{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .shead{display:flex;justify-content:space-between;align-items:center;margin:34px 0 6px;padding-top:22px;border-top:1px solid var(--line);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--wood);cursor:default}
   .shead span{display:flex;align-items:center;gap:7px}.shead .linkbtn{font-size:11px;letter-spacing:0;text-transform:none;font-weight:400}
-  .srow{border-bottom:1px solid var(--hair)}
-  .srh{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:9px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-  .srh .sn{font-size:15px;flex:none;min-width:84px}.srh .ss{flex:1;min-width:0;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+  .srh{display:flex;align-items:center;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:none;padding:8px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .srh .sn{font-size:15px;flex:1}
+  .slogo{width:24px;height:24px;object-fit:contain;flex:none;display:inline-block}.slogo.big{width:40px;height:40px}.srh .ss{flex:1;min-width:0;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
   .srh .ss b{color:var(--ink)}.srh i{font-style:normal;color:var(--soft);font-size:12px;width:12px}
   .sbody{padding:0 0 10px}
   .scl{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0;min-width:0}
@@ -447,7 +447,7 @@
   <section class="tile" onclick="openDetail('outside')">
     <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
     <div id="oRows"></div>
-    <div class="shead" onclick="event.stopPropagation()"><span><svg class="hi" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Scores</span><button class="linkbtn" id="sHide" style="padding:0" onclick="toggleScores()"></button></div>
+    <div class="shead" onclick="event.stopPropagation()"><span><svg class="hi" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Scores</span></div>
     <div id="sRows" onclick="event.stopPropagation()"></div>
   </section>
 </main>
@@ -458,7 +458,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:15p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:20p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -1628,13 +1628,15 @@ async function loadSports(){
     const last=G.filter(g=>g.done).sort((a,b)=>b.date-a.date)[0]||null;
     let next=G.filter(g=>!g.done&&g.date>=today).sort((a,b)=>a.date-b.date)[0]||null;
     if(!next){const tm=await jget(base);const ne=tm&&tm.team&&tm.team.nextEvent&&tm.team.nextEvent[0];if(ne){const g=gameOf(ne,t);if(g&&!g.done)next=g}}
-    SPORT[t.k]={last,next,ok:lists.some(Boolean)}}
+    const tm0=(lists.find(l=>l&&l.team)||{}).team||{};
+    SPORT[t.k]={last,next,ok:lists.some(Boolean),logo:tm0.logo||(tm0.logos&&tm0.logos[0]&&tm0.logos[0].href)||''}}
   const f1=await jget(ESPN+'racing/f1/scoreboard');let race=null;
   if(f1){const now=Date.now(),cal=(f1.leagues&&f1.leagues[0]&&f1.leagues[0].calendar)||[];
     const c=cal.map(x=>({name:x.label,start:new Date(x.startDate),end:new Date(x.endDate||x.startDate)})).filter(x=>x.end.getTime()+864e5>=now).sort((a,b)=>a.start-b.start)[0];
     const ev=f1.events&&f1.events[0];
     if(c)race=c;else if(ev)race={name:ev.name,start:new Date(ev.date)}}
-  SPORT.f1={race,ok:!!f1};renderSports()}
+  const lg=f1&&f1.leagues&&f1.leagues[0];
+  SPORT.f1={race,ok:!!f1,logo:(lg&&lg.logos&&lg.logos[0]&&lg.logos[0].href)||''};renderSports()}
 const gDay=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 function gLine(g,lab,k){if(!g)return `<div class="scl"><i>${lab}</i><span class="muted" style="margin:0">—</span></div>`;
   const where=(g.home?'vs ':'@ ')+esc(g.opp),hid=hideScores&&!reveal.has(k);
@@ -1642,21 +1644,25 @@ function gLine(g,lab,k){if(!g)return `<div class="scl"><i>${lab}</i><span class=
       :`<b class="scs ${g.win?'w':''}">${g.done?(g.win?'W ':g.loss?'L ':''):''}${g.us??'-'}–${g.them??'-'}</b>`;
     return `<div class="scl"><i>${g.live?'<span class="live">Live</span>':lab}</i>${sc}<span>${where} · ${g.live?esc(g.detail):gDay(g.date)}</span></div>`}
   return `<div class="scl"><i>${lab}</i><span>${gDay(g.date)} · ${fmtT(g.date)} · ${where}</span></div>`}
-let sOpen=new Set();try{sOpen=new Set(JSON.parse(localStorage.getItem('sOpen')||'[]'))}catch(e){}
-function sToggle(k){sOpen.has(k)?sOpen.delete(k):sOpen.add(k);try{localStorage.setItem('sOpen',JSON.stringify([...sOpen]))}catch(e){}renderSports()}
-const SHORT={heat:'Heat',canes:'Hurricanes',fins:'Dolphins'};
-function sSum(d,k){if(!d)return 'Loading…';if(!d.ok)return 'Unavailable';const g=d.next&&d.next.live?d.next:d.last,hid=hideScores&&!reveal.has(k);
-  if(d.next&&d.next.live)return `<span class="live">Live</span> ${hid?'':(g.us??'-')+'–'+(g.them??'-')} ${(g.home?'vs ':'@ ')+esc(g.opp)}`;
-  if(d.last&&!hid)return `<b class="scs ${d.last.win?'w':''}">${d.last.win?'W':d.last.loss?'L':''} ${d.last.us}–${d.last.them}</b> ${(d.last.home?'vs ':'@ ')+esc(d.last.opp)}`;
-  if(d.next)return 'Next '+d.next.date.toLocaleDateString([],{weekday:'short',month:'numeric',day:'numeric'});return '—'}
-function renderSports(){const el=$('sRows');if(!el)return;$('sHide').textContent=hideScores?'Show scores':'Hide scores';
-  el.innerHTML=TEAMS.map(t=>{const d=SPORT[t.k],open=sOpen.has(t.k);
-    return `<div class="srow ${open?'open':''}"><button class="srh" onclick="sToggle('${t.k}')"><span class="sn">${SHORT[t.k]}</span><span class="ss">${sSum(d,t.k)}</span><i>${open?'⌃':'⌄'}</i></button>
-      ${open&&d&&d.ok?`<div class="sbody">${gLine(d.last,'Last',t.k)}${d.next&&d.next.live?gLine(d.next,'Now',t.k+'n'):gLine(d.next,'Next',t.k+'n')}</div>`:''}</div>`}).join('')
-   +(()=>{const f=SPORT.f1,r=f&&f.race,open=sOpen.has('f1');
-     return `<div class="srow ${open?'open':''}"><button class="srh" onclick="sToggle('f1')"><span class="sn">Formula 1</span><span class="ss">${!f?'Loading…':r?esc(r.name.replace(/ Grand Prix$/,' GP')):'Unavailable'}</span><i>${open?'⌃':'⌄'}</i></button>
-       ${open&&r?`<div class="sbody"><div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div></div>`:''}</div>`})()}
-function toggleScores(){hideScores=!hideScores;reveal.clear();try{localStorage.setItem('hideScores',hideScores?'1':'0')}catch(e){}renderSports()}
+const SPORTS_LIST=[...TEAMS.map(t=>({k:t.k,name:t.name})),{k:'f1',name:'Formula 1'}];
+const logoImg=(k,cls)=>{const d=SPORT[k];return d&&d.logo?`<img class="${cls}" src="${esc(d.logo)}" alt="" onerror="this.style.visibility='hidden'">`:`<span class="${cls}"></span>`};
+function renderSports(){const el=$('sRows');if(!el)return;
+  el.innerHTML=SPORTS_LIST.map(t=>`<button class="srh" onclick="openSport('${t.k}')">${logoImg(t.k,'slogo')}<span class="sn">${t.name}</span><i>›</i></button>`).join('');
+  if($('spsheet'))renderSportSheet()}
+let spK=null;
+function openSport(k){spK=k;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el);renderSportSheet()}
+function closeSport(){const el=$('spsheet');if(el)el.remove();spK=null}
+function renderSportSheet(){const el=$('spsheet');if(!el||!spK)return;const t=SPORTS_LIST.find(x=>x.k===spK),d=SPORT[spK];let body;
+  if(!d)body='<div class="muted">Loading…</div>';
+  else if(!d.ok)body='<div class="muted">Not available right now.</div>';
+  else if(spK==='f1'){const r=d.race;body=r?`<div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div>`:'<div class="muted">Schedule not out yet.</div>'}
+  else body=gLine(d.last,'Last',spK)+(d.next&&d.next.live?gLine(d.next,'Now',spK+'n'):gLine(d.next,'Next',spK+'n'));
+  el.innerHTML=`<div class="win"><div class="hd" style="display:flex;align-items:center;gap:12px">${logoImg(spK,'slogo big')}<b>${esc(t.name)}</b></div>
+    <div class="list" style="padding:6px 22px 14px">${body}</div>
+    ${spK!=='f1'?`<label class="bvall" style="justify-content:flex-start;padding:0 22px 12px;margin:0"><input type="checkbox" ${hideScores?'checked':''} onchange="setHide(this.checked)"><span>Hide scores</span></label>`:''}
+    <div class="ft"><button class="btn on" style="min-width:90px" onclick="closeSport()">Done</button></div></div>`}
+function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet()}
+
 renderSports();loadSports();setInterval(loadSports,20*60000);
 </script>
 </body>
