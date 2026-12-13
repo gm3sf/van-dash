@@ -100,6 +100,8 @@ map.on('style.load',()=>{MDS.tint(map,cur);if(cur!=='sat')MDS.extras(map,cur);te
 map.on('zoomend',terr);
 map.on('webglcontextlost',()=>{$('msg').style.display='flex';$('msg').textContent='Reloading map…';setTimeout(()=>location.reload(),600)});
 map.on('error',()=>{if($('msg').style.display!=='none')$('msg').textContent="Map couldn't load. Check the connection."});
+/* style is in place (isStyleLoaded() stays false while tiles are still loading, which skipped our drawing) */
+function ready(){return !!(map.style&&map.style._loaded)}
 function setSty(k){if(k===cur)return;cur=k;ls.set('homeMapSty',k);mark();try{map.setTerrain(null)}catch(e){}map.setStyle(S[k].style,{diff:false});
   if((k==='lib'||k==='sat')&&map.getZoom()>=CLOSE)map.easeTo({pitch:S[k].pitch,duration:900});else if(map.getPitch()>0)map.easeTo({pitch:0,bearing:0,duration:700})}
 document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>setSty(b.dataset.k));
@@ -112,7 +114,7 @@ function rvLoad(){if(RV&&Date.now()-RV.at<600000)return Promise.resolve(RV);
   return fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(j=>{rvDrop();RV={host:j.host||'https://tilecache.rainviewer.com',fr:(j.radar&&j.radar.past||[]).slice(-8),at:Date.now()};rI=RV.fr.length-1;rvAdd();return RV})
   .catch(()=>{$('rvT').textContent='Radar offline'})}
 function rvDrop(){for(let i=0;i<12;i++){try{if(map.getLayer('rv'+i))map.removeLayer('rv'+i);if(map.getSource('rv'+i))map.removeSource('rv'+i)}catch(e){}}}
-function rvAdd(){if(!rdOn||!RV||!map.isStyleLoaded())return;RV.fr.forEach((f,i)=>{const id='rv'+i;if(map.getSource(id))return;
+function rvAdd(){if(!rdOn||!RV||!ready())return;RV.fr.forEach((f,i)=>{const id='rv'+i;if(map.getSource(id))return;
   try{map.addSource(id,{type:'raster',tiles:[RV.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'],tileSize:256,maxzoom:7,attribution:'RainViewer'});
     map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0,delay:0},'raster-fade-duration':0}},topSym())}catch(e){}});rvShow()}
 function rvShow(){if(!RV||!RV.fr.length)return;RV.fr.forEach((f,i)=>{try{map.setPaintProperty('rv'+i,'raster-opacity',i===rI?0.72:0)}catch(e){}});
@@ -126,7 +128,7 @@ $('rvP').onclick=()=>{rPlay=!rPlay;$('rvP').querySelector('path').setAttribute('
 rvSync();
 /* ---- traffic (TomTom), same as Macan Dash ---- */
 let trOn=ls.get('homeMapTraf',false);
-function trAdd(){if(map.isStyleLoaded())MDS.traffic(map,trOn,{type:'FeatureCollection',features:[]})}
+function trAdd(){if(ready())MDS.traffic(map,trOn,{type:'FeatureCollection',features:[]})}
 $('trB').classList.toggle('on',trOn);
 $('trB').onclick=()=>{trOn=!trOn;ls.set('homeMapTraf',trOn);$('trB').classList.toggle('on',trOn);trAdd()};
 map.on('idle',()=>{if(trOn&&!map.getLayer('trf'))trAdd()});
@@ -193,7 +195,7 @@ function saved(){
 function draft(){if(!drawing){src('dwD',FC([]));src('dwP',FC([]));return}
   const geo=drawing.length>1?[{type:'Feature',properties:{},geometry:dk!=='road'&&drawing.length>2?{type:'Polygon',coordinates:[drawing.concat([drawing[0]])]}:{type:'LineString',coordinates:drawing}}]:[];
   src('dwD',FC(geo));src('dwP',FC(drawing.map((c,i)=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:c}}))))}
-function dwPaint(){if(!map.isStyleLoaded())return;try{const L=dwLook();saved();draft();
+function dwPaint(){if(!ready()){map.once('idle',dwPaint);return}try{const L=dwLook();saved();draft();
   lay({id:'pvFill',type:'fill',source:'pv',paint:{'fill-color':L.fill,'fill-opacity':cur==='sat'?0.35:1}});
   lay({id:'pvLine',type:'line',source:'pv',paint:{'line-color':L.out,'line-width':['interpolate',['linear'],['zoom'],14,0.6,18,1.6]}});
   lay({id:'dwOut',type:'line',source:'dw',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':L.out,'line-width':['+',W,2]}});
