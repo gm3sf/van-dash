@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo styles</title>
+<style>
+  body{margin:0;background:#fafaf8;color:#111;font-family:"Helvetica Neue",Helvetica,sans-serif;font-weight:300;padding:28px 24px 40px}
+  h1{font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:600;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1100px}
+  .col{background:#fff;border:1px solid rgba(0,0,0,.09);border-radius:16px;padding:18px 20px}
+  .col h2{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-weight:400;color:#8a8a86;margin:0 0 14px}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+  .big img{width:100%;aspect-ratio:1;object-fit:contain}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(0,0,0,.09);font-size:16px}
+  .row img{width:26px;height:26px;object-fit:contain}
+  .row i{margin-left:auto;font-style:normal;color:#8a8a86}
+  .bw img{filter:grayscale(1) contrast(1.15)}
+  .ol img{filter:url(#outline)}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="outline" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
+    <!-- put the logo on white, turn it to grey, find the edges, draw them in black -->
+    <feFlood flood-color="#fff" result="w"/>
+    <feComposite in="SourceGraphic" in2="w" operator="over" result="flat"/>
+    <feColorMatrix in="flat" type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 0 1" result="g"/>
+    <feConvolveMatrix in="g" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="e1"/>
+    <feConvolveMatrix in="g" order="3" kernelMatrix="1 1 1 1 -8 1 1 1 1" preserveAlpha="true" result="e2"/>
+    <feComposite in="e1" in2="e2" operator="arithmetic" k2="1" k3="1" result="e"/>
+    <feColorMatrix in="e" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -.15" result="lines"/>
+    <feMorphology in="lines" operator="dilate" radius=".6"/>
+  </filter>
+</svg>
+<h1>Team logo styles</h1>
+<div class="grid" id="g"></div>
+<script>
+const T=[['Miami Heat','https://a.espncdn.com/i/teamlogos/nba/500/mia.png'],['Miami Hurricanes','https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png'],
+  ['Miami Dolphins','https://a.espncdn.com/i/teamlogos/nfl/500/mia.png'],['Formula 1','https://a.espncdn.com/i/teamlogos/leagues/500/f1.png']];
+const C=[['','Color (now)'],['bw','Black & white, shaded'],['ol','Black outline']];
+const img=u=>`<img src="${u}" alt="" onerror="this.style.visibility='hidden'">`;
+document.getElementById('g').innerHTML=C.map(([c,h])=>`<div class="col ${c}"><h2>${h}</h2>
+  <div class="big">${T.map(t=>img(t[1])).join('')}</div>
+  ${T.map(t=>`<div class="row">${img(t[1])}<span>${t[0]}</span><i>›</i></div>`).join('')}</div>`).join('');
+</script>
+</body></html>
