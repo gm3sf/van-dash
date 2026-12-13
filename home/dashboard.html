@@ -319,8 +319,10 @@
   .srh{display:flex;align-items:center;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:none;padding:8px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .srh .sn{font-size:15px;flex:1}
   .stwin{width:min(560px,100%)!important}
+  .grec{font-size:11px;color:var(--soft);font-weight:300;margin-left:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .stsc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 0 12px}
-  .stt{display:flex;align-items:center;gap:8px;font-size:15px}.stt.r{justify-content:flex-end}.stt img{width:30px;height:30px;object-fit:contain}.stt b{font-size:30px;font-weight:300}
+  .stt{display:flex;align-items:center;gap:12px;font-size:16px}.stt.r{justify-content:flex-end}.stt b{font-size:34px;font-weight:300}
+  .stn{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:64px}.stn img{width:42px;height:42px;object-fit:contain}.stn span{display:block;font-size:14px}.stn small{display:block;font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
   .stmid{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--soft);text-align:center}
   .sth{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:16px 0 6px}
   .stcat{font-size:12px;margin:10px 0 2px;text-transform:capitalize}
@@ -548,7 +550,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:00p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 10:10p</span></div>
   <div class="themes"><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1831,7 +1833,7 @@ function renderSportSheet(){const el=$('spsheet');if(!el||!spK||ST)return;const 
 function gameRow(g,k){const hid=hideScores&&!reveal.has(k)&&(g.done||g.live),shown=g.done||g.live;
   const md=d=>(d.getMonth()+1)+'/'+d.getDate(),wd=d=>d.toLocaleDateString([],{weekday:'short'});
   const line=t=>{const w=g.done&&!hid&&t.win;return `<div class="gl ${g.done&&!hid&&!t.win?'lose':''}">${t.logo?`<img class="glogo" src="${esc(t.logo)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="glogo"></span>'}
-    <span class="gn">${esc(t.name)}</span><span class="gs">${shown?(hid?'–':esc(t.score??'')):`<small>${esc(t.rec)}</small>`}</span><span class="gw">${w?'◂':''}</span></div>`};
+    <span class="gn">${esc(t.name)}${t.rec?`<small class="grec">${esc(t.rec)}</small>`:''}</span><span class="gs">${shown?(hid?'–':esc(t.score??'')):''}</span><span class="gw">${w?'◂':''}</span></div>`};
   const right=g.live?`<b class="live">Live</b><span>${esc(g.detail)}</span>`:g.done?`<b>Final</b><span>${wd(g.date)}, ${md(g.date)}</span>`
     :`<b>${(()=>{const t=new Date();t.setHours(0,0,0,0);const x=new Date(g.date);x.setHours(0,0,0,0);return x-t===0?'Today':wd(g.date)+', '+md(g.date)})()}</b><span>${fmtT(g.date)}${/AM|PM/i.test(g.date.toLocaleTimeString())?(g.date.getHours()<12?' AM':' PM'):''}${g.tv?' · '+esc(g.tv):''}</span>`;
   if(g.id&&g.path)GAMES[k]=g;
@@ -1856,9 +1858,11 @@ function renderStats(){const el=$('spsheet');if(!el||!ST)return;const j=ST.j,g=S
   const st=(c.status&&c.status.type)||{},live=st.state==='in',logo=x=>{const t=x.team||{};return t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||''};
   const ab=x=>(x.team&&(x.team.abbreviation||x.team.shortDisplayName))||'',sc=x=>x.score!=null?(typeof x.score==='object'?x.score.displayValue:x.score):'';
   // score + status
-  let h=`<div class="stsc"><div class="stt">${logo(aw)?`<img src="${esc(logo(aw))}" alt="">`:''}<span>${esc(ab(aw))}</span><b>${esc(sc(aw))}</b></div>
+  const rec=x=>{const r=(x.record||x.records||[]),t=r.find(q=>q.type==='total')||r[0];return t?(t.summary||t.displayValue||''):''};
+  const side=(x,r)=>`<div class="stn">${logo(x)?`<img src="${esc(logo(x))}" alt="">`:''}<div><span>${esc(nmT(x)||ab(x))}</span><small>${esc(rec(x))}</small></div></div>`;
+  let h=`<div class="stsc"><div class="stt">${side(aw)}<b>${esc(sc(aw))}</b></div>
     <div class="stmid">${live?'<span class="live">Live</span>':''}<span>${esc(st.shortDetail||st.detail||'')}</span></div>
-    <div class="stt r"><b>${esc(sc(hm))}</b><span>${esc(ab(hm))}</span>${logo(hm)?`<img src="${esc(logo(hm))}" alt="">`:''}</div></div>`;
+    <div class="stt r"><b>${esc(sc(hm))}</b>${side(hm)}</div></div>`;
   // score by period
   const la=aw.linescores||[],lh=hm.linescores||[],np=Math.max(la.length,lh.length);
   if(np){const pl=i=>g.path.includes('basketball')?(i<4?i+1:'OT'+(i>4?i-3:'')):(i<4?i+1:'OT');const v=(l,i)=>l[i]?(l[i].displayValue??l[i].value??''):'';
