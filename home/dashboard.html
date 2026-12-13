@@ -287,18 +287,23 @@
   .scrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--hair)}.scrow:last-child{border:none}
   .scplay{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:none;background:none;padding:6px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .scplay b{font-weight:500;font-size:15px}.scplay span{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .sports{grid-column:1/-1;border-right:none!important;border-top:1px solid var(--line);cursor:default}
-  .tile:nth-child(4){border-right:none}
-  .scgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .sc{border:1px solid var(--hair);border-radius:14px;padding:12px 14px;background:var(--panel);min-width:0}
-  .sc h3{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--wood)}
+  .shead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--wood);cursor:default}
+  .shead span{display:flex;align-items:center;gap:7px}.shead .linkbtn{font-size:11px;letter-spacing:0;text-transform:none;font-weight:400}
+  .srow{border-bottom:1px solid var(--hair)}
+  .srh{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:9px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .srh .sn{font-size:15px;flex:none;min-width:84px}.srh .ss{flex:1;min-width:0;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+  .srh .ss b{color:var(--ink)}.srh i{font-style:normal;color:var(--soft);font-size:12px;width:12px}
+  .sbody{padding:0 0 10px}
   .scl{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0;min-width:0}
   .scl>i{font-style:normal;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--soft);width:38px;flex:none}
   .scl>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .scs{font-weight:600;white-space:nowrap;flex:none}.scs.w{color:var(--olive,#5f6b3a)}.scs.hid{font-weight:400;color:var(--soft);cursor:pointer;text-decoration:underline dotted}
   .live{color:var(--accent);font-weight:600}
-  @media (max-width:900px){.scgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:560px){.scgrid{grid-template-columns:1fr}}
+  .vmap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:#fff}
+  .vmap img{display:block;width:100%;height:auto}.vmap svg{position:absolute;inset:0;width:100%;height:100%}
+  .vz{fill:transparent;stroke:transparent;cursor:pointer}.vz:hover{fill:rgba(0,0,0,.04)}
+  .vz.on{fill:var(--wood);fill-opacity:.2;stroke:var(--wood);stroke-width:6}
+  .vzc{fill:var(--wood)}.vzk{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
   .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
   .frow:active,.frow.on{background:var(--hair)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -439,10 +444,8 @@
   <section class="tile" onclick="openDetail('outside')">
     <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
     <div id="oRows"></div>
-  </section>
-  <section class="tile sports" id="sTile">
-    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Sports &amp; Scoreboard</span><button class="linkbtn" id="sHide" style="margin-left:auto;padding:0;letter-spacing:0;text-transform:none;font-weight:400" onclick="event.stopPropagation();toggleScores()"></button></h2>
-    <div class="scgrid" id="sRows"><div class="muted">Loading scores…</div></div>
+    <div class="shead" onclick="event.stopPropagation()"><span><svg class="hi" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Scores</span><button class="linkbtn" id="sHide" style="padding:0" onclick="toggleScores()"></button></div>
+    <div id="sRows" onclick="event.stopPropagation()"></div>
   </section>
 </main>
 
@@ -452,7 +455,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 4:30p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 4:45p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -1312,7 +1315,7 @@ function vacCards(list){
         <button class="btn" onclick="call('vacuum','return_to_base',{},'${id}')">Send home</button>
         <button class="btn" onclick="call('vacuum','locate',{},'${id}')">Find me</button>
       </div>
-      ${rooms&&rooms.length?`<div class="lbl" style="margin:14px 0 6px">Clean just one room</div><div class="ctrl" style="margin-top:0">${rooms.map(([rid,rn])=>`<button class="btn" onclick="cleanRoom('${id}',${rid},this)">${esc(rn)}</button>`).join('')}</div>`:''}
+      ${rooms&&rooms.length?`<div class="ctrl"><button class="btn" onclick="openVacRooms('${id}')"><svg class="hi" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v4h-7zM14 12h7v8h-7zM3 15h7v5H3z"/></svg>Clean rooms…</button></div>`:''}
       ${fans.length?`<div class="ctrl">${fans.map(f=>`<button class="btn pill ${a.fan_speed===f?'on':''}" onclick="call('vacuum','set_fan_speed',{fan_speed:'${f}'},'${id}')">${esc(f.replace(/_/g,' '))}</button>`).join('')}</div>`:''}
     </div>`}).join('')+'</div>'}
 
@@ -1325,6 +1328,48 @@ async function loadVacRooms(id){if(vacRooms[id]!==undefined)return;vacRooms[id]=
     vacRooms[id]=Object.entries(mp.rooms||{}).map(([k,v])=>[+k,v]).filter(([,n])=>n&&!/^room$/i.test(n)).sort((a,b)=>a[1].localeCompare(b[1]));
   }catch(e){vacRooms[id]=[]}
   if(detailOpen==='outside')renderDetail()}
+// Floor plans (same sketches as the music map). Zones are in each sketch's own coordinates; names match the Roborock app.
+const PLAN_URL='https://gm3sf.github.io/van-dash/home/plan-';
+const PLANS={
+  House:{vb:[360,90,1840,990],zones:[
+    {re:/^den/i,p:[[469,553],[831,553],[831,1006],[469,1006]]},
+    {re:/laundry/i,p:[[469,214],[829,214],[829,553],[469,553]]},
+    {re:/kitchen/i,p:[[829,134],[1150,134],[1150,700],[829,700]]},
+    {re:/living/i,p:[[1150,134],[1616,134],[1616,846],[831,846],[831,700],[1150,700]]},
+    {re:/master bed/i,p:[[1616,214],[2141,214],[2141,672],[1722,672],[1722,600],[1616,600]]},
+    {re:/^hall(way)?$/i,p:[[1616,600],[1722,600],[1722,840],[1616,840]]},
+    {re:/guest/i,p:[[1616,840],[1860,840],[1860,1006],[1616,1006]]},
+    {re:/master ba/i,p:[[1722,672],[2141,672],[2141,1006],[1860,1006],[1860,835],[1722,835]]}]},
+  Shop:{vb:[360,0,1700,1200],zones:[
+    {re:/bay ?1|van/i,p:[[1440,45],[1890,45],[1890,1085],[1440,1085]]},
+    {re:/bay ?2|car/i,p:[[995,45],[1440,45],[1440,1085],[995,1085]]},
+    {re:/living/i,p:[[510,470],[995,470],[995,1085],[510,1085]]},
+    {re:/bath/i,p:[[530,245],[855,245],[855,470],[530,470]]},
+    {re:/storage|tool/i,p:[[510,45],[995,45],[995,470],[855,470],[855,245],[510,245]]}]},
+  Garage:{vb:[-60,720,1220,1130],zones:[{re:/.*/,p:[[30,765],[1070,765],[1070,1800],[30,1800]]}]}};
+let vr=null;
+function openVacRooms(id){const b=vacName(S[id]).replace(/^roborock\s*-?\s*/i,'').trim(),plan=PLANS[Object.keys(PLANS).find(k=>new RegExp(k,'i').test(b))]||null;
+  vr={id,plan,bname:b,sel:new Set(),view:plan?'map':'list'};
+  const el=document.createElement('div');el.id='vrsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeVacRooms()};
+  el.innerHTML=`<div class="win" style="width:min(640px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">Clean rooms</div><b>${esc(b)}</b><div class="muted" style="margin:4px 0 0;font-size:13px">Tap the rooms to clean, then Start.</div>
+    ${plan?`<div class="seg" style="margin:10px 0 0"><button data-v="list" onclick="vr.view='list';renderVacRooms()">List</button><button data-v="map" onclick="vr.view='map';renderVacRooms()">Map</button></div>`:''}</div>
+    <div class="list" id="vrBody" style="padding:6px 14px 10px"></div>
+    <div class="ft"><button class="btn" onclick="closeVacRooms()">Cancel</button><button class="btn on" id="vrGo" style="min-width:110px" onclick="startVacRooms()">Start</button></div></div>`;
+  document.body.appendChild(el);renderVacRooms()}
+function closeVacRooms(){const el=$('vrsheet');if(el)el.remove();vr=null}
+function vrTap(seg){vr.sel.has(seg)?vr.sel.delete(seg):vr.sel.add(seg);renderVacRooms()}
+function renderVacRooms(){if(!vr||!$('vrsheet'))return;const rooms=vacRooms[vr.id]||[],el=$('vrBody');
+  document.querySelectorAll('#vrsheet [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===vr.view));
+  $('vrGo').textContent=vr.sel.size?`Start · ${vr.sel.size} room${vr.sel.size>1?'s':''}`:'Start';$('vrGo').disabled=!vr.sel.size;$('vrGo').style.opacity=vr.sel.size?1:.5;
+  const btn=([rid,rn])=>`<button class="rpb" style="${vr.sel.has(rid)?'border:2.5px solid var(--wood);background:color-mix(in srgb,var(--wood) 10%,var(--panel))':''}" onclick="vrTap(${rid})"><span>${esc(rn)}</span></button>`;
+  if(vr.view==='list'||!vr.plan){el.innerHTML=`<div class="rpgrid">${rooms.map(btn).join('')}</div>`;return}
+  const P=vr.plan,used=new Set(),zones=P.zones.map(z=>{const r=rooms.find(([rid,rn])=>!used.has(rid)&&z.re.test(rn));if(r)used.add(r[0]);return r?{z,r}:null}).filter(Boolean);
+  const left=rooms.filter(([rid])=>!used.has(rid));
+  el.innerHTML=`<div class="vmap"><img src="${PLAN_URL}${vr.bname.toLowerCase()}.png" alt=""><svg viewBox="${P.vb.join(' ')}" preserveAspectRatio="none">
+    ${zones.map(({z,r})=>{const on=vr.sel.has(r[0]),pts=z.p.map(q=>q.join(',')).join(' '),cx=z.p.reduce((a,q)=>a+q[0],0)/z.p.length,cy=z.p.reduce((a,q)=>a+q[1],0)/z.p.length;
+      return `<polygon class="vz ${on?'on':''}" points="${pts}" onclick="vrTap(${r[0]})"/>${on?`<circle cx="${cx}" cy="${cy}" r="${P.vb[2]/50}" class="vzc"/><path d="M${cx-P.vb[2]/110} ${cy} l${P.vb[2]/220} ${P.vb[2]/220} l${P.vb[2]/110} -${P.vb[2]/110}" class="vzk"/>`:''}`}).join('')}</svg></div>
+    ${left.length?`<div class="hd2" style="padding:10px 2px 6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft)">Other rooms</div><div class="rpgrid">${left.map(btn).join('')}</div>`:''}`}
+function startVacRooms(){if(!vr||!vr.sel.size)return;call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[...vr.sel],repeat:1}]},vr.id);closeVacRooms();setTimeout(()=>renderDetail(),300)}
 function cleanRoom(id,seg,btn){call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[seg],repeat:1}]},id);if(btn){btn.textContent='Sent ✓';setTimeout(()=>renderDetail(),2500)}}
 function bump(id,d){const a=S[id].attributes;
   if(a.temperature!=null) call('climate','set_temperature',{temperature:a.temperature+d},id);
@@ -1585,12 +1630,20 @@ function gLine(g,lab,k){if(!g)return `<div class="scl"><i>${lab}</i><span class=
       :`<b class="scs ${g.win?'w':''}">${g.done?(g.win?'W ':g.loss?'L ':''):''}${g.us??'-'}–${g.them??'-'}</b>`;
     return `<div class="scl"><i>${g.live?'<span class="live">Live</span>':lab}</i>${sc}<span>${where} · ${g.live?esc(g.detail):gDay(g.date)}</span></div>`}
   return `<div class="scl"><i>${lab}</i><span>${gDay(g.date)} · ${fmtT(g.date)} · ${where}</span></div>`}
+let sOpen=new Set();try{sOpen=new Set(JSON.parse(localStorage.getItem('sOpen')||'[]'))}catch(e){}
+function sToggle(k){sOpen.has(k)?sOpen.delete(k):sOpen.add(k);try{localStorage.setItem('sOpen',JSON.stringify([...sOpen]))}catch(e){}renderSports()}
+const SHORT={heat:'Heat',canes:'Hurricanes',fins:'Dolphins'};
+function sSum(d,k){if(!d)return 'Loading…';if(!d.ok)return 'Unavailable';const g=d.next&&d.next.live?d.next:d.last,hid=hideScores&&!reveal.has(k);
+  if(d.next&&d.next.live)return `<span class="live">Live</span> ${hid?'':(g.us??'-')+'–'+(g.them??'-')} ${(g.home?'vs ':'@ ')+esc(g.opp)}`;
+  if(d.last&&!hid)return `<b class="scs ${d.last.win?'w':''}">${d.last.win?'W':d.last.loss?'L':''} ${d.last.us}–${d.last.them}</b> ${(d.last.home?'vs ':'@ ')+esc(d.last.opp)}`;
+  if(d.next)return 'Next '+d.next.date.toLocaleDateString([],{weekday:'short',month:'numeric',day:'numeric'});return '—'}
 function renderSports(){const el=$('sRows');if(!el)return;$('sHide').textContent=hideScores?'Show scores':'Hide scores';
-  el.innerHTML=TEAMS.map(t=>{const d=SPORT[t.k];if(!d)return `<div class="sc"><h3>${t.name}</h3><div class="muted" style="margin:0">Loading…</div></div>`;
-    if(!d.ok)return `<div class="sc"><h3>${t.name}</h3><div class="muted" style="margin:0">Scores unavailable right now</div></div>`;
-    return `<div class="sc"><h3>${t.name}</h3>${gLine(d.last,'Last',t.k)}${d.next&&d.next.live?gLine(d.next,'Now',t.k+'n'):gLine(d.next,'Next',t.k+'n')}</div>`}).join('')
-   +(()=>{const f=SPORT.f1;if(!f)return '<div class="sc"><h3>Formula 1</h3><div class="muted" style="margin:0">Loading…</div></div>';
-     const r=f.race;return `<div class="sc"><h3>Formula 1</h3>${r?`<div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div>`:'<div class="muted" style="margin:0">Schedule unavailable right now</div>'}</div>`})()}
+  el.innerHTML=TEAMS.map(t=>{const d=SPORT[t.k],open=sOpen.has(t.k);
+    return `<div class="srow ${open?'open':''}"><button class="srh" onclick="sToggle('${t.k}')"><span class="sn">${SHORT[t.k]}</span><span class="ss">${sSum(d,t.k)}</span><i>${open?'⌃':'⌄'}</i></button>
+      ${open&&d&&d.ok?`<div class="sbody">${gLine(d.last,'Last',t.k)}${d.next&&d.next.live?gLine(d.next,'Now',t.k+'n'):gLine(d.next,'Next',t.k+'n')}</div>`:''}</div>`}).join('')
+   +(()=>{const f=SPORT.f1,r=f&&f.race,open=sOpen.has('f1');
+     return `<div class="srow ${open?'open':''}"><button class="srh" onclick="sToggle('f1')"><span class="sn">Formula 1</span><span class="ss">${!f?'Loading…':r?esc(r.name.replace(/ Grand Prix$/,' GP')):'Unavailable'}</span><i>${open?'⌃':'⌄'}</i></button>
+       ${open&&r?`<div class="sbody"><div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div></div>`:''}</div>`})()}
 function toggleScores(){hideScores=!hideScores;reveal.clear();try{localStorage.setItem('hideScores',hideScores?'1':'0')}catch(e){}renderSports()}
 renderSports();loadSports();setInterval(loadSports,20*60000);
 </script>
