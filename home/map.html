@@ -32,6 +32,7 @@
   #pinC{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:10px;border-radius:18px;padding:9px 9px 9px 16px;width:min(440px,calc(100% - 24px));box-sizing:border-box}
   #pinC.on{display:flex}#pinC .t{flex:1;min-width:0}#pinC b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pinC span{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pinD{color:var(--ac);margin-right:6px;font-style:normal}#pinA{font-style:normal}#pinD:empty{display:none}
+  #pinH{border:0;background:var(--ac);color:var(--panel);border-radius:14px;padding:9px 12px;font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
   #pinX{border:0;background:none;color:var(--soft);font-size:16px;padding:8px;cursor:pointer}
   body.rvOn #pinC.on~#rvBar{bottom:calc(140px + env(safe-area-inset-bottom))}
   .home{width:14px;height:14px;border-radius:50%;background:#c0622f;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -50,7 +51,7 @@
   <button class="rnd glass" id="rdB" aria-label="Rain radar"><svg viewBox="0 0 24 24"><path d="M7 16a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 7a4 4 0 0 1 1 8M8 19l1-2M12 21l1-2M16 19l1-2"/></svg></button>
   <button class="rnd glass" id="trB" aria-label="Traffic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="16.5" r="1.3"/></svg></button>
 </div>
-<div id="pinC" class="glass"><div class="t"><b id="pinN"></b><span><em id="pinD"></em><i id="pinA"></i></span></div><button id="pinX" aria-label="Clear pin">✕</button></div>
+<div id="pinC" class="glass"><div class="t"><b id="pinN"></b><span><em id="pinD"></em><i id="pinA"></i></span></div><button id="pinH">Set as home</button><button id="pinX" aria-label="Clear pin">✕</button></div>
 <div id="rvBar" class="glass"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
 <div id="bar">
   <button class="glass" data-k="pd">Light<br>grey</button>
@@ -65,7 +66,7 @@
 const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
 /* home = the house on Gina Lynn Court: looked up once, then remembered on this device */
 const HOME_ADDR='15400 Gina Lynn Court, Jackson, CA';
-const HOME=(()=>{try{const h=JSON.parse(localStorage.getItem('homeLL_gina'));if(h&&h.length===2)return h}catch(e){}return [+(Q.get('lon')||-120.7741),+(Q.get('lat')||38.3488)]})();
+const HOME=(()=>{try{const h=JSON.parse(localStorage.getItem('homeLL_v2'));if(h&&h.length===2)return h}catch(e){}return [+(Q.get('lon')||-120.7741),+(Q.get('lat')||38.3488)]})();
 // colours from the dashboard's theme
 ['bg','panel','ink','soft','ac','hair'].forEach(k=>{const v=Q.get(k);if(v)document.documentElement.style.setProperty('--'+k,v)});
 const dark=Q.get('dark')==='1';
@@ -75,12 +76,8 @@ const S=MDS.S,TT=MDS.TT;
 let cur=ls.get('homeMapSty',null);if(!S[cur])cur=dark?'md':'pd';
 const map=new maplibregl.Map({container:'map',style:S[cur].style,center:HOME,zoom:+(Q.get('z')||7),pitch:0,attributionControl:{compact:true},maxPitch:75});
 const hm=document.createElement('div');hm.className='home';const hmk=new maplibregl.Marker({element:hm}).setLngLat(HOME).addTo(map);
-function setHome(ll){if(!ll||!isFinite(ll[0])||!isFinite(ll[1]))return false;HOME[0]=ll[0];HOME[1]=ll[1];hmk.setLngLat(HOME);ls.set('homeLL_gina',HOME);return true}
-if(!ls.get('homeLL_gina',null)){
-  fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(HOME_ADDR)).then(r=>r.json()).then(j=>j&&j[0]&&setHome([+j[0].lon,+j[0].lat]))
-  .then(ok=>ok||fetch('https://api.tomtom.com/search/2/geocode/'+encodeURIComponent(HOME_ADDR)+'.json?key='+MDS.TT+'&limit=1&countrySet=US').then(r=>r.json()).then(j=>{const x=j.results&&j.results[0];return x&&setHome([x.position.lon,x.position.lat])}))
-  .then(ok=>ok||fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(HOME_ADDR)).then(r=>r.json()).then(j=>{const f=j.features&&j.features[0];return f&&setHome(f.geometry.coordinates)}))
-  .catch(()=>{})}
+function setHome(ll){if(!ll||!isFinite(ll[0])||!isFinite(ll[1]))return false;HOME[0]=ll[0];HOME[1]=ll[1];hmk.setLngLat(HOME);ls.set('homeLL_v2',HOME);return true}
+
 function mark(){document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}mark();
 map.on('style.load',()=>{MDS.tint(map,cur);MDS.extras(map,cur);rvAdd();trAdd();$('msg').style.display='none'});
 map.on('error',()=>{if($('msg').style.display!=='none')$('msg').textContent="Map couldn't load. Check the connection."});
@@ -149,6 +146,10 @@ function dropPin(x,stay){$('srL').innerHTML='';$('srQ').blur();pinLL=x.ll;
   if(!pin)pin=new maplibregl.Marker({element:pinEl,anchor:'bottom'});pin.setLngLat(x.ll).addTo(map);
   const parts=x.t.split(', ');$('pinN').textContent=parts[0];$('pinA').textContent=parts.slice(1).join(', ');$('pinD').textContent=fmtMi(distM(HOME,x.ll)/1609.34)+' from home';
   $('pinC').classList.add('on');if(!stay){map.stop();map.flyTo({center:x.ll,zoom:15,duration:1400})}}
+$('pinH').onclick=()=>{if(!pinLL)return;setHome(pinLL.slice());if(pin)pin.remove();$('pinC').classList.remove('on');
+  $('pinN').textContent='';toast('Home set here · '+HOME[1].toFixed(6)+', '+HOME[0].toFixed(6));pinLL=null};
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='glass';e.style.cssText='position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:9;border-radius:14px;padding:12px 16px;font-size:14px;max-width:90%;text-align:center';document.body.appendChild(e)}
+  e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',12000)}
 $('pinX').onclick=()=>{if(pin)pin.remove();pinLL=null;$('pinC').classList.remove('on');$('srQ').value='';$('srX').style.display='none'};
 /* press and hold on the map to drop a pin there, like Macan Dash */
 (function(){const box=map.getContainer();let tm=0,sx=0,sy=0;const stop=()=>{clearTimeout(tm);tm=0};
