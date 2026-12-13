@@ -359,7 +359,11 @@
   #radar{background:var(--bg)}
   #radar .bar{background:transparent;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;overflow:visible}
   #radar .bar .x{background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:9px 22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-  #radar iframe{margin:0 16px calc(16px + env(safe-area-inset-bottom));width:auto;border-radius:16px;border:1px solid var(--hair)}
+  #radar .rmap{flex:1;position:relative;margin:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:16px;border:1px solid var(--hair);overflow:hidden;background:#e8e4da}
+  .wxp .pane .rmap{position:absolute;inset:0;pointer-events:none}
+  .rctl{position:absolute;left:32px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:500;display:flex;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:999px;padding:6px 14px 6px 6px;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:13px}
+  .rplay{width:32px;height:32px;border-radius:50%;border:none;background:var(--wood);color:var(--bg);font-size:12px;cursor:pointer}
+  body.walnut .rmap .leaflet-tile-pane,body.olive .rmap .leaflet-tile-pane{filter:brightness(.88)}
   .login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
   .login div{max-width:520px;width:100%}
   .login textarea{width:100%;height:110px;font:13px monospace;margin:14px 0;padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -489,7 +493,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:10p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:20p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -505,7 +509,8 @@
 
 <div class="full" id="radar">
   <div class="bar"><button class="x" onclick="closeFull('radar')">Close</button></div>
-  <iframe id="radarFrame"></iframe>
+  <div id="radarMap" class="rmap big"></div>
+  <div class="rctl"><button class="rplay" id="rPlay" onclick="radarToggle()">❚❚</button><span id="rTime"></span></div>
 </div>
 
 <div class="login" id="login">
@@ -605,9 +610,33 @@ function camPick(btn){if($('cpick')){$('cpick').remove();return}
   const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2">Pick up to 4 · ${camSet.length} chosen</div>`+CAMERAS.map(([k,l])=>`<label class="${!camSet.includes(k)&&camSet.length>=4?'off':''}"><input type="checkbox" ${camSet.includes(k)?'checked':''} ${!camSet.includes(k)&&camSet.length>=4?'disabled':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
     m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(camSet.length<4)camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
     m.querySelector('#camGo').onclick=()=>{m.remove();showCams()}};draw()}
-function closeFull(id){$(id).style.display='none';if(id==='cams'){$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else $('radarFrame').src='about:blank'}
-function openRadar(){$('radarFrame').src=`https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricTemp=%C2%B0F&metricWind=mph`;
-  $('radar').style.display='flex'}
+function closeFull(id){$(id).style.display='none';if(id==='cams'){$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else{clearInterval(radarAnim);const el=$('radarMap');if(el&&el._map){el._map.remove();el._map=null}el.innerHTML=''}}
+// Radar: colourful street/terrain map (CARTO Voyager, OpenStreetMap data) with RainViewer's radar on top, animated.
+// Falls back to the Windy embed if the map library can't load.
+let LF=null;
+function loadLeaflet(){if(LF)return LF;LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';sc.onload=()=>res(window.L);sc.onerror=()=>{LF=null;rej(new Error('leaflet'))};document.head.appendChild(sc);
+  setTimeout(()=>{if(!window.L){LF=null;rej(new Error('timeout'))}},9000)});return LF}
+let radarAnim=null;
+async function mountRadar(el,big){if(!el)return;
+  try{const L=await loadLeaflet();if(el._map){el._map.remove();el._map=null}el.innerHTML='';
+    const m=L.map(el,{zoomControl:big,attributionControl:big,dragging:big,scrollWheelZoom:big,doubleClickZoom:big,touchZoom:big,boxZoom:false,keyboard:false}).setView([LAT,LON],big?7:6);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:12,attribution:'© OpenStreetMap © CARTO · Radar © RainViewer'}).addTo(m);
+    L.circleMarker([LAT,LON],{radius:big?7:5,color:'#fff',weight:2,fillColor:'#c0622f',fillOpacity:1}).addTo(m);
+    el._map=m;setTimeout(()=>m.invalidateSize(),50);
+    const r=await fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json());
+    const frames=[...((r.radar&&r.radar.past)||[]),...((r.radar&&r.radar.nowcast)||[])],now=Date.now()/1000;
+    const layers=frames.map(f=>L.tileLayer(r.host+f.path+'/256/{z}/{x}/{y}/4/1_1.png',{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(m));
+    let lastPast=((r.radar&&r.radar.past)||[]).length-1;if(lastPast<0)return;
+    const show=i=>{layers.forEach((l,k)=>l.setOpacity(k===i?.75:0));const t=$('rTime');if(big&&t){const d=new Date(frames[i].time*1000),mins=Math.round((frames[i].time-now)/60);
+      t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins<-1?` · ${-mins} min ago`:mins>1?` · in ${mins} min (forecast)`:' · now')}};
+    show(lastPast);
+    if(big){let i=Math.max(0,frames.length-12);clearInterval(radarAnim);
+      radarAnim=setInterval(()=>{if(el.dataset.paused)return;i=(i+1)%frames.length;show(i);if(i===lastPast){el.dataset.hold=Date.now()}},700);
+      $('rPlay').textContent='❚❚';delete el.dataset.paused}
+  }catch(e){el.innerHTML=`<iframe src="${radarURL()}" style="position:absolute;inset:0;width:100%;height:100%;border:0;${big?'':'pointer-events:none'}"></iframe>`}}
+function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.dataset.paused;$('rPlay').textContent='❚❚'}else{el.dataset.paused=1;$('rPlay').textContent='▶'}}
+function openRadar(){$('radar').style.display='flex';mountRadar($('radarMap'),true)}
 
 /* ---------- Home Assistant connection ---------- */
 function token(){try{return localStorage.getItem('ha_token')}catch(e){return null}}
@@ -906,10 +935,10 @@ function renderWxPage(b){
       <div class="lbl" style="margin:18px 0 0">Today by the hour · swipe back for earlier</div><div class="hr" id="wxHours" style="display:flex"></div></div>
       <div class="wxp">
         <div class="pane" onclick="openDetail('wind')"><span class="lab">Wind · tap to enlarge</span><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div></div>
-        <div class="pane" onclick="openRadar()"><span class="lab">Radar · tap to enlarge</span><iframe id="wxRadar" loading="lazy"></iframe></div>
+        <div class="pane" onclick="openRadar()"><span class="lab">Radar · tap to enlarge</span><div id="wxRadar" class="rmap"></div></div>
       </div>
       <div class="card" style="margin-top:16px;padding:16px 20px"><div class="lbl" style="margin:0 0 4px">Next 7 days</div><div class="wxdays" id="wxDays"></div></div></div>`;
-    $('wxRadar').src=radarURL();planKey='';paintPlan();startWind();
+    mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind();
     const hb=$('wxHours');hb.innerHTML=OM?hourCells(dayHours(dayKey(new Date()))):'';scrollNow(hb)}
   else if(OM&&!$('wxHours').children.length){const hb=$('wxHours');hb.innerHTML=hourCells(dayHours(dayKey(new Date())));scrollNow(hb)}
   if(w){$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));
