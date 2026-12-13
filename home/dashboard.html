@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* home-screen name + icon: guest view gets its own (written before parsing so Safari only ever sees one) */
 (function(){const g=/[?&]guest\b/.test(location.search),B='https://gm3sf.github.io/van-dash/home/';
-document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link rel="apple-touch-icon" sizes="180x180" href="'+B+'icon-guest-180.png?v=3"><link rel="icon" type="image/png" href="'+B+'icon-guest-512.png?v=3">'
+document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link rel="apple-touch-icon" sizes="180x180" href="'+B+'icon-guest-180.png?v=4"><link rel="icon" type="image/png" href="'+B+'icon-guest-512.png?v=4">'
  :'<meta name="apple-mobile-web-app-title" content="Home"><link rel="apple-touch-icon" href="'+B+'icon-180.png?v=2"><link rel="icon" type="image/png" href="'+B+'icon-512.png?v=2">')})()</script>
 <meta name="mobile-web-app-capable" content="yes">
 <title>Home</title>
@@ -647,7 +647,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 2:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 2:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 

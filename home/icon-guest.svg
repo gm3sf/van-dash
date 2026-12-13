@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cbad1"/><stop offset="1" stop-color="#6f93b1"/></linearGradient></defs>
-<rect width="1024" height="1024" fill="url(#g)"/><circle cx="780" cy="230" r="70" fill="#e0b062"/>
+<rect width="1024" height="1024" fill="url(#g)"/><g transform="translate(525 530) scale(1.15) translate(-525 -560)"><circle cx="780" cy="230" r="70" fill="#e0b062"/>
 <rect x="352" y="420" width="226" height="300" fill="#7a5236" fill-opacity=".92"/>
 <rect x="612" y="486" width="232" height="234" fill="#dfeaf2" fill-opacity=".55"/>
 <g stroke="#f7f5ef" stroke-linecap="round" fill="none">
@@ -21,4 +21,4 @@
 <line x1="612" y1="642" x2="844" y2="642" stroke-width="7" stroke-opacity=".6"/>
 <line x1="120" y1="720" x2="904" y2="720" stroke-width="26"/>
 <line x1="200" y1="782" x2="520" y2="782" stroke-width="10" stroke-opacity=".4"/>
-</g></svg>
+</g></g></svg>
