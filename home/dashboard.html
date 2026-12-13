@@ -308,6 +308,10 @@
   .sportsT .grow{grid-template-columns:minmax(0,1fr) 84px;gap:0 10px}.sportsT .gteams{padding-right:8px}
   .sportsT .gl{grid-template-columns:20px minmax(0,1fr) auto;gap:6px}.sportsT .gw{display:none}.sportsT .glogo{width:20px;height:20px}
   .sportsT .gn{font-size:15px}.sportsT .gs{font-size:15px}.sportsT .gs small{font-size:11px}.sportsT .gstat{font-size:12px}
+  .sportsT .grow{padding:5px 0}.sportsT .gl{padding:1px 0}.sportsT .gn,.sportsT .gs{font-size:14px}
+  .sportsT .ph{margin:8px 0 0}.sportsT .ph0{margin:16px 0 0;padding-top:12px}.sportsT .srh{padding:6px 0}.sportsT .slogo{width:22px;height:22px}
+  .sportsT h2{margin-bottom:8px}
+  @media (min-width:901px){body{gap:14px}.tile{padding-top:18px;padding-bottom:16px}.tile.stack{padding:0}.stack .sub{padding-top:18px;padding-bottom:16px}}
   .slogo{width:24px;height:24px;object-fit:contain;flex:none;display:inline-block}.slogo.big{width:40px;height:40px}.srh .ss{flex:1;min-width:0;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
   .srh .ss b{color:var(--ink)}.srh i{font-style:normal;color:var(--soft);font-size:12px;width:12px}
   .sbody{padding:0 0 10px}
@@ -437,10 +441,6 @@
 <div class="alert" id="alert"><span id="alertText"></span><span style="color:var(--soft)" id="alertEnd"></span></div>
 
 <main id="tiles">
-  <section class="tile" onclick="openDetail('climate')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
-    <div id="cRows"></div>
-  </section>
   <section class="tile" id="mTile">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music</h2>
     <div class="mnow"><div class="mart" id="mArt" onclick="favMenu()" style="cursor:pointer" title="Sources"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
@@ -454,6 +454,10 @@
     <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
+  </section>
+  <section class="tile" onclick="openDetail('climate')">
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
+    <div id="cRows"></div>
   </section>
   <div class="tile stack">
     <section class="sub" onclick="openDetail('outside')">
@@ -481,7 +485,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 5:50p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 6:00p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
