@@ -45,7 +45,14 @@
   .hr>div{flex:none;width:46px;text-align:center;font-size:11px;color:var(--soft)}
   .hr svg{display:block;width:20px;height:20px;margin:5px auto 3px}
   .hr b{display:block;font-weight:400;font-size:14px;color:var(--ink)}
-  .nowtap{display:flex;align-items:center;gap:inherit;cursor:pointer}
+  .nowtap{display:flex;flex-direction:column;align-items:flex-start;cursor:pointer}
+  .nowtop{display:flex;align-items:center;gap:12px}.nowtop svg{margin-top:-6px}
+  .nowtap .d{margin-top:6px}
+  .sunst{display:grid;grid-template-columns:auto auto 1fr;gap:5px 10px;font-size:13px;color:var(--soft);margin-top:14px;align-items:center}
+  .sunst>div{display:contents}.sunst b{color:var(--ink);font-weight:500}
+  .sunst>div:last-child>b{grid-column:2/4}
+  .si{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .sunst .moon.si{width:14px;height:14px;margin:0 1px;stroke:none}
   .wxp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
   .wxp .pane{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);cursor:pointer;aspect-ratio:16/10}
   .wxp .pane .lab{position:absolute;left:12px;top:10px;z-index:3;font-size:11px;letter-spacing:2px;text-transform:uppercase;background:var(--panel);padding:3px 8px;border-radius:999px;opacity:.9}
@@ -54,6 +61,7 @@
   .wxnow{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
   .wxnow .t{font-size:72px;font-weight:100;line-height:1}
   .wxdays .row{font-size:16px}
+  .wxsun{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin:0 18px 0 auto;white-space:nowrap}.wxsun .si{margin-left:6px}
   @media (max-width:700px){.wxp{grid-template-columns:1fr}}
   .hr .nowh b{font-weight:500}.hr .nowh{color:var(--ink)}
   .hr i{display:block;font-style:normal;font-size:10px;color:var(--accent);min-height:12px}
@@ -109,7 +117,8 @@
   main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);align-content:start}
   .tile{padding:22px;border-right:1px solid var(--line);cursor:pointer;min-width:0}
   .tile:last-child{border-right:none}
-  .tile h2,.detail h2{font-size:11px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:var(--wood);margin:0 0 16px}
+  .tile h2,.detail h2{font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood);margin:0 0 16px;display:flex;align-items:center;gap:9px}
+  .hi{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .big{font-size:42px;font-weight:100;line-height:1}
   .row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:7px 0;border-bottom:1px solid var(--hair)}
   .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -228,7 +237,7 @@
   .room .x{position:absolute;top:6px;right:6px;border:none;background:none;color:var(--soft);font-size:16px;cursor:pointer;padding:4px 6px}
   .bar{position:sticky;top:0;z-index:2;background:var(--bg);border:1px solid var(--wood);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .presets .btn{padding:12px 18px;font-size:14px}
-  footer{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;gap:14px;flex-wrap:wrap}
+  footer{align-self:end;margin-bottom:-14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--soft);letter-spacing:2px;text-transform:uppercase;gap:14px;flex-wrap:wrap}
   footer .fl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   footer .fh{margin-right:4px}
   #ver{opacity:.6;margin-left:4px}
@@ -253,8 +262,11 @@
   .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 34px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:5px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
   .vtap:active{background:var(--hair)}.vtap span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtap b{font-weight:300;font-size:15px;text-align:right}
   .vbar{display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden}.vbar>i{display:block;height:100%;background:var(--wood);border-radius:4px}
-  .bvnum{font-size:96px;font-weight:100;line-height:1;text-align:center;margin:10px 0 18px}
-  .bvtrack{position:relative;height:64px;margin:0 22px;border-radius:32px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize}
+  .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
+  .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
+  .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
+  .bvtrack{position:relative;height:52px;border-radius:26px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize;opacity:.75}
+  .bvrow.foc .bvtrack{opacity:1}
   .bvtrack>i{position:absolute;left:0;top:0;bottom:0;background:var(--wood);opacity:.85;border-radius:32px 0 0 32px}
   .bvbtns{display:flex;gap:14px;justify-content:center;margin:18px 0 6px}.bvbtns .btn{width:84px;font-size:26px;padding:6px 0}
   .tic{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
@@ -263,9 +275,30 @@
   .spkp{overflow:visible}.spkp .w1,.spkp .w2{fill:none;animation:wv 1.2s ease-in-out infinite}.spkp .w2{animation-delay:.3s}
   @keyframes wv{0%,100%{opacity:.15}50%{opacity:1}}
   .linkbtn{border:none;background:none;padding:6px 0 0;font:inherit;font-size:12px;color:var(--soft);text-decoration:underline;cursor:pointer}
-  .bvall{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 4px;font-size:14px;cursor:pointer}
+  .bvall{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;font-size:14px;cursor:pointer}
   .bvall input{width:20px;height:20px;accent-color:var(--wood)}
-  .bvothers{text-align:center;font-size:13px;min-height:18px;margin:0 0 12px}.bvothers b{font-weight:500;color:var(--ink)}
+  #rsheet .hd2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);padding:10px 2px 6px}
+  .rpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}
+  .rpb{position:relative;display:flex;align-items:center;gap:8px;border:1.5px solid var(--hair);background:var(--bg);border-radius:12px;padding:11px 10px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+  .rpb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpb svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
+  .rpb.off{opacity:.45}.rpb.cur{border:2.5px solid var(--wood)}
+  .rpb .lk{position:absolute;top:-7px;right:8px;font-style:normal;font-size:9px;letter-spacing:1px;text-transform:uppercase;background:var(--panel);padding:0 4px;color:var(--soft)}
+  .scname{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+  .scrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--hair)}.scrow:last-child{border:none}
+  .scplay{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:none;background:none;padding:6px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .scplay b{font-weight:500;font-size:15px}.scplay span{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .sports{grid-column:1/-1;border-right:none!important;border-top:1px solid var(--line);cursor:default}
+  .tile:nth-child(4){border-right:none}
+  .scgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .sc{border:1px solid var(--hair);border-radius:14px;padding:12px 14px;background:var(--panel);min-width:0}
+  .sc h3{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--wood)}
+  .scl{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0;min-width:0}
+  .scl>i{font-style:normal;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--soft);width:38px;flex:none}
+  .scl>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scs{font-weight:600;white-space:nowrap;flex:none}.scs.w{color:var(--olive,#5f6b3a)}.scs.hid{font-weight:400;color:var(--soft);cursor:pointer;text-decoration:underline dotted}
+  .live{color:var(--accent);font-weight:600}
+  @media (max-width:900px){.scgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.scgrid{grid-template-columns:1fr}}
   .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
   .frow:active,.frow.on{background:var(--hair)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -355,12 +388,13 @@
 
   <div class="wx">
     <div>
-      <div class="now"><div class="nowtap" onclick="openDetail('weather')"><svg id="nowIcon"><use href="#sun"/></svg><div><div class="t" id="nowT">--°</div><div class="d" id="nowD">Jackson</div></div></div><svg class="wring" id="wRing" viewBox="0 0 64 64" onclick="openDetail('wind')"></svg></div>
-      <div class="sun">
-        <span>Rise <b id="rise">--</b></span><span>Set <b id="set">--</b></span><span>Last light <b id="dusk">--</b></span>
+      <div class="now"><div class="nowtap" onclick="openDetail('weather')"><div class="nowtop"><svg id="nowIcon"><use href="#sun"/></svg><div class="t" id="nowT">--°</div></div><div class="d" id="nowD">Jackson</div></div><svg class="wring" id="wRing" viewBox="0 0 64 64" onclick="openDetail('wind')"></svg></div>
+      <div class="sunst">
+        <div><svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M6 15a4 4 0 0 1 8 0M10 3v5M7.5 5.5 10 3l2.5 2.5"/></svg><span>Sunrise</span><b id="rise">--</b></div>
+        <div><svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M6 15a4 4 0 0 1 8 0M10 3v5M7.5 5.5 10 8l2.5-2.5"/></svg><span>Sunset</span><b id="set">--</b></div>
+        <div><svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M5 12.5h10M7.5 10h5"/></svg><span>Last light</span><b id="dusk">--</b></div>
+        <div><svg class="moon si" id="moonIcon" viewBox="0 0 14 14"></svg><b id="moonName" style="font-weight:400"></b></div>
       </div>
-      <div class="sun"><span><svg class="moon" id="moonIcon" viewBox="0 0 14 14"></svg><b id="moonName"></b></span>
-        <button class="radar" onclick="openRadar()">Radar</button></div>
     </div>
     <div style="min-width:0"><div class="days" id="days"></div><div class="hr" id="hours" style="display:none"></div></div>
   </div>
@@ -379,16 +413,15 @@
 
 <main id="tiles">
   <section class="tile" onclick="openDetail('climate')">
-    <h2>Climate</h2>
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
     <div id="cRows"></div>
   </section>
   <section class="tile" id="mTile">
-    <h2>Music</h2>
-    <div class="mnow"><div class="mart" id="mArt"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music</h2>
+    <div class="mnow"><div class="mart" id="mArt" onclick="favMenu()" style="cursor:pointer" title="Sources"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
     <div class="mtop">
       <div class="mcaps">
         <button class="cap" onclick="roomMenu(this)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg><span id="mRoom">Choose a room</span><span style="opacity:.5">▾</span></button>
-        <button class="cap ic" title="Add rooms" onclick="addMenu(this)">+</button>
         <button class="cap ic" title="Favorites" onclick="favMenu()">♪</button>
       </div>
     </div>
@@ -398,14 +431,18 @@
     <div class="scenes" id="mScenes"></div>
   </section>
   <section class="tile" onclick="openDetail('lights')">
-    <h2>Lights</h2>
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Lights</h2>
     <div class="big" id="lBig">0</div>
     <div class="muted">lights on</div>
     <div id="lRows" style="margin-top:16px"></div>
   </section>
   <section class="tile" onclick="openDetail('outside')">
-    <h2 id="oHead">Vacuums</h2>
+    <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
     <div id="oRows"></div>
+  </section>
+  <section class="tile sports" id="sTile">
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Sports &amp; Scoreboard</span><button class="linkbtn" id="sHide" style="margin-left:auto;padding:0;letter-spacing:0;text-transform:none;font-weight:400" onclick="event.stopPropagation();toggleScores()"></button></h2>
+    <div class="scgrid" id="sRows"><div class="muted">Loading scores…</div></div>
   </section>
 </main>
 
@@ -415,7 +452,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 3:30p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 4:30p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -613,7 +650,7 @@ async function loadOM(){
   try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
       +'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m'
       +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
-      +'&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles';
+      +'&daily=sunrise,sunset&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles';
     const r=await fetch(u); if(r.ok){OM=await r.json();renderHours();renderRing();if(detailOpen==='wind'||detailOpen==='weather')renderDetail()}}catch(e){}
 }
 loadOM();setInterval(loadOM,10*60000);
@@ -777,10 +814,11 @@ function startWind(){
     // gusts: occasional surges up to the gust speed
     gustT-=dt;if(gustT<=0){gustT=3+Math.random()*5;gust=(w.g&&w.g>w.s+2)?w.g/w.s:1.15}
     const gNow=1+(gust-1)*Math.max(0,Math.sin(Math.min(1,(8-gustT)/1.6)*Math.PI));
-    const want=calm?70:Math.round(Math.min(260,90+w.s*9));
+    const k=calm?0:Math.max(0,Math.min(1,(w.s-1)/24));   // 0 = light air … 1 = 25 mph+
+    const want=calm?70:Math.round(30+k*230);
     while(P.length<want){const p={};spawn(p,true);P.push(p)}P.length=Math.min(P.length,want);
     const a=(w.d+180-PLAN_TOP_BEARING)*Math.PI/180,vx=Math.sin(a),vy=-Math.cos(a);
-    const pxs=(W/700)*(calm?6:(22+w.s*7))*gNow;
+    const pxs=(W/700)*(calm?6:(12+w.s*7))*gNow;
     ctx.clearRect(0,0,W,H);
     const col=getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#c4622d';
     ctx.strokeStyle=col;ctx.lineCap='round';
@@ -788,9 +826,9 @@ function startWind(){
       p.life+=dt;
       if(calm){p.x+=Math.sin(t/1400+p.max*9)*.35;p.y+=Math.cos(t/1700+p.max*5)*.25}else{p.x+=vx*pxs*p.j*dt;p.y+=vy*pxs*p.j*dt}
       if(p.life>p.max||p.x<-40||p.x>W+40||p.y<-40||p.y>H+40){spawn(p,false);continue}
-      const f=Math.min(1,p.life*2,(p.max-p.life)*2),len=Math.min(60,16+w.s*1.6)*gNow*(W/700);
+      const f=Math.min(1,p.life*2,(p.max-p.life)*2),len=(8+k*62)*gNow*(W/700);
       if(calm){ctx.globalAlpha=.6*f;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill();continue}
-      ctx.globalAlpha=.7*f;ctx.lineWidth=1.6;
+      ctx.globalAlpha=(.35+.5*k)*f;ctx.lineWidth=1+1.6*k;ctx.setLineDash(k<.28?[2.5,5]:k<.55?[9,5]:[]);
       ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-vx*len,p.y-vy*len);ctx.stroke()}
     if(++frames%60===1)hb('streaks '+P.length+' · '+Math.round(W)+'×'+Math.round(H)+(viaTimer?' · timer':''))}
   let frames=0,viaTimer=false;windAnim=requestAnimationFrame(frame);hb('streaks: waiting for first frame');
@@ -837,11 +875,14 @@ function renderWxPage(b){
     $('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
     const wn=windNow();$('wxX').innerHTML=[a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
   const wxh=forecast.slice(0,7).map((f,i)=>{const d=new Date(f.datetime),k=dayKey(d),hrs=OM?dayHours(k):[];
-    return `<div class="row" style="cursor:pointer" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span style="display:flex;align-items:center;gap:12px;min-width:120px">${i===0?'Today':d.toLocaleDateString([], {weekday:'long'})}</span><svg style="width:22px;height:22px"><use href="#${ICON[f.condition]||'cloud'}"/></svg><span class="muted" style="margin:0;min-width:40px">${f.precipitation_probability>=20?f.precipitation_probability+'%':''}</span><b style="font-weight:300">${deg(f.temperature)} <span class="muted" style="margin:0">${deg(f.templow)}</span></b><span class="muted" style="margin:0 0 0 10px">${wxOpen===k?'⌃':'⌄'}</span></div>`
+    return `<div class="row" style="cursor:pointer" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span style="display:flex;align-items:center;gap:12px;min-width:120px">${i===0?'Today':d.toLocaleDateString([], {weekday:'long'})}</span><svg style="width:22px;height:22px"><use href="#${ICON[f.condition]||'cloud'}"/></svg><span class="muted" style="margin:0;min-width:40px">${f.precipitation_probability>=20?f.precipitation_probability+'%':''}</span>${sunTimes(k)}<b style="font-weight:300">${deg(f.temperature)} <span class="muted" style="margin:0">${deg(f.templow)}</span></b><span class="muted" style="margin:0 0 0 10px">${wxOpen===k?'⌃':'⌄'}</span></div>`
       +(wxOpen===k?(hrs.length?`<div class="hr wxdh" style="display:flex" data-k="${k}">${hourCells(hrs)}</div>`:'<div class="muted" style="padding:8px 0 12px">Hourly forecast only goes out 7 days.</div>'):'')}).join('');
   // don't rebuild while nothing changed, so a strip you're scrolling stays put
   if($('wxDays').dataset.h!==wxh){$('wxDays').dataset.h=wxh;$('wxDays').innerHTML=wxh;const st=$('wxDays').querySelector('.wxdh');if(st){if(st.dataset.k===dayKey(new Date()))scrollNow(st);else st.scrollLeft=Math.max(0,(st.children[7]||{offsetLeft:0}).offsetLeft-st.offsetLeft)}}}
 let wxOpen=null;
+function sunTimes(k){const d=OM&&OM.daily;if(!d||!d.time)return'<span class="wxsun"></span>';const i=d.time.indexOf(k);if(i<0)return'<span class="wxsun"></span>';
+  const t=x=>fmtT(new Date(x));
+  return `<span class="wxsun"><svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M6 15a4 4 0 0 1 8 0M10 3v5M7.5 5.5 10 3l2.5 2.5"/></svg>${t(d.sunrise[i])}<svg class="si" viewBox="0 0 20 20"><path d="M3 15h14M6 15a4 4 0 0 1 8 0M10 3v5M7.5 5.5 10 8l2.5-2.5"/></svg>${t(d.sunset[i])}</span>`}
 function windDetail(){
   const w=windNow(), h=OM&&OM.hourly;
   let head=`<div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
@@ -950,10 +991,40 @@ const GCOL=['#8a6440','#5f6b3a','#3f6f7f','#8a4b5c','#b07a2a'];
 function groupLook(){ // coordinator -> colour for every group of 2+ rooms
   const col={};let k=0;sonosAll().forEach(s=>{const m=s.attributes.group_members||[];if(m.length>1&&!(m[0] in col))col[m[0]]=GCOL[k++%GCOL.length]});return col}
 const SPKP='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="6" width="9" height="12" rx="2"/><circle cx="7.5" cy="13.5" r="2.2"/><path class="w1" d="M15 9.5q2 2.5 0 5"/><path class="w2" d="M17.6 7.5q3.6 4.5 0 9"/></svg>';
-function roomMenu(btn){if($('rmenu')){$('rmenu').remove();return}
-  const by={House:[],Garage:[],Shop:[]},COL=groupLook();sonosAll().forEach(s=>by[building(s)].push(s));
-  popMenu('rmenu',btn,Object.entries(by).filter(([,l])=>l.length).map(([b,l])=>`<div class="hd2" style="grid-column:1/-1">${b}</div>`+l.map(s=>{const m=s.attributes.group_members||[],c=m.length>1?COL[m[0]]:null,lead=c&&m[0]===s.entity_id,play=S[coordOf(s)]&&S[coordOf(s)].state==='playing';
-    return `<button class="${s.entity_id===myRoom?'on':''} ${ok(s)?'':'off'}" style="${c?`border-color:${c};box-shadow:0 0 0 1.5px ${c} inset;`:''}${lead?'font-weight:600;':''}" onclick="pickRoom('${s.entity_id}')">${play?SPKP:SPK}<span>${esc(nm(s))}${ok(s)?'':' · offline'}</span></button>`}).join('')).join(''))}
+let rp=null;
+function roomMenu(){if($('rsheet')){closeRooms();return}document.querySelectorAll('.menu').forEach(x=>x.remove());
+  const L=myRoom&&lead(myRoom);rp={mode:myRoom?'group':'switch',pending:new Set(myRoom?(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>S[x])):[])};
+  const el=document.createElement('div');el.id='rsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeRooms()};
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px" id="rpLbl"></div><b id="rpHd"></b><div class="muted" id="rpTip" style="margin:4px 0 0;font-size:13px"></div></div>
+    <div class="list" id="rpList" style="padding:4px 14px 10px"></div>
+    <div class="ft" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="rpMode" style="padding:0" onclick="rp.mode=rp.mode==='group'?'switch':'group';renderRooms()"></button>
+      <span style="display:flex;gap:10px"><button class="btn" onclick="closeRooms()">Cancel</button><button class="btn on" id="rpDone" style="min-width:90px" onclick="applyRooms()">Done</button></span></div></div>`;
+  document.body.appendChild(el);renderRooms()}
+function closeRooms(){const el=$('rsheet');if(el)el.remove();rp=null}
+function renderRooms(){if(!rp||!$('rsheet'))return;const COL=groupLook(),grp=rp.mode==='group',me=myRoom&&S[myRoom],L=myRoom&&lead(myRoom);
+  const mine=COL[L]||'var(--wood)';
+  $('rpLbl').textContent=grp?'Rooms playing together':'Control a room';
+  $('rpHd').textContent=grp?'Playing with '+nm(me):'Which room are you in?';
+  $('rpTip').textContent=grp?'Tap rooms to add or remove them, then Done.':'Tap the room you want this card to control.';
+  $('rpMode').textContent=grp?'Control a different room':'Back to adding rooms';$('rpMode').style.display=myRoom?'':'none';
+  $('rpDone').style.display=grp?'':'none';
+  const b0=me?building(me):'House',order=[b0,...['House','Garage','Shop'].filter(x=>x!==b0)],by={House:[],Garage:[],Shop:[]};sonosAll().forEach(x=>by[building(x)].push(x));
+  $('rpList').innerHTML=order.filter(b=>by[b].length).map(b=>`<div class="hd2">${b}</div><div class="rpgrid">`+by[b].map(x=>{const id=x.entity_id,m=x.attributes.group_members||[],c=m.length>1?COL[m[0]]:null,
+      play=S[coordOf(x)]&&S[coordOf(x)].state==='playing',sel=grp&&rp.pending.has(id),locked=grp&&(id===myRoom||id===L);
+      const st=sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:c?`border:1.5px dashed ${c}`:'';
+      const bold=(grp?(id===L):(m.length>1&&m[0]===id))?'font-weight:600':'';
+      return `<button class="rpb ${ok(x)?'':'off'} ${!grp&&id===myRoom?'cur':''}" style="${st};${bold}" ${ok(x)?`onclick="rpTap('${id}')"`:'disabled'}>${play?SPKP:SPK}<span>${esc(nm(x))}${ok(x)?'':' · offline'}</span>${locked?'<i class="lk">main</i>':''}</button>`}).join('')+'</div>').join('')
+    +`<button class="linkbtn" onclick="reloadSonos()">Speaker missing? Reload speakers</button>`}
+function rpTap(id){if(rp.mode==='switch'){pickRoom(id);closeRooms();return}
+  const L=lead(myRoom);if(id===myRoom||id===L){flash('That’s the main room for this group',2000);return}
+  rp.pending.has(id)?rp.pending.delete(id):rp.pending.add(id);renderRooms()}
+function applyRooms(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]));
+  const add=[...rp.pending].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!rp.pending.has(id)&&id!==myRoom&&id!==L);
+  if(add.length)call('media_player','join',{group_members:add},L);
+  drop.forEach(id=>call('media_player','unjoin',{},id));
+  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),900);
+  if(add.length||drop.length){flash((add.length?'Adding '+add.map(x=>nm(S[x])).join(', '):'')+(add.length&&drop.length?' · ':'')+(drop.length?'Removing '+drop.map(x=>nm(S[x])).join(', '):'')+'…',5000);confirmGroup(L,add,drop,1)}
+  closeRooms()}
 function pickRoom(id){myRoom=id;try{localStorage.setItem('myRoom',id)}catch(e){}const m=$('rmenu');if(m)m.remove();renderMusicTile()}
 // "+" : add or remove rooms from what's playing here. Your building's speakers first, then the rest.
 let addView='list';
@@ -976,7 +1047,7 @@ function confirmGroup(L,add,drop,n){setTimeout(()=>{const g=(S[L]&&S[L].attribut
   if(a.length)call('media_player','join',{group_members:a},L);d.forEach(id=>call('media_player','unjoin',{},id));
   confirmGroup(L,a,d,n+1)},n===1?4500:6000)}
 function reloadSonos(){const e=sonosAll().find(s=>ok(s))||sonosAll()[0];if(!e)return;
-  call('homeassistant','reload_config_entry',{},e.entity_id);flash('Reloading speakers… give it 30 seconds',6000);closeAdd()}
+  call('homeassistant','reload_config_entry',{},e.entity_id);flash('Reloading speakers… give it 30 seconds',6000);closeAdd();closeRooms()}
 function closeAdd(){const el=$('asheet');if(el)el.remove();addPick=null}
 function applyAdd(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
   const add=[...addPick].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!addPick.has(id));
@@ -1053,33 +1124,33 @@ function renderVol(){let el=$('vsheet');if(!vs){if(el)el.remove();const v=$('vbi
     </div><div class="ft"><button class="btn" onclick="vs=null;renderVol()">Done</button></div></div>`}
 function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=$('vbig'),r=el.getBoundingClientRect(),f=(el.value-el.min)/(el.max-el.min);
   v.textContent=el.value;v.style.display='block';v.style.left=(r.left+15+f*(r.width-30))+'px';v.style.top=(r.top-14)+'px'}
-// Big volume window: wide track, half the sensitivity of a normal slider, plus ± one-step buttons
+// Big volume window: a large slider for every room in the group. Drag one on its own; with "All rooms together"
+// ticked, ± and dragging move every room by the same amount, keeping their gaps. Half the sensitivity of a normal slider.
 let bv=null;
-function bigVol(id){bv={id,v:Math.round((S[id].attributes.volume_level||0)*100),sent:0,all:false};
-  const L=lead(myRoom);bv.ids=((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>S[x]&&ok(S[x]));
+function bigVol(id){const L=lead(myRoom),ids=[id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))];
+  bv={focus:id,ids,all:false,v:Object.fromEntries(ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${esc(nm(S[id]))}</b></div>
-    <div class="bvnum" id="bvNum">${bv.v}</div>
-    ${bv.ids.length>1?`<label class="bvall"><input type="checkbox" onchange="bvAll(this.checked)"><span>All rooms together</span></label><div class="bvothers muted" id="bvOthers"></div>`:''}
-    <div class="bvtrack" id="bvTrack"><i id="bvFill"></i></div>
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${ids.length>1?ids.length+' rooms playing together':esc(nm(S[id]))}</b></div>
+    <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(nm(S[x]))}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
+    ${ids.length>1?`<label class="bvall"><input type="checkbox" onchange="bv.all=this.checked;bvPaint()"><span>All rooms together</span></label>`:''}
     <div class="bvbtns"><button class="btn" onclick="bvStep(-1)">−</button><button class="btn" onclick="bvStep(1)">+</button></div>
     <div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
-  document.body.appendChild(el);bvPaint();
-  const t=$('bvTrack');let x0=0,v0=0,down=0;
-  t.onpointerdown=e=>{down=1;busy=1;x0=e.clientX;v0=bv.v;t.setPointerCapture(e.pointerId)};
-  t.onpointermove=e=>{if(!down)return;const W=t.getBoundingClientRect().width;bvSet(v0+(e.clientX-x0)/W*50)};   // full width = 50 steps
-  t.onpointerup=t.onpointercancel=()=>{if(!down)return;down=0;busy=0;bvSend(1)}}
-function bvAll(on){bv.all=on;bv.start=bv.v;bv.base=Object.fromEntries(bv.ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)]));bv.base[bv.id]=bv.v;bvPaint()}
-const bvTarget=x=>Math.max(0,Math.min(100,bv.base[x]+bv.v-bv.start));
-function bvPaint(){$('bvNum').textContent=bv.v;$('bvFill').style.width=bv.v+'%';
-  const o=$('bvOthers');if(o)o.innerHTML=bv.all?bv.ids.filter(x=>x!==bv.id).map(x=>esc(nm(S[x]))+' <b>'+bvTarget(x)+'</b>').join(' · '):''}
-function bvSet(v){v=Math.max(0,Math.min(100,Math.round(v)));if(v===bv.v)return;bv.v=v;bvPaint();bvSend()}
-function bvSend(now){const go=()=>{bv.sent=Date.now();
-    if(bv.all)bv.ids.forEach(x=>call('media_player','volume_set',{volume_level:(x===bv.id?bv.v:bvTarget(x))/100},x));
-    else call('media_player','volume_set',{volume_level:bv.v/100},bv.id)};
-  clearTimeout(bv.t);if(now||Date.now()-bv.sent>350)go();else bv.t=setTimeout(go,350)}
-function bvStep(d){bvSet(bv.v+d);bvSend(1)}
-function bvClose(){const el=$('bvsheet');if(el)el.remove();if(bv)clearTimeout(bv.t);bv=null;busy=0;renderMusicTile()}
+  document.body.appendChild(el);
+  el.querySelectorAll('.bvrow').forEach(r=>{const x=r.dataset.id,t=r.querySelector('.bvtrack');let x0=0,base=null,down=0;
+    r.querySelector('.bvlab').onclick=()=>{bv.focus=x;bvPaint()};
+    t.onpointerdown=e=>{down=1;busy=1;bv.focus=x;x0=e.clientX;base={...bv.v};t.setPointerCapture(e.pointerId);bvPaint()};
+    t.onpointermove=e=>{if(!down)return;const d=Math.round((e.clientX-x0)/t.getBoundingClientRect().width*50);bvMove(x,d,base)};
+    t.onpointerup=t.onpointercancel=()=>{if(!down)return;down=0;busy=0;bvFlush()}});
+  bvPaint()}
+const clampV=v=>Math.max(0,Math.min(100,v));
+function bvMove(x,d,base){(bv.all?bv.ids:[x]).forEach(y=>{const nv=clampV(base[y]+d);if(nv!==bv.v[y]){bv.v[y]=nv;bvSend(y)}});bvPaint()}
+function bvStep(d){const base={...bv.v};bvMove(bv.focus,d,base);bvFlush()}
+function bvPaint(){document.querySelectorAll('#bvsheet .bvrow').forEach(r=>{const x=r.dataset.id;r.querySelector('b').textContent=bv.v[x];
+  r.querySelector('.bvtrack>i').style.width=bv.v[x]+'%';r.classList.toggle('foc',bv.all||x===bv.focus)})}
+function bvSend(x){const go=()=>{bv.sent[x]=Date.now();call('media_player','volume_set',{volume_level:bv.v[x]/100},x)};
+  clearTimeout(bv.t[x]);if(Date.now()-(bv.sent[x]||0)>350)go();else bv.t[x]=setTimeout(go,350)}
+function bvFlush(){bv.ids.forEach(x=>{if(bv.t[x]){clearTimeout(bv.t[x]);bv.t[x]=0;call('media_player','volume_set',{volume_level:bv.v[x]/100},x)}})}
+function bvClose(){const el=$('bvsheet');if(el)el.remove();if(bv)bvFlush();bv=null;busy=0;renderMusicTile()}
 function vHide(){const v=$('vbig');if(v)setTimeout(()=>v.style.display='none',400)}
 function vDone(el,id){busy=0;vHide();call('media_player','volume_set',{volume_level:el.value/100},id)}
 function mCmd(svc){if(myRoom)call('media_player',svc,{},lead(myRoom))}
@@ -1097,7 +1168,7 @@ function renderMusicTile(){
   if(!busy){const ids=[myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))];
     $('mVols').innerHTML=ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<button class="vtap" ${ok(S[id])?`onclick="bigVol('${id}')"`:'disabled'}><span>${esc(nm(S[id]))}</span><i class="vbar"><i style="width:${v}%"></i></i><b>${ok(S[id])?v:'--'}</b></button>`}).join('')}
   $('mScenes').innerHTML=sceneBtns()}
-function sceneBtns(){return scenes.map((sc,i)=>`<button class="btn" onclick="useScene(${i})">${esc(sc.name)}</button>`).join('')+`<button class="btn" onclick="openSceneSheet()">${scenes.length?'Scenes…':'+ Save a scene'}</button>`}
+function sceneBtns(){return `<button class="btn" onclick="openSceneSheet()"><svg class="hi" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Scenes${scenes.length?' · '+scenes.length:''}</button>`}
 async function loadScenes(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_dash_scenes'});scenes=(r&&r.value)||[];renderMusicTile()}catch(e){}}
 function saveScenes(){wsReq({type:'frontend/set_user_data',key:'home_dash_scenes',value:scenes}).catch(()=>{})}
 function useScene(i){const sc=scenes[i];if(!sc)return;const ids=Object.keys(sc.vols).filter(id=>S[id]);if(!ids.length)return;
@@ -1107,22 +1178,36 @@ function useScene(i){const sc=scenes[i];if(!sc)return;const ids=Object.keys(sc.v
   if(others.length)call('media_player','join',{group_members:others},L);
   ids.forEach((id,k)=>setTimeout(()=>call('media_player','volume_set',{volume_level:sc.vols[id]/100},id),600+k*150));
   if(S[L].state==='paused')setTimeout(()=>call('media_player','media_play',{},L),900)}
+// Scenes window: save what's playing now under any name, tap a saved one to play it, edit (rename + each room's level) or delete
 let sceneSheet=null;
-function openSceneSheet(){const base=myRoom&&S[myRoom]?(S[myRoom].attributes.group_members||[myRoom]).filter(x=>S[x]):[];
-  sceneSheet={ids:base,vols:Object.fromEntries(base.map(id=>[id,Math.round((S[id].attributes.volume_level||0)*100)]))};renderSceneSheet()}
+function openSceneSheet(){sceneSheet={edit:null};renderSceneSheet()}
+function curRooms(){const L=myRoom&&lead(myRoom);return myRoom?(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>S[x])):[]}
+const volOf=x=>Math.round(((S[x]&&S[x].attributes.volume_level)||0)*100);
 function renderSceneSheet(){let el=$('ssheet');if(!sceneSheet){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='ssheet';el.className='sheet';el.onclick=e=>{if(e.target===el){sceneSheet=null;renderSceneSheet()}};document.body.appendChild(el)}
-  const ss=sceneSheet;
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Music scenes</div><b>Save what's playing now</b></div><div class="list" style="padding:4px 0">
-    ${ss.ids.length?ss.ids.map(id=>`<div class="svol"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm(S[id]))}</span>
-      <input type="range" min="0" max="100" value="${ss.vols[id]}" oninput="this.nextElementSibling.textContent=this.value;sceneSheet.vols['${id}']=+this.value" onchange="call('media_player','volume_set',{volume_level:this.value/100},'${id}')"><b>${ss.vols[id]}</b></div>`).join('')
-      :'<div class="muted" style="padding:8px 20px">Pick your room first, and group the rooms you want in the scene.</div>'}
-    ${ss.ids.length?`<div class="sec" style="padding:12px 20px"><div class="lbl" style="margin:0 0 8px">Save as</div><div class="scenes">${['Low','Normal','Loud'].map(n=>`<button class="btn" onclick="saveScene('${n}')">${n}</button>`).join('')}<button class="btn" onclick="const n=prompt('Scene name');if(n)saveScene(n)">Other name…</button></div>
-      <div class="muted" style="margin:8px 0 0;font-size:12px">Set each room by ear first. Saving with a name that already exists replaces it.</div></div>`:''}
-    ${scenes.length?`<div class="sec" style="padding:12px 20px"><div class="lbl" style="margin:0 0 8px">Saved</div>${scenes.map((sc,i)=>`<div class="row" style="padding:8px 0"><span>${esc(sc.name)} <span class="muted" style="margin:0;font-size:12px">· ${Object.keys(sc.vols).map(id=>(S[id]?nm(S[id]):id)+' '+sc.vols[id]).join(', ')}</span></span><button class="btn" onclick="scenes.splice(${i},1);saveScenes();renderSceneSheet();renderMusicTile()">Delete</button></div>`).join('')}</div>`:''}
+  const ss=sceneSheet,cur=curRooms();
+  if(ss.edit){const e=ss.edit;
+    el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Edit scene</div>
+      <input class="scname" id="scName" value="${esc(e.name)}" placeholder="Scene name"></div>
+      <div class="list" style="padding:4px 0">${Object.keys(e.vols).map(x=>`<div class="svol"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S[x]?nm(S[x]):x)}</span>
+        <input type="range" min="0" max="100" value="${e.vols[x]}" oninput="this.nextElementSibling.textContent=this.value;sceneSheet.edit.vols['${x}']=+this.value"><b>${e.vols[x]}</b></div>`).join('')}</div>
+      <div class="ft"><button class="btn" onclick="sceneSheet.edit=null;renderSceneSheet()">Cancel</button><button class="btn on" style="min-width:90px" onclick="saveEdit()">Save</button></div></div>`;return}
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Scenes</div><b>Rooms together, each at its own level</b></div><div class="list" style="padding:4px 0 8px">
+    <div class="sec" style="padding:8px 20px 14px"><div class="lbl" style="margin:0 0 8px">Save what's playing now</div>
+      ${cur.length?`<div class="muted" style="margin:0 0 8px;font-size:13px">${cur.map(x=>esc(nm(S[x]))+' '+volOf(x)).join(' · ')}</div>
+      <div style="display:flex;gap:8px"><input class="scname" id="scNew" placeholder="Name it, e.g. Living Room evening"><button class="btn on" onclick="saveScene($('scNew').value)">Save</button></div>`
+      :'<div class="muted" style="font-size:13px">Pick your room first.</div>'}</div>
+    ${scenes.length?`<div class="sec" style="padding:8px 20px"><div class="lbl" style="margin:0 0 4px">Saved</div>${scenes.map((sc,i)=>`<div class="scrow">
+      <button class="scplay" onclick="useScene(${i});sceneSheet=null;renderSceneSheet()"><b>${esc(sc.name)}</b><span class="muted">${Object.keys(sc.vols).map(x=>esc(S[x]?nm(S[x]):x)+' '+sc.vols[x]).join(' · ')}</span></button>
+      <button class="btn" onclick="sceneSheet.edit={i:${i},name:scenes[${i}].name,vols:{...scenes[${i}].vols}};renderSceneSheet()">Edit</button>
+      <button class="btn" onclick="if(confirmDel(this)){scenes.splice(${i},1);saveScenes();renderSceneSheet();renderMusicTile()}">Delete</button></div>`).join('')}</div>`:''}
   </div><div class="ft"><button class="btn" onclick="sceneSheet=null;renderSceneSheet()">Close</button></div></div>`}
-function saveScene(n){const ss=sceneSheet,sc={name:n,vols:{...ss.vols}};const i=scenes.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());
-  if(i>=0)scenes[i]=sc;else scenes.push(sc);saveScenes();sceneSheet=null;renderSceneSheet();renderMusicTile()}
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Sure?';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Delete'}},2500);return false}
+function saveScene(n){n=(n||'').trim();if(!n){$('scNew').focus();return}const cur=curRooms();if(!cur.length)return;
+  const sc={name:n,vols:Object.fromEntries(cur.map(x=>[x,volOf(x)]))},i=scenes.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());
+  if(i>=0)scenes[i]=sc;else scenes.push(sc);saveScenes();renderSceneSheet();renderMusicTile();flash('Saved “'+n+'”')}
+function saveEdit(){const e=sceneSheet.edit,n=$('scName').value.trim()||e.name;scenes[e.i]={name:n,vols:e.vols};saveScenes();sceneSheet.edit=null;renderSceneSheet();renderMusicTile()}
+
 let busy=0; // skip re-render while a slider is being dragged
 function renderDetail(){
   if(busy)return;
@@ -1466,6 +1551,48 @@ function updateDash(){
 }
 
 connect();
+
+/* ---------- Sports & Scoreboard (ESPN's public feed) ---------- */
+const TEAMS=[{k:'heat',name:'Miami Heat',path:'basketball/nba',id:'mia'},{k:'canes',name:'Miami Hurricanes',path:'football/college-football',id:'2390'},{k:'fins',name:'Miami Dolphins',path:'football/nfl',id:'mia'}];
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/';
+let SPORT={},hideScores=false,reveal=new Set();try{hideScores=localStorage.getItem('hideScores')==='1'}catch(e){}
+const jget=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+const scoreOf=c=>c&&c.score!=null?(typeof c.score==='object'?(c.score.displayValue??c.score.value):c.score):null;
+function gameOf(ev,t){const c=ev.competitions&&ev.competitions[0];if(!c)return null;const cs=c.competitors||[];
+  const us=cs.find(x=>x.team&&(String(x.team.id)===t.id||x.team.abbreviation==='MIA'))||cs[0],them=cs.find(x=>x!==us)||{};
+  const st=(c.status||ev.status||{}).type||{};
+  return {date:new Date(ev.date),done:!!st.completed,live:st.state==='in',detail:st.shortDetail||'',home:us.homeAway==='home',
+    opp:(them.team&&(them.team.abbreviation||them.team.shortDisplayName))||'',us:scoreOf(us),them:scoreOf(them),win:us.winner===true,loss:them.winner===true}}
+async function loadSports(){
+  for(const t of TEAMS){const base=ESPN+t.path+'/teams/'+t.id;
+    const lists=await Promise.all([jget(base+'/schedule'),t.path.startsWith('football')?jget(base+'/schedule?seasontype=3'):null]);
+    const seen=new Set(),G=[];lists.forEach(l=>(l&&l.events||[]).forEach(ev=>{if(seen.has(ev.id))return;seen.add(ev.id);const g=gameOf(ev,t);if(g)G.push(g)}));
+    const today=new Date();today.setHours(0,0,0,0);
+    const last=G.filter(g=>g.done).sort((a,b)=>b.date-a.date)[0]||null;
+    let next=G.filter(g=>!g.done&&g.date>=today).sort((a,b)=>a.date-b.date)[0]||null;
+    if(!next){const tm=await jget(base);const ne=tm&&tm.team&&tm.team.nextEvent&&tm.team.nextEvent[0];if(ne){const g=gameOf(ne,t);if(g&&!g.done)next=g}}
+    SPORT[t.k]={last,next,ok:lists.some(Boolean)}}
+  const f1=await jget(ESPN+'racing/f1/scoreboard');let race=null;
+  if(f1){const now=Date.now(),cal=(f1.leagues&&f1.leagues[0]&&f1.leagues[0].calendar)||[];
+    const c=cal.map(x=>({name:x.label,start:new Date(x.startDate),end:new Date(x.endDate||x.startDate)})).filter(x=>x.end.getTime()+864e5>=now).sort((a,b)=>a.start-b.start)[0];
+    const ev=f1.events&&f1.events[0];
+    if(c)race=c;else if(ev)race={name:ev.name,start:new Date(ev.date)}}
+  SPORT.f1={race,ok:!!f1};renderSports()}
+const gDay=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+function gLine(g,lab,k){if(!g)return `<div class="scl"><i>${lab}</i><span class="muted" style="margin:0">—</span></div>`;
+  const where=(g.home?'vs ':'@ ')+esc(g.opp),hid=hideScores&&!reveal.has(k);
+  if(g.done||g.live){const sc=hid?`<b class="scs hid" onclick="reveal.add('${k}');renderSports()">score hidden</b>`
+      :`<b class="scs ${g.win?'w':''}">${g.done?(g.win?'W ':g.loss?'L ':''):''}${g.us??'-'}–${g.them??'-'}</b>`;
+    return `<div class="scl"><i>${g.live?'<span class="live">Live</span>':lab}</i>${sc}<span>${where} · ${g.live?esc(g.detail):gDay(g.date)}</span></div>`}
+  return `<div class="scl"><i>${lab}</i><span>${gDay(g.date)} · ${fmtT(g.date)} · ${where}</span></div>`}
+function renderSports(){const el=$('sRows');if(!el)return;$('sHide').textContent=hideScores?'Show scores':'Hide scores';
+  el.innerHTML=TEAMS.map(t=>{const d=SPORT[t.k];if(!d)return `<div class="sc"><h3>${t.name}</h3><div class="muted" style="margin:0">Loading…</div></div>`;
+    if(!d.ok)return `<div class="sc"><h3>${t.name}</h3><div class="muted" style="margin:0">Scores unavailable right now</div></div>`;
+    return `<div class="sc"><h3>${t.name}</h3>${gLine(d.last,'Last',t.k)}${d.next&&d.next.live?gLine(d.next,'Now',t.k+'n'):gLine(d.next,'Next',t.k+'n')}</div>`}).join('')
+   +(()=>{const f=SPORT.f1;if(!f)return '<div class="sc"><h3>Formula 1</h3><div class="muted" style="margin:0">Loading…</div></div>';
+     const r=f.race;return `<div class="sc"><h3>Formula 1</h3>${r?`<div class="scl"><i>Next</i><span>${esc(r.name)}</span></div><div class="scl"><i></i><span>${gDay(r.start)}${r.start.getHours()||r.start.getMinutes()?' · '+fmtT(r.start):''}</span></div>`:'<div class="muted" style="margin:0">Schedule unavailable right now</div>'}</div>`})()}
+function toggleScores(){hideScores=!hideScores;reveal.clear();try{localStorage.setItem('hideScores',hideScores?'1':'0')}catch(e){}renderSports()}
+renderSports();loadSports();setInterval(loadSports,20*60000);
 </script>
 </body>
 </html>
