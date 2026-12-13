@@ -227,7 +227,10 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .tvpad.hit{animation:tvhit .25s}@keyframes tvhit{50%{background:var(--hair)}}
 .lgb{display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:.5px;border:1px solid var(--hair);border-radius:50%;color:var(--wood)}
 .lgtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.lgtab{padding:8px 16px;font-size:13px}
-.lggames{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 28px}.lgdivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px 28px}
+.lggames{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px 28px;padding:6px 14px 10px}@media (max-width:860px){.lggames{grid-template-columns:1fr}}
+.lggames .grow{border:1px solid var(--hair);border-radius:16px;background:var(--panel);padding:12px 14px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.lggames .grow+.grow{border-top:1px solid var(--hair)}
+@media (max-width:560px){.lggames{padding:6px 0 10px;gap:10px}}.lgdivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px 28px}
 .lgdh{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft);margin:12px 0 6px}
 .lgt{width:100%;border-collapse:collapse;font-size:14px}.lgt th{font-size:11px;font-weight:500;color:var(--soft);text-align:right;padding:4px 6px;letter-spacing:.5px;cursor:pointer}.lgt td{text-align:right;padding:7px 6px;border-top:1px solid var(--hair);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lgt th:nth-child(-n+2),.lgt td.lgtm{text-align:left}.lgtm img{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:8px}.lgt th.srt{color:var(--wood);font-weight:700}
@@ -739,7 +742,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 4:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 4:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
