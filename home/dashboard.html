@@ -504,7 +504,7 @@
 </section>
 
 <footer>
-  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 7:15p</span></div>
+  <div class="fl"><span class="fh">Home</span><button class="radar" onclick="updateDash()">Update</button><button class="radar" onclick="openHA()">Home Assistant</button><span id="ver">v12-12 7:25p</span></div>
   <div class="themes">
     <button data-t="" onclick="setTheme('')">Gallery</button>
     <button data-t="walnut" onclick="setTheme('walnut')">Walnut</button>
@@ -1102,16 +1102,16 @@ let rp=null;
 function roomMenu(){if($('rsheet')){closeRooms();return}document.querySelectorAll('.menu').forEach(x=>x.remove());
   const L=myRoom&&lead(myRoom);rp={mode:myRoom?'group':'switch',pending:new Set(myRoom?(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>S[x])):[])};
   const el=document.createElement('div');el.id='rsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeRooms()};
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px" id="rpLbl"></div><b id="rpHd"></b><div class="muted" id="rpTip" style="margin:4px 0 0;font-size:13px"></div></div>
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px" id="rpLbl"></div><div style="display:flex;align-items:center;gap:12px"><b id="rpHd" style="flex:1;min-width:0"></b><button class="btn" id="rpMode" style="font-size:12px;padding:7px 14px;white-space:nowrap;flex:none" onclick="rp.mode=rp.mode==='group'?'switch':'group';renderRooms()"></button></div><div class="muted" id="rpTip" style="margin:4px 0 0;font-size:13px"></div></div>
     <div class="list" id="rpList" style="padding:4px 14px 10px"></div>
-    <div class="ft" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="rpMode" style="padding:0" onclick="rp.mode=rp.mode==='group'?'switch':'group';renderRooms()"></button>
+    <div class="ft" style="justify-content:flex-end;align-items:center">
       <span style="display:flex;gap:10px"><button class="btn" onclick="closeRooms()">Cancel</button><button class="btn on" id="rpDone" style="min-width:90px" onclick="applyRooms()">Done</button></span></div></div>`;
   document.body.appendChild(el);renderRooms()}
 function closeRooms(){const el=$('rsheet');if(el)el.remove();rp=null}
 function renderRooms(){if(!rp||!$('rsheet'))return;const COL=groupLook(),grp=rp.mode==='group',me=myRoom&&S[myRoom],L=myRoom&&lead(myRoom);
   const mine=COL[L]||'var(--wood)';
   $('rpLbl').textContent=grp?'Rooms playing together':'Control a room';
-  $('rpHd').textContent=grp?'Playing with '+nm(me):'Which room are you in?';
+  $('rpHd').textContent=grp?'Playing in '+nm(me):'Which room are you in?';
   $('rpTip').textContent=grp?'Tap rooms to add or remove them, then Done.':'Tap the room you want this card to control.';
   $('rpMode').textContent=grp?'Control a different room':'Back to adding rooms';$('rpMode').style.display=myRoom?'':'none';
   $('rpDone').style.display=grp?'':'none';
@@ -1140,7 +1140,7 @@ function addMenu(btn){if($('asheet')){closeAdd();return}if(!myRoom){roomMenu(btn
   document.querySelectorAll('.menu').forEach(x=>x.remove());
   const L=lead(myRoom);addPick=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
   const el=document.createElement('div');el.id='asheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeAdd()};
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Add rooms</div><b>Playing with ${esc(nm(S[myRoom]))}</b>
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Add rooms</div><b>Playing in ${esc(nm(S[myRoom]))}</b>
     <button class="linkbtn" onclick="reloadSonos()">Speaker missing? Reload speakers</button></div>
     <div class="list menu list" id="amenu" style="position:static;box-shadow:none;border:none;max-height:none;width:auto;padding:4px 12px"></div>
     <div class="ft"><button class="btn" onclick="closeAdd()">Cancel</button><button class="btn on" style="min-width:90px" onclick="applyAdd()">OK</button></div></div>`;
