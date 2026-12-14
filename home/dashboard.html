@@ -754,7 +754,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 10:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 10:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2270,12 +2270,19 @@ function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.suppo
   if(btn)svc('button','press',{},btn.entity_id).catch(e=>flash(nmS+e.message,6000));
   else if(mac)svc('wake_on_lan','send_magic_packet',{mac}).catch(e=>flash(nmS+(/not found|unknown/i.test(e.message)?'Wake on LAN isn\u2019t set up in Home Assistant yet':e.message),6000));
   if(canOn||!mac)svc('media_player','turn_on',{},id).catch(e=>{if(!mac)flash(nmS+e.message,6000)});
-  setTimeout(()=>{const n=S[id];if(n&&!tvOn(n))flash(tvShort(s)+' TV didn\u2019t wake up',5000)},20000)}
+  // check again in a few seconds; resend up to 3 tries if it's still off
+  const n=(tvOnCall.n[id]||0);clearTimeout(tvOnCall.t[id]);
+  tvOnCall.t[id]=setTimeout(()=>{const c=S[id];if(!c||tvOn(c)){delete tvOnCall.n[id];return}
+    if(n<2){tvOnCall.n[id]=n+1;tvOnCall(c)}else{delete tvOnCall.n[id];flash(tvShort(s)+' TV didn\u2019t wake up',5000)}},8000)}
+tvOnCall.n={};tvOnCall.t={};
 // wake the Apple TV the way Home Assistant's Remote toggle does; say so if it fails
-function tvAtvOn(){const a=tvATV(),r=tvRemote()||all('remote').find(s=>/apple/i.test(s.entity_id+' '+nm(s)));
+function tvAtvOn(n=0){const a=tvATV(),r=tvRemote()||all('remote').find(s=>/apple/i.test(s.entity_id+' '+nm(s)));
   if(!r){flash('Apple TV remote not found in Home Assistant',5000);return}
   wsReq({type:'call_service',domain:'remote',service:'turn_on',service_data:{},target:{entity_id:r.entity_id}}).catch(e=>flash('Apple TV: '+e.message,6000));
-  if(a&&((a.attributes.supported_features||0)&128))wsReq({type:'call_service',domain:'media_player',service:'turn_on',service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{})}
+  if(a&&((a.attributes.supported_features||0)&128))wsReq({type:'call_service',domain:'media_player',service:'turn_on',service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{});
+  // check again in a few seconds; resend up to 3 tries if it's still asleep
+  clearTimeout(tvAtvOn.t);tvAtvOn.t=setTimeout(()=>{const s=a&&S[a.entity_id];const asleep=!s||['off','standby','unknown','unavailable'].includes(s.state);
+    if(!asleep)return;if(n<2)tvAtvOn(n+1);else flash('Apple TV didn\u2019t wake up',5000)},6000)}
 function tvPick(then,title){const tv=tvSams();if(!tv.length){if(then)then();return}
   tp={then,pending:new Set(tv.filter(tvOn).map(s=>s.entity_id))};if(then&&!tp.pending.size)tv.forEach(s=>tp.pending.add(s.entity_id));
   const el=document.createElement('div');el.id='tvpick';el.className='sheet';el.onclick=e=>{if(e.target===el)tvPickClose()};
