@@ -213,6 +213,8 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
   .gate .tap{position:absolute;inset:0;cursor:pointer}
   .gate>span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
+  .camtop{position:absolute;left:8px;top:8px;z-index:2;display:flex;gap:6px;align-items:center}.camtop .camcap{position:static}
+  .camd{width:27px;height:27px;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:13px!important;font-weight:700;letter-spacing:0!important}html.guest .camd{display:none!important}
   .camcap{position:absolute;left:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
   .nowloc{display:none}.wxfold{display:none}
@@ -706,7 +708,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
       <video id="gateVid" muted autoplay playsinline></video>
       <i id="gateDot"></i>
       <div class="tap" onclick="openCams(gateCam)"></div>
-      <button class="camcap" onclick="camMenu(this)"><span id="gateLbl">Front gate</span> ▾</button>
+      <div class="camtop"><button class="camcap" onclick="camMenu(this)"><span id="gateLbl">Front gate</span> ▾</button><button class="camcap camd" onclick="openDelivery()" title="Delivery cameras">D</button></div>
     </div>
   </div>
 </header>
@@ -790,7 +792,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 11:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 11:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -915,6 +917,17 @@ function showCams(){const g=$('camGrid');g.querySelectorAll('video').forEach(v=>
   g.className='cgrid n'+camSet.length;g.innerHTML=camSet.map(k=>`<div class="cell"><span>${esc(camName(k))}</span><video muted autoplay playsinline></video></div>`).join('');
   g.querySelectorAll('video').forEach((v,i)=>play(v,camSet[i]));
   $('camLbl').textContent=camSet.length>1?camSet.length+' cameras':camName(camSet[0])}
+// Delivery button: four cameras at once (front gate, driveway, front porch, garage facing shop)
+const DELIVERY_CAMS=['gate','driveway','front_porch','garage_facing_shop'];
+function openDelivery(){camSet=DELIVERY_CAMS.slice();$('cams').style.display='flex';showCams();$('camLbl').textContent='Delivery'}
+// each camera in the grid gets its own freeze watchdog: no new picture for 20 s -> reload just that one
+setInterval(()=>{if($('cams').style.display!=='flex')return;$('camGrid').querySelectorAll('video').forEach((v,i)=>{
+  if(v.currentTime===v._lt){v._st=(v._st||0)+5;if(v._st>=20){v._st=0;const k=camSet[i];if(k)play(v,k)}}else v._st=0;v._lt=v.currentTime})},5000);
+// swipe right to go back from the camera page
+(()=>{let x0=null,y0=0,t0=0;const el=$('cams');
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
+    if(dx>90&&dy<60&&Date.now()-t0<800&&!$('cpick'))closeFull('cams')},{passive:true})})();
 function camPick(btn){if($('cpick')){$('cpick').remove();return}
   const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2">Pick up to 4 · ${camSet.length} chosen</div>`+CAMERAS.map(([k,l])=>`<label class="${!camSet.includes(k)&&camSet.length>=4?'off':''}"><input type="checkbox" ${camSet.includes(k)?'checked':''} ${!camSet.includes(k)&&camSet.length>=4?'disabled':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
     m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(camSet.length<4)camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
