@@ -266,6 +266,31 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmpad i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--soft);transform:translate(-50%,-50%);opacity:.6}.rmpad i:nth-child(2){transform:translate(-50%,50%)}.rmpad i:nth-child(4){transform:translate(50%,-50%)}
 .ecorow{display:grid;grid-template-columns:1fr 44px 64px 44px;align-items:center;gap:6px;margin:10px 0 0}.ecorow .btn{height:40px;padding:0;font-size:20px}.ecorow b{text-align:center;font-weight:300;font-size:24px}.ecol{font-size:13px;letter-spacing:.5px}
 .rmpad.hit{animation:tvhit .25s}
+.ecaps{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ecap{display:inline-flex;align-items:center;gap:3px;border:1.5px solid;border-radius:999px;padding:2px 9px 2px 7px;font-size:13px;font-weight:600}.ecap .ecoi{width:12px;height:12px}.ecap.heat{border-color:#f08a2c;color:#d9711a}.ecap.cool{border-color:#2f86f0;color:#2a73d0}
+#ecoCs .ecomini{padding:16px 18px 22px}#ecoCs .etemp{font-size:96px}
+.ecomini{background:linear-gradient(180deg,#26355e,#141c33);border-radius:18px;color:#fff;padding:12px 14px 16px;text-align:center;min-width:0}
+.etop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:13px;color:#c9d4ee}.etop span:first-child{text-align:left}.eact{text-align:right;font-size:11px;color:#9fb0d0}
+.emode{border:0;background:none;color:#cfe0ff;display:flex;gap:2px;padding:4px;cursor:pointer;font:inherit;font-size:13px}
+.ecoi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ehum{display:flex;align-items:center;justify-content:center;gap:3px;font-size:14px;color:#cfe0ff;margin-top:8px;min-height:18px}.ehum .ecoi{width:13px;height:13px;stroke:#6fa8ff}
+.etemp{font-size:72px;font-weight:200;line-height:1.05;margin:2px 0 10px}
+.epills{display:flex;justify-content:center;gap:10px}.eoff{color:#9fb0d0;font-size:15px;padding:8px}
+.epill{display:flex;align-items:center;gap:6px;border-radius:999px;background:none;border:2px solid;padding:7px 16px;font:inherit;font-size:18px;cursor:pointer}.epill b{font-weight:600}
+.epill.heat{border-color:#f08a2c;color:#f6b26b}.epill.cool{border-color:#2f86f0;color:#6fb0ff}
+.ecoscr{width:min(380px,100%);background:linear-gradient(180deg,#26355e,#10172b);border-radius:26px;color:#fff;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.eshd{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;font-size:14px;color:#c9d4ee}.eback{border:0;background:none;color:#c9d4ee;font-size:18px;cursor:pointer}
+.eset{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;margin:6px 0}
+.eleft{display:flex;flex-direction:column;gap:18px;align-items:center}.eright{display:flex;flex-direction:column;gap:22px;align-items:center}
+.ecirc{width:62px;height:62px;border-radius:50%;border:2.5px solid;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;cursor:pointer}.ecirc b{font-size:14px;font-weight:600}
+.ecirc.heat{border-color:#f08a2c;color:#f6b26b}.ecirc.cool{border-color:#2f86f0;color:#6fb0ff}.ecirc.sel.heat{background:#f08a2c;color:#3a1c05}.ecirc.sel.cool{background:#2f86f0;color:#06183a}
+.ecol{display:flex;flex-direction:column;align-items:center}.enum{font-size:30px;font-weight:600;color:#cfe0ff;line-height:1.45}
+.ebox{width:128px;height:118px;border-radius:38px;background:var(--ec);display:flex;align-items:center;justify-content:center;font-size:70px;font-weight:400;margin:6px 0}
+.epm{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--ec);background:none;color:var(--ec);font-size:30px;line-height:1;cursor:pointer}
+.edone{display:block;margin:10px auto 0;border:1.5px solid #9fb0d0;background:none;color:#fff;border-radius:999px;padding:10px 34px;font:inherit;font-size:16px;cursor:pointer}
+.ehold{font-size:22px;font-weight:700;text-align:center;margin:10px 0 16px}
+.ehlist{border:2px solid #b9c9ee;border-radius:24px;overflow:hidden;width:min(280px,100%);margin:0 auto}.ehlist button{display:block;width:100%;border:0;border-top:1.5px solid #b9c9ee;background:#121a30;color:#fff;font:inherit;font-size:17px;font-weight:600;padding:18px 10px;cursor:pointer}
+.ehlist button:first-child{border-top:0}.ehlist button:active,.ehlist button.on{background:#fff;color:#1b2440}
+
 .pmode{display:flex;align-self:center;border:1px solid var(--hair);border-radius:999px;padding:3px;background:var(--panel);margin-bottom:-6px}.pmode button{border:0;background:none;font:inherit;font-size:13px;color:var(--soft);padding:6px 16px;border-radius:999px;cursor:pointer}.pmode button.on{background:var(--ink);color:var(--bg)}
 .rmpad,.rmdpad{margin-bottom:26px}
 .rmdpad{position:relative;aspect-ratio:1/1;border-radius:50%;background:var(--panel);border:1px solid var(--hair);user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -274,10 +299,10 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmdpad .dpok{position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;border:1px solid var(--hair);background:var(--bg);font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
 .rmdpad .dp:active,.rmdpad .dpok:active{background:var(--hair)}.rmdpad .hit{animation:tvhit .25s}
 
-.lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:"sb sel sf" "back play home" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
+.lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:"back sel home" "sb play sf" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
 .lyA .rmsel{flex:none;width:auto;padding:0 30px}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
 .hvol{display:flex;align-items:center;height:56px;width:100%;border-radius:28px;border:1px solid var(--hair);background:var(--panel);overflow:hidden}.hvol button{border:0;background:none;flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;font:inherit;padding:0}.hvol .rmvol{flex:.8;font-size:10px;letter-spacing:1.5px;color:var(--soft)}.hvol button:active{background:var(--hair)}
-[data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
+[data-hold],[data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
 .mart .mtiles{width:100%;height:100%;border-radius:inherit;overflow:hidden;display:grid;gap:2px;background:var(--bg)}.mtiles.n2,.mtiles.n3,.mtiles.n4{grid-template-columns:1fr 1fr}.mtiles.n3 .mtl:first-child{grid-row:span 2}
 .mtl{position:relative;overflow:hidden}.mtl i{position:absolute;inset:0}.mtl i+i{box-shadow:inset 0 0 0 0}
 .mtl img{position:absolute;width:46%;height:46%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.mtl .m1{left:5%;top:5%}.mtl .m2{right:5%;bottom:5%}
@@ -764,7 +789,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 10:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 10:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1626,7 +1651,7 @@ function renderDetail(){
       if(isLG(s)) return `<div class="card tapcard" onclick="openCS(['${id}'],'${g.name}')"><div class="name">${esc(short(g,s))}</div>
         <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
         <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div></div>`;
-      return ecoCard(short(g,s),s)};
+      return ecoRow(short(g,s),s)};
     b.innerHTML=GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
@@ -1794,6 +1819,61 @@ function ecoCard(name,s){const a=s.attributes,id=s.entity_id,v=ecoVals(s),m=s.st
     <div class="muted">${esc(ECO_MODE[m]||m)}${act}${a.current_humidity!=null?' · '+Math.round(a.current_humidity)+'% RH':''}</div>
     ${rows}
     <div class="ctrl">${(a.hvac_modes||[]).map(x=>`<button class="btn pill ${m===x?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${x}'},'${id}')">${ECO_MODE[x]||x}</button>`).join('')}</div></div>`}
+
+/* ---------- ecobee look-alike: mini screen on the card, tap a pill for the set-point screen, then Hold ---------- */
+const ECO_IC={heat:'M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .3 1.5 1 2.3 2 2.5C11 8 11 5.5 12 3z',cool:'M12 2v20 M4 7l16 10 M20 7L4 17 M9 3.5l3 2 3-2 M9 20.5l3-2 3 2'};
+const ecoSvg=(k,c)=>`<svg viewBox="0 0 24 24" class="ecoi" style="stroke:${c||'currentColor'}"><path d="${ECO_IC[k]}"/></svg>`;
+const EH='#f08a2c',EC='#2f86f0';
+function ecoAuto(m){return m==='heat_cool'||m==='auto'}
+// slim House row (same size as the mini-split cards); tap opens the ecobee screen
+function ecoRow(name,s){const a=s.attributes,id=s.entity_id,v=ecoVals(s),m=s.state;
+  const cap=(k,val)=>`<span class="ecap ${k}">${ecoSvg(k)}${val!=null?Math.round(val):'--'}</span>`;
+  const caps=ecoAuto(m)?cap('heat',v.low)+cap('cool',v.high):m==='heat'?cap('heat',v.one):m==='cool'?cap('cool',v.one):'<span class="muted" style="margin:0">Off</span>';
+  return `<div class="card tapcard" onclick="ecoCardOpen('${id}')"><div class="name">${esc(name)}</div>
+    <div class="cur" style="font-size:30px">${a.current_temperature!=null?deg(a.current_temperature):'—'}</div>
+    <div class="ecaps">${caps}</div></div>`}
+function ecoCardOpen(id){const s=S[id];if(!s)return;let el=$('ecoCs');if(!el){el=document.createElement('div');el.id='ecoCs';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
+  const nmS=nm(s).replace(/\s*thermostat$/i,'');el.innerHTML=`<div style="width:min(340px,100%)">${ecoMini(nmS,s)}<button class="edone" style="color:#fff;border-color:rgba(255,255,255,.7)" onclick="$('ecoCs').remove()">Close</button></div>`}
+function ecoMini(name,s){const a=s.attributes,id=s.entity_id,v=ecoVals(s),m=s.state;
+  const pill=(k,val,which)=>`<button class="epill ${k}" onclick="ecoOpen('${id}','${which}')">${ecoSvg(k)}<b>${val!=null?Math.round(val):'--'}</b></button>`;
+  const pills=ecoAuto(m)?pill('heat',v.low,'low')+pill('cool',v.high,'high'):m==='heat'?pill('heat',v.one,'one'):m==='cool'?pill('cool',v.one,'one'):'<div class="eoff">Off</div>';
+  return `<div class="ecomini"><div class="etop"><span>${esc(name)}</span><button class="emode" onclick="ecoModeSheet('${id}')">${m==='off'?'Off':ecoAuto(m)?ecoSvg('heat')+ecoSvg('cool'):ecoSvg(m==='heat'?'heat':'cool')}</button><span class="eact">${a.hvac_action&&!/idle|off/.test(a.hvac_action)?esc(a.hvac_action):''}</span></div>
+    <div class="ehum">${a.current_humidity!=null?'<svg viewBox="0 0 24 24" class="ecoi"><path d="M12 3c3 4 6 7 6 10.5a6 6 0 0 1-12 0C6 10 9 7 12 3z"/></svg>'+Math.round(a.current_humidity)+'%':''}</div>
+    <div class="etemp">${a.current_temperature!=null?Math.round(a.current_temperature):'--'}</div><div class="epills">${pills}</div></div>`}
+let ES=null;
+function ecoOpen(id,which){const s=S[id];if(!s)return;{const c=$('ecoCs');if(c)c.remove()}const v=ecoVals(s);ES={id,which,v:{...v},orig:{...v},mode:s.state,name:nm(s)};
+  let el=$('ecoSh');if(!el){el=document.createElement('div');el.id='ecoSh';el.className='sheet';el.onclick=e=>{if(e.target===el)ecoClose()};document.body.appendChild(el)}ecoPaint()}
+function ecoClose(){const el=$('ecoSh');if(el)el.remove();ES=null}
+function ecoStep2(d){const v=ES.v,w=ES.which,gap=5;v[w]=(v[w]??70)+d;
+  if(w==='low'&&v.high!=null&&v.low>v.high-gap)v.high=v.low+gap;if(w==='high'&&v.low!=null&&v.high<v.low+gap)v.low=v.high-gap;ecoPaint()}
+function ecoPaint(){const el=$('ecoSh');if(!el||!ES)return;const v=ES.v,w=ES.which,k=w==='low'?'heat':w==='high'?'cool':ES.mode==='heat'?'heat':'cool',col=k==='heat'?EH:EC,cur=v[w];
+  const circ=(kk,ww,val)=>`<button class="ecirc ${kk} ${ww===w?'sel':''}" onclick="ES.which='${ww}';ecoPaint()">${ecoSvg(kk)}<b>${Math.round(val)}</b></button>`;
+  const left=ecoAuto(ES.mode)?circ('cool','high',v.high)+circ('heat','low',v.low):'';
+  const n=x=>`<div class="enum" style="opacity:${x===1?.9:.6}">${Math.round(cur+x)}</div>`;
+  el.innerHTML=`<div class="ecoscr" style="--ec:${col}"><div class="eshd"><button class="eback" onclick="ecoClose()">✕</button><span>${esc(ES.name)}</span><span></span></div>
+    <div class="eset"><div class="eleft">${left}</div>
+      <div class="ecol">${n(2)}${n(1)}<div class="ebox">${Math.round(cur)}</div>${n(-1)}${n(-2)}</div>
+      <div class="eright"><button class="epm" onclick="ecoStep2(1)">+</button><button class="epm" onclick="ecoStep2(-1)">−</button></div></div>
+    <button class="edone" onclick="ecoHoldMenu()">Done</button></div>`}
+function ecoHoldMenu(){const el=$('ecoSh'),v=ES.v;if(JSON.stringify(v)===JSON.stringify(ES.orig))return ecoClose();
+  const rng=ecoAuto(ES.mode)?`<span style="color:${EH}">${Math.round(v.low)}</span> - <span style="color:${EC}">${Math.round(v.high)}</span>`:`<span style="color:${ES.mode==='heat'?EH:EC}">${Math.round(v.one)}</span>`;
+  el.innerHTML=`<div class="ecoscr"><div class="ehold">Hold ${rng} for ...</div><div class="ehlist">
+    <button onclick="ecoApply(2)">2 hours</button><button onclick="ecoApply(4)">4 hours</button><button onclick="ecoApply(0)">Until I change it</button></div>
+    <button class="edone" style="background:none;border:0;color:#9fb0d0" onclick="ecoPaint()">Back</button></div>`}
+async function ecoApply(hours){const {id,v,orig,mode}=ES,auto=ecoAuto(mode);ecoClose();
+  ecoPend[id]={t:Date.now(),v:{...v}};render();
+  call('climate','set_temperature',auto?{target_temp_low:v.low,target_temp_high:v.high}:{temperature:v.one},id);
+  const sid='eco_hold_'+id.replace('climate.','').replace(/[^a-z0-9_]/g,'_');
+  if(!hours){if(S['script.'+sid])call('script','turn_off',{},'script.'+sid);flash('Holding until you change it',2500);return}
+  try{if(!S['script.'+sid]){const r=await fetch(haBase()+'/api/config/script/config/'+sid,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({alias:'Ecobee hold timer ('+nm(S[id])+')',mode:'restart',icon:'mdi:timer-outline',
+      sequence:[{delay:{minutes:'{{ minutes }}'}},{choose:[{conditions:[{condition:'template',value_template:"{{ low is defined and low != '' }}"}],sequence:[{action:'climate.set_temperature',target:{entity_id:'{{ entity }}'},data:{target_temp_low:'{{ low }}',target_temp_high:'{{ high }}'}}]}],
+        default:[{action:'climate.set_temperature',target:{entity_id:'{{ entity }}'},data:{temperature:'{{ one }}'}}]}]})});if(!r.ok)throw new Error('could not create the hold timer ('+r.status+')');await new Promise(r=>setTimeout(r,1500))}
+    await wsReq({type:'call_service',domain:'script',service:'turn_on',service_data:{variables:{entity:id,minutes:hours*60,low:auto?orig.low:'',high:auto?orig.high:'',one:auto?'':orig.one}},target:{entity_id:'script.'+sid}});
+    flash('Holding for '+hours+' hours, then back to '+(auto?Math.round(orig.low)+'–'+Math.round(orig.high):Math.round(orig.one))+'°',3500)}
+  catch(e){flash('Set, but the '+hours+'-hour timer failed: '+e.message,6000)}}
+function ecoModeSheet(id){const s=S[id];if(!s)return;const el=document.createElement('div');el.id='ecoMs';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="ecoscr"><div class="ehold">Mode</div><div class="ehlist">${(s.attributes.hvac_modes||[]).map(m=>`<button class="${s.state===m?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${m}'},'${id}');$('ecoMs').remove()">${ECO_MODE[m]||m}</button>`).join('')}</div>
+    <button class="edone" style="background:none;border:0;color:#9fb0d0" onclick="$('ecoMs').remove()">Cancel</button></div>`;document.body.appendChild(el)}
 function bump(id,d){const a=S[id].attributes;
   if(a.temperature!=null) call('climate','set_temperature',{temperature:a.temperature+d},id);
   else if(a.target_temp_low!=null) call('climate','set_temperature',{target_temp_low:a.target_temp_low+d,target_temp_high:a.target_temp_high+d},id);}
@@ -2417,10 +2497,10 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
       <div class="rmbody"><div class="rmtop"><div class="rmroomw"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><span class="muted" id="rmNow"></span></div><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
         <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
-        <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dp dn" onclick="tvArrow('down')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dp lf" onclick="tvArrow('left')"><svg class="tvi" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dp rt" onclick="tvArrow('right')"><svg class="tvi" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dpok" onclick="tvArrow('select')">OK</button></div>
+        <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dp dn" onclick="tvArrow('down')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dp lf" onclick="tvArrow('left')"><svg class="tvi" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dp rt" onclick="tvArrow('right')"><svg class="tvi" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dpok" data-hold="select">OK</button></div>
         <div class="lyA">
           <div style="grid-area:sb"><button class="btn rmround" title="Skip back" data-skip="skip_backward">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}</button></div>
-          <div style="grid-area:sel"><button class="btn rmsel" onclick="tvCmd('select')">Select</button></div>
+          <div style="grid-area:sel"><button class="btn rmsel" data-hold="select">Select</button></div>
           <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
           <div style="grid-area:back"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button></div>
           <div style="grid-area:play"><button class="btn rmround rmplay" title="Play / pause" onclick="tvCmd('play_pause')">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button></div>
@@ -2429,7 +2509,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
           <div style="grid-area:vol" class="hvol"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div>
         </div>
       </div></div>`;loadAppIcons();
-    tvPadWire($('tvPad'));tvPadMode()}
+    tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on);
   {const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
@@ -2439,6 +2519,12 @@ function tvPadMode(m){try{if(m)localStorage.setItem('padMode',m);else m=localSto
   document.querySelectorAll('#pMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
 // one step per tap; taps closer than 0.3 s apart are ignored so a double tap can't skip ahead
 function tvArrow(k){const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd(k);const b=event&&event.currentTarget;if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}}
+// Select / OK: tap = select, hold ~0.6 s = long press (jiggle icons on the home screen, show options in apps)
+function tvHoldWire(root){root.querySelectorAll('[data-hold]').forEach(bt=>{let tm=null,held=0;
+  bt.addEventListener('pointerdown',()=>{held=0;tm=setTimeout(()=>{held=1;const r=tvRemote();if(tvAtvDown())return tvCmd('select');if(r)call('remote','send_command',{command:'select',hold_secs:1},r.entity_id);flash('Long press',1200)},600)});
+  const up=()=>{clearTimeout(tm)};bt.addEventListener('pointerup',up);bt.addEventListener('pointerleave',up);bt.addEventListener('pointercancel',up);
+  bt.addEventListener('contextmenu',e=>e.preventDefault());
+  bt.addEventListener('click',()=>{if(held){held=0;return}const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd('select')})})}
 function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
