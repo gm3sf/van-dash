@@ -250,6 +250,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .lgseg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.lgseg .btn{padding:7px 16px;font-size:13px}.lgseg .muted{font-size:12px}.lgscroll{overflow-x:auto}.lgwide td,.lgwide th{padding-left:10px;padding-right:10px}
 .rmpage{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 140px)}
 .rmapps{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;align-content:start;padding:4px 20px 20px 0;border-right:1px solid var(--line)}
+.tpapp{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;text-align:left}.tpapp .rmico .tvi{width:18px;height:18px}.tpgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:6px 16px 14px}.tpgrid .rmnm{font-size:11px}
 .rmapp{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer}
 .rmico{width:58px;height:58px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);background:var(--panel);flex:none}
 .rmico img{width:100%;height:100%;object-fit:cover;display:block}.rmico .tvi{width:26px;height:26px}
@@ -754,7 +755,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 10:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 10:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2283,13 +2284,21 @@ function tvAtvOn(n=0){const a=tvATV(),r=tvRemote()||all('remote').find(s=>/apple
   // check again in a few seconds; resend up to 3 tries if it's still asleep
   clearTimeout(tvAtvOn.t);tvAtvOn.t=setTimeout(()=>{const s=a&&S[a.entity_id];const asleep=!s||['off','standby','unknown','unavailable'].includes(s.state);
     if(!asleep)return;if(n<2)tvAtvOn(n+1);else flash('Apple TV didn\u2019t wake up',5000)},6000)}
+function tvAppIco(i){const a=TV_APPS[i];return APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:`<svg class="tvi" viewBox="0 0 24 24"><path d="${a[2]}"/></svg>`}
+function tvAppBtn(){const b=$('tpApp');if(!b||!tp)return;b.innerHTML=tp.app==null?'<span class="muted">Nothing, just turn on</span><span class="muted">›</span>':`<span style="display:flex;align-items:center;gap:10px"><span class="rmico" style="width:34px;height:34px;border-radius:9px">${tvAppIco(tp.app)}</span>${esc(TV_APPS[tp.app][0])}</span><span class="muted">›</span>`}
+function tvAppPick(){const el=document.createElement('div');el.id='tvapick';el.className='sheet';el.style.zIndex=1001;el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="win" style="width:min(460px,100%)"><div class="hd"><b>Open directly to</b></div>
+    <div class="tpgrid">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tp.app=${i};tvAppBtn();$('tvapick').remove()"><span class="rmico">${tvAppIco(i)}</span><span class="rmnm">${esc(a[0])}</span></button>`).join('')}</div>
+    <div class="ft" style="justify-content:space-between"><button class="btn" onclick="tp.app=null;tvAppBtn();$('tvapick').remove()">None</button><button class="btn" onclick="$('tvapick').remove()">Cancel</button></div></div>`;
+  document.body.appendChild(el)}
 function tvPick(then,title){const tv=tvSams();if(!tv.length){if(then)then();return}
-  tp={then,pending:new Set(tv.filter(tvOn).map(s=>s.entity_id))};if(then&&!tp.pending.size)tv.forEach(s=>tp.pending.add(s.entity_id));
+  tp={then,app:null,pending:new Set(tv.filter(tvOn).map(s=>s.entity_id))};if(then&&!tp.pending.size)tv.forEach(s=>tp.pending.add(s.entity_id));
   const el=document.createElement('div');el.id='tvpick';el.className='sheet';el.onclick=e=>{if(e.target===el)tvPickClose()};
-  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">${then?esc(title||'Watch on'):'TVs'}</div><b>${then?'Which TVs?':'Which TVs should be on?'}</b><div class="muted" style="margin:4px 0 0;font-size:13px">Tap TVs to add or remove them, then Done.</div></div>
+  el.innerHTML=`<div class="win" style="width:min(460px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">${then?esc(title||'Watch on'):'TVs'}</div><b>${then?'Which TVs?':'Which TVs should be on?'}</b><div class="muted" style="margin:4px 0 0;font-size:13px">Tap TVs to add or remove them, then Done.</div></div>
     <div class="list" id="tpList" style="padding:4px 14px 10px"></div>
+    ${then?'':'<div style="padding:0 14px 12px"><div class="hd2">Open directly to</div><button class="btn tpapp" id="tpApp" onclick="tvAppPick()"></button></div>'}
     <div class="ft" style="justify-content:space-between;align-items:center"><button class="btn" onclick="tp.pending.clear();tvPickPaint()" ${then?'style="visibility:hidden"':''}>All off</button><span style="display:flex;gap:10px"><button class="btn" onclick="tvPickClose()">Cancel</button><button class="btn on" style="min-width:90px" onclick="tvPickApply()">Done</button></span></div></div>`;
-  document.body.appendChild(el);tvPickPaint()}
+  document.body.appendChild(el);tvPickPaint();tvAppBtn()}
 function tvPickPaint(){if(!tp||!$('tpList'))return;const mine='var(--wood)';
   $('tpList').innerHTML=`<div class="hd2">${esc(tvRoomName(tvATV()))}</div><div class="rpgrid">`+tvSams().map(s=>{const id=s.entity_id,sel=tp.pending.has(id),on=tvOn(s);
     return `<button class="rpb" style="${sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:''}" onclick="tvPickTap('${id}')">${TVICO}<span>${tvShort(s)}${on?'':' · off'}</span></button>`}).join('')+'</div>'}
@@ -2301,7 +2310,7 @@ function tvPickApply(){const tv=tvSams(),r=tvRemote(),want=tp.pending,then=tp.th
   on.forEach(s=>tvOnCall(s));off.forEach(s=>call('media_player','turn_off',{},s.entity_id));
   if(want.size)tvAtvOn();if(r){if(!want.size)call('remote','turn_off',{},r.entity_id)}
   if(on.length||off.length)flash([on.length?'Turning on '+on.map(tvShort).join(' and '):'',off.length?'Turning off '+off.map(tvShort).join(' and '):''].filter(Boolean).join(' · ')+'…',3000);
-  tvPickClose();if(then)setTimeout(then,on.length||(r&&r.state!=='on')?2500:0)}
+  const app=tp.app;tvPickClose();if(then)tvWhenAwake(then);else if(app!=null&&want.size)tvWhenAwake(()=>tvAppOpen(app))}
 function tvPowerSet(list,on){const r=tvRemote(),tv=tvSams();list.forEach(s=>on?tvOnCall(s):call('media_player','turn_off',{},s.entity_id));
   const stillOn=tv.filter(s=>tvOn(s)&&!list.includes(s)).length;if(on)tvAtvOn();else if(r&&!stillOn)call('remote','turn_off',{},r.entity_id);flash((on?'Turning on ':'Turning off ')+list.map(tvShort).join(' and ')+'…',2500)}
 function tvPower(on){const tv=tvSams(),r=tvRemote();
@@ -2420,8 +2429,16 @@ function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'|
 function tvApp(i){const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   if(name==='YouTube'&&(/^youtube$/i.test(a.attributes.app_name||a.attributes.source||'')||(tvApp.lastYT&&Date.now()-tvApp.lastYT<10*60000)))return ytSheet();if(name==='YouTube')tvApp.lastYT=Date.now();
   const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
-  const go=()=>{flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},a.entity_id)};
-  const tv=tvSams();if(tv.length&&!tv.some(tvOn))return tvPick(go,name);const waited=tvWake();setTimeout(go,waited?2500:0)}
+  const go=()=>{flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},tvATV().entity_id)};
+  const tv=tvSams();if(tv.length&&!tv.some(tvOn))return tvPick(go,name);tvWake();tvWhenAwake(go)}
+// open an app with no YouTube channel sheet (used by the power window's "Open directly to")
+function tvAppOpen(i){const a=tvATV();if(!a)return;const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
+  const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
+  flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},a.entity_id)}
+// run cb as soon as the Apple TV reports it's awake (checks every half second, gives up after 20 s)
+function tvAsleep(){const a=tvATV(),s=a&&S[a.entity_id];return !s||['off','standby','unknown','unavailable'].includes(s.state)}
+function tvWhenAwake(cb){const t0=Date.now();clearInterval(tvWhenAwake.i);if(!tvAsleep())return cb();
+  tvWhenAwake.i=setInterval(()=>{if(!tvAsleep()){clearInterval(tvWhenAwake.i);setTimeout(cb,800)}else if(Date.now()-t0>20000){clearInterval(tvWhenAwake.i);flash('Apple TV didn\u2019t wake up, so the app wasn\u2019t opened',5000)}},500)}
 // channel test: open YouTube TV, step to the Live guide, then down to the channel's row (rows saved per channel)
 async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash('The Apple TV isn’t connected to the hub',3000);
   let ch={};try{const x=await wsReq({type:'frontend/get_user_data',key:'home_tv_channels'});ch=(x&&x.value)||{}}catch(e){}
