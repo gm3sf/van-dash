@@ -754,7 +754,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 9:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 9:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2259,9 +2259,15 @@ const TVICO='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="5" width="18" 
 let tp=null;
 function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(!tv.length){const isOn=a&&!['off','standby','unavailable'].includes(a.state);return tvPower(isOn?0:1)}tvPick(null)}
 // then: after Done, run this (e.g. open an app). Selected = TVs that should be on.
-// turn a Samsung on and say so if it fails or never wakes (a fully-off Samsung needs Wake-on-LAN)
-function tvOnCall(s){const id=s.entity_id;wsReq({type:'call_service',domain:'media_player',service:'turn_on',service_data:{},target:{entity_id:id}}).catch(e=>flash(tvShort(s)+' TV: '+e.message,6000));
-  setTimeout(()=>{const n=S[id];if(n&&!tvOn(n))flash(tvShort(s)+' TV didn\u2019t wake up',5000)},15000)}
+// turn a Samsung on and say so if it fails or never wakes.
+// A fully-off Samsung can't take 'turn_on' here, so it gets a Wake-on-LAN packet sent to its network address.
+const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98'};
+function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:null}
+function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.supported_features||0)&128,nmS=tvShort(s)+' TV: ';
+  const svc=(domain,service,data,target)=>wsReq({type:'call_service',domain,service,service_data:data,...(target?{target:{entity_id:target}}:{})});
+  if(mac)svc('wake_on_lan','send_magic_packet',{mac,broadcast_address:'192.168.68.255'}).catch(e=>flash(nmS+(/not found|unknown/i.test(e.message)?'Wake on LAN isn\u2019t set up in Home Assistant yet':e.message),6000));
+  if(canOn||!mac)svc('media_player','turn_on',{},id).catch(e=>{if(!mac)flash(nmS+e.message,6000)});
+  setTimeout(()=>{const n=S[id];if(n&&!tvOn(n))flash(tvShort(s)+' TV didn\u2019t wake up',5000)},20000)}
 function tvPick(then,title){const tv=tvSams();if(!tv.length){if(then)then();return}
   tp={then,pending:new Set(tv.filter(tvOn).map(s=>s.entity_id))};if(then&&!tp.pending.size)tv.forEach(s=>tp.pending.add(s.entity_id));
   const el=document.createElement('div');el.id='tvpick';el.className='sheet';el.onclick=e=>{if(e.target===el)tvPickClose()};
