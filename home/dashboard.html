@@ -264,6 +264,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmpow{width:48px;height:48px}.rmpow .tvi{width:20px;height:20px}
 .rmpad{position:relative;aspect-ratio:1/1;border-radius:34px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:18px;color:var(--soft);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .rmpad i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--soft);transform:translate(-50%,-50%);opacity:.6}.rmpad i:nth-child(2){transform:translate(-50%,50%)}.rmpad i:nth-child(4){transform:translate(50%,-50%)}
+.ecorow{display:grid;grid-template-columns:1fr 44px 64px 44px;align-items:center;gap:6px;margin:10px 0 0}.ecorow .btn{height:40px;padding:0;font-size:20px}.ecorow b{text-align:center;font-weight:300;font-size:24px}.ecol{font-size:13px;letter-spacing:.5px}
 .rmpad.hit{animation:tvhit .25s}
 .pmode{display:flex;align-self:center;border:1px solid var(--hair);border-radius:999px;padding:3px;background:var(--panel);margin-bottom:-6px}.pmode button{border:0;background:none;font:inherit;font-size:13px;color:var(--soft);padding:6px 16px;border-radius:999px;cursor:pointer}.pmode button.on{background:var(--ink);color:var(--bg)}
 .rmpad,.rmdpad{margin-bottom:26px}
@@ -763,7 +764,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 10:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 10:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1331,7 +1332,7 @@ function render(){
     ['Garage',  gov(/garage/i), s=>parseFloat(s.state)],
     ['Shop',    gov(/shop/i), s=>parseFloat(s.state)]];
   $('cRows').innerHTML=rows.map(([n,s,f])=>{
-    const sub=s&&s.entity_id.startsWith('climate.')&&s.state!=='off'?`<span class="muted" style="margin:0 0 0 8px;font-size:12px">${s.state}${s.attributes.temperature?' '+deg(s.attributes.temperature):''}</span>`:'';
+    const sub=s&&s.entity_id.startsWith('climate.')&&s.state!=='off'?(()=>{const v=ecoVals(s);return `<span class="muted" style="margin:0 0 0 8px;font-size:12px">${ECO_MODE[s.state]||s.state} ${v.low!=null&&(s.state==='heat_cool'||s.state==='auto')?deg(v.low)+'–'+deg(v.high):v.one!=null?deg(v.one):''}</span>`})():'';
     return `<div class="row" style="font-size:20px;padding:12px 0"><span>${n}${sub}</span><b style="font-weight:200">${s?deg(f(s)):'--°'}</b></div>`}).join('');
   // music
   renderMusicTile();
@@ -1625,13 +1626,7 @@ function renderDetail(){
       if(isLG(s)) return `<div class="card tapcard" onclick="openCS(['${id}'],'${g.name}')"><div class="name">${esc(short(g,s))}</div>
         <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
         <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div></div>`;
-      const tgt=a.temperature!=null?deg(a.temperature):(a.target_temp_low!=null?deg(a.target_temp_low)+'–'+deg(a.target_temp_high):'—');
-      const lg=isLG(s), cur=lg?null:a.current_temperature;
-      return `<div class="card"><div class="name">${esc(short(g,s))}</div>
-        ${lg?`<div class="cur" style="font-size:28px">${tgt}</div><div class="muted">Set point · ${esc(s.state.replace('_','/'))}</div>`
-            :`<div class="cur">${deg(cur)}</div><div class="muted">Set ${tgt} · ${esc(s.state.replace('_','/'))}</div>`}
-        <div class="ctrl"><button class="btn" onclick="bump('${id}',-1)">−</button><button class="btn" onclick="bump('${id}',1)">+</button></div>
-        <div class="ctrl">${(a.hvac_modes||[]).map(m=>`<button class="btn pill ${s.state===m?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${m}'},'${id}')">${m.replace('_','/')}</button>`).join('')}</div></div>`};
+      return ecoCard(short(g,s),s)};
     b.innerHTML=GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
@@ -1774,6 +1769,31 @@ function vacMode(id){const s=S[id];if(!s)return;const a=s.attributes,fans=a.fan_
   document.body.appendChild(el)}
 function startVacRooms(){if(!vr||!vr.sel.size)return;call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[...vr.sel],repeat:1}]},vr.id);closeVacRooms();setTimeout(()=>renderDetail(),300)}
 function cleanRoom(id,seg,btn){call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[seg],repeat:1}]},id);if(btn){btn.textContent='Sent ✓';setTimeout(()=>renderDetail(),2500)}}
+/* ---------- ecobee: separate Heat and Cool set points, like the thermostat ---------- */
+const ecoPend={};
+function ecoVals(s){const a=s.attributes,p=ecoPend[s.entity_id];const v={low:a.target_temp_low,high:a.target_temp_high,one:a.temperature};
+  return p&&Date.now()-p.t<6000?Object.assign(v,p.v):v}
+function ecoStep(id,which,d){const s=S[id];if(!s)return;const v=ecoVals(s),gap=5; // ecobee "Heat/Cool Min Delta" (5°F default): raising heat pushes cool up, lowering cool pushes heat down
+  if(which==='one')v.one=(v.one??70)+d;
+  else{v[which]=(v[which]??(which==='low'?68:76))+d;
+    if(which==='low'&&v.high!=null&&v.low>v.high-gap)v.high=v.low+gap;
+    if(which==='high'&&v.low!=null&&v.high<v.low+gap)v.low=v.high-gap}
+  ecoPend[id]={t:Date.now(),v:{low:v.low,high:v.high,one:v.one}};render();
+  clearTimeout(ecoStep.t[id]);ecoStep.t[id]=setTimeout(()=>{const st=S[id].state;
+    if(which==='one')call('climate','set_temperature',{temperature:v.one},id);
+    else call('climate','set_temperature',{target_temp_low:v.low,target_temp_high:v.high},id)},700)}
+ecoStep.t={};
+const ECO_MODE={off:'Off',heat:'Heat',cool:'Cool',heat_cool:'Auto',auto:'Auto'};
+function ecoCard(name,s){const a=s.attributes,id=s.entity_id,v=ecoVals(s),m=s.state;
+  const row=(lbl,which,val,col)=>`<div class="ecorow"><span class="ecol" style="color:${col}">${lbl}</span><button class="btn" onclick="event.stopPropagation();ecoStep('${id}','${which}',-1)">−</button><b>${val!=null?deg(val):'—'}</b><button class="btn" onclick="event.stopPropagation();ecoStep('${id}','${which}',1)">+</button></div>`;
+  const HEAT='#c7742a',COOL='#4f86b0';
+  const rows=m==='heat_cool'||m==='auto'?row('Heat to','low',v.low,HEAT)+row('Cool to','high',v.high,COOL)
+    :m==='heat'?row('Heat to','one',v.one,HEAT):m==='cool'?row('Cool to','one',v.one,COOL):'<div class="muted" style="margin:8px 0">Thermostat is off</div>';
+  const act=a.hvac_action&&a.hvac_action!=='idle'&&a.hvac_action!=='off'?' · '+esc(a.hvac_action):'';
+  return `<div class="card"><div class="name">${esc(name)}</div><div class="cur">${deg(a.current_temperature)}</div>
+    <div class="muted">${esc(ECO_MODE[m]||m)}${act}${a.current_humidity!=null?' · '+Math.round(a.current_humidity)+'% RH':''}</div>
+    ${rows}
+    <div class="ctrl">${(a.hvac_modes||[]).map(x=>`<button class="btn pill ${m===x?'on':''}" onclick="call('climate','set_hvac_mode',{hvac_mode:'${x}'},'${id}')">${ECO_MODE[x]||x}</button>`).join('')}</div></div>`}
 function bump(id,d){const a=S[id].attributes;
   if(a.temperature!=null) call('climate','set_temperature',{temperature:a.temperature+d},id);
   else if(a.target_temp_low!=null) call('climate','set_temperature',{target_temp_low:a.target_temp_low+d,target_temp_high:a.target_temp_high+d},id);}
@@ -2411,7 +2431,8 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
       </div></div>`;loadAppIcons();
     tvPadWire($('tvPad'));tvPadMode()}
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
-  const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on)}
+  const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on);
+  {const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
 // touchpad mode: swipe pad or tap-one-step arrows (remembered)
 function tvPadMode(m){try{if(m)localStorage.setItem('padMode',m);else m=localStorage.getItem('padMode')||'swipe'}catch(e){m=m||'swipe'}
   const p=$('tvPad'),d=$('tvDpad');if(p)p.style.display=m==='arrows'?'none':'';if(d)d.style.display=m==='arrows'?'':'none';
@@ -2463,7 +2484,8 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
   await W(waited?2500:0);call('media_player','select_source',{source:yt},a.entity_id);await W(7000);
   send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
   if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
-function tvCmd(c,n){const r=tvRemote();if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
+function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||a.state==='unavailable'||!r||r.state==='unavailable'}
+function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){flash('Apple TV isn\u2019t connected to Home Assistant. Restart Home Assistant to reconnect it.',5000);return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
