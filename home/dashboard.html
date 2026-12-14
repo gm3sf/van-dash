@@ -215,7 +215,15 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .gate>span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
   .camcap{position:absolute;left:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
   .gate i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#4cd964}
-  .nowloc{display:none}
+  .nowloc{display:none}.wxfold{display:none}
+@media (max-width:560px){html:not(.guest) .wxfold{display:flex;position:absolute;right:-6px;bottom:-4px;z-index:5;width:34px;height:28px;border:0;background:none;align-items:center;justify-content:center;color:var(--wood);cursor:pointer;padding:0}
+  html:not(.guest) .wxfold .fchev{font-style:normal;font-size:17px;transform:rotate(90deg);transition:transform .2s}
+  html.wxshut:not(.guest) .wxfold .fchev{transform:rotate(0)}
+  html.wxshut:not(.guest) .wx .sunst,html.wxshut:not(.guest) .wx .wring,html.wxshut:not(.guest) .wx>div:last-of-type,html.wxshut:not(.guest) .wx .nowloc{display:none!important}
+  html.wxshut:not(.guest) .wx>div:first-of-type{grid-template-columns:auto 1fr!important}
+  html.wxshut:not(.guest) .wx .nowtap{max-width:none!important;overflow:visible!important;display:flex!important;flex-direction:row!important;align-items:center;gap:14px}html.wxshut:not(.guest) .wx #nowD{font-size:17px!important;margin:0!important;white-space:nowrap}html.wxshut:not(.guest) .wx .now .t{font-size:34px}
+  html:not(.wxshut):not(.guest) .wx{padding-bottom:18px}
+  html.wxshut:not(.guest) .wxfold{bottom:auto;top:50%;transform:translateY(-50%)}}
 .tvsec{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.tvblk{padding-top:4px}
 .foldh{display:flex;align-items:center;gap:9px;cursor:pointer;-webkit-user-select:none;user-select:none}.foldh>span{flex:none}.tvsec .foldh small{margin-left:10px}.tvsec .foldh .fchev{margin-left:auto}.tvsec .mnow{align-items:center}.tvsec .mnow .tvrm{flex:none;margin-left:auto}
 .foldh small{margin-left:auto;font-size:11px;letter-spacing:.5px;text-transform:none;font-weight:400;color:var(--soft);max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -643,6 +651,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   </div>
 
   <div class="wx" style="position:relative">
+    <button class="wxfold" onclick="wxFold()" title="Show / hide the forecast"><i class="fchev">›</i></button>
     <button class="wxalert" id="wxAlert" hidden onclick="alertSheet()"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="wxaT"></b><small id="wxaS"></small></span><i onclick="event.stopPropagation();alertHide()" title="Hide">✕</i></button>
     <div>
       <div class="now"><div class="nowtap" onclick="openDetail('weather')"><div class="nowtop"><svg id="nowIcon"><use href="#sun"/></svg><div class="t" id="nowT">--°</div></div><div class="d" id="nowD">Jackson</div><div class="nowloc">Jackson, California</div></div><svg class="wring" id="wRing" viewBox="0 0 64 64" onclick="openDetail('wind')"></svg></div>
@@ -745,7 +754,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 5:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 6:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2136,7 +2145,8 @@ function renderPrime(){const el=$('upRows');if(!el)return;
 function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet();renderPrime()}
 
 function fold(k,open){const b=$('fb-'+k);if(!b)return;if(open===undefined)open=b.hidden;b.hidden=!open;document.querySelectorAll(`[data-fold="${k}"]`).forEach(h=>h.classList.toggle('shut',!open));try{localStorage.setItem('fold_'+k,open?'1':'0')}catch(e){}}
-function foldInit(){['music','tv','up'].forEach(k=>{let v=null;try{v=localStorage.getItem('fold_'+k)}catch(e){}fold(k,v!=='0')})}
+function wxFold(open){const h=document.documentElement;if(open===undefined)open=h.classList.contains('wxshut');h.classList.toggle('wxshut',!open);try{localStorage.setItem('fold_wx',open?'1':'0')}catch(e){}}
+function foldInit(){try{wxFold(localStorage.getItem('fold_wx')!=='0')}catch(e){}['music','tv','up'].forEach(k=>{let v=null;try{v=localStorage.getItem('fold_'+k)}catch(e){}fold(k,v!=='0')})}
 document.addEventListener('DOMContentLoaded',foldInit);setTimeout(foldInit,0);
 function toggleScores(on){const b=$('scBody'),bar=document.querySelector('.scbar');if(!b)return;if(on===undefined)on=b.hidden;b.hidden=!on;bar.classList.toggle('open',on);try{localStorage.setItem('scoresOpen',on?'1':'0')}catch(e){}}
 try{toggleScores(localStorage.getItem('scoresOpen')==='1')}catch(e){toggleScores(false)}
