@@ -754,7 +754,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 9:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 9:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2265,7 +2265,10 @@ const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98'};
 function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:null}
 function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.supported_features||0)&128,nmS=tvShort(s)+' TV: ';
   const svc=(domain,service,data,target)=>wsReq({type:'call_service',domain,service,service_data:data,...(target?{target:{entity_id:target}}:{})});
-  if(mac)svc('wake_on_lan','send_magic_packet',{mac,broadcast_address:'192.168.68.255'}).catch(e=>flash(nmS+(/not found|unknown/i.test(e.message)?'Wake on LAN isn\u2019t set up in Home Assistant yet':e.message),6000));
+  // press Home Assistant's own Wake on LAN button for this TV (the way that's proven to work); fall back to a plain magic packet
+  const btn=mac&&all('button').find(b=>b.entity_id.includes(mac.replace(/:/g,'_')));
+  if(btn)svc('button','press',{},btn.entity_id).catch(e=>flash(nmS+e.message,6000));
+  else if(mac)svc('wake_on_lan','send_magic_packet',{mac}).catch(e=>flash(nmS+(/not found|unknown/i.test(e.message)?'Wake on LAN isn\u2019t set up in Home Assistant yet':e.message),6000));
   if(canOn||!mac)svc('media_player','turn_on',{},id).catch(e=>{if(!mac)flash(nmS+e.message,6000)});
   setTimeout(()=>{const n=S[id];if(n&&!tvOn(n))flash(tvShort(s)+' TV didn\u2019t wake up',5000)},20000)}
 function tvPick(then,title){const tv=tvSams();if(!tv.length){if(then)then();return}
