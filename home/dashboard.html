@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 11:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 2:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1456,10 +1456,8 @@ function rpTap(id){if(rp.mode==='switch'){pickRoom(id);closeRooms();return}
   rp.pending.has(id)?rp.pending.delete(id):rp.pending.add(id);renderRooms()}
 function applyRooms(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]));
   const add=[...rp.pending].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!rp.pending.has(id)&&id!==myRoom&&id!==L);
-  if(add.length)call('media_player','join',{group_members:add},L);
-  drop.forEach(id=>call('media_player','unjoin',{},id));
-  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),900);
-  if(add.length||drop.length){flash((add.length?'Adding '+add.map(x=>nm(S[x])).join(', '):'')+(add.length&&drop.length?' · ':'')+(drop.length?'Removing '+drop.map(x=>nm(S[x])).join(', '):'')+'…',5000);confirmGroup(L,add,drop,1)}
+  if(add.length||drop.length){groupChange(L,add,drop);flash((add.length?'Adding '+add.map(x=>nm(S[x])).join(', '):'')+(add.length&&drop.length?' · ':'')+(drop.length?'Removing '+drop.map(x=>nm(S[x])).join(', '):'')+'…',5000)}
+  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),2500);
   closeRooms()}
 function pickRoom(id){myRoom=id;try{localStorage.setItem('myRoom',id)}catch(e){}const m=$('rmenu');if(m)m.remove();renderMusicTile()}
 // "+" : add or remove rooms from what's playing here. Your building's speakers first, then the rest.
@@ -1474,23 +1472,34 @@ function addMenu(btn){if($('asheet')){closeAdd();return}if(!myRoom){roomMenu(btn
     <div class="list menu list" id="amenu" style="position:static;box-shadow:none;border:none;max-height:none;width:auto;padding:4px 12px"></div>
     <div class="ft"><button class="btn" onclick="closeAdd()">Cancel</button><button class="btn on" style="min-width:90px" onclick="applyAdd()">OK</button></div></div>`;
   document.body.appendChild(el);renderAdd()}
-// Sonos sometimes ignores a join: check after a few seconds and send it again (twice), then say so if it still didn't take
-function confirmGroup(L,add,drop,n){setTimeout(()=>{const g=(S[L]&&S[L].attributes.group_members)||[];
-  const a=add.filter(id=>!g.includes(id)),d=drop.filter(id=>g.includes(id));if(!a.length&&!d.length){flash('Done');return}
-  const names=[...a,...d].map(id=>nm(S[id])).join(', ');
-  if(n>2){flash("Couldn't change: "+names+'. Try again or tap Reload speakers.',6000);return}
-  flash((a.length?'Adding ':'Removing ')+names+'…',5000);
-  if(a.length)call('media_player','join',{group_members:a},L);d.forEach(id=>call('media_player','unjoin',{},id));
-  confirmGroup(L,a,d,n+1)},n===1?4500:6000)}
+// Grouping: speakers that sit in another group are pulled out first, then joined. Then we keep checking
+// the real Sonos state for ~20 s (nudging Home Assistant to re-read the speakers) before calling it failed,
+// and keep watching a while longer so a late success still shows as done.
+function groupChange(L,add,drop){
+  const busy=add.filter(id=>{const g=(S[id]&&S[id].attributes.group_members)||[];return g.length>1&&g[0]!==L&&!((S[L]&&S[L].attributes.group_members)||[]).includes(id)});
+  busy.forEach(id=>call('media_player','unjoin',{},id));
+  setTimeout(()=>{if(add.length)call('media_player','join',{group_members:add},L);drop.forEach(id=>call('media_player','unjoin',{},id))},busy.length?1500:0);
+  confirmGroup(L,add,drop)}
+function confirmGroup(L,add,drop){const t0=Date.now();let resent=0,warned=0;clearInterval(confirmGroup.i);confirmGroup.r1=confirmGroup.r2=0;
+  const left=()=>{const g=(S[L]&&S[L].attributes.group_members)||[];return {a:add.filter(id=>!g.includes(id)),d:drop.filter(id=>g.includes(id))}};
+  const refresh=()=>{try{call('homeassistant','update_entity',{},[L,...add,...drop].join(','))}catch(e){}};
+  confirmGroup.i=setInterval(()=>{const {a,d}=left(),el=(Date.now()-t0)/1000;
+    if(!a.length&&!d.length){clearInterval(confirmGroup.i);flash(warned?'It worked: '+[...add,...drop].map(id=>nm(S[id])).join(', ')+' updated':'Done',2500);renderMusicTile();return}
+    if(el>4&&!confirmGroup.r1){confirmGroup.r1=1;refresh()}if(el>12&&!confirmGroup.r2){confirmGroup.r2=1;refresh()}
+    if(!resent&&el>8){resent=1;flash((a.length?'Still adding ':'Still removing ')+[...a,...d].map(id=>nm(S[id])).join(', ')+'…',4000);
+      if(a.length)call('media_player','join',{group_members:a},L);d.forEach(id=>call('media_player','unjoin',{},id))}
+    if(!warned&&el>20){warned=1;flash("Sonos hasn't confirmed "+[...a,...d].map(id=>nm(S[id])).join(', ')+' yet. Still checking…',5000)}
+    if(el>45){clearInterval(confirmGroup.i);flash("Couldn't change: "+[...a,...d].map(id=>nm(S[id])).join(', ')+'. Try again or tap Reload speakers.',6000)}},800)}
+// keep the speaker list honest: every 30 s while the page is open, ask Home Assistant to re-read this room's speakers
+setInterval(()=>{if(document.hidden||!myRoom||!S[myRoom])return;const L=lead(myRoom),ids=[...new Set([myRoom,L,...((S[L]&&S[L].attributes.group_members)||[])])].filter(x=>S[x]);
+  if(ids.length)wsReq({type:'call_service',domain:'homeassistant',service:'update_entity',service_data:{},target:{entity_id:ids}}).catch(()=>{})},30000);
 function reloadSonos(){const e=sonosAll().find(s=>ok(s))||sonosAll()[0];if(!e)return;
   call('homeassistant','reload_config_entry',{},e.entity_id);flash('Reloading speakers… give it 30 seconds',6000);closeAdd();closeRooms()}
 function closeAdd(){const el=$('asheet');if(el)el.remove();addPick=null}
 function applyAdd(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>x!==myRoom));
   const add=[...addPick].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!addPick.has(id));
-  if(add.length)call('media_player','join',{group_members:add},L);
-  drop.forEach(id=>call('media_player','unjoin',{},id));
-  if(add.length||drop.length)confirmGroup(L,add,drop,1);
-  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),900);
+  if(add.length||drop.length)groupChange(L,add,drop);
+  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),2500);
   if(add.length||drop.length)flash((add.length?'Adding '+add.length:'')+(add.length&&drop.length?', ':'')+(drop.length?'removing '+drop.length:'')+(add.length+drop.length>1?' rooms':' room'));
   closeAdd()}
 function renderAdd(m){m=m||$('amenu');if(!m)return;const me=S[myRoom],grp=addPick||new Set();
@@ -1501,8 +1510,7 @@ function renderAdd(m){m=m||$('amenu');if(!m)return;const me=S[myRoom],grp=addPic
    :(mine.length?`<div class="hd2">${b}</div>`+mine.map(row).join(''):'')
      +['House','Garage','Shop'].filter(x=>x!==b).map(x=>{const l=rest.filter(s=>building(s)===x);return l.length?`<div class="sep"></div><div class="hd2">${x}</div>`+l.map(row).join(''):''}).join(''))}
 function toggleRoom(id,on){const L=lead(myRoom);
-  if(on)call('media_player','join',{group_members:[id]},L);
-  else call('media_player','unjoin',{},id);
+  groupChange(L,on?[id]:[],on?[]:[id]);
   if(on&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),800)}
 // ♪ : favorites float over the page
 // ♪ : SiriusXM or Spotify. Spotify splits into Gus / Stephanie / Georgie by playlist name.
