@@ -265,6 +265,14 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmpad{position:relative;aspect-ratio:1/1;border-radius:34px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:18px;color:var(--soft);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .rmpad i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--soft);transform:translate(-50%,-50%);opacity:.6}.rmpad i:nth-child(2){transform:translate(-50%,50%)}.rmpad i:nth-child(4){transform:translate(50%,-50%)}
 .rmpad.hit{animation:tvhit .25s}
+.pmode{display:flex;align-self:center;border:1px solid var(--hair);border-radius:999px;padding:3px;background:var(--panel);margin-bottom:-6px}.pmode button{border:0;background:none;font:inherit;font-size:13px;color:var(--soft);padding:6px 16px;border-radius:999px;cursor:pointer}.pmode button.on{background:var(--ink);color:var(--bg)}
+.rmpad,.rmdpad{margin-bottom:26px}
+.rmdpad{position:relative;aspect-ratio:1/1;border-radius:50%;background:var(--panel);border:1px solid var(--hair);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rmdpad .dp{position:absolute;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:24px}
+.rmdpad .dp .tvi{width:34px;height:34px}.rmdpad .up{top:3%;left:31%;width:38%;height:28%}.rmdpad .dn{bottom:3%;left:31%;width:38%;height:28%}.rmdpad .lf{left:3%;top:31%;width:28%;height:38%}.rmdpad .rt{right:3%;top:31%;width:28%;height:38%}
+.rmdpad .dpok{position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;border:1px solid var(--hair);background:var(--bg);font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.rmdpad .dp:active,.rmdpad .dpok:active{background:var(--hair)}.rmdpad .hit{animation:tvhit .25s}
+
 .lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:"sb sel sf" "back play home" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
 .lyA .rmsel{flex:none;width:auto;padding:0 30px}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
 .hvol{display:flex;align-items:center;height:56px;width:100%;border-radius:28px;border:1px solid var(--hair);background:var(--panel);overflow:hidden}.hvol button{border:0;background:none;flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;font:inherit;padding:0}.hvol .rmvol{flex:.8;font-size:10px;letter-spacing:1.5px;color:var(--soft)}.hvol button:active{background:var(--hair)}
@@ -755,7 +763,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 10:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 10:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2387,7 +2395,9 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
     b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}
         <button class="rmapp rmtest" onclick="tvChannel('espn')"><span class="rmico">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}</span><span class="rmnm">ESPN test</span></button></div>
       <div class="rmbody"><div class="rmtop"><div class="rmroomw"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><span class="muted" id="rmNow"></span></div><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
+        <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
+        <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dp dn" onclick="tvArrow('down')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dp lf" onclick="tvArrow('left')"><svg class="tvi" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dp rt" onclick="tvArrow('right')"><svg class="tvi" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dpok" onclick="tvArrow('select')">OK</button></div>
         <div class="lyA">
           <div style="grid-area:sb"><button class="btn rmround" title="Skip back" data-skip="skip_backward">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}</button></div>
           <div style="grid-area:sel"><button class="btn rmsel" onclick="tvCmd('select')">Select</button></div>
@@ -2399,9 +2409,15 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
           <div style="grid-area:vol" class="hvol"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div>
         </div>
       </div></div>`;loadAppIcons();
-    tvPadWire($('tvPad'))}
+    tvPadWire($('tvPad'));tvPadMode()}
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on)}
+// touchpad mode: swipe pad or tap-one-step arrows (remembered)
+function tvPadMode(m){try{if(m)localStorage.setItem('padMode',m);else m=localStorage.getItem('padMode')||'swipe'}catch(e){m=m||'swipe'}
+  const p=$('tvPad'),d=$('tvDpad');if(p)p.style.display=m==='arrows'?'none':'';if(d)d.style.display=m==='arrows'?'':'none';
+  document.querySelectorAll('#pMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+// one step per tap; taps closer than 0.3 s apart are ignored so a double tap can't skip ahead
+function tvArrow(k){const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd(k);const b=event&&event.currentTarget;if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}}
 function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
