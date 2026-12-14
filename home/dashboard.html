@@ -790,7 +790,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-13 11:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-13 11:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -822,9 +822,9 @@ const GO2RTC   = 'http://192.168.68.136:1984';
 const LAT = 38.3488, LON = -120.7741;          // Jackson, CA
 const CAMERAS = [                               // go2rtc stream names → labels
   ['gate','Front gate'],['front_porch','Front porch'],['driveway','Driveway'],['pool_patio','Pool & patio'],
-  ['shop_guest_porch','Shop guest porch'],['shop_facing_house','Shop → house'],['shed_parking','Shed pad'],
+  ['shop_guest_porch','Shop guest porch'],['shop_facing_house','Shop → house'],['shed_pad','Shed pad'],
   ['shop_interior','Shop interior'],['gate_inside','Gate inside'],['garage_facing_shop','Garage → shop'],
-  ['garage_parking','Garage pad'],['garage_gym','Garage & gym'],['breezeway','Breezeway']
+  ['garage_pad','Garage pad'],['garage_gym','Garage & gym'],['breezeway','Breezeway']
 ];
 // Sonos presets: speaker name (part of its name in Home Assistant) → volume (0–100). 'ALL' = every Sonos.
 const PRESETS = [
