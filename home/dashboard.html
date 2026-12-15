@@ -1459,24 +1459,45 @@ function renderRooms(){if(!rp||!$('rsheet'))return;const COL=groupLook(),grp=rp.
   const mine=COL[L]||'var(--wood)';
   $('rpLbl').textContent=grp?'Rooms playing together':'Control a room';
   $('rpHd').textContent=grp?'Playing in '+nm(me):'Which room are you in?';
-  $('rpTip').textContent=grp?'Tap rooms to add or remove them, then Done.':'Tap the room you want this card to control.';
+  $('rpTip').textContent=grp?'Tap a room to add it, or tap it again to stop the music there. Then Done.':'Tap the room you want this card to control.';
   $('rpMode').textContent=grp?'Control a different room':'Back to adding rooms';$('rpMode').style.display=myRoom?'':'none';
   $('rpDone').style.display=grp?'':'none';
   const b0=me?building(me):'House',order=[b0,...['House','Garage','Shop'].filter(x=>x!==b0)],by={House:[],Garage:[],Shop:[]};sonosAll().forEach(x=>by[building(x)].push(x));
   $('rpList').innerHTML=order.filter(b=>by[b].length).map(b=>`<div class="hd2">${b}</div><div class="rpgrid">`+by[b].map(x=>{const id=x.entity_id,m=x.attributes.group_members||[],c=COL[coordOf(x)]||null,
-      play=S[coordOf(x)]&&S[coordOf(x)].state==='playing',sel=grp&&rp.pending.has(id),locked=grp&&(id===myRoom||id===L);
-      const st=sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:c?`border:1.5px dashed ${c};background:color-mix(in srgb,${c} 9%,var(--panel))`:'';
+      play=S[coordOf(x)]&&S[coordOf(x)].state==='playing',sel=grp&&rp.pending.has(id),out=grp&&!sel&&L&&coordOf(x)===L;
+      const st=sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:c&&!out?`border:1.5px dashed ${c};background:color-mix(in srgb,${c} 9%,var(--panel))`:'';
       const bold=(grp?(id===L):(m.length>1&&m[0]===id))?'font-weight:600':'';
-      return `<button class="rpb ${ok(x)?'':'off'} ${!grp&&id===myRoom?'cur':''}" style="${st};${bold}" ${ok(x)?`onclick="rpTap('${id}')"`:'disabled'}>${SPK}<span>${esc(nm(x))}${ok(x)?'':' · offline'}</span>${play?SPKP.replace('class="spkp"','class="spkp spka" style="color:'+(c||mine)+'"'):''}${locked?'<i class="lk">main</i>':''}</button>`}).join('')+'</div>').join('')
+      return `<button class="rpb ${ok(x)?'':'off'} ${!grp&&id===myRoom?'cur':''}" style="${st};${bold}" ${ok(x)?`onclick="rpTap('${id}')"`:'disabled'}>${SPK}<span>${esc(nm(x))}${ok(x)?'':' · offline'}</span>${play&&!out?SPKP.replace('class="spkp"','class="spkp spka" style="color:'+(c||mine)+'"'):''}${out?`<i class="lk">${play?'will stop':'removed'}</i>`:sel&&id===L?'<i class="lk">main</i>':''}</button>`}).join('')+'</div>').join('')
     +`<button class="linkbtn" onclick="reloadSonos()">Speaker missing? Reload speakers</button>`}
 function rpTap(id){if(rp.mode==='switch'){pickRoom(id);closeRooms();return}
-  const L=lead(myRoom);if(id===myRoom||id===L){flash('That’s the main room for this group',2000);return}
   rp.pending.has(id)?rp.pending.delete(id):rp.pending.add(id);renderRooms()}
-function applyRooms(){const L=lead(myRoom),cur=new Set(((S[L]&&S[L].attributes.group_members)||[myRoom]));
-  const add=[...rp.pending].filter(id=>!cur.has(id)&&S[id]&&ok(S[id])),drop=[...cur].filter(id=>!rp.pending.has(id)&&id!==myRoom&&id!==L);
-  if(add.length||drop.length){groupChange(L,add,drop);flash((add.length?'Adding '+add.map(x=>nm(S[x])).join(', '):'')+(add.length&&drop.length?' · ':'')+(drop.length?'Removing '+drop.map(x=>nm(S[x])).join(', '):'')+'…',5000)}
-  if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),2500);
-  closeRooms()}
+function applyRooms(){const L=lead(myRoom),cur=(((S[L]&&S[L].attributes.group_members)||[myRoom])).filter(x=>S[x]);
+  const add=[...rp.pending].filter(id=>!cur.includes(id)&&S[id]&&ok(S[id])),drop=cur.filter(id=>!rp.pending.has(id));
+  if(!add.length&&!drop.length){closeRooms();return}
+  askStop(L,cur,add,drop,()=>{closeRooms();regroup(L,cur,add,drop)})}
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+// like the Sonos app: before rooms are taken out of what's playing, ask if the music should stop there
+function askStop(L,cur,add,drop,go){if(!drop.length||!S[L]||S[L].state!=='playing'){go();return}
+  const keep=[...cur.filter(x=>!drop.includes(x)),...add],el=document.createElement('div');el.id='stopask';el.className='sheet';el.setAttribute('role','alertdialog');
+  el.innerHTML=`<div class="win" style="width:min(340px,100%)"><div class="hd" style="padding-bottom:16px"><b>Stop music in ${esc(andList(drop.map(x=>nm(S[x]))))}?</b><div class="muted" style="margin:8px 0 0;font-size:14px">${keep.length?esc(andList(keep.map(x=>nm(S[x]))))+(keep.length>1?' keep':' keeps')+' playing.':'Nothing else is playing this music.'}</div></div>
+    <div class="ft"><button class="btn">Cancel</button><button class="btn on">Stop music</button></div></div>`;
+  const b=el.querySelectorAll('.ft .btn');b[0].onclick=()=>el.remove();b[1].onclick=()=>{el.remove();go()};el.onclick=e=>{if(e.target===el)el.remove()};document.body.appendChild(el)}
+// change which rooms play together. Any room can leave, including the main one: new rooms join first, so the music carries on.
+async function regroup(L,cur,add,drop){const kept=cur.filter(x=>!drop.includes(x)&&ok(S[x])),names=a=>a.map(x=>nm(S[x])).join(', ');
+  flash([add.length?'Adding '+names(add):'',drop.length?(S[L]&&S[L].state==='playing'?'Stopping ':'Removing ')+names(drop):''].filter(Boolean).join(' · ')+'…',5000);
+  if(!drop.includes(L)){groupChange(L,add,drop);
+    if(add.length&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),2500);return}
+  const wait=(f,ms)=>new Promise(res=>{const t0=Date.now(),i=setInterval(()=>{if(f()||Date.now()-t0>ms){clearInterval(i);res(f())}},400)});
+  if(add.length){add.filter(x=>(S[x].attributes.group_members||[]).length>1).forEach(x=>call('media_player','unjoin',{},x));
+    await new Promise(r=>setTimeout(r,800));call('media_player','join',{group_members:add},L);
+    const ok1=await wait(()=>add.some(x=>coordOf(S[x])===L),9000);
+    if(!ok1&&!kept.length){flash("Couldn't move the music to "+names(add)+', so nothing was stopped. Try again.',6000);return}}
+  const rest=[...kept,...add];
+  if(!rest.length)call('media_player','media_stop',{},L);
+  const others=drop.filter(x=>x!==L);others.forEach(dropSpk);if(others.length)await new Promise(r=>setTimeout(r,1000));
+  dropSpk(L);
+  if(rest.length)await wait(()=>rest.some(x=>coordOf(S[x])!==L),6000);
+  confirmGroup(rest[0]||null,add,drop)}
 function pickRoom(id){myRoom=id;try{localStorage.setItem('myRoom',id)}catch(e){}const m=$('rmenu');if(m)m.remove();renderMusicTile()}
 // "+" : add or remove rooms from what's playing here. Your building's speakers first, then the rest.
 let addView='list';
@@ -1496,21 +1517,21 @@ function addMenu(btn){if($('asheet')){closeAdd();return}if(!myRoom){roomMenu(btn
 function dropSpk(id){call('media_player','unjoin',{},id);
   const chk=(n)=>setTimeout(()=>{const s=S[id];if(!s)return;const g=s.attributes.group_members||[];
     if(g.length>1){if(n<3){call('media_player','unjoin',{},id);try{call('homeassistant','update_entity',{},id)}catch(e){}chk(n+1)}return}
-    if(s.state==='playing'){call('media_player','media_pause',{},id);setTimeout(()=>{const z=S[id];if(z&&z.state==='playing')call('media_player','media_stop',{},id)},3000)}
-    try{call('homeassistant','update_entity',{},id)}catch(e){}if(n<2)chk(n+1)},n?6000:4000);chk(0)}
+    if(s.state==='playing'){call('media_player','media_stop',{},id);setTimeout(()=>{const z=S[id];if(z&&z.state==='playing')call('media_player','media_pause',{},id)},3000)}
+    try{call('homeassistant','update_entity',{},id)}catch(e){}if(n<2)chk(n+1)},n?6000:2500);chk(0)}
 function groupChange(L,add,drop){
   const busy=add.filter(id=>{const g=(S[id]&&S[id].attributes.group_members)||[];return g.length>1&&g[0]!==L&&!((S[L]&&S[L].attributes.group_members)||[]).includes(id)});
   busy.forEach(id=>call('media_player','unjoin',{},id));
   setTimeout(()=>{if(add.length)call('media_player','join',{group_members:add},L);drop.forEach(dropSpk)},busy.length?1500:0);
   confirmGroup(L,add,drop)}
 function confirmGroup(L,add,drop){const t0=Date.now();let resent=0,warned=0;clearInterval(confirmGroup.i);confirmGroup.r1=confirmGroup.r2=0;
-  const left=()=>{const g=(S[L]&&S[L].attributes.group_members)||[];return {a:add.filter(id=>!g.includes(id)),d:drop.filter(id=>g.includes(id))}};
-  const refresh=()=>{try{call('homeassistant','update_entity',{},[L,...add,...drop].join(','))}catch(e){}};
+  const left=()=>{const g=(S[L]&&S[L].attributes.group_members)||[];return {a:add.filter(id=>!g.includes(id)),d:drop.filter(id=>S[id]&&(g.includes(id)||S[id].state==='playing'))}};
+  const refresh=()=>{try{call('homeassistant','update_entity',{},[L,...add,...drop].filter(Boolean).join(','))}catch(e){}};
   confirmGroup.i=setInterval(()=>{const {a,d}=left(),el=(Date.now()-t0)/1000;
     if(!a.length&&!d.length){clearInterval(confirmGroup.i);flash(warned?'It worked: '+[...add,...drop].map(id=>nm(S[id])).join(', ')+' updated':'Done',2500);renderMusicTile();return}
     if(el>4&&!confirmGroup.r1){confirmGroup.r1=1;refresh()}if(el>12&&!confirmGroup.r2){confirmGroup.r2=1;refresh()}
     if(!resent&&el>8){resent=1;flash((a.length?'Still adding ':'Still removing ')+[...a,...d].map(id=>nm(S[id])).join(', ')+'…',4000);
-      if(a.length)call('media_player','join',{group_members:a},L);d.forEach(id=>call('media_player','unjoin',{},id))}
+      if(a.length)call('media_player','join',{group_members:a},L&&lead(L));d.forEach(id=>(S[id].attributes.group_members||[]).length>1?call('media_player','unjoin',{},id):call('media_player','media_stop',{},id))}
     if(!warned&&el>20){warned=1;flash("Sonos hasn't confirmed "+[...a,...d].map(id=>nm(S[id])).join(', ')+' yet. Still checking…',5000)}
     if(el>45){clearInterval(confirmGroup.i);flash("Couldn't change: "+[...a,...d].map(id=>nm(S[id])).join(', ')+'. Try again or tap Reload speakers.',6000)}},800)}
 // every 60 s re-read all the Sonos speakers, so one that's playing on its own shows as playing
@@ -2036,8 +2057,7 @@ function closeSheet(){sheet=null;renderSheet()}
 function applySheet(){const f=sheet.for,on=sheet.on;sheet=null;renderSheet();
   if(f==='draft'){sel=new Set([...on].filter(id=>S[id]));renderDetail();return}
   const cur=S[f].attributes.group_members||[f],add=[...on].filter(id=>!cur.includes(id)),rem=cur.filter(id=>!on.has(id));
-  if(add.length)call('media_player','join',{group_members:add},f);
-  rem.forEach(dropSpk);renderDetail()}
+  if(add.length||rem.length)askStop(f,cur.filter(x=>S[x]),add,rem.filter(x=>S[x]),()=>regroup(f,cur.filter(x=>S[x]),add,rem.filter(x=>S[x])));renderDetail()}
 /* ---------- climate control window (LG units: temperature + fan sliders, grouped) ---------- */
 const FAN={auto:'Auto',slow:'Quiet',low:'Low',low_mid:'Low-Med',mid:'Med',medium:'Med',mid_high:'Med-High',high:'High',power:'Max',turbo:'Turbo'};
 const fanName=f=>FAN[String(f).toLowerCase()]||String(f).replace(/_/g,' ').replace(/^\w/,c=>c.toUpperCase());
