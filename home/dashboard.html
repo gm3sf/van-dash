@@ -430,6 +430,10 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .cs .ticks span.on{color:var(--ink)}
   .cs .sec{padding:12px 20px;border-top:1px solid var(--hair)}
   .cs .modes{display:flex;flex-wrap:wrap;gap:8px}
+  .gsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}.gsrow .muted{margin:0;font-size:12px;line-height:1.45}.gsrow .btn{flex:none}
+  .gsdays{display:flex;justify-content:space-between;gap:6px}.gsdays button{font:inherit;font-size:15px;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--hair);background:var(--bg);color:var(--ink);cursor:pointer}.gsdays button.on{background:var(--wood);border-color:var(--wood);color:var(--bg)}
+  .gstimes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gstimes input{font:inherit;font-size:17px;width:100%;min-width:0;box-sizing:border-box;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none}
+  .gstemp{display:flex;align-items:center;justify-content:center;gap:26px}.gstemp .btn{width:48px;height:48px;padding:0;font-size:24px}.gstemp .big{min-width:110px}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
   .favs .lbl{width:100%;margin:0 0 2px}
@@ -1696,13 +1700,13 @@ function renderDetail(){
     const card=(g,s)=>{const a=s.attributes,id=s.entity_id;
       if(isLG(s)) return `<div class="card tapcard" onclick="openCS(['${id}'],'${g.name}')"><div class="name">${esc(short(g,s))}</div>
         <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
-        <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div></div>`;
+        <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div>${g.name==='Garage'?`<div class="gsrow"><span class="muted">${gsLine(s)}</span><button class="btn go" onclick="event.stopPropagation();gsOpen('${id}')">Schedule</button></div>`:''}</div>`;
       return ecoRow(short(g,s),s)};
     b.innerHTML=GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
       return `<div class="grp" style="border-color:var(--line)"><div class="np" style="justify-content:space-between">
-          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return ` · <b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}</b>`})():''}</span>${g.sensor&&list.length?`<button class="btn go" style="margin-top:10px" onclick="openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)">Adjust ${list.length>1?'all':''}</button>`:''}</div>
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return ` · <b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'?' · both running':''}${g.name==='Garage'&&gsHold()>0?' · until '+gsT(gsHold()*1000):''}</b>`})():''}</span>${g.sensor&&list.length?`<button class="btn go" style="margin-top:10px" onclick="openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)">Adjust ${list.length>1?'all':''}</button>`:''}</div>
           ${sen?`<div style="text-align:right"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div><div class="muted" style="margin:1px 0 0;font-size:11px">${senAge(sen)}</div></div>`:''}
         </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
   }
@@ -2134,6 +2138,8 @@ async function ensureRT(){ // one-time setup in Home Assistant: helpers + the au
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
   if(!r.ok)throw new Error('automation '+r.status);
   if(need.length)await new Promise(r=>setTimeout(r,1500))}
+// best guess of the room temperature right now, from the last two Govee reports (shared with the garage schedule)
+const RT_ROOM="{% set v1 = h2[0] | float(0) %}{% set t1 = h2[1] | float(0) %}{% set v2 = h2[2] | float(-99) %}{% set t2 = h2[3] | float(0) %}{% if reading < -90 %}-99{% elif t1 > 0 and t2 > t1 %}{% set rate = [[ (v2 - v1) / (t2 - t1), -0.005 ] | max, 0.005 ] | min %}{% set el = [ [ as_timestamp(now()) - t2, 0 ] | max, 900 ] | min %}{% set est = [[ reading + rate * el, reading - 2 ] | max, reading + 2 ] | min %}{% if (mode == 'heat' and rate > 0) or (mode == 'cool' and rate < 0) %}{{ est | round(2) }}{% else %}{{ reading }}{% endif %}{% else %}{{ reading }}{% endif %}";
 const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard (v6). Runs by the Govee reading, which only arrives every ~10 minutes, so it remembers the last two readings and estimates the room temperature right now from how fast it is changing (up to 15 minutes ahead). Heating: once the estimate reaches your target the LGs are turned down to their lowest so they stop, and they start again when the room drops three-quarters of a degree below. Cooling works the same the other way. While working, each LG gets your target plus the gap between its own sensor and the Govee, re-sent when that changes by 2° or more. Checks every 2 minutes.',
   mode:'queued',max:3,
   triggers:[{trigger:'time_pattern',minutes:'/2'},
@@ -2152,7 +2158,7 @@ const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Se
     {variables:{h2:"{{ [hist[2], hist[3], reading | string, seen | string] if fresh else hist }}"}},
     {if:[{condition:'template',value_template:'{{ fresh }}'}],
      then:[{action:'input_text.set_value',target:{entity_id:"{{ 'input_text.rt_' ~ b ~ '_hist' }}"},data:{value:"{{ h2 | join('|') }}"}}]},
-    {variables:{room:"{% set v1 = h2[0] | float(0) %}{% set t1 = h2[1] | float(0) %}{% set v2 = h2[2] | float(-99) %}{% set t2 = h2[3] | float(0) %}{% if reading < -90 %}-99{% elif t1 > 0 and t2 > t1 %}{% set rate = [[ (v2 - v1) / (t2 - t1), -0.005 ] | max, 0.005 ] | min %}{% set el = [ [ as_timestamp(now()) - t2, 0 ] | max, 900 ] | min %}{% set est = [[ reading + rate * el, reading - 2 ] | max, reading + 2 ] | min %}{% if (mode == 'heat' and rate > 0) or (mode == 'cool' and rate < 0) %}{{ est | round(2) }}{% else %}{{ reading }}{% endif %}{% else %}{{ reading }}{% endif %}"}},
+    {variables:{room:RT_ROOM}},
     {if:[{condition:'template',value_template:'{{ rt_on and room > -90 and units | length > 0 }}'}],
      then:[{repeat:{for_each:'{{ units }}',sequence:[
         {variables:{lg:"{{ state_attr(repeat.item, 'current_temperature') | float(-99) }}",
@@ -2166,6 +2172,128 @@ const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Se
          then:[{action:'climate.set_hvac_mode',target:{entity_id:'{{ repeat.item }}'},data:{hvac_mode:'{{ mode }}'}},{delay:{seconds:3}}]},
         {if:[{condition:'template',value_template:"{{ ((want | float) - cur) | abs >= 1 and (force or stopping or (want | float) in [lo, hi] or cur in [lo, hi] or ((want | float) - cur) | abs >= 2) }}"}],
          then:[{action:'climate.set_temperature',target:{entity_id:'{{ repeat.item }}'},data:{temperature:'{{ want | float }}'}}]}]}}]}]}}]};
+/* ---------- garage mini-split schedules (run in Home Assistant, so they work with the dashboard closed) ----------
+   input_text.garage_sched holds one entry per unit: entity|on(1/0)|days (0=Sun)|start|end|temp|mode, joined by commas.
+   The schedule only turns on the day's unit and keeps the scheduled temperature. Changing the temperature by hand
+   starts a hold (input_text.garage_sched_hold = the time it ends, or minus that time when turned off by hand); if a
+   hold is more than 2° away both units help until the room gets there. Afterwards the schedule takes over again. */
+const gsUnits=()=>all('climate').filter(s=>isLG(s)&&/garage|gym|car/i.test(nm(s)+s.entity_id)).sort((a,b)=>/gym/i.test(nm(a)+a.entity_id)-/gym/i.test(nm(b)+b.entity_id));
+const gsName=s=>nm(s).replace(/^\s*garage\s*[-–:]?\s*/i,'').replace(/\s*(mini ?split|ac|thermostat)$/i,'').replace(/^\w/,c=>c.toUpperCase())||nm(s);
+function gsAll(){const o={};((S['input_text.garage_sched']||{}).state||'').split(',').forEach(e=>{const p=e.split('|');if(p.length===7)o[p[0]]={on:p[1]==='1',days:p[2],start:p[3],end:p[4],temp:+p[5],mode:p[6]}});return o}
+const gsDef=s=>/gym/i.test(nm(s)+s.entity_id)?{on:true,days:'135',start:'08:00',end:'00:30',temp:65,mode:'heat'}:{on:true,days:'0246',start:'08:00',end:'00:30',temp:65,mode:'heat'};
+const gsClock=t=>{const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
+const GSD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+// the schedule window running right now: [{id,end(ms)}]
+function gsWin(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(),mm=x=>{const [h,k]=x.split(':').map(Number);return h*60+k},out=[];
+  Object.entries(gsAll()).forEach(([id,e])=>{if(!e.on)return;const on=mm(e.start),off=mm(e.end),over=off<=on,late=m>=on,day=late?d:(d+6)%7;
+    if(!e.days.includes(day)||!(over?(late||m<off):(late&&m<off)))return;
+    out.push({id,end:new Date(n.getFullYear(),n.getMonth(),n.getDate()+(over&&late?1:0),Math.floor(off/60),off%60).getTime()})});return out}
+const gsHold=()=>{const v=+((S['input_text.garage_sched_hold']||{}).state)||0;return Math.abs(v)*1000>Date.now()?v:0};
+const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Object.values(gsAll()).some(e=>e.on);
+const gsT=ms=>new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function gsResume(){call('input_text','set_value',{value:''},'input_text.garage_sched_hold');closeCS()}
+function gsHoldPick(h){cs.hold=h;document.querySelectorAll('.gshold .btn').forEach(e=>e.classList.toggle('on',e.dataset.h===String(h)))}
+function gsLine(s){const e=gsAll()[s.entity_id];if(!e)return'No schedule yet';if(!e.on)return'Schedule off';if(!e.days)return'Helps only, no set days';
+  return [...e.days].map(d=>GSD[d]).join(' ')+'<br>'+gsClock(e.start)+' – '+gsClock(e.end)+' · '+e.mode+' '+deg(e.temp)}
+function gsNote(group){if(!gsReady(group))return'';const w=gsWin(),h=gsHold();
+  const now=h>0?`Holding your temperature until ${gsT(h*1000)}.`:h<0?`Schedule paused until ${gsT(-h*1000)}.`:w.length?`Schedule running: ${w.map(x=>esc(S[x.id]?gsName(S[x.id]):x.id)).join(' + ')}.`:'';
+  return `<div class="sec">${now?`<div class="gsrow" style="margin:0 0 ${cs.rt?12:0}px;padding:0;border:none"><span class="muted">${now}</span>${h?'<button class="btn go" onclick="gsResume()">Back to schedule</button>':''}</div>`:''}
+    ${cs.rt?`<div class="lbl" style="margin:0 0 8px">Keep this temperature for</div><div class="modes gshold">${[[2,'2 hours'],[4,'4 hours'],...(w.length?[['end','Until '+gsT(Math.max(...w.map(x=>x.end)))]]:[])].map(([k,l])=>`<button class="btn ${String(cs.hold||2)===String(k)?'on':''}" data-h="${k}" onclick="gsHoldPick('${k}')">${l}</button>`).join('')}</div>
+    <div class="muted" style="margin:10px 0 0;font-size:12px">Then ${w.length?'the schedule takes over again':'it goes back to the schedule, or off if nothing is scheduled'}. If the room is more than 2° away, both units run until it gets there.</div>`:''}</div>`}
+let gs=null;
+function gsOpen(id){const s=S[id];if(!s)return;gs={id,...(gsAll()[id]||gsDef(s))};gsPaint()}
+function gsClose(){gs=null;const el=$('gsheet');if(el)el.remove()}
+function gsDay(d){d=String(d);gs.days=gs.days.includes(d)?gs.days.replace(d,''):[...gs.days+d].sort().join('');gsPaint()}
+function gsTemp(d){gs.temp=Math.max(50,Math.min(85,gs.temp+d));$('gsT').textContent=deg(gs.temp)}
+function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsAll()).length;
+  if(!el){el=document.createElement('div');el.id='gsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)gsClose()};document.body.appendChild(el)}
+  const old=el.querySelector('.list'),top=old?old.scrollTop:0;
+  el.innerHTML=`<div class="win cs"><div class="hd"><div class="lbl" style="margin:0 0 4px">Garage schedule</div><b>${esc(gsName(S[gs.id]))}</b></div>
+    <div class="list" style="padding:0">
+      <div class="sec" style="border-top:none;padding-top:0"><label style="padding:4px 0"><input type="checkbox" ${gs.on?'checked':''} onchange="gs.on=this.checked"><span>Schedule on</span></label></div>
+      <div class="sec"><div class="lbl" style="margin:0 0 10px">Days</div><div class="gsdays">${GSD.map((n,d)=>`<button class="${gs.days.includes(d)?'on':''}" aria-label="${n}" aria-pressed="${gs.days.includes(d)}" onclick="gsDay(${d})">${n[0]}</button>`).join('')}</div></div>
+      <div class="sec gstimes"><div><div class="lbl" style="margin:0 0 6px">Turn on</div><input type="time" id="gsOn" value="${gs.start}" onchange="gs.start=this.value"></div>
+        <div><div class="lbl" style="margin:0 0 6px">Turn off</div><input type="time" id="gsOff" value="${gs.end}" onchange="gs.end=this.value"></div></div>
+      <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${['heat','cool'].map(m=>`<button class="btn pill ${m===gs.mode?'on':''}" onclick="gs.mode='${m}';gsPaint()">${m}</button>`).join('')}</div></div>
+      <div class="sec"><div class="lbl" style="margin:0">Temperature</div><div class="gstemp"><button class="btn" aria-label="Lower" onclick="gsTemp(-1)">−</button><div class="big" id="gsT">${deg(gs.temp)}</div><button class="btn" aria-label="Higher" onclick="gsTemp(1)">+</button></div>
+        <div class="sub">room target (Govee)</div></div>
+      ${first?'<div class="sec muted" style="margin:0">The first Save starts the schedules for both garage units: car side Sun Tue Thu Sat, gym side Mon Wed Fri.</div>':''}
+    </div>
+    <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
+  el.querySelector('.list').scrollTop=top}
+const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
+async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
+  if(!g.start||!g.end){alert('Please set both times.');return}
+  const cur=gsAll(),o={};gsUnits().forEach(s=>o[s.entity_id]=cur[s.entity_id]||gsDef(s));
+  Object.keys(cur).forEach(id=>{if(!o[id]&&S[id])o[id]=cur[id]});
+  o[g.id]=g;
+  const txt=Object.entries(o).map(([id,e])=>[id,e.on?1:0,e.days,e.start.slice(0,5),e.end.slice(0,5),e.temp,e.mode].join('|')).join(',');
+  btn.disabled=true;btn.textContent='Saving…';
+  try{if(txt.length>255)throw new Error('the schedule is too long to store');
+    const sen=temps().find(t=>/garage/i.test(t.entity_id+nm(t)));if(!sen)throw new Error('no Govee reading for the garage right now');
+    await ensureRT();
+    const need=[];
+    if(!S['input_text.garage_sched'])need.push({type:'input_text/create',name:'garage sched',max:255});
+    if(!S['input_text.garage_sched_hold'])need.push({type:'input_text/create',name:'garage sched hold',max:30});
+    if(!S['input_text.garage_sched_key'])need.push({type:'input_text/create',name:'garage sched key',max:255});
+    if(!S['input_boolean.garage_sched_boost'])need.push({type:'input_boolean/create',name:'garage sched boost',icon:'mdi:fire'});
+    for(const m of need)await wsReq(m);
+    if(need.length)await new Promise(r=>setTimeout(r,1500));
+    const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/garage_schedule`,
+      {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(GS_AUTOMATION)});
+    if(!r.ok)throw new Error('automation '+r.status);
+    await haSet('input_text','set_value',{value:sen.entity_id},'input_text.rt_garage_sensor');
+    await haSet('input_text','set_value',{value:txt},'input_text.garage_sched');
+    if(gs===g)gsClose();
+  }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs2). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is more than 2° away both units run until the room gets there, then the off-day one turns off. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled.',
+  mode:'single',max_exceeded:'silent',
+  triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_number.rt_garage_target','input_boolean.rt_garage']}],
+  actions:[
+    {variables:{ent:"{{ states('input_text.garage_sched').split(',') | select('search','^climate[.]') | list }}",
+      hold:"{{ states('input_text.garage_sched_hold') | float(0) }}",
+      prev:"{% set k = states('input_text.garage_sched_key') %}{{ k if '|' in k else '' }}",
+      units:"{{ states('input_text.rt_garage_units').split(',') | map('trim') | select('search','^climate[.]') | list }}",
+      rt_on:"{{ is_state('input_boolean.rt_garage','on') }}",was:"{{ is_state('input_boolean.garage_sched_boost','on') }}",
+      raw:"{{ states(states('input_text.rt_garage_sensor')) | float(-99) }}",
+      hist:"{% set h = states('input_text.rt_garage_hist').split('|') %}{{ h if h | length == 4 else ['0','0','0','0'] }}"}},
+    {variables:{act:"{% set ns = namespace(a=[]) %}{% set d = (now().weekday() + 1) % 7 %}{% set y = (d - 1) % 7 %}{% set m = now().hour * 60 + now().minute %}{% for e in ent %}{% set p = e.split('|') %}{% if p | length == 7 and p[1] == '1' %}{% set on = p[3][:2] | int * 60 + p[3][3:5] | int %}{% set off = p[4][:2] | int * 60 + p[4][3:5] | int %}{% set day = d if m >= on else y %}{% if (day | string) in p[2] and ((off > on and m >= on and m < off) or (off <= on and (m >= on or m < off))) %}{% set ns.a = ns.a + [p[0] ~ '|' ~ day ~ '|' ~ p[5] ~ '|' ~ p[6]] %}{% endif %}{% endif %}{% endfor %}{{ ns.a }}",
+      team:"{% set ns = namespace(a=[]) %}{% for e in ent %}{% if e.split('|')[1] == '1' %}{% set ns.a = ns.a + [e.split('|')[0]] %}{% endif %}{% endfor %}{{ ns.a }}"}},
+    {variables:{held:"{{ hold > as_timestamp(now()) }}",paused:"{{ hold < 0 and -hold > as_timestamp(now()) }}",
+      duty:"{% set d = (now().weekday() + 1) % 7 %}{% set d = d if now().hour >= 4 else (d - 1) % 7 %}{% set ns = namespace(a=[]) %}{% for e in ent %}{% set p = e.split('|') %}{% if p[1] == '1' and (d | string) in p[2] %}{% set ns.a = ns.a + [p[0]] %}{% endif %}{% endfor %}{{ ns.a }}"}},
+    {variables:{key:"{% if held %}H|{{ hold | int }}{% elif paused %}P|{{ -hold | int }}{% else %}{{ act | join('+') }}{% endif %}",
+      ids:"{% set a = act | map('regex_replace','[|].*$','') | list %}{{ a if a else ((duty if duty else units) if held else []) }}"}},
+    {variables:{changed:"{{ key != prev }}",live:"{{ not paused and ids | length > 0 }}",fresh_start:"{{ key != prev and not paused and ids | length > 0 }}",
+      target:"{{ act[0].split('|')[2] | float if key != prev and not held and not paused and act | length > 0 else states('input_number.rt_garage_target') | float(65) }}",
+      mode:"{{ act[0].split('|')[3] if key != prev and not held and not paused and act | length > 0 else states('input_select.rt_garage_mode') }}",
+      h2:"{{ hist }}",reading:"{{ hist[2] | float(0) if raw > -90 and hist[2] | float(0) > 0 else raw }}"}},
+    {variables:{room:RT_ROOM}},
+    {variables:{need:"{{ (target - room) if mode == 'heat' else (room - target) }}",run:"{{ live and (changed or rt_on) }}"}},
+    {variables:{boost:"{{ run and held and room > -90 and (need > 2 or (need > 0 and was and not changed)) }}"}},
+    {variables:{want:"{{ team if boost else ids }}"}},
+    {variables:{offs:"{% if paused %}{{ [] }}{% elif changed %}{{ ((team if live else []) + (units if prev else [])) | unique | reject('in', want) | list }}{% elif run %}{{ units | reject('in', want) | list }}{% else %}{{ [] }}{% endif %}"}},
+    {if:[{condition:'template',value_template:"{{ boost != was }}"}],
+     then:[{action:"input_boolean.turn_{{ 'on' if boost else 'off' }}",target:{entity_id:'input_boolean.garage_sched_boost'}}]},
+    {if:[{condition:'template',value_template:"{{ run and (changed or units | sort != want | sort) }}"}],
+     then:[{action:'input_text.set_value',target:{entity_id:'input_text.rt_garage_units'},data:{value:"{{ want | join(',') }}"}}]},
+    {if:[{condition:'template',value_template:'{{ fresh_start }}'}],
+     then:[{action:'input_number.set_value',target:{entity_id:'input_number.rt_garage_target'},data:{value:'{{ target }}'}},
+       {action:'input_select.select_option',target:{entity_id:'input_select.rt_garage_mode'},data:{option:'{{ mode }}'}},
+       {action:'input_boolean.turn_on',target:{entity_id:'input_boolean.rt_garage'}},
+       {if:[{condition:'template',value_template:'{{ room <= -90 }}'}],
+        then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ ids }}'},data:{hvac_mode:'{{ mode }}'}},{delay:{seconds:3}},
+          {action:'climate.set_temperature',continue_on_error:true,target:{entity_id:'{{ ids }}'},data:{temperature:'{{ target }}'}}]}]},
+    {if:[{condition:'template',value_template:'{{ changed and not live and not paused }}'}],
+     then:[{action:'input_boolean.turn_off',target:{entity_id:'input_boolean.rt_garage'}}]},
+    {if:[{condition:'template',value_template:'{{ changed }}'}],
+     then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_key'},data:{value:'{{ key }}'}}]},
+    {if:[{condition:'template',value_template:'{{ offs | length > 0 }}'}],
+     then:[{repeat:{sequence:[
+        {variables:{left:"{{ offs | reject('is_state', ['off','unavailable']) | list }}"}},
+        {if:[{condition:'template',value_template:'{{ left | length > 0 }}'}],
+         then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ left }}'},data:{hvac_mode:'off'}}]},
+        {delay:{seconds:15}}],
+        until:[{condition:'template',value_template:"{{ repeat.index >= 3 or offs | reject('is_state','off') | list | length == 0 }}"}]}}]}]};
 async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
   if(c.rt){
     $('csApply').textContent='Setting up…';
@@ -2176,11 +2304,15 @@ async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
       await wsReq({type:'call_service',domain:'input_number',service:'set_value',service_data:{value:c.temp},target:{entity_id:'input_number.rt_'+k+'_target'}});
       await wsReq({type:'call_service',domain:'input_select',service:'select_option',service_data:{option:c.mode},target:{entity_id:'input_select.rt_'+k+'_mode'}});
       await wsReq({type:'call_service',domain:'input_boolean',service:'turn_on',service_data:{},target:{entity_id:'input_boolean.rt_'+k}});
+      if(gsReady(c.group)){const w=gsWin(),end=c.hold==='end'&&w.length?Math.max(...w.map(x=>x.end)):Date.now()+(+c.hold||2)*3600e3;
+        await haSet('input_text','set_value',{value:String(Math.round(end/1000))},'input_text.garage_sched_hold')}
       if(c.fan)pushLG(ids,{fan:c.fan},2);
       cs=null;renderCS();
     }catch(e){$('csApply').textContent='Apply';alert('Could not set up real-time thermostat: '+e.message)}
     return}
   cs=null;renderCS();
+  if(gsReady(c.group)){const w=gsWin(),h=gsHold(); // set by hand without Real-time: keep the schedule out of the way until this one ends
+    if(w.length||h)call('input_text','set_value',{value:String(-Math.round((w.length?Math.max(...w.map(x=>x.end)):Date.now()+4*3600e3)/1000))},'input_text.garage_sched_hold')}
   if(rtOn(c.group))call('input_boolean','turn_off',{},'input_boolean.rt_'+k);
   pushLG(ids,{mode:c.mode,temp:c.temp,fan:c.fan},2)}
 function renderCS(){let el=$('csheet');
@@ -2192,7 +2324,7 @@ function renderCS(){let el=$('csheet');
       <b>${cs.ids.length>1?'All units':esc(nm(S[cs.ids[0]]).replace(new RegExp('^\\s*'+cs.group+'\\s*','i'),''))}</b></div>
     <div class="list" style="padding:0">
       ${cs.ids.length>1?`<div class="sec" style="border-top:none;padding-top:0">${cs.ids.map(id=>`<label><input type="checkbox" ${cs.on.has(id)?'checked':''} onchange="this.checked?cs.on.add('${id}'):cs.on.delete('${id}')"><span>${esc(nm(S[id]).replace(new RegExp('^\\s*'+cs.group+'\\s*','i'),''))}</span></label>`).join('')}</div>`:''}
-      ${/garage|shop/i.test(cs.group)?`<div class="sec"><label style="padding:4px 0"><input type="checkbox" ${cs.rt?'checked':''} onchange="csRT(this.checked)"><span>Real-time thermostat<span class="nt">Matches the room's Govee temperature. The app adjusts for the difference between each LG's own sensor and the Govee, and, because the Govee only reports every ~10 minutes, estimates the room temperature in between from how fast it's changing.</span></span></label></div>`:''}
+      ${/garage|shop/i.test(cs.group)?`<div class="sec"><label style="padding:4px 0"><input type="checkbox" ${cs.rt?'checked':''} onchange="csRT(this.checked)"><span>Real-time thermostat<span class="nt">Matches the room's Govee temperature. The app adjusts for the difference between each LG's own sensor and the Govee, and, because the Govee only reports every ~10 minutes, estimates the room temperature in between from how fast it's changing.</span></span></label></div>`:''}${gsNote(cs.group)}
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${cs.modes.filter(m=>!cs.rt||m==='heat'||m==='cool').map(m=>`<button class="btn pill ${m===cs.mode?'on':''}" data-m="${m}" onclick="csMode('${m}')">${({fan_only:'fan',heat_cool:'heat/cool',dry:'dry'})[m]||m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div>
         <div class="big" id="csBig">${deg(cs.temp)}</div><div class="sub">${cs.rt?'room target (Govee)':'set point'}</div>
