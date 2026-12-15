@@ -491,7 +491,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .tic{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
   #mPP .tic path[d^="M8 5"]{fill:none;stroke-width:3}
   .mctl .btn{padding:10px 4px}
-  .spkp{overflow:visible}.spkp .cone{fill:currentColor;stroke-linejoin:round}.spkp .w1,.spkp .w2,.spkp .w3{fill:none;stroke-linecap:round;animation:wv 1.2s ease-in-out infinite}.spkp .w2{animation-delay:.2s}.spkp .w3{animation-delay:.4s}.rn .spkp{width:13px;height:13px;vertical-align:-1px;margin-left:5px;stroke:currentColor;stroke-width:1.6}
+  .spkp{overflow:visible}.spkp .cone{fill:currentColor;stroke-linejoin:round}.spkp .w1,.spkp .w2,.spkp .w3{fill:none;stroke-linecap:round;animation:wv 1.2s ease-in-out infinite}.spkp .w2{animation-delay:.2s}.spkp .w3{animation-delay:.4s}.rpb .spka{width:14px;height:14px;margin-left:-2px;stroke-width:1.6}.rn .spkp{width:13px;height:13px;vertical-align:-1px;margin-left:5px;stroke:currentColor;stroke-width:1.6}
   @keyframes wv{0%,100%{opacity:.15}50%{opacity:1}}
   .linkbtn{border:none;background:none;padding:6px 0 0;font:inherit;font-size:12px;color:var(--soft);text-decoration:underline;cursor:pointer}
   .bvall{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;font-size:14px;cursor:pointer}
@@ -795,7 +795,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-15 1:55a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-15 2:00a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1452,7 +1452,7 @@ function renderRooms(){if(!rp||!$('rsheet'))return;const COL=groupLook(),grp=rp.
       play=S[coordOf(x)]&&S[coordOf(x)].state==='playing',sel=grp&&rp.pending.has(id),locked=grp&&(id===myRoom||id===L);
       const st=sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:c?`border:1.5px dashed ${c};background:color-mix(in srgb,${c} 9%,var(--panel))`:'';
       const bold=(grp?(id===L):(m.length>1&&m[0]===id))?'font-weight:600':'';
-      return `<button class="rpb ${ok(x)?'':'off'} ${!grp&&id===myRoom?'cur':''}" style="${st};${bold}" ${ok(x)?`onclick="rpTap('${id}')"`:'disabled'}>${play?SPKP.replace('class="spkp"','class="spkp" style="color:'+(c||mine)+'"'):SPK}<span>${esc(nm(x))}${ok(x)?'':' · offline'}</span>${locked?'<i class="lk">main</i>':''}</button>`}).join('')+'</div>').join('')
+      return `<button class="rpb ${ok(x)?'':'off'} ${!grp&&id===myRoom?'cur':''}" style="${st};${bold}" ${ok(x)?`onclick="rpTap('${id}')"`:'disabled'}>${SPK}<span>${esc(nm(x))}${ok(x)?'':' · offline'}</span>${play?SPKP.replace('class="spkp"','class="spkp spka" style="color:'+(c||mine)+'"'):''}${locked?'<i class="lk">main</i>':''}</button>`}).join('')+'</div>').join('')
     +`<button class="linkbtn" onclick="reloadSonos()">Speaker missing? Reload speakers</button>`}
 function rpTap(id){if(rp.mode==='switch'){pickRoom(id);closeRooms();return}
   const L=lead(myRoom);if(id===myRoom||id===L){flash('That’s the main room for this group',2000);return}
