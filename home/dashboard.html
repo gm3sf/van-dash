@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 7:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 8:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2079,6 +2079,30 @@ async function ensureATVWatch(){
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(ATV_AUTOMATION)});
   if(!r.ok)throw new Error('automation '+r.status)}
 setTimeout(()=>{try{if(!GUEST&&S['media_player.apple_tv_great_room']&&localStorage.getItem('atvw')!==ATV_WATCH_VER)ensureATVWatch().then(()=>localStorage.setItem('atvw',ATV_WATCH_VER)).catch(e=>console.warn('atv watchdog',e))}catch(e){}},20000);
+/* ---------- Samsung volume-link watchdog (lives in Home Assistant) ----------
+   When a Samsung TV is on but Home Assistant has no volume reading for a minute, reload the Samsung connection
+   (each TV at most every 10 minutes) and log it, so the dashboard can show how often it happens. */
+const TVW_VER='tvw1';
+function tvWatchAutomation(ids){return {alias:'Samsung TV volume watchdog',description:'Set up by the home dashboard ('+TVW_VER+'). If a Samsung TV is on but reports no volume level for a minute, reload its Samsung connection (at most every 10 minutes per TV) and log it.',
+  mode:'queued',max:3,
+  triggers:[{trigger:'state',entity_id:ids,to:'on',for:{minutes:1}},{trigger:'time_pattern',minutes:'/5'}],
+  actions:[{repeat:{for_each:ids,sequence:[
+    {variables:{log:"{{ states('input_text.tv_reload_log').split(',') | select('match','^[a-z0-9_]+:[0-9]+$') | list }}",
+      key:"{{ repeat.item.split('.')[1][:20] }}",
+      vol:"{{ state_attr(repeat.item,'volume_level') }}"}},
+    {variables:{last:"{% set ns = namespace(t=0) %}{% for e in log %}{% if e.split(':')[0] == key %}{% set ns.t = e.split(':')[1] | int %}{% endif %}{% endfor %}{{ ns.t }}"}},
+    {if:[{condition:'template',value_template:"{{ is_state(repeat.item,'on') and (vol is none or vol == 0) and (now().timestamp() - (last | float)) > 600 }}"}],
+     then:[{action:'input_text.set_value',target:{entity_id:'input_text.tv_reload_log'},data:{value:"{{ ((log + [ key ~ ':' ~ (now().timestamp() | int) ])[-10:]) | join(',') }}"}},
+       {action:'homeassistant.reload_config_entry',target:{entity_id:'{{ repeat.item }}'}},
+       {delay:{seconds:20}}]}]}}]}}
+async function ensureTVWatch(){const ids=tvSams().map(s=>s.entity_id);if(!ids.length)return;
+  if(!S['input_text.tv_reload_log'])await wsReq({type:'input_text/create',name:'tv reload log',max:255});
+  const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/tv_volume_watchdog`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(tvWatchAutomation(ids))});
+  if(!r.ok)throw new Error('automation '+r.status)}
+setTimeout(()=>{try{const sig=TVW_VER+':'+tvSams().map(s=>s.entity_id).sort().join(',');if(!GUEST&&tvSams().length&&localStorage.getItem('tvw')!==sig)ensureTVWatch().then(()=>localStorage.setItem('tvw',sig)).catch(e=>console.warn('tv watchdog',e))}catch(e){}},25000);
+function tvLogText(){const s=S['input_text.tv_reload_log'];if(!s)return'';const ts=(s.state||'').split(',').map(e=>+e.split(':')[1]).filter(Boolean);
+  const wk=ts.filter(x=>Date.now()/1000-x<7*86400);return wk.length?`TV volume link reset ${wk.length} time${wk.length>1?'s':''} this week`:''}
 function atvLogText(){const s=S['input_text.atv_reconnect_log'];if(!s)return'';const ts=(s.state||'').split(',').map(Number).filter(Boolean);
   const wk=ts.filter(x=>Date.now()/1000-x<7*86400);if(!wk.length)return 'No reconnects needed this week';
   const last=new Date(ts[ts.length-1]*1000),today=last.toDateString()===new Date().toDateString();
@@ -2620,7 +2644,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
     tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on);
-  {const lg=$('rmLog');if(lg)lg.textContent=atvLogText();}{const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
+  {const lg=$('rmLog');if(lg)lg.textContent=[atvLogText(),tvLogText()].filter(Boolean).join(' · ');}{const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
 // touchpad mode: swipe pad or tap-one-step arrows (remembered)
 function tvPadMode(m){try{if(m)localStorage.setItem('padMode',m);else m=localStorage.getItem('padMode')||'swipe'}catch(e){m=m||'swipe'}
   const p=$('tvPad'),d=$('tvDpad');if(p)p.style.display=m==='arrows'?'none':'';if(d)d.style.display=m==='arrows'?'':'none';
