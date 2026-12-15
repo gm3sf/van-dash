@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 8:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 8:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2488,7 +2488,7 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const pp=a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
     if(b.dataset.m!=='live'){b.dataset.m='live';
       b.innerHTML=`<div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div><button class="cap ic tvrm" title="Remote" onclick="event.stopPropagation();openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
-        <div class="mctl"><button class="btn" title="Skip back (hold for ×6)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvCmd('play_pause')"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×6)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
+        <div class="mctl"><button class="btn" title="Skip back (hold for ×6)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvPP()"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×6)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
         <div class="mvols" id="tvcV"></div>`}
     const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(a.state==='paused'?'Paused':'Playing')+' ('+tvRoomName(a)+')';if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',title);set('tvcS',sub);
     const ae=$('tvcArt'),mu=matchTile(title);
@@ -2638,7 +2638,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
           <div style="grid-area:sel"><button class="btn rmsel" data-hold="select">Select</button></div>
           <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
           <div style="grid-area:back"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button></div>
-          <div style="grid-area:play"><button class="btn rmround rmplay" title="Play / pause" onclick="tvCmd('play_pause')">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button></div>
+          <div style="grid-area:play"><button class="btn rmround rmplay" title="Play / pause" onclick="tvPP()">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button></div>
           <div style="grid-area:home"><button class="btn rmround" title="TV / Home" onclick="tvCmd('home')">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
           <div style="grid-area:mute"><button class="btn rmround" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
           <div style="grid-area:vol" class="hvol"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div>
@@ -2705,6 +2705,10 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
   await W(waited?2500:0);call('media_player','select_source',{source:yt},a.entity_id);await W(7000);
   send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
   if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
+// play/pause: ask the Apple TV's media player first (works in more apps), then fall back to the remote's play/pause button
+function tvPP(){const a=tvATV();if(!a||tvAtvDown())return tvCmd('play_pause');const was=a.state,svc=was==='playing'?'media_pause':'media_play';
+  wsReq({type:'call_service',domain:'media_player',service:svc,service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{});
+  setTimeout(()=>{const n=S[a.entity_id];if(n&&n.state===was)tvCmd('play_pause')},1500)}
 function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||a.state==='unavailable'||!r||r.state==='unavailable'}
 function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){flash('Apple TV isn\u2019t connected to Home Assistant. Restart Home Assistant to reconnect it.',5000);return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
