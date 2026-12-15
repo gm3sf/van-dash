@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 8:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 8:12p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2706,8 +2706,8 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
   send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
   if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
 // play/pause: ask the Apple TV's media player first (works in more apps), then fall back to the remote's play/pause button
-function tvPP(){const a=tvATV();if(!a||tvAtvDown())return tvCmd('play_pause');const was=a.state,svc=was==='playing'?'media_pause':'media_play';
-  wsReq({type:'call_service',domain:'media_player',service:svc,service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{});
+function tvPP(){const a=tvATV();if(!a||tvAtvDown())return tvCmd('play_pause');const was=a.state;
+  wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{});
   setTimeout(()=>{const n=S[a.entity_id];if(n&&n.state===was)tvCmd('play_pause')},1500)}
 function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||a.state==='unavailable'||!r||r.state==='unavailable'}
 function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){flash('Apple TV isn\u2019t connected to Home Assistant. Restart Home Assistant to reconnect it.',5000);return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
