@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 8:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 8:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2468,7 +2468,10 @@ async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)re
     ((j||{}).events||[]).forEach(e=>(((e.competitions||[])[0]||{}).competitors||[]).forEach(c=>{const tm=c.team||{};if(tm.displayName)add.push({l,full:tm.displayName,short:tm.shortDisplayName||'',nick:tm.name||'',ab:tm.abbreviation||'',loc:tm.location||'',c:tm.color||'444444',c2:tm.alternateColor||'888888',logo:tm.logo||''})}))}).catch(()=>{})));
   if(add.length){const m=new Map((TEAMDB||[]).map(x=>[x.l+x.ab,x]));add.forEach(x=>{if(!m.has(x.l+x.ab))m.set(x.l+x.ab,x)});TEAMDB=[...m.values()];renderTV()}}
 function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').trim();if(MTC[title])return MTC[title];if(!TEAMDB){loadTeamDB();boardsFill();return null}
-  const games=title.split(/\s*,\s*/).slice(0,4).map(g=>{const m=g.split(/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i);if(m.length!==2)return null;const a=findTeam(m[0]);if(!a)return null;const b=findTeam(m[1],a.l);return b?[a,b]:null});
+  // keep only the pieces that look like 'Team at Team' (drops dates, 'Live', channel names...) and trim extra words around them
+  const SEP=/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i;
+  const parts=title.split(/\s*[,|]\s*|\s+[-–—]\s+/).map(g=>g.replace(/^[^:]{1,30}:\s*/,'').replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+(live|replay|highlights|pregame|postgame|full game)$/i,'').trim()).filter(g=>SEP.test(g));
+  const games=parts.slice(0,4).map(g=>{const m=g.split(SEP);if(m.length!==2)return null;const a=findTeam(m[0]);if(!a)return null;const b=findTeam(m[1],a.l);return b?[a,b]:null});
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
   const one=([a,b])=>`<div class="mtl"><i style="background:#${a.c};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${b.c};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()"></div>`;
   const r={k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
