@@ -198,7 +198,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     .detail .room{padding:10px 10px 6px}.detail .room .rn{font-size:13px}
     .detail .presets .btn{padding:9px 13px;font-size:13px}
     .detail .top{position:sticky;top:0;background:var(--bg);z-index:3;padding:max(36px,calc(12px + env(safe-area-inset-top))) 4px 10px 0}
-.detail .top .back{margin-right:6px}.detail .top .back.bkx{font-size:22px;letter-spacing:0;padding:2px 14px;line-height:1.2}
+.detail .top .back{margin-right:6px}
     .wcard{padding:12px}.wtop{gap:14px}.plan{flex-basis:100%;max-width:none;aspect-ratio:1.45}
     .winfo{flex-direction:row;align-items:center;gap:16px}.winfo .wbig{width:110px}
     .winfo .cur{font-size:36px!important}
@@ -664,6 +664,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     .tile{border-right:none;border-bottom:1px solid var(--line)}
     .wx{grid-template-columns:1fr}
   }
+#detail .top .back.bkx{width:34px!important;height:34px!important;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0;line-height:1;transform:translateY(-10px)}
 </style>
 </head>
 <body>
@@ -794,7 +795,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 9:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 10:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1404,7 +1405,7 @@ function outside(){
 }
 
 /* ---------- detail views (open in place) ---------- */
-function openDetail(k){document.documentElement.classList.add('gdet');if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
+function openDetail(k){document.documentElement.classList.add('gdet');if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.style.marginRight='';bk.style.transform='';bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
   if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
 function closeDetail(){document.documentElement.classList.remove('gdet');detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
 /* ---------- Music tile: one room, big volume, saved scenes ---------- */
@@ -2629,6 +2630,10 @@ async function loadAppIcons(){if(Object.keys(APPICON).length>=TV_APPS.length)ret
     (d.results||[]).forEach(r=>{const k=Object.keys(APP_IDS).find(k=>APP_IDS[k]===r.trackId);if(k)APPICON[k]=r.artworkUrl512||r.artworkUrl100});
     if(!APPICON['HBO Max']){const h=await jsonp('https://itunes.apple.com/search?country=us&entity=software&limit=5&term=hbo%20max');const r=(h.results||[]).find(x=>/warner|hbo|max/i.test(x.sellerName+x.trackName));if(r)APPICON['HBO Max']=r.artworkUrl512||r.artworkUrl100}
     try{localStorage.setItem('appIcons2',JSON.stringify(APPICON))}catch(e){}document.querySelectorAll('.rmapp').forEach((b,i)=>{const a=TV_APPS[i];if(a&&APPICON[a[0]])b.querySelector('.rmico').innerHTML=`<img src="${APPICON[a[0]]}" alt="">`})}catch(e){}}
+// line the close ✕ up over the centre of the power button
+function rmAlignX(){requestAnimationFrame(()=>{const x=document.querySelector('#detail .top .back.bkx'),p=$('rmPow');if(!x||!p||!p.offsetWidth)return;x.style.marginRight='';
+  const xr=x.getBoundingClientRect(),pr=p.getBoundingClientRect(),m=parseFloat(getComputedStyle(x).marginRight)||0;x.style.marginRight=(m+(xr.left+xr.width/2)-(pr.left+pr.width/2))+'px';x.style.transform='';const g=pr.top-x.getBoundingClientRect().bottom;x.style.transform='translateY('+(-Math.max(10,22-g))+'px)'})}
+addEventListener('resize',()=>{if(detailOpen==='remote')rmAlignX()});
 function tvRemoteSheet(){openDetail('remote')}
 function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams().length&&a0&&!['off','standby','unavailable'].includes(a0.state));
   if(!b.querySelector('.rmpage')){const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -2651,6 +2656,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
         </div>
       </div></div>`;loadAppIcons();
     tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
+  rmAlignX();
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on);
   {const lg=$('rmLog');if(lg)lg.textContent=[atvLogText(),tvLogText()].filter(Boolean).join(' · ');}{const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
