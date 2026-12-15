@@ -198,7 +198,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
     .detail .room{padding:10px 10px 6px}.detail .room .rn{font-size:13px}
     .detail .presets .btn{padding:9px 13px;font-size:13px}
     .detail .top{position:sticky;top:0;background:var(--bg);z-index:3;padding:max(36px,calc(12px + env(safe-area-inset-top))) 4px 10px 0}
-.detail .top .back{margin-right:6px}
+.detail .top .back{margin-right:6px}.detail .top .back.bkx{font-size:22px;letter-spacing:0;padding:2px 14px;line-height:1.2}
     .wcard{padding:12px}.wtop{gap:14px}.plan{flex-basis:100%;max-width:none;aspect-ratio:1.45}
     .winfo{flex-direction:row;align-items:center;gap:16px}.winfo .wbig{width:110px}
     .winfo .cur{font-size:36px!important}
@@ -260,11 +260,11 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmnm{font-size:11px;line-height:1.15;text-align:center;color:var(--soft);max-width:100%}.rmapp:active .rmico{transform:scale(.94)}
 .rmtest .rmico{border-style:dashed}
 .rmbody{width:min(340px,100%);margin:0 auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:18px}
-.rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rmroomw{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rmtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.rmroomw{display:flex;flex-direction:column;gap:4px;min-width:0}
 .rmroom{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:999px;padding:8px 32px 8px 14px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;max-width:200px}
 .pmrow{display:block;width:100%;text-align:left;padding:14px 16px;margin:6px 0;font-size:16px}.rmtop .muted{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rmround{width:64px;height:64px;border-radius:50%!important;padding:0!important;display:flex;align-items:center;justify-content:center;gap:2px;flex:none}.rmround .tvi{width:24px;height:24px}.rmround small{font-size:10px}
-.rmpow{width:48px;height:48px}.rmpow .tvi{width:20px;height:20px}
+.rmpow{width:48px;height:48px}.rmtop .rmpow{margin-top:-6px}.rmpow .tvi{width:20px;height:20px}
 .rmpad{position:relative;aspect-ratio:1/1;border-radius:34px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:18px;color:var(--soft);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .rmpad i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--soft);transform:translate(-50%,-50%);opacity:.6}.rmpad i:nth-child(2){transform:translate(-50%,50%)}.rmpad i:nth-child(4){transform:translate(50%,-50%)}
 .ecorow{display:grid;grid-template-columns:1fr 44px 64px 44px;align-items:center;gap:6px;margin:10px 0 0}.ecorow .btn{height:40px;padding:0;font-size:20px}.ecorow b{text-align:center;font-weight:300;font-size:24px}.ecol{font-size:13px;letter-spacing:.5px}
@@ -794,7 +794,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 9:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 9:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1404,7 +1404,7 @@ function outside(){
 }
 
 /* ---------- detail views (open in place) ---------- */
-function openDetail(k){document.documentElement.classList.add('gdet');if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
+function openDetail(k){document.documentElement.classList.add('gdet');if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
   if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
 function closeDetail(){document.documentElement.classList.remove('gdet');detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
 /* ---------- Music tile: one room, big volume, saved scenes ---------- */
@@ -2494,7 +2494,7 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const pp=a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
     if(b.dataset.m!=='live'){b.dataset.m='live';
       b.innerHTML=`<div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div><button class="cap ic tvrm" title="Remote" onclick="event.stopPropagation();openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
-        <div class="mctl"><button class="btn" title="Skip back (hold for ×6)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvPP()"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×6)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
+        <div class="mctl"><button class="btn" title="Skip back (hold for ×3)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvPP()"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×3)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
         <div class="mvols" id="tvcV"></div>`}
     const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(a.state==='paused'?'Paused':'Playing')+' ('+tvRoomName(a)+')';if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',title);set('tvcS',sub);
     const ae=$('tvcArt'),mu=matchTile(title);
@@ -2682,10 +2682,10 @@ async function ytSheet(){let ch=YT_DEFAULT;try{const r=await wsReq({type:'fronte
   el.innerHTML=`<div class="win" style="width:min(380px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">YouTube</div><b>My channels</b></div><div class="list" style="padding:6px 16px 10px">${ch.map((c,i)=>`<button class="btn pmrow" data-i="${i}">${esc(c.name)}</button>`).join('')}</div><div class="ft"><button class="btn" onclick="$('ytsheet').remove()">Close</button></div></div>`;
   document.body.appendChild(el);el.querySelectorAll('.pmrow').forEach(b=>b.onclick=()=>{const c=ch[+b.dataset.i],a=tvATV();if(a)call('media_player','play_media',{media_content_type:'url',media_content_id:c.url},a.entity_id);flash('Opening '+c.name+'…',2500);el.remove()})}
 // skip buttons: tap = one skip, press and hold = six skips (a minute on YouTube TV)
-(function(){let t=0,fired=0,btn=null;const end=()=>{clearTimeout(t);t=0};
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-skip]');if(!b)return;btn=b;fired=0;end();
-    t=setTimeout(()=>{fired=1;tvCmd(b.dataset.skip,3);b.classList.add('held');setTimeout(()=>b.classList.remove('held'),600);flash(b.dataset.skip==='skip_forward'?'Skipping ahead ×3':'Skipping back ×3',1500);if(navigator.vibrate)navigator.vibrate(20)},500)});
-  document.addEventListener('pointerup',e=>{if(!btn)return;const b=btn;btn=null;end();if(!fired&&e.target.closest('[data-skip]')===b)tvCmd(b.dataset.skip)});
+(function(){let t=0,fired=0,btn=null,busy=0;const end=()=>{clearTimeout(t);t=0};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-skip]');if(!b)return;e.preventDefault();if(btn||Date.now()<busy)return;btn=b;fired=0;end();
+    t=setTimeout(()=>{if(fired||btn!==b)return;fired=1;busy=Date.now()+1800;tvCmd(b.dataset.skip,3);b.classList.add('held');setTimeout(()=>b.classList.remove('held'),600);flash(b.dataset.skip==='skip_forward'?'Skipping ahead ×3':'Skipping back ×3',1500);if(navigator.vibrate)navigator.vibrate(20)},500)});
+  document.addEventListener('pointerup',e=>{if(!btn)return;const b=btn;btn=null;end();if(!fired&&e.target.closest('[data-skip]')===b){busy=Date.now()+350;tvCmd(b.dataset.skip)}});
   document.addEventListener('pointercancel',()=>{btn=null;end()});
   document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-skip]'))e.preventDefault()})})();
 function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
@@ -2714,12 +2714,12 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
 // play/pause: ask the Apple TV's media player first (works in more apps), then fall back to the remote's play/pause button
 function tvPP(){const a=tvATV();
   if(!a){flash('Play/pause: no Apple TV found',5000);return}
-  const was=a.state;flash('Play/pause → '+a.entity_id.replace('media_player.','')+' ('+was+')',3500);
+  const was=a.state;
   wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:a.entity_id}})
-    .then(()=>setTimeout(()=>{const n=S[a.entity_id];if(n&&n.state===was){flash('No change yet ('+n.state+'), trying the remote button',3500);tvCmd('play_pause')}},2000))
+    .then(()=>setTimeout(()=>{const n=S[a.entity_id];if(n&&n.state===was){tvCmd('play_pause')}},2000))
     .catch(async e=>{const others=tvRoomsAll().filter(s=>s.entity_id!==a.entity_id&&tvRoomName(s)===tvRoomName(a)&&s.state!=='unavailable');
-      for(const o of others){try{await wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:o.entity_id}});flash('Play/pause sent via '+o.entity_id.replace('media_player.',''),3500);return}catch(_){}}
-      flash('Play/pause failed: '+e.message+'. Trying the remote button…',6000);tvCmd('play_pause')})}
+      for(const o of others){try{await wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:o.entity_id}});return}catch(_){}}
+      tvCmd('play_pause')})}
 function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||a.state==='unavailable'||!r||r.state==='unavailable'}
 function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){flash('Apple TV isn\u2019t connected to Home Assistant. Restart Home Assistant to reconnect it.',5000);return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
