@@ -432,6 +432,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .cs .sec{padding:12px 20px;border-top:1px solid var(--hair)}
   .cs .modes{display:flex;flex-wrap:wrap;gap:8px}
   .gsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}.gsrow .muted{margin:0;font-size:12px;line-height:1.45}.gsrow .btn{flex:none}
+  .gsbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .grp .np.gshead{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}.gshead .tt{flex:1 1 auto;min-width:0}.gshead .tt b,.gshead .tt span{white-space:normal}
+  .gsroom{flex:none;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}.gsroom:active{opacity:.6}
   .gsdays{display:flex;justify-content:space-between;gap:6px}.gsdays button{font:inherit;font-size:15px;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--hair);background:var(--bg);color:var(--ink);cursor:pointer}.gsdays button.on{background:var(--wood);border-color:var(--wood);color:var(--bg)}
   .gstimes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gstimes input{font:inherit;font-size:17px;width:100%;min-width:0;box-sizing:border-box;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none}
   .gstemp{display:flex;align-items:center;justify-content:center;gap:26px}.gstemp .btn{width:48px;height:48px;padding:0;font-size:24px}.gstemp .big{min-width:110px}
@@ -1703,14 +1706,15 @@ function renderDetail(){
     const card=(g,s)=>{const a=s.attributes,id=s.entity_id;
       if(isLG(s)) return `<div class="card tapcard" onclick="openCS(['${id}'],'${g.name}')"><div class="name">${esc(short(g,s))}</div>
         <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
-        <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div>${g.name==='Garage'?`<div class="gsrow"><span class="muted">${gsLine(s)}</span><button class="btn go" onclick="event.stopPropagation();gsOpen('${id}')">Schedule</button></div>`:''}</div>`;
+        <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div>${g.name==='Garage'?`${gsLine(s)?`<div class="gsrow"><span class="muted">${gsLine(s)}</span></div>`:''}`:''}</div>`;
       return ecoRow(short(g,s),s)};
+    const adj=(g,list)=>`openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)`;
     b.innerHTML=GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
-      return `<div class="grp" style="border-color:var(--line)"><div class="np" style="justify-content:space-between">
-          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return ` · <b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`<button class="btn go" style="margin-top:10px" onclick="openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)">Adjust ${list.length>1?'all':''}</button>`:''}</div>
-          ${sen?`<div style="text-align:right"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div><div class="muted" style="margin:1px 0 0;font-size:11px">${senAge(sen)}</div></div>`:''}
+      return `<div class="grp" style="border-color:var(--line)"><div class="np gshead">
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return `<b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`${g.name==='Garage'?`<div class="muted" style="margin:6px 0 0;font-size:12px">${gsSummary()}</div>`:''}<div class="gsbtns"><button class="btn go" onclick="${adj(g,list)}">Adjust ${list.length>1?'all':''}</button>${g.name==='Garage'?'<button class="btn go" onclick="gsOpen()">Schedule</button>':''}</div>`:''}</div>
+          ${sen?`<div class="gsroom" role="button" aria-label="Adjust ${g.name} temperature" onclick="${adj(g,list)}"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div><div class="muted" style="margin:1px 0 0;font-size:11px">${senAge(sen)}</div></div>`:''}
         </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
   }
   if(k==='music'){
@@ -1884,7 +1888,7 @@ function senAge(sen){const ts=Date.parse(sen.last_reported||sen.last_updated||se
   let s='updated '+(m<1?'just now':m+' min ago');
   const k=/garage/i.test(sen.entity_id+nm(sen))?'garage':/shop/i.test(sen.entity_id+nm(sen))?'shop':null,h=k&&S['input_text.rt_'+k+'_hist'];
   if(h&&rtOn(k==='garage'?'Garage':'Shop')){const p=(h.state||'').split('|').map(Number);if(p.length===4&&p[1]&&p[3]>p[1]){const rate=(p[2]-p[0])/(p[3]-p[1]),el=Math.min(900,Date.now()/1000-p[3]),est=p[2]+Math.max(-2,Math.min(2,Math.max(-0.005,Math.min(0.005,rate))*el));
-    if(Math.abs(est-p[2])>=0.2)s+=' · est. now '+est.toFixed(1)+'°'}}
+    if(Math.abs(est-p[2])>=0.2)s+='<br>est. now '+est.toFixed(1)+'°'}}
   return s}
 function ecoRow(name,s){const a=s.attributes,id=s.entity_id,v=ecoVals(s),m=s.state;
   const cap=(k,val)=>`<span class="ecap ${k}">${ecoSvg(k)}${val!=null?Math.round(val):'--'}</span>`;
@@ -2204,31 +2208,33 @@ const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Obje
 const gsT=ms=>new Date(ms).toLocaleString([], {...(ms-Date.now()>864e5?{weekday:'short'}:{}),hour:'numeric',minute:'2-digit'});
 function gsResume(){gsUnits().forEach(s=>{delete LGWANT[s.entity_id];delete LGFAIL[s.entity_id]});call('input_text','set_value',{value:''},'input_text.garage_sched_hold');closeCS()}
 function gsHoldPick(h){cs.hold=h;document.querySelectorAll('.gshold .btn').forEach(e=>e.classList.toggle('on',e.dataset.h===String(h)))}
-function gsLine(s){const e=gsAll()[s.entity_id];if(!e)return'No schedule yet';if(!e.on)return'Schedule off';if(!e.days)return'Helps only, no set days';
-  return [...e.days].map(d=>GSD[d]).join(' ')+'<br>'+gsClock(e.start)+' – '+gsClock(e.end)+' · '+e.mode+' '+deg(e.temp)}
+const gsDays=d=>[...d].map(x=>GSD[x]).join(' ');
+function gsLine(s){const e=gsAll()[s.entity_id];return !e||!e.on?'':e.days?gsDays(e.days):'No set days, helps only'}
+function gsSummary(){const e=Object.values(gsAll());if(!e.length)return'No schedule yet';const o=e.find(x=>x.on);return o?'Schedule: '+gsClock(o.start)+' – '+gsClock(o.end)+', '+o.mode+' '+deg(o.temp):'Schedule off'}
 function gsNote(group){if(!gsReady(group))return'';const w=gsWin(),h=gsHold();
   const now=h>0?(gsForever(h)?'Holding your temperature until you change it.':`Holding your temperature until ${gsT(h*1000)}.`):h<0?`Schedule paused until ${gsT(-h*1000)}.`:w.length?`Schedule running: ${w.map(x=>esc(S[x.id]?gsName(S[x.id]):x.id)).join(' + ')}.`:'';
   return `<div class="sec">${now?`<div class="gsrow" style="margin:0 0 ${cs.rt?12:0}px;padding:0;border:none"><span class="muted">${now}</span>${h?'<button class="btn go" onclick="gsResume()">Back to schedule</button>':''}</div>`:''}
     ${cs.rt?`<div class="lbl" style="margin:0 0 8px">Keep this temperature for</div><div class="modes gshold">${[[.5,'30 min'],[1,'60 min'],[1.5,'90 min'],[2,'2 hours'],[4,'4 hours'],['hold','Just hold']].map(([k,l])=>`<button class="btn ${String(cs.hold||=h>0&&(gsForever(h)||h===Math.round(gsNextOff()/1000))?'hold':2)===String(k)?'on':''}" data-h="${k}" onclick="gsHoldPick('${k}')">${l}</button>`).join('')}</div>
     <div class="muted" style="margin:10px 0 0;font-size:12px">After the timer, ${w.length?'the schedule takes over again':'it goes back to the schedule, or off if nothing is scheduled'}. Just hold ${gsNextOff()?'keeps it until the schedule turns off at '+gsT(gsNextOff()):'stays until you tap Back to schedule'}. If the room is more than 2° away, both units run until it gets there.</div>`:''}</div>`}
 let gs=null;
-function gsOpen(id){const s=S[id];if(!s)return;gs={id,...(gsAll()[id]||gsDef(s))};gsPaint()}
+function gsOpen(){const us=gsUnits();if(!us.length)return;const cur=gsAll(),e=us.map(s=>cur[s.entity_id]||gsDef(s)),o=e.find(x=>x.on)||e[0];
+  gs={on:e.some(x=>x.on),start:o.start,end:o.end,temp:o.temp,mode:o.mode,days:Object.fromEntries(us.map((s,i)=>[s.entity_id,e[i].on||!o.on?e[i].days:'']))};gsPaint()}
 function gsClose(){gs=null;const el=$('gsheet');if(el)el.remove()}
-function gsDay(d){d=String(d);gs.days=gs.days.includes(d)?gs.days.replace(d,''):[...gs.days+d].sort().join('');gsPaint()}
+function gsDay(id,d){d=String(d);const x=gs.days[id];gs.days[id]=x.includes(d)?x.replace(d,''):[...x+d].sort().join('');gsPaint()}
 function gsTemp(d){gs.temp=Math.max(50,Math.min(85,gs.temp+d));$('gsT').textContent=deg(gs.temp)}
 function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsAll()).length;
   if(!el){el=document.createElement('div');el.id='gsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)gsClose()};document.body.appendChild(el)}
   const old=el.querySelector('.list'),top=old?old.scrollTop:0;
-  el.innerHTML=`<div class="win cs"><div class="hd"><div class="lbl" style="margin:0 0 4px">Garage schedule</div><b>${esc(gsName(S[gs.id]))}</b></div>
+  el.innerHTML=`<div class="win cs"><div class="hd"><div class="lbl" style="margin:0 0 4px">Garage</div><b>Schedule</b></div>
     <div class="list" style="padding:0">
       <div class="sec" style="border-top:none;padding-top:0"><label style="padding:4px 0"><input type="checkbox" ${gs.on?'checked':''} onchange="gs.on=this.checked"><span>Schedule on</span></label></div>
-      <div class="sec"><div class="lbl" style="margin:0 0 10px">Days</div><div class="gsdays">${GSD.map((n,d)=>`<button class="${gs.days.includes(d)?'on':''}" aria-label="${n}" aria-pressed="${gs.days.includes(d)}" onclick="gsDay(${d})">${n[0]}</button>`).join('')}</div></div>
+      ${Object.keys(gs.days).map(id=>`<div class="sec"><div class="lbl" style="margin:0 0 10px">${esc(S[id]?gsName(S[id]):id)}</div><div class="gsdays">${GSD.map((n,d)=>`<button class="${gs.days[id].includes(d)?'on':''}" aria-label="${n}" aria-pressed="${gs.days[id].includes(d)}" onclick="gsDay('${id}',${d})">${n[0]}</button>`).join('')}</div></div>`).join('')}
       <div class="sec gstimes"><div><div class="lbl" style="margin:0 0 6px">Turn on</div><input type="time" id="gsOn" value="${gs.start}" onchange="gs.start=this.value"></div>
         <div><div class="lbl" style="margin:0 0 6px">Turn off</div><input type="time" id="gsOff" value="${gs.end}" onchange="gs.end=this.value"></div></div>
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${['heat','cool'].map(m=>`<button class="btn pill ${m===gs.mode?'on':''}" onclick="gs.mode='${m}';gsPaint()">${m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div><div class="gstemp"><button class="btn" aria-label="Lower" onclick="gsTemp(-1)">−</button><div class="big" id="gsT">${deg(gs.temp)}</div><button class="btn" aria-label="Higher" onclick="gsTemp(1)">+</button></div>
         <div class="sub">room target (Govee)</div></div>
-      ${first?'<div class="sec muted" style="margin:0">The first Save starts the schedules for both garage units: car side Sun Tue Thu Sat, gym side Mon Wed Fri.</div>':''}
+      ${first?'<div class="sec muted" style="margin:0">Nothing runs until you tap Save.</div>':''}
     </div>
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
@@ -2291,9 +2297,7 @@ const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home 
      then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:"{{ left | reject('is_state','unavailable') | list }}"},data:{hvac_mode:'off'}}]}]};
 async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
   if(!g.start||!g.end){alert('Please set both times.');return}
-  const cur=gsAll(),o={};gsUnits().forEach(s=>o[s.entity_id]=cur[s.entity_id]||gsDef(s));
-  Object.keys(cur).forEach(id=>{if(!o[id]&&S[id])o[id]=cur[id]});
-  o[g.id]=g;
+  const o=Object.fromEntries(Object.entries(g.days).map(([id,days])=>[id,{...g,days}]));
   const txt=Object.entries(o).map(([id,e])=>[id,e.on?1:0,e.days,e.start.slice(0,5),e.end.slice(0,5),e.temp,e.mode].join('|')).join(',');
   btn.disabled=true;btn.textContent='Saving…';
   try{if(txt.length>255)throw new Error('the schedule is too long to store');
