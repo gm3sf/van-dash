@@ -2184,7 +2184,7 @@ const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Se
 const gsUnits=()=>all('climate').filter(s=>isLG(s)&&/garage|gym|car/i.test(nm(s)+s.entity_id)).sort((a,b)=>/gym/i.test(nm(a)+a.entity_id)-/gym/i.test(nm(b)+b.entity_id));
 const gsName=s=>nm(s).replace(/^\s*garage\s*[-–:]?\s*/i,'').replace(/\s*(mini ?split|ac|thermostat)$/i,'').replace(/^\w/,c=>c.toUpperCase())||nm(s);
 function gsAll(){const o={};((S['input_text.garage_sched']||{}).state||'').split(',').forEach(e=>{const p=e.split('|');if(p.length===7)o[p[0]]={on:p[1]==='1',days:p[2],start:p[3],end:p[4],temp:+p[5],mode:p[6]}});return o}
-const gsDef=s=>/gym/i.test(nm(s)+s.entity_id)?{on:true,days:'135',start:'08:00',end:'00:30',temp:65,mode:'heat'}:{on:true,days:'0246',start:'08:00',end:'00:30',temp:65,mode:'heat'};
+const gsDef=s=>/gym/i.test(nm(s)+s.entity_id)?{on:true,days:'135',start:'08:00',end:'23:00',temp:65,mode:'heat'}:{on:true,days:'0246',start:'08:00',end:'23:00',temp:65,mode:'heat'};
 const gsClock=t=>{const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
 const GSD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 // the schedule window running right now: [{id,end(ms)}]
