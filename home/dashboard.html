@@ -2192,10 +2192,16 @@ function gsWin(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(
   Object.entries(gsAll()).forEach(([id,e])=>{if(!e.on)return;const on=mm(e.start),off=mm(e.end),over=off<=on,late=m>=on,day=late?d:(d+6)%7;
     if(!e.days.includes(day)||!(over?(late||m<off):(late&&m<off)))return;
     out.push({id,end:new Date(n.getFullYear(),n.getMonth(),n.getDate()+(over&&late?1:0),Math.floor(off/60),off%60).getTime()})});return out}
+// "Just hold" ends when the schedule turns off: the running window's end, or the next one's (0 = nothing scheduled, no end)
+function gsNextOff(){const w=gsWin();if(w.length)return Math.max(...w.map(x=>x.end));const n=new Date(),c=[];
+  Object.values(gsAll()).forEach(e=>{if(!e.on)return;const [a,b]=e.start.split(':').map(Number),[h,m]=e.end.split(':').map(Number);
+    for(let i=0;i<8;i++){const at=(d,x,y)=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+d,x,y),st=at(i,a,b);
+      if(st>n&&e.days.includes(st.getDay())){c.push(at(i+(h*60+m<=a*60+b?1:0),h,m).getTime());break}}});
+  return c.length?Math.min(...c):0}
 const gsHold=()=>{const v=+((S['input_text.garage_sched_hold']||{}).state)||0;return Math.abs(v)*1000>Date.now()?v:0};
-const gsForever=h=>h*1000-Date.now()>365*864e5; // "Just hold": no end time
+const gsForever=h=>h*1000-Date.now()>365*864e5;
 const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Object.values(gsAll()).some(e=>e.on);
-const gsT=ms=>new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const gsT=ms=>new Date(ms).toLocaleString([], {...(ms-Date.now()>864e5?{weekday:'short'}:{}),hour:'numeric',minute:'2-digit'});
 function gsResume(){gsUnits().forEach(s=>{delete LGWANT[s.entity_id];delete LGFAIL[s.entity_id]});call('input_text','set_value',{value:''},'input_text.garage_sched_hold');closeCS()}
 function gsHoldPick(h){cs.hold=h;document.querySelectorAll('.gshold .btn').forEach(e=>e.classList.toggle('on',e.dataset.h===String(h)))}
 function gsLine(s){const e=gsAll()[s.entity_id];if(!e)return'No schedule yet';if(!e.on)return'Schedule off';if(!e.days)return'Helps only, no set days';
@@ -2203,8 +2209,8 @@ function gsLine(s){const e=gsAll()[s.entity_id];if(!e)return'No schedule yet';if
 function gsNote(group){if(!gsReady(group))return'';const w=gsWin(),h=gsHold();
   const now=h>0?(gsForever(h)?'Holding your temperature until you change it.':`Holding your temperature until ${gsT(h*1000)}.`):h<0?`Schedule paused until ${gsT(-h*1000)}.`:w.length?`Schedule running: ${w.map(x=>esc(S[x.id]?gsName(S[x.id]):x.id)).join(' + ')}.`:'';
   return `<div class="sec">${now?`<div class="gsrow" style="margin:0 0 ${cs.rt?12:0}px;padding:0;border:none"><span class="muted">${now}</span>${h?'<button class="btn go" onclick="gsResume()">Back to schedule</button>':''}</div>`:''}
-    ${cs.rt?`<div class="lbl" style="margin:0 0 8px">Keep this temperature for</div><div class="modes gshold">${[[.5,'30 min'],[1,'60 min'],[1.5,'90 min'],[2,'2 hours'],[4,'4 hours'],...(w.length?[['end','Until '+gsT(Math.max(...w.map(x=>x.end)))]]:[]),['hold','Just hold']].map(([k,l])=>`<button class="btn ${String(cs.hold||=gsForever(h)?'hold':2)===String(k)?'on':''}" data-h="${k}" onclick="gsHoldPick('${k}')">${l}</button>`).join('')}</div>
-    <div class="muted" style="margin:10px 0 0;font-size:12px">After the timer, ${w.length?'the schedule takes over again':'it goes back to the schedule, or off if nothing is scheduled'}. Just hold stays until you tap Back to schedule. If the room is more than 2° away, both units run until it gets there.</div>`:''}</div>`}
+    ${cs.rt?`<div class="lbl" style="margin:0 0 8px">Keep this temperature for</div><div class="modes gshold">${[[.5,'30 min'],[1,'60 min'],[1.5,'90 min'],[2,'2 hours'],[4,'4 hours'],['hold','Just hold']].map(([k,l])=>`<button class="btn ${String(cs.hold||=h>0&&(gsForever(h)||h===Math.round(gsNextOff()/1000))?'hold':2)===String(k)?'on':''}" data-h="${k}" onclick="gsHoldPick('${k}')">${l}</button>`).join('')}</div>
+    <div class="muted" style="margin:10px 0 0;font-size:12px">After the timer, ${w.length?'the schedule takes over again':'it goes back to the schedule, or off if nothing is scheduled'}. Just hold ${gsNextOff()?'keeps it until the schedule turns off at '+gsT(gsNextOff()):'stays until you tap Back to schedule'}. If the room is more than 2° away, both units run until it gets there.</div>`:''}</div>`}
 let gs=null;
 function gsOpen(id){const s=S[id];if(!s)return;gs={id,...(gsAll()[id]||gsDef(s))};gsPaint()}
 function gsClose(){gs=null;const el=$('gsheet');if(el)el.remove()}
@@ -2358,7 +2364,7 @@ async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
       await wsReq({type:'call_service',domain:'input_number',service:'set_value',service_data:{value:c.temp},target:{entity_id:'input_number.rt_'+k+'_target'}});
       await wsReq({type:'call_service',domain:'input_select',service:'select_option',service_data:{option:c.mode},target:{entity_id:'input_select.rt_'+k+'_mode'}});
       await wsReq({type:'call_service',domain:'input_boolean',service:'turn_on',service_data:{},target:{entity_id:'input_boolean.rt_'+k}});
-      if(gsReady(c.group)){const w=gsWin(),end=c.hold==='hold'?Date.now()+3650*864e5:c.hold==='end'&&w.length?Math.max(...w.map(x=>x.end)):Date.now()+(+c.hold||2)*3600e3;
+      if(gsReady(c.group)){const end=c.hold==='hold'?gsNextOff()||Date.now()+3650*864e5:Date.now()+(+c.hold||2)*3600e3;
         await haSet('input_text','set_value',{value:String(Math.round(end/1000))},'input_text.garage_sched_hold')}
       if(c.fan)pushLG(ids,{fan:c.fan},2);
       cs=null;renderCS();
