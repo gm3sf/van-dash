@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 7:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 7:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2047,6 +2047,40 @@ async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
     if(r.ok)try{localStorage.setItem('rtv','4')}catch(e){}}catch(e){}}
 setTimeout(()=>{try{if(S['input_boolean.rt_garage']&&localStorage.getItem('rtv')!=='v6')ensureRT().then(()=>localStorage.setItem('rtv','v6')).catch(()=>{})}catch(e){}},15000);
+/* ---------- Apple TV watchdog (lives in Home Assistant) ----------
+   If the Apple TV is unavailable for 5 minutes: count it, reload the Apple TV connection, and if it's still
+   gone 3 minutes later restart Home Assistant (no more than once an hour). The remote page shows the tally. */
+const ATV_WATCH_VER='atv1';
+const ATV_AUTOMATION={alias:'Apple TV watchdog',description:'Set up by the home dashboard ('+ATV_WATCH_VER+'). When the Great Room Apple TV has been unavailable for 5 minutes it counts the event, reloads the Apple TV connection, and if it is still unavailable 3 minutes later restarts Home Assistant (at most once an hour).',
+  mode:'single',
+  triggers:[{trigger:'state',entity_id:'media_player.apple_tv_great_room',to:'unavailable',for:{minutes:5}},
+    {trigger:'homeassistant',event:'start'}],
+  conditions:[{condition:'template',value_template:"{{ is_state('media_player.apple_tv_great_room','unavailable') }}"}],
+  actions:[
+    {delay:{minutes:"{{ 5 if trigger.platform == 'homeassistant' else 0 }}"}},
+    {condition:'template',value_template:"{{ is_state('media_player.apple_tv_great_room','unavailable') }}"},
+    {action:'counter.increment',target:{entity_id:'counter.atv_reconnects'}},
+    {action:'input_text.set_value',target:{entity_id:'input_text.atv_reconnect_log'},
+     data:{value:"{% set old = states('input_text.atv_reconnect_log').split(',') | select('match','^[0-9]+$') | list %}{{ ((old + [ now().timestamp() | int | string ])[-20:]) | join(',') }}"}},
+    {action:'homeassistant.reload_config_entry',target:{entity_id:'media_player.apple_tv_great_room'}},
+    {wait_template:"{{ not is_state('media_player.apple_tv_great_room','unavailable') }}",timeout:{minutes:3},continue_on_timeout:true},
+    {if:[{condition:'template',value_template:"{{ is_state('media_player.apple_tv_great_room','unavailable') and (now().timestamp() - (states('input_text.atv_restart_at') | float(0))) > 3600 }}"}],
+     then:[{action:'input_text.set_value',target:{entity_id:'input_text.atv_restart_at'},data:{value:"{{ now().timestamp() | int }}"}},
+       {action:'homeassistant.restart'}]}]};
+async function ensureATVWatch(){
+  const need=[];
+  if(!S['counter.atv_reconnects'])need.push({type:'counter/create',name:'atv reconnects',icon:'mdi:apple',initial:0,step:1});
+  if(!S['input_text.atv_reconnect_log'])need.push({type:'input_text/create',name:'atv reconnect log',max:255});
+  if(!S['input_text.atv_restart_at'])need.push({type:'input_text/create',name:'atv restart at',max:20});
+  for(const m of need)await wsReq(m);
+  const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/atv_watchdog`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(ATV_AUTOMATION)});
+  if(!r.ok)throw new Error('automation '+r.status)}
+setTimeout(()=>{try{if(!GUEST&&S['media_player.apple_tv_great_room']&&localStorage.getItem('atvw')!==ATV_WATCH_VER)ensureATVWatch().then(()=>localStorage.setItem('atvw',ATV_WATCH_VER)).catch(e=>console.warn('atv watchdog',e))}catch(e){}},20000);
+function atvLogText(){const s=S['input_text.atv_reconnect_log'];if(!s)return'';const ts=(s.state||'').split(',').map(Number).filter(Boolean);
+  const wk=ts.filter(x=>Date.now()/1000-x<7*86400);if(!wk.length)return 'No reconnects needed this week';
+  const last=new Date(ts[ts.length-1]*1000),today=last.toDateString()===new Date().toDateString();
+  return `Reconnected ${wk.length} time${wk.length>1?'s':''} this week · last ${today?'':last.toLocaleDateString([], {weekday:'short'})+' '}${last.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`}
 async function ensureRT(){ // one-time setup in Home Assistant: helpers + the automation that does the work
   const need=[];
   for(const g of ['garage','shop']){
@@ -2566,7 +2600,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
     const ico=a=>APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:ic(a[2]);
     b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}
         <button class="rmapp rmtest" onclick="tvChannel('espn')"><span class="rmico">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}</span><span class="rmnm">ESPN test</span></button></div>
-      <div class="rmbody"><div class="rmtop"><div class="rmroomw"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><span class="muted" id="rmNow"></span></div><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
+      <div class="rmbody"><div class="rmtop"><div class="rmroomw"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><span class="muted" id="rmNow"></span><span class="muted" id="rmLog" style="font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3"></span></div><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
         <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
         <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dp dn" onclick="tvArrow('down')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dp lf" onclick="tvArrow('left')"><svg class="tvi" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dp rt" onclick="tvArrow('right')"><svg class="tvi" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dpok" data-hold="select">OK</button></div>
@@ -2584,7 +2618,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
     tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
   const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const a=tvATV(),at=a&&a.attributes||{};$('rmNow').textContent=on?((a&&(at.media_title||(tvMem[a.entity_id]||{}).title))||at.app_name||'TVs on'):'TVs off';$('rmPow').classList.toggle('on',on);
-  {const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
+  {const lg=$('rmLog');if(lg)lg.textContent=atvLogText();}{const n=$('rmNow'),d=tvAtvDown();if(n){if(d){n.textContent='Apple TV not connected';n.style.color='var(--accent)'}else n.style.color=''}}}
 // touchpad mode: swipe pad or tap-one-step arrows (remembered)
 function tvPadMode(m){try{if(m)localStorage.setItem('padMode',m);else m=localStorage.getItem('padMode')||'swipe'}catch(e){m=m||'swipe'}
   const p=$('tvPad'),d=$('tvDpad');if(p)p.style.display=m==='arrows'?'none':'';if(d)d.style.display=m==='arrows'?'':'none';
