@@ -323,6 +323,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
 .wxalert[hidden]{display:none}.wxalert.msg{background:rgba(156,186,209,.82);color:#17324a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,70,100,.22)}.wxalert.msg svg{stroke:#17324a}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
 .wxalert svg{width:26px;height:26px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#lgAlert{position:static;width:100%;margin:0 0 12px;background:#b8452f;box-sizing:border-box}#lgAlert[hidden]{display:none}#lgaT{line-height:1.3}@media(max-width:900px){#lgAlert{position:fixed;left:12px;right:12px;width:auto;margin:0;z-index:39;top:calc(env(safe-area-inset-top,0px) + 10px);gap:10px;padding:12px}#lgaT{font-size:15px}}#lgAlert .btn{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 .wxalert span{flex:1;min-width:0;display:flex;flex-direction:column}.wxalert b{font-size:17px;font-weight:600}.wxalert small{font-size:13px;opacity:.9;margin-top:2px}
 .wxalert i{font-style:normal;font-size:16px;padding:6px 8px;opacity:.85}
 @media (min-width:561px){.wxalert{left:auto;width:min(460px,100%);top:auto;bottom:-14px;right:0}}
@@ -746,6 +747,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 <div id="gNight" onclick="guestBed(false)"><div class="gnt" id="gNightT"></div><div class="gnd" id="gNightD"></div><div class="gnh">Tap to wake the screen</div></div>
 
+<div class="wxalert" id="lgAlert" role="alert" hidden onclick="openDetail('climate')"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="lgaT"></b></span><button class="btn" onclick="event.stopPropagation();lgRetry()">Try again</button><i onclick="event.stopPropagation();lgHid=$('lgAlert').dataset.k;paintLG()" title="Hide">✕</i></div>
 <main id="tiles">
   <section class="tile" id="mTile">
     <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
@@ -1368,6 +1370,7 @@ function sonos(){return all('media_player').filter(s=>Array.isArray(s.attributes
 
 function render(){
   renderWeather();try{renderTV()}catch(e){}
+  try{paintLG()}catch(e){}
   // climate
   // Exactly four readings, in this order: Kitchen & Bedroom (ecobee), Garage & Shop (Govee only)
   const eco=re=>all('climate').filter(s=>ok(s)&&!isLG(s)).find(s=>re.test(nm(s)+s.entity_id));
@@ -2046,12 +2049,13 @@ function csFan(i){cs.fan=cs.fans[+i];document.querySelectorAll('#csTicks span').
 function csMode(m){cs.mode=m;document.querySelectorAll('.cs .modes .btn').forEach(e=>e.classList.toggle('on',e.dataset.m===m))}
 function csRT(v){cs.rt=v;if(v&&cs.mode!=='heat'&&cs.mode!=='cool')cs.mode='heat';renderCS()}
 // send settings, then check and re-send anything the LG didn't take (the units sometimes miss a command)
-function pushLG(ids,want,tries){ids.forEach(id=>{const st=S[id];if(!st)return;const a=st.attributes;
+function pushLG(ids,want,tries){if(tries===2)ids.forEach(id=>{LGWANT[id]=want;delete LGFAIL[id]});ids=ids.filter(id=>LGWANT[id]===want);ids.forEach(id=>{const st=S[id];if(!st)return;const a=st.attributes;
     if(want.mode&&want.mode!==st.state)call('climate','set_hvac_mode',{hvac_mode:want.mode},id);
     if(want.mode!=='off'){
       if(want.temp!=null&&+a.temperature!==+want.temp)setTimeout(()=>call('climate','set_temperature',{temperature:want.temp},id),500);
       if(want.fan&&want.fan!==a.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:want.fan},id),1000)}});
-  if(tries>0)setTimeout(()=>pushLG(ids,want,tries-1),tries===2?6000:9000)}
+  if(tries>0)setTimeout(()=>pushLG(ids,want,tries-1),tries===2?6000:9000);
+  else setTimeout(()=>{ids.forEach(id=>{if(LGWANT[id]===want&&lgBad(id,want))LGFAIL[id]={want,t:Date.now()}});paintLG()},30000)}
 const SONOS_UNAV="{{ integration_entities('sonos') | select('match','media_player\\.') | select('is_state','unavailable') | list | count > 0 }}";
 const SONOS_AUTOMATION={alias:'Sonos auto-reload',description:'Set up by the home dashboard. If any Sonos speaker has been unavailable for 3 minutes, reload the Sonos integration so it reconnects.',
   mode:'single',triggers:[{trigger:'template',value_template:SONOS_UNAV,for:{minutes:3}},{trigger:'time_pattern',minutes:'/20'}],
@@ -2191,7 +2195,7 @@ function gsWin(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(
 const gsHold=()=>{const v=+((S['input_text.garage_sched_hold']||{}).state)||0;return Math.abs(v)*1000>Date.now()?v:0};
 const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Object.values(gsAll()).some(e=>e.on);
 const gsT=ms=>new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-function gsResume(){call('input_text','set_value',{value:''},'input_text.garage_sched_hold');closeCS()}
+function gsResume(){gsUnits().forEach(s=>{delete LGWANT[s.entity_id];delete LGFAIL[s.entity_id]});call('input_text','set_value',{value:''},'input_text.garage_sched_hold');closeCS()}
 function gsHoldPick(h){cs.hold=h;document.querySelectorAll('.gshold .btn').forEach(e=>e.classList.toggle('on',e.dataset.h===String(h)))}
 function gsLine(s){const e=gsAll()[s.entity_id];if(!e)return'No schedule yet';if(!e.on)return'Schedule off';if(!e.days)return'Helps only, no set days';
   return [...e.days].map(d=>GSD[d]).join(' ')+'<br>'+gsClock(e.start)+' – '+gsClock(e.end)+' · '+e.mode+' '+deg(e.temp)}
@@ -2222,6 +2226,62 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
+const GS_VER='gs3';
+async function ensureGS(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
+  const need=[];
+  for(const [n,max] of [['garage sched',255],['garage sched key',255],['garage sched hold',30],['garage sched offs',255],['garage sched watch',255],['garage sched alert',255]])
+    if(!S['input_text.'+n.replace(/ /g,'_')])need.push({type:'input_text/create',name:n,max});
+  if(!S['input_boolean.garage_sched_boost'])need.push({type:'input_boolean/create',name:'garage sched boost',icon:'mdi:fire'});
+  for(const m of need)await wsReq(m);
+  if(need.length)await new Promise(r=>setTimeout(r,1500));
+  for(const [id,a] of [['garage_schedule',GS_AUTOMATION],['garage_schedule_check',GS_CHECK]]){
+    const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/${id}`,
+      {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(a)});
+    if(!r.ok)throw new Error('automation '+r.status)}
+  try{localStorage.setItem('gsv',GS_VER)}catch(e){}}
+setTimeout(()=>{try{if(!GUEST&&S['input_text.garage_sched']&&localStorage.getItem('gsv')!==GS_VER)ensureGS().catch(e=>console.warn('garage schedule',e))}catch(e){}},18000);
+/* ---------- "an LG didn't do what it was told" banner ----------
+   Schedule / Real-time problems come from Home Assistant (input_text.garage_sched_alert); changes made by hand on this screen are checked here. */
+const LGWANT={},LGFAIL={};let lgHid='';
+const lgBad=(id,w)=>{const s=S[id];if(!s)return'';if(!ok(s))return'offline';const a=s.attributes;
+  if(w.mode&&s.state!==w.mode)return w.mode==='off'?'off':'on';return w.temp!=null&&w.mode!=='off'&&s.state!=='off'&&a.temperature!=null&&Math.abs(+a.temperature-+w.temp)>=1?'temp':''};
+function lgProblems(){const out={};
+  Object.keys(LGFAIL).forEach(id=>{const f=LGFAIL[id],k=Date.now()-f.t<30*60e3&&lgBad(id,f.want);if(k)out[id]={k,want:f.want};else delete LGFAIL[id]});
+  ((S['input_text.garage_sched_alert']||{}).state||'').split(',').forEach(e=>{const [k,id]=e.split('~');if(id&&S[id]&&!out[id])out[id]={k,ha:true}});return out}
+const LGTXT={off:"didn't turn off",on:"didn't turn on",temp:"didn't take the new temperature",offline:'is not responding'};
+function paintLG(){const b=$('lgAlert');if(!b)return;const p=GUEST?{}:lgProblems(),ids=Object.keys(p),key=ids.map(i=>i+p[i].k).join();
+  if(!ids.length)lgHid='';if(!ids.length||key===lgHid){b.hidden=true;return}b.dataset.k=key;
+  $('lgaT').innerHTML=ids.map(i=>esc(nm(S[i])+' '+LGTXT[p[i].k])).join('<br>');b.hidden=false}
+function lgRetry(){const p=lgProblems(),m=(S['input_select.rt_garage_mode']||{}).state||'heat';
+  Object.entries(p).forEach(([id,x])=>{if(x.want){delete LGFAIL[id];pushLG([id],x.want,2)}
+    else if(x.k==='off')call('climate','set_hvac_mode',{hvac_mode:'off'},id);
+    else if(x.k==='on'||x.k==='temp')call('climate','set_hvac_mode',{hvac_mode:m},id)});
+  if(Object.values(p).some(x=>x.ha)){call('input_text','set_value',{value:''},'input_text.garage_sched_watch');call('input_text','set_value',{value:''},'input_text.garage_sched_alert');
+    call('automation','trigger',{skip_condition:true},(Object.values(S).find(s=>s.attributes.id==='rt_thermostat')||{}).entity_id)}
+  $('lgAlert').hidden=true}
+// every minute: is each garage unit doing what the schedule / real-time control last told it to?
+const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home dashboard ('+GS_VER+'). Half a minute after each schedule check it looks at what the garage LG units are really doing. A unit that was told to turn off and did not is told again every minute for 10 minutes. Anything still wrong after 4 minutes is shown as a banner on the dashboard, and clears by itself when the unit catches up.',
+  mode:'single',max_exceeded:'silent',triggers:[{trigger:'time_pattern',seconds:'30'}],
+  actions:[
+    {variables:{units:"{{ states('input_text.rt_garage_units').split(',') | map('trim') | select('search','^climate[.]') | list if is_state('input_boolean.rt_garage','on') else [] }}",
+      offs:"{{ states('input_text.garage_sched_offs').split(',') | select('search','^climate[.]') | list }}",
+      mode:"{{ states('input_select.rt_garage_mode') }}",target:"{{ states('input_number.rt_garage_target') | float(65) }}",
+      old:"{% set w = states('input_text.garage_sched_watch') %}{{ w.split('@')[0].split(',') | select('search','~') | list if '@' in w else [] }}",
+      t0:"{% set w = states('input_text.garage_sched_watch') %}{{ w.split('@')[1] | float(0) if '@' in w else 0 }}",
+      raw:"{{ states(states('input_text.rt_garage_sensor')) | float(-99) }}",
+      hist:"{% set h = states('input_text.rt_garage_hist').split('|') %}{{ h if h | length == 4 else ['0','0','0','0'] }}"}},
+    {variables:{h2:'{{ hist }}',reading:"{{ hist[2] | float(0) if raw > -90 and hist[2] | float(0) > 0 else raw }}",
+      left:"{{ offs | reject('in', units) | reject('is_state','off') | list }}"}},
+    {variables:{room:RT_ROOM}},
+    {variables:{probs:"{% set ns = namespace(a=[]) %}{% for u in units %}{% set st = states(u) %}{% if st in ['unavailable','unknown'] %}{% set ns.a = ns.a + ['offline~' ~ u] %}{% elif st != mode %}{% set ns.a = ns.a + ['on~' ~ u] %}{% elif room > -90 and state_attr(u,'temperature') is not none %}{% set cur = state_attr(u,'temperature') | float(0) %}{% set lo = state_attr(u,'min_temp') | float(60) %}{% set hi = state_attr(u,'max_temp') | float(86) %}{% set lg = state_attr(u,'current_temperature') | float(-99) %}{% set run = [[target + ((lg - room) if lg > -90 else 0), lo] | max, hi] | min %}{% set d = (target - room) if mode == 'heat' else (room - target) %}{% set want = run if d >= 0.75 else ((lo if mode == 'heat' else hi) if d <= 0 else cur) %}{% if (cur - want) | abs >= 3 %}{% set ns.a = ns.a + ['temp~' ~ u] %}{% endif %}{% endif %}{% endfor %}{% for u in left %}{% set ns.a = ns.a + ['off~' ~ u] %}{% endfor %}{{ ns.a }}"}},
+    {variables:{since:"{{ t0 if old | length > 0 and probs | length > 0 and t0 > 0 else as_timestamp(now()) | int }}"}},
+    {variables:{watch:"{{ (probs | join(',')) ~ '@' ~ (since | int) if probs | length > 0 else '' }}",
+      alert:"{{ probs | select('in', old) | join(',') if as_timestamp(now()) - since >= 240 else '' }}"}},
+    {if:[{condition:'template',value_template:"{{ left | sort != offs | sort }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_offs'},data:{value:"{{ left | join(',') }}"}}]},
+    {if:[{condition:'template',value_template:"{{ states('input_text.garage_sched_watch') != watch }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_watch'},data:{value:'{{ watch }}'}}]},
+    {if:[{condition:'template',value_template:"{{ states('input_text.garage_sched_alert') != alert }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_alert'},data:{value:'{{ alert }}'}}]},
+    {if:[{condition:'template',value_template:"{{ left | reject('is_state','unavailable') | list | length > 0 and as_timestamp(now()) - since < 600 }}"}],
+     then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:"{{ left | reject('is_state','unavailable') | list }}"},data:{hvac_mode:'off'}}]}]};
 async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
   if(!g.start||!g.end){alert('Please set both times.');return}
   const cur=gsAll(),o={};gsUnits().forEach(s=>o[s.entity_id]=cur[s.entity_id]||gsDef(s));
@@ -2232,16 +2292,7 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
   try{if(txt.length>255)throw new Error('the schedule is too long to store');
     const sen=temps().find(t=>/garage/i.test(t.entity_id+nm(t)));if(!sen)throw new Error('no Govee reading for the garage right now');
     await ensureRT();
-    const need=[];
-    if(!S['input_text.garage_sched'])need.push({type:'input_text/create',name:'garage sched',max:255});
-    if(!S['input_text.garage_sched_hold'])need.push({type:'input_text/create',name:'garage sched hold',max:30});
-    if(!S['input_text.garage_sched_key'])need.push({type:'input_text/create',name:'garage sched key',max:255});
-    if(!S['input_boolean.garage_sched_boost'])need.push({type:'input_boolean/create',name:'garage sched boost',icon:'mdi:fire'});
-    for(const m of need)await wsReq(m);
-    if(need.length)await new Promise(r=>setTimeout(r,1500));
-    const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/garage_schedule`,
-      {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(GS_AUTOMATION)});
-    if(!r.ok)throw new Error('automation '+r.status);
+    await ensureGS();
     await haSet('input_text','set_value',{value:sen.entity_id},'input_text.rt_garage_sensor');
     await haSet('input_text','set_value',{value:txt},'input_text.garage_sched');
     if(gs===g)gsClose();
@@ -2288,7 +2339,8 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
     {if:[{condition:'template',value_template:'{{ changed }}'}],
      then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_key'},data:{value:'{{ key }}'}}]},
     {if:[{condition:'template',value_template:'{{ offs | length > 0 }}'}],
-     then:[{repeat:{sequence:[
+     then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_offs'},data:{value:"{{ ((states('input_text.garage_sched_offs').split(',') | select('search','^climate[.]') | list) + offs) | unique | reject('in', want) | join(',') }}"}},
+       {repeat:{sequence:[
         {variables:{left:"{{ offs | reject('is_state', ['off','unavailable']) | list }}"}},
         {if:[{condition:'template',value_template:'{{ left | length > 0 }}'}],
          then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ left }}'},data:{hvac_mode:'off'}}]},
@@ -2296,6 +2348,7 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
         until:[{condition:'template',value_template:"{{ repeat.index >= 3 or offs | reject('is_state','off') | list | length == 0 }}"}]}}]}]};
 async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
   if(c.rt){
+    c.ids.forEach(id=>{delete LGWANT[id];delete LGFAIL[id]});
     $('csApply').textContent='Setting up…';
     try{await ensureRT();
       const sen=temps().find(t=>new RegExp(c.group,'i').test(t.entity_id+nm(t)));
