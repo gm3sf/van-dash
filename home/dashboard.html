@@ -268,6 +268,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmpad{position:relative;aspect-ratio:1/1;border-radius:34px;background:var(--panel);border:1px solid var(--hair);display:flex;align-items:flex-end;justify-content:center;padding:18px;color:var(--soft);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .rmpad i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--soft);transform:translate(-50%,-50%);opacity:.6}.rmpad i:nth-child(2){transform:translate(-50%,50%)}.rmpad i:nth-child(4){transform:translate(50%,-50%)}
 .ecorow{display:grid;grid-template-columns:1fr 44px 64px 44px;align-items:center;gap:6px;margin:10px 0 0}.ecorow .btn{height:40px;padding:0;font-size:20px}.ecorow b{text-align:center;font-weight:300;font-size:24px}.ecol{font-size:13px;letter-spacing:.5px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(520px,calc(100vw - 32px));background:rgba(40,32,26,.92);color:#fff;font-size:14px;line-height:1.35;padding:10px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5000;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 .rmpad.hit{animation:tvhit .25s}
 .ecaps{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ecap{display:inline-flex;align-items:center;gap:3px;border:1.5px solid;border-radius:999px;padding:2px 9px 2px 7px;font-size:13px;font-weight:600}.ecap .ecoi{width:12px;height:12px}.ecap.heat{border-color:#f08a2c;color:#d9711a}.ecap.cool{border-color:#2f86f0;color:#2a73d0}
 .nosc,.nosc body{overflow:hidden;overscroll-behavior:none}#ecoSh{touch-action:none;background:rgba(0,0,0,.45);padding:12px}
@@ -793,7 +794,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 8:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 9:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1990,7 +1991,9 @@ function playFav(f){
 function groupNow(){const ids=[...sel].filter(id=>S[id]);if(ids.length<2){flash('Pick at least two rooms.');return}sel.clear();
   const L=ids.find(id=>S[id].state==='playing'||S[id].state==='paused')||ids[0];call('media_player','join',{group_members:ids.filter(x=>x!==L)},L);renderDetail()}
 function joinTo(c){const ids=[...sel];sel.clear();if(ids.length)call('media_player','join',{group_members:ids},c);renderDetail()}
-function flash(t,ms){const e=$('mHint')||$('mTileHint');clearTimeout(flash.t);if(e){e.textContent=t;e.style.opacity=1;flash.t=setTimeout(()=>e.style.opacity=0,ms||2600)}}
+// messages: a small toast at the bottom of the screen, so they show on every page (the Music hint is often folded away)
+function flash(t,ms){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}
+  clearTimeout(flash.t);e.textContent=t;e.classList.add('on');flash.t=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 const artURL = p => !p?'':(/^https?:/.test(p)?p:(location.protocol.startsWith('http')?'':'http://'+HA_HOST)+p);
 function roomTile(s,mode,solo){ // mode: 'grp' (in a playing ring) | 'draft' (new group) | 'idle'
   const a=s.attributes,id=s.entity_id,v=Math.round((a.volume_level||0)*100);
