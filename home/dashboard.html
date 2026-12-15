@@ -793,7 +793,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-14 7:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-14 7:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1583,7 +1583,7 @@ function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=
 let bv=null;
 function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||[id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))];const key=o.key||'volAll',lab=o.name||(x=>nm(S[x]));
   let keepAll=false;try{keepAll=localStorage.getItem(key)==='1'}catch(e){}
-  bv={focus:id,ids,key,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
+  bv={focus:id,ids,key,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,volUnknown(x)?50:Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
   el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${o.title||(ids.length>1?ids.length+' rooms playing together':esc(nm(S[id])))}</b></div>
     <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(lab(x))}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
@@ -1600,9 +1600,11 @@ function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||[id,...(((
 const clampV=v=>Math.max(0,Math.min(100,v));
 function bvMove(x,d,base){(bv.all?bv.ids:[x]).forEach(y=>{const nv=clampV(base[y]+d);if(nv!==bv.v[y]){bv.v[y]=nv;bvSend(y)}});bvPaint()}
 function bvStep(d){const base={...bv.v};bvMove(bv.focus,d,base);bvFlush()}
-function bvPaint(){document.querySelectorAll('#bvsheet .bvrow').forEach(r=>{const x=r.dataset.id;r.querySelector('b').textContent=bv.v[x];
+function bvPaint(){document.querySelectorAll('#bvsheet .bvrow').forEach(r=>{const x=r.dataset.id;r.querySelector('b').textContent=volUnknown(x)?'±':bv.v[x];
   r.querySelector('.bvtrack>i').style.width=bv.v[x]+'%';r.classList.toggle('foc',bv.all||x===bv.focus)})}
-function bvSend(x){const st=S[x];if(st&&st.attributes.supported_features!=null&&!(st.attributes.supported_features&4)){const was=bv.last&&bv.last[x]!=null?bv.last[x]:Math.round((st.attributes.volume_level||0)*100);bv.last=bv.last||{};bv.last[x]=bv.v[x];if(bv.v[x]!==was)call('media_player',bv.v[x]>was?'volume_up':'volume_down',{},x);return}
+// a TV that doesn't report its volume (Samsung when its sound goes elsewhere, or its UPnP link is down): step up/down instead of setting a level
+function volUnknown(x){const s=S[x];return !!s&&(s.attributes.volume_level==null||s.attributes.volume_level===0)&&!s.entity_id.includes('sonos')&&tvSams().some(t=>t.entity_id===x)}
+function bvSend(x){const st=S[x];if(st&&(volUnknown(x)||st.attributes.supported_features!=null&&!(st.attributes.supported_features&4))){const was=bv.last&&bv.last[x]!=null?bv.last[x]:Math.round((st.attributes.volume_level||0)*100);bv.last=bv.last||{};bv.last[x]=bv.v[x];if(bv.v[x]!==was)call('media_player',bv.v[x]>was?'volume_up':'volume_down',{},x);return}
   const go=()=>{bv.sent[x]=Date.now();call('media_player','volume_set',{volume_level:bv.v[x]/100},x)};
   clearTimeout(bv.t[x]);if(Date.now()-(bv.sent[x]||0)>350)go();else bv.t[x]=setTimeout(go,350)}
 function bvFlush(){bv.ids.forEach(x=>{if(bv.t[x]){clearTimeout(bv.t[x]);bv.t[x]=0;call('media_player','volume_set',{volume_level:bv.v[x]/100},x)}})}
@@ -2638,7 +2640,7 @@ function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
     const n=v>1.6?4:v>0.9?3:v>0.45?2:1;padHit();tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
   pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450){padHit();tvCmd('select')}});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
 function tvRock(d){const a2=tvSams(),o2=a2.filter(tvOn),tv=o2.length?o2:a2;if(!tv.length){const r=tvRemote();if(r)tvCmd(d>0?'volume_up':'volume_down');return}let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
-  const step=list=>list.forEach(s=>{const v=tvVol(s);if(v!=null&&(s.attributes.supported_features&4))call('media_player','volume_set',{volume_level:Math.max(0,Math.min(100,v+d))/100},s.entity_id);else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)});
+  const step=list=>list.forEach(s=>{const v=tvVol(s);if(v!=null&&v>0&&(s.attributes.supported_features&4))call('media_player','volume_set',{volume_level:Math.max(0,Math.min(100,v+d))/100},s.entity_id);else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)});
   if(both||tv.length<2)return step(tv);const t=tv.find(x=>x.entity_id===f)||tv[0];step([t]);flash(tvShort(t)+' volume',900)}
 function tvSetRoom(k){try{localStorage.setItem('tvRoom',k)}catch(e){}renderTV();const b=$('dBody');if(b&&detailOpen==='remote')renderRemotePage(b)}
 const YT_DEFAULT=[{name:'Doug DeMuro · test A',url:'https://www.youtube.com/@DougDeMuro'},{name:'Doug DeMuro · test B',url:'youtube://www.youtube.com/@DougDeMuro'}];
