@@ -323,7 +323,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
 .wxalert[hidden]{display:none}.wxalert.msg{background:rgba(156,186,209,.82);color:#17324a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,70,100,.22)}.wxalert.msg svg{stroke:#17324a}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
 .wxalert svg{width:26px;height:26px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#lgAlert{position:static;width:100%;margin:0 0 12px;background:#b8452f;box-sizing:border-box}#lgAlert[hidden]{display:none}#lgaT{line-height:1.3}@media(max-width:900px){#lgAlert{position:fixed;left:12px;right:12px;width:auto;margin:0;z-index:39;top:calc(env(safe-area-inset-top,0px) + 10px);gap:10px;padding:12px}#lgaT{font-size:15px}}#lgAlert .btn{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+#alStack{position:fixed;z-index:39;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;pointer-events:none}#alStack .wxalert{position:static;width:100%;box-sizing:border-box;margin:0;gap:10px;padding:12px;pointer-events:auto}#alStack .wxalert[hidden]{display:none}#lgAlert{background:#b8452f}#vacAlert{background:#c7742a}#alStack b{font-size:15px;line-height:1.3}#lgAlert .btn{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 .wxalert span{flex:1;min-width:0;display:flex;flex-direction:column}.wxalert b{font-size:17px;font-weight:600}.wxalert small{font-size:13px;opacity:.9;margin-top:2px}
 .wxalert i{font-style:normal;font-size:16px;padding:6px 8px;opacity:.85}
 @media (min-width:561px){.wxalert{left:auto;width:min(460px,100%);top:auto;bottom:-14px;right:0}}
@@ -506,6 +506,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .csft{position:relative}#csAsk{position:absolute;z-index:4;right:18px;bottom:calc(100% - 6px);width:230px;padding:12px 6px 6px;border-radius:16px;background:var(--panel);border:1px solid var(--hair);box-shadow:0 12px 40px rgba(0,0,0,.35)}#csAsk .lbl{margin:0 12px 6px}
   #csAsk button{display:flex;justify-content:space-between;align-items:baseline;width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-top:1px solid var(--hair);padding:12px;text-align:left;cursor:pointer}#csAsk button:active{background:var(--hair)}#csAsk small{color:var(--soft);font-size:12px}
   .gsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}.gsrow .muted{margin:0;font-size:12px;line-height:1.45}.gsrow .btn{flex:none}
+  .acpw{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}.acpw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.acpw.on{border-color:var(--wood);color:var(--wood)}
   .gsbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .grp .np.gshead{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}.gshead .tt{flex:1 1 auto;min-width:0}.gshead .tt b,.gshead .tt span{white-space:normal}
   .gsroom{flex:none;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}.gsroom:active{opacity:.6}
@@ -826,7 +827,10 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 <div id="gNight" onclick="guestBed(false)"><div class="gnt" id="gNightT"></div><div class="gnd" id="gNightD"></div><div class="gnh">Tap to wake the screen</div></div>
 
+<div id="alStack">
 <div class="wxalert" id="lgAlert" role="alert" hidden onclick="openDetail('climate')"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="lgaT"></b></span><button class="btn" onclick="event.stopPropagation();lgRetry()">Try again</button><i onclick="event.stopPropagation();lgHid=$('lgAlert').dataset.k;paintLG()" title="Hide">✕</i></div>
+<div class="wxalert" id="vacAlert" role="alert" hidden onclick="openDetail('outside')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.6"/><path d="M6 17.5h12"/></svg><span><b id="vacT"></b><small id="vacS"></small></span><i onclick="event.stopPropagation();vacHide()" title="Hide">✕</i></div>
+</div>
 <main id="tiles">
   <section class="tile" id="mTile">
     <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
@@ -1456,6 +1460,7 @@ function sonos(){return all('media_player').filter(s=>Array.isArray(s.attributes
 function render(){
   renderWeather();try{renderTV()}catch(e){}
   try{paintLG()}catch(e){}
+  try{paintVac()}catch(e){}
   // climate
   // Exactly four readings, in this order: Kitchen & Bedroom (ecobee), Garage & Shop (Govee only)
   const eco=re=>all('climate').filter(s=>ok(s)&&!isLG(s)).find(s=>re.test(nm(s)+s.entity_id));
@@ -1958,7 +1963,7 @@ function renderDetail(){
     const rank=(g,s)=>{const i=g.order.findIndex(r=>r.test(txt(s)));return i<0?99:i};
     const short=(g,s)=>{let n=nm(s).replace(new RegExp('^\\s*'+g.name+'\\s*[-–:]?\\s*','i'),'').replace(/\s*(mini ?split|ac|thermostat)$/i,'');return n?n.charAt(0).toUpperCase()+n.slice(1):nm(s)};
     const card=(g,s)=>{const a=s.attributes,id=s.entity_id;
-      if(isLG(s)) return `<div class="card tapcard" onclick="openCS(['${id}'],'${g.name}')"><div class="name">${esc(short(g,s))}</div>
+      if(isLG(s)) return `<div class="card tapcard" style="position:relative" onclick="openCS(['${id}'],'${g.name}')"><div class="name" style="padding-right:48px">${esc(short(g,s))}</div>${ok(s)?`<button class="acpw ${s.state==='off'?'':'on'}" aria-label="Turn ${esc(short(g,s))} ${s.state==='off'?'on':'off'}" onclick="event.stopPropagation();acPower('${g.name}','${id}')"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.6a8 8 0 1 0 10.4 0"/></svg></button>`:''}
         <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
         <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div>${g.name==='Garage'?`${gsLine(s)?`<div class="gsrow"><span class="muted">${gsLine(s)}</span></div>`:''}`:''}</div>`;
       return ecoRow(short(g,s),s)};
@@ -1967,7 +1972,7 @@ function renderDetail(){
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
       return `<div class="grp" style="border-color:var(--line)"><div class="np gshead">
-          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return `<b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`${g.name==='Garage'?`<div class="muted" style="margin:6px 0 0;font-size:12px">${gsSummary()}</div>`:''}<div class="gsbtns"><button class="btn go" onclick="${adj(g,list)}">Adjust temp</button>${g.name==='Garage'?'<button class="btn go" onclick="gsOpen()">Schedule</button>':''}</div>`:''}</div>
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature;return `<b style="color:var(--wood);font-weight:500">Real-time ${m?m.state:''} to ${t?deg(+t.state):''}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`${g.name==='Garage'?`<div class="muted" style="margin:6px 0 0;font-size:12px">${gsSummary()}</div>`:''}<div class="gsbtns"><button class="btn go" onclick="${adj(g,list)}">Adjust temp</button>${g.name==='Garage'?'<button class="btn go" onclick="gsOpen()">Schedule</button>':''}${list.some(s=>ok(s)&&s.state!=='off')?`<button class="btn" onclick="acOff('${g.name}',${esc(JSON.stringify(list.map(x=>x.entity_id)))})">${list.length>2?'All off':'Both off'}</button>`:''}</div>`:''}</div>
           ${sen?`<div class="gsroom" role="button" aria-label="Adjust ${g.name} temperature" onclick="${adj(g,list)}"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div><div class="muted" style="margin:1px 0 0;font-size:11px">${senAge(sen)}</div></div>`:''}
         </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
   }
@@ -2027,6 +2032,21 @@ function vacExtra(s,re){ // Roborock's own sensors for this vacuum (battery, sta
 function vacBattery(s){
   if(s.attributes.battery_level!=null) return Math.round(s.attributes.battery_level);
   const b=vacExtra(s,/battery/);return b?Math.round(parseFloat(b.state)):null}
+// banner when a vacuum has been offline for 3 minutes; clears by itself, and Hide lasts until that vacuum is back
+const VAC_OFF_MS=3*60e3;
+const vacHid=()=>{try{return JSON.parse(localStorage.getItem('vacHide')||'[]')}catch(e){return[]}};
+const vacGone=()=>vacs().filter(s=>s.state==='unavailable');
+function paintVac(){const b=$('vacAlert');if(!b)return;if(GUEST||!ws||ws.readyState!==1){b.hidden=true;return}
+  const gone=vacGone(),ids=gone.map(s=>s.entity_id),h=vacHid(),keep=h.filter(x=>ids.includes(x)||!S[x]);
+  if(keep.length!==h.length)try{localStorage.setItem('vacHide',JSON.stringify(keep))}catch(e){}
+  const since=s=>Date.parse(s.last_changed||s.last_updated)||0,list=gone.filter(s=>!keep.includes(s.entity_id)&&Date.now()-since(s)>=VAC_OFF_MS);
+  if(!list.length){b.hidden=true;return}
+  const n=list.map(s=>vacName(s).replace(/\s*vacuum$/i,''));
+  $('vacT').textContent=andList(n)+(n.length>1?' vacuums are offline':' vacuum is offline');
+  const t0=Math.min(...list.map(since)),old=Date.now()-t0>864e5;
+  $('vacS').textContent='Since '+new Date(t0).toLocaleString([],{...(old?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'});b.hidden=false}
+function vacHide(){const h=new Set([...vacHid(),...vacGone().map(s=>s.entity_id)]);try{localStorage.setItem('vacHide',JSON.stringify([...h]))}catch(e){}$('vacAlert').hidden=true}
+setInterval(()=>{try{paintVac()}catch(e){}},30000);
 function vacCards(list){
   return '<div class="cards">'+list.map(s=>{const a=s.attributes,id=s.entity_id,bat=vacBattery(s),st=vacExtra(s,/_status$/),er=vacExtra(s,/vacuum_error|_error$/);
     const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
@@ -2461,8 +2481,8 @@ const gsDef=s=>/gym/i.test(nm(s)+s.entity_id)?{on:true,days:'135',start:'08:00',
 const gsClock=t=>{const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
 const GSD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 // the schedule window running right now: [{id,end(ms)}]
-function gsWin(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(),mm=x=>{const [h,k]=x.split(':').map(Number);return h*60+k},out=[];
-  Object.entries(gsAll()).forEach(([id,e])=>{if(!e.on)return;const on=mm(e.start),off=mm(e.end),over=off<=on,late=m>=on,day=late?d:(d+6)%7;
+function gsWin(sch){const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=n.getDay(),mm=x=>{const [h,k]=x.split(':').map(Number);return h*60+k},out=[];
+  Object.entries(sch||gsAll()).forEach(([id,e])=>{if(!e.on)return;const on=mm(e.start),off=mm(e.end),over=off<=on,late=m>=on,day=late?d:(d+6)%7;
     if(!e.days.includes(day)||!(over?(late||m<off):(late&&m<off)))return;
     out.push({id,end:new Date(n.getFullYear(),n.getMonth(),n.getDate()+(over&&late?1:0),Math.floor(off/60),off%60).getTime()})});return out}
 // "Just hold" ends when the schedule turns off: the running window's end, or the next one's (0 = nothing scheduled, no end)
@@ -2486,17 +2506,20 @@ function csAuto(){if(!cs||!cs.rt||cs.touched||!gsReady(cs.group))return;
   const far=csFar();if(far)cs.on=new Set(team);else if(base.length)cs.on=new Set(base);
   document.querySelectorAll('.csunits input').forEach(e=>e.checked=cs.on.has(e.dataset.id));
   const n=$('csBoth');if(n)n.textContent=far&&team.length>base.length?'Both until it reaches '+deg(cs.temp):''}
-function csPick(id,v){v?cs.on.add(id):cs.on.delete(id);cs.touched=true;const n=$('csBoth');if(n)n.textContent=''}
+const csDrop=()=>!cs||cs.group!=='Garage'||cs.mode==='off'&&!cs.rt?[]:[...(cs.on.size?cs.un||[]:cs.ids)].filter(id=>!cs.on.has(id)&&S[id]&&ok(S[id])&&S[id].state!=='off');
+function csPick(id,v){cs.un=cs.un||new Set();v?cs.on.add(id):cs.on.delete(id);v?cs.un.delete(id):cs.un.add(id);cs.touched=true;
+  const n=$('csBoth'),d=csDrop();if(n)n.textContent=d.length?andList(d.map(csName))+' will turn off':''}
 function csInfo(){const e=$('csInfoBox');e.hidden=!e.hidden}
 const csName=id=>{const n=nm(S[id]).replace(new RegExp('^\\s*'+cs.group+'\\s*[-–:]?\\s*','i'),'');return n.charAt(0).toUpperCase()+n.slice(1)||nm(S[id])};
 // Apply: with the schedule on, first ask how long to keep the new temperature
-function csApplyTap(){if(!cs.on.size){alert('Tick at least one unit.');return}
+function csApplyTap(){if(!cs.on.size){const d=csDrop();if(d.length){const g=cs.group;closeCS();acOff(g,d);return}alert('Tick at least one unit.');return}
+  if(cs.mode==='off'&&!cs.rt){const g=cs.group,ids=[...cs.on];closeCS();acOff(g,ids);return}
   if(!(cs.rt&&gsReady(cs.group)))return applyCS();
   const m=$('csAsk');if(!m.hidden){m.hidden=true;return}const off=gsNextOff();
   m.innerHTML='<div class="lbl">How long?</div>'+[[.5,'30 min'],[1,'60 min'],[1.5,'90 min'],[2,'2 hours'],[4,'4 hours'],['hold','Just hold',off?'until '+gsT(off):'until you change it']].map(([k,l,s])=>`<button onclick="cs.hold='${k}';$('csAsk').hidden=true;applyCS()">${l}${s?`<small>${s}</small>`:''}</button>`).join('');m.hidden=false}
 const gsDays=d=>[...d].map(x=>GSD[x]).join(' ');
 function gsLine(s){const e=gsAll()[s.entity_id];return !e||!e.on?'':e.days?gsDays(e.days):'No set days, helps only'}
-function gsSummary(){const e=Object.values(gsAll());if(!e.length)return'No schedule yet';const o=e.find(x=>x.on);return o?'Schedule: '+gsClock(o.start)+' – '+gsClock(o.end)+', '+o.mode+' '+deg(o.temp):'Schedule off'}
+function gsSummary(){const e=Object.values(gsAll());if(!e.length)return'No schedule yet';const o=e.find(x=>x.on);return o&&gsHold()<0?'Schedule paused until '+gsT(-gsHold()*1000):o?'Schedule: '+gsClock(o.start)+' – '+gsClock(o.end)+', '+o.mode+' '+deg(o.temp):'Schedule off'}
 function gsNote(group){if(!gsReady(group))return'';const h=gsHold();if(!h)return'';
   return `<div class="sec gsrow" style="margin:0;padding:10px 20px"><span class="muted">${h>0?(gsForever(h)?'Holding until you change it':'Holding until '+gsT(h*1000)):'Schedule paused until '+gsT(-h*1000)}</span><button class="btn go" onclick="gsResume()">Back to schedule</button></div>`}
 let gs=null;
@@ -2590,8 +2613,14 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
     await ensureRT();
     await ensureGS();
     await haSet('input_text','set_value',{value:sen.entity_id},'input_text.rt_garage_sensor');
+    const was=Object.values(gsAll()).some(e=>e.on),holding=gsHold();
+    if(g.on&&!was&&holding)await haSet('input_text','set_value',{value:''},'input_text.garage_sched_hold');
     await haSet('input_text','set_value',{value:txt},'input_text.garage_sched');
     if(gs===g)gsClose();
+    // these are hours when the garage should be off (a timer you set while the schedule was already on is left alone)
+    if(g.on&&!gsWin(o).length&&!(was&&holding>0)){const run=gsUnits().filter(s=>ok(s)&&s.state!=='off').map(s=>s.entity_id);
+      if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
+      if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
 const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs4). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is more than 2° away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled.',
   mode:'single',max_exceeded:'silent',
@@ -2643,7 +2672,27 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
          then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ left }}'},data:{hvac_mode:'off'}}]},
         {delay:{seconds:15}}],
         until:[{condition:'template',value_template:"{{ repeat.index >= 3 or offs | reject('is_state','off') | list | length == 0 }}"}]}}]}]};
-async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
+// turn units off. The others keep going; when nothing is left the real-time control stops too, and a running schedule waits for its next start.
+async function acOff(group,ids){const k=rtKey(group),gar=gsReady(group),u=S['input_text.rt_'+k+'_units'],
+    run=rtOn(group)&&u?u.state.split(',').map(x=>x.trim()).filter(x=>S[x]):[],left=run.filter(x=>!ids.includes(x)),hit=run.some(x=>ids.includes(x));
+  ids=ids.filter(x=>S[x]);flash('Turning off '+andList(ids.filter(x=>S[x].state!=='off').map(x=>nm(S[x]).replace(/\s+[-–]\s+/,' ')))+'…',4000);
+  pushLG(ids,{mode:'off'},2);
+  try{
+    if(hit&&left.length){
+      if(gar){if(!S['input_text.garage_sched_pick'])await ensureGS();await haSet('input_text','set_value',{value:left.join(',')},'input_text.garage_sched_pick');
+        if(!(gsHold()>0))await haSet('input_text','set_value',{value:String(Math.round((gsNextOff()||Date.now()+3650*864e5)/1000))},'input_text.garage_sched_hold')}
+      await haSet('input_text','set_value',{value:left.join(',')},'input_text.rt_'+k+'_units')}
+    else if(hit||(!run.length&&gar)){
+      if(rtOn(group))await haSet('input_boolean','turn_off',{},'input_boolean.rt_'+k);
+      if(gar){const w=gsWin();await haSet('input_text','set_value',{value:w.length?String(-Math.round(Math.max(...w.map(x=>x.end))/1000)):''},'input_text.garage_sched_hold')}}
+  }catch(e){flash('Could not turn it off: '+e.message,6000)}}
+function acPower(group,id){if(S[id].state!=='off'){acOff(group,[id]);return}
+  // turning one on: same window, with just this unit ticked
+  openCS([id],group);if(group!=='Garage'&&group!=='Shop')return;
+  if(!rtOn(group)){cs.rt=true;if(cs.mode!=='heat'&&cs.mode!=='cool')cs.mode=(S['input_select.rt_'+rtKey(group)+'_mode']||{}).state||'heat'}
+  const t=S['input_number.rt_'+rtKey(group)+'_target'];if(t&&!rtOn(group))cs.temp=+t.state||cs.temp;
+  if(rtOn(group))cs.on.add(id);else cs.on=new Set([id]);cs.touched=true;renderCS()}
+async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on],drop=csDrop();
   if(c.rt){
     c.ids.forEach(id=>{delete LGWANT[id];delete LGFAIL[id]});
     $('csApply').textContent='Setting up…';
@@ -2658,6 +2707,7 @@ async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
       await wsReq({type:'call_service',domain:'input_boolean',service:'turn_on',service_data:{},target:{entity_id:'input_boolean.rt_'+k}});
       if(gsReady(c.group)){const end=c.hold==='hold'?gsNextOff()||Date.now()+3650*864e5:Date.now()+(+c.hold||2)*3600e3;
         await haSet('input_text','set_value',{value:String(Math.round(end/1000))},'input_text.garage_sched_hold')}
+      if(drop.length)pushLG(drop,{mode:'off'},2);
       if(c.fan)pushLG(ids,{fan:c.fan},2);
       cs=null;renderCS();
     }catch(e){$('csApply').textContent='Apply';alert('Could not set up real-time thermostat: '+e.message)}
@@ -2666,6 +2716,7 @@ async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on];
   if(gsReady(c.group)){const w=gsWin(),h=gsHold(); // set by hand without Real-time: keep the schedule out of the way until this one ends
     if(w.length||h)call('input_text','set_value',{value:String(-Math.round((w.length?Math.max(...w.map(x=>x.end)):Date.now()+4*3600e3)/1000))},'input_text.garage_sched_hold')}
   if(rtOn(c.group))call('input_boolean','turn_off',{},'input_boolean.rt_'+k);
+  if(drop.length)pushLG(drop,{mode:'off'},2);
   pushLG(ids,{mode:c.mode,temp:c.temp,fan:c.fan},2)}
 function renderCS(){let el=$('csheet');
   if(!cs){if(el)el.remove();return}
