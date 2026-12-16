@@ -809,7 +809,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-15 2:00a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-15 11:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2093,35 +2093,44 @@ async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(
     if(r.ok)try{localStorage.setItem('rtv','4')}catch(e){}}catch(e){}}
 setTimeout(()=>{try{if(S['input_boolean.rt_garage']&&localStorage.getItem('rtv')!=='v6')ensureRT().then(()=>localStorage.setItem('rtv','v6')).catch(()=>{})}catch(e){}},15000);
 /* ---------- Apple TV watchdog (lives in Home Assistant) ----------
-   If the Apple TV is unavailable for 5 minutes: count it, reload the Apple TV connection, and if it's still
-   gone 3 minutes later restart Home Assistant (no more than once an hour). The remote page shows the tally. */
-const ATV_WATCH_VER='atv2';
-function atvAutomation(ids){const first=ids[0];return {alias:'Apple TV watchdog',description:'Set up by the home dashboard ('+ATV_WATCH_VER+'). When the Great Room Apple TV has been unavailable for 5 minutes it counts the event, reloads the Apple TV connection, and if it is still unavailable 3 minutes later restarts Home Assistant (at most once an hour).',
-  mode:'single',
-  triggers:[{trigger:'state',entity_id:ids,to:'unavailable',for:{minutes:5}},
+   A lost Apple TV does NOT show as "unavailable": its media player says "off" or "unknown", same as a sleeping one.
+   The remote entity is the honest signal: "on" = connected, anything else = not connected.
+   Not connected for 2 minutes (or still so at the 10-minute check): reconnect + reload. If that fails, restart Home Assistant, at most every 6 hours. */
+const ATV_WATCH_VER='atv3';
+function atvWatchIds(){const l=tvRoomsAll().filter(s=>atvRem(s)),g=l.filter(atvIsGreat);return (g.length?g:l).map(s=>s.entity_id).sort()}
+function atvAutomation(ids){const rem=ids.map(x=>x.replace('media_player.','remote.')),R=JSON.stringify(rem);
+  const down="{{ "+R+" | select('is_state','on') | list | count == 0 }}",up="{{ "+R+" | select('is_state','on') | list | count > 0 }}";
+  return {alias:'Apple TV watchdog',description:'Set up by the home dashboard ('+ATV_WATCH_VER+'). When Home Assistant has had no connection to the Apple TV for 2 minutes (its remote is not on) it reloads the Apple TV connection, and tries again every 10 minutes. If a reload does not help it restarts Home Assistant, at most once every 6 hours.',
+  mode:'single',max_exceeded:'silent',
+  triggers:[{trigger:'state',entity_id:rem,from:'on',for:{minutes:2}},
+    {trigger:'time_pattern',minutes:'/10'},
     {trigger:'homeassistant',event:'start'}],
-  conditions:[{condition:'template',value_template:"{{ "+JSON.stringify(ids)+" | select('is_state','unavailable') | list | count == "+ids.length+" }}"}],
+  conditions:[{condition:'template',value_template:down}],
   actions:[
-    {delay:{minutes:"{{ 5 if trigger.platform == 'homeassistant' else 0 }}"}},
-    {condition:'template',value_template:"{{ "+JSON.stringify(ids)+" | select('is_state','unavailable') | list | count == "+ids.length+" }}"},
-    {action:'counter.increment',target:{entity_id:'counter.atv_reconnects'}},
-    {action:'input_text.set_value',target:{entity_id:'input_text.atv_reconnect_log'},
-     data:{value:"{% set old = states('input_text.atv_reconnect_log').split(',') | select('match','^[0-9]+$') | list %}{{ ((old + [ now().timestamp() | int | string ])[-20:]) | join(',') }}"}},
-    {action:'homeassistant.reload_config_entry',target:{entity_id:ids}},
-    {wait_template:"{{ "+JSON.stringify(ids)+" | reject('is_state','unavailable') | list | count > 0 }}",timeout:{minutes:3},continue_on_timeout:true},
-    {if:[{condition:'template',value_template:"{{ "+JSON.stringify(ids)+" | select('is_state','unavailable') | list | count == "+ids.length+" and (now().timestamp() - (states('input_text.atv_restart_at') | float(0))) > 3600 }}"}],
+    {delay:{minutes:"{{ 3 if trigger.platform == 'homeassistant' else 0 }}"}},
+    {condition:'template',value_template:down},
+    {if:[{condition:'template',value_template:"{% set l = states('input_text.atv_reconnect_log').split(',') | select('match','^[0-9]+$') | map('int') | list %}{{ l | count == 0 or now().timestamp() - (l | max) > 3600 }}"}],
+     then:[{action:'counter.increment',target:{entity_id:'counter.atv_reconnects'}},
+      {action:'input_text.set_value',target:{entity_id:'input_text.atv_reconnect_log'},
+       data:{value:"{% set old = states('input_text.atv_reconnect_log').split(',') | select('match','^[0-9]+$') | list %}{{ ((old + [ now().timestamp() | int | string ])[-20:]) | join(',') }}"}}]},
+    {action:'homeassistant.reload_config_entry',target:{entity_id:ids},continue_on_error:true},
+    {delay:{seconds:10}},
+    {action:'remote.turn_on',target:{entity_id:rem},continue_on_error:true},
+    {wait_template:up,timeout:{minutes:3},continue_on_timeout:true},
+    {if:[{condition:'template',value_template:"{{ "+R+" | select('is_state','on') | list | count == 0 and (now().timestamp() - (states('input_text.atv_restart_at') | float(0))) > 21600 }}"}],
      then:[{action:'input_text.set_value',target:{entity_id:'input_text.atv_restart_at'},data:{value:"{{ now().timestamp() | int }}"}},
        {action:'homeassistant.restart'}]}]}}
-async function ensureATVWatch(){
+async function ensureATVWatch(ids){
   const need=[];
   if(!S['counter.atv_reconnects'])need.push({type:'counter/create',name:'atv reconnects',icon:'mdi:apple',initial:0,step:1});
   if(!S['input_text.atv_reconnect_log'])need.push({type:'input_text/create',name:'atv reconnect log',max:255});
   if(!S['input_text.atv_restart_at'])need.push({type:'input_text/create',name:'atv restart at',max:20});
   for(const m of need)await wsReq(m);
   const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/atv_watchdog`,
-    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(atvAutomation(tvRoomsAll().map(s=>s.entity_id)))});
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(atvAutomation(ids))});
   if(!r.ok)throw new Error('automation '+r.status)}
-setTimeout(()=>{try{const sigA=ATV_WATCH_VER+':'+tvRoomsAll().map(s=>s.entity_id).sort().join(',');if(!GUEST&&tvRoomsAll().length&&localStorage.getItem('atvw')!==sigA)ensureATVWatch().then(()=>localStorage.setItem('atvw',sigA)).catch(e=>console.warn('atv watchdog',e))}catch(e){}},20000);
+setTimeout(()=>{try{if(GUEST)return;const ids=atvWatchIds();if(!ids.length)return;const sigA=ATV_WATCH_VER+':'+ids.join(',');
+  if(localStorage.getItem('atvw')!==sigA)ensureATVWatch(ids).then(()=>{localStorage.setItem('atvw',sigA);if(!atvLinked(tvATV()))atvReconnect()}).catch(e=>{console.warn('atv watchdog',e);flash('Apple TV auto-reset could not be set up: '+e.message,7000)})}catch(e){}},12000);
 /* ---------- Samsung volume-link watchdog (lives in Home Assistant) ----------
    When a Samsung TV is on but Home Assistant has no volume reading for a minute, reload the Samsung connection
    (each TV at most every 10 minutes) and log it, so the dashboard can show how often it happens. */
@@ -2684,9 +2693,12 @@ function tvSams(){if(!tvIsGreat())return[];return all('media_player').filter(s=>
   .sort((a,b)=>/kitchen/i.test(a.entity_id+nm(a))?-1:1)}
 function tvRoomsAll(){return all('media_player').filter(s=>/apple.?tv|appletv|\batv\b/i.test(s.entity_id+' '+nm(s))&&!/samsung/i.test(s.entity_id+nm(s)))}
 // Home Assistant can end up with two entities for one Apple TV (after a re-add): keep the healthiest one per room
-function atvScore(s){return (s.state==='unavailable'?0:s.state==='unknown'?1:['playing','paused'].includes(s.state)?4:3)*1e13+(Date.parse(s.last_updated||0)||0)}
+function atvRem(s){return s&&S[s.entity_id.replace('media_player.','remote.')]}
+function atvLinked(s){const r=atvRem(s);return !!s&&(r?r.state==='on':!['unavailable','unknown'].includes(s.state))}
+function atvIsGreat(s){return /great.?room/i.test(s.entity_id+' '+nm(s))}
+function atvScore(s){return (atvLinked(s)?1e14:0)+(s.state==='unavailable'?0:s.state==='unknown'?1:['playing','paused'].includes(s.state)?4:3)*1e13+(Date.parse(s.last_updated||0)||0)}
 function tvRooms(){const by={};tvRoomsAll().forEach(s=>{const k=(tvRoomName(s)||s.entity_id).toLowerCase();if(!by[k]||atvScore(s)>atvScore(by[k]))by[k]=s});return Object.values(by)}
-function tvRoomName(a){return a?(nm(a).replace(/apple\s*tv/i,'').trim()||'Apple TV').replace(/\b\w/g,c=>c.toUpperCase()):''}
+function tvRoomName(a){return a&&atvIsGreat(a)?'Great Room':a?(nm(a).replace(/apple\s*tv/i,'').trim()||'Apple TV').replace(/\b\w/g,c=>c.toUpperCase()):''}
 function tvATV(){const r=tvRooms();let k=null;try{k=localStorage.getItem('tvRoom')}catch(e){}return r.find(s=>s.entity_id===k)||r.find(s=>/great.?room/i.test(s.entity_id+nm(s)))||r[0]}
 function tvIsGreat(){const a=tvATV();return !a||/great.?room/i.test(a.entity_id+nm(a))}
 function tvOn(s){return s.state==='on'||s.state==='playing'}
@@ -2770,13 +2782,28 @@ function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.suppo
     if(n<2){tvOnCall.n[id]=n+1;tvOnCall(c)}else{delete tvOnCall.n[id];flash(tvShort(s)+' TV didn\u2019t wake up',5000)}},8000)}
 tvOnCall.n={};tvOnCall.t={};
 // wake the Apple TV the way Home Assistant's Remote toggle does; say so if it fails
+// put the Apple TV to sleep. Never use remote.turn_off: that cuts Home Assistant's connection to it instead.
+function tvAtvOff(){clearTimeout(tvAtvOn.t);const a=tvATV(),r=tvRemote();if(!a||!atvLinked(a))return;
+  wsReq({type:'call_service',domain:'media_player',service:'turn_off',service_data:{},target:{entity_id:a.entity_id}})
+    .catch(()=>{if(r)call('remote','send_command',{command:'suspend'},r.entity_id)})}
+// get the connection back: ask it to connect, then reload the Apple TV connection if that isn't enough. Resolves true when connected.
+function atvReconnect(){if(atvReconnect.p)return atvReconnect.p;
+  const W=ms=>new Promise(f=>setTimeout(f,ms)),up=()=>atvLinked(tvATV()),wait=async ms=>{for(const t=Date.now();Date.now()-t<ms;){if(up())return true;await W(400)}return up()};
+  const svc=(d,s,ids)=>wsReq({type:'call_service',domain:d,service:s,service_data:{},target:{entity_id:ids}}).catch(()=>{});
+  atvReconnect.p=(async()=>{const a=tvATV();if(!a)return false;flash('Reconnecting the Apple TV…',4000);
+    const ids=tvRoomsAll().filter(s=>tvRoomName(s)===tvRoomName(a)).map(s=>s.entity_id),rem=ids.map(x=>x.replace('media_player.','remote.')).filter(x=>S[x]);
+    if(rem.length)svc('remote','turn_on',rem);if(await wait(6000))return true;
+    for(const id of ids)await svc('homeassistant','reload_config_entry',id);
+    if(await wait(5000))return true;if(rem.length)svc('remote','turn_on',rem);return wait(20000)})()
+    .then(ok=>{flash(ok?'Apple TV reconnected':'Apple TV still isn\u2019t answering. Home Assistant will keep trying.',ok?2000:6000);return ok}).finally(()=>{atvReconnect.p=null});
+  return atvReconnect.p}
 function tvAtvOn(n=0){const a=tvATV(),r=tvRemote()||all('remote').find(s=>/apple/i.test(s.entity_id+' '+nm(s)));
   if(!r){flash('Apple TV remote not found in Home Assistant',5000);return}
   wsReq({type:'call_service',domain:'remote',service:'turn_on',service_data:{},target:{entity_id:r.entity_id}}).catch(e=>flash('Apple TV: '+e.message,6000));
   if(a&&((a.attributes.supported_features||0)&128))wsReq({type:'call_service',domain:'media_player',service:'turn_on',service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{});
-  // check again in a few seconds; resend up to 3 tries if it's still asleep
+  // check again in a few seconds; resend if it's still asleep (after the second try, also reload its connection)
   clearTimeout(tvAtvOn.t);tvAtvOn.t=setTimeout(()=>{const s=a&&S[a.entity_id];const asleep=!s||['off','standby','unknown','unavailable'].includes(s.state);
-    if(!asleep)return;if(n<2)tvAtvOn(n+1);else flash('Apple TV didn\u2019t wake up',5000)},6000)}
+    if(!asleep)return;if(n===1)call('homeassistant','reload_config_entry',{},a?a.entity_id:r.entity_id);if(n<3)tvAtvOn(n+1);else flash('Apple TV didn\u2019t wake up',5000)},6000)}
 function tvAppIco(i){const a=TV_APPS[i];return APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:`<svg class="tvi" viewBox="0 0 24 24"><path d="${a[2]}"/></svg>`}
 function tvAppBtn(){const b=$('tpApp');if(!b||!tp)return;b.innerHTML=tp.app==null?'<span class="muted">Nothing, just turn on</span><span class="muted">›</span>':`<span style="display:flex;align-items:center;gap:10px"><span class="rmico" style="width:34px;height:34px;border-radius:9px">${tvAppIco(tp.app)}</span>${esc(TV_APPS[tp.app][0])}</span><span class="muted">›</span>`}
 function tvAppPick(){const el=document.createElement('div');el.id='tvapick';el.className='sheet';el.style.zIndex=1001;el.onclick=e=>{if(e.target===el)el.remove()};
@@ -2801,14 +2828,14 @@ function tvPickApply(){const tv=tvSams(),r=tvRemote(),want=tp.pending,then=tp.th
   if(then&&!want.size){flash('Pick at least one TV',1800);return}
   const on=tv.filter(s=>want.has(s.entity_id)&&!tvOn(s)),off=tv.filter(s=>!want.has(s.entity_id)&&tvOn(s));
   on.forEach(s=>tvOnCall(s));off.forEach(s=>call('media_player','turn_off',{},s.entity_id));
-  if(want.size)tvAtvOn();if(r){if(!want.size)call('remote','turn_off',{},r.entity_id)}
+  if(want.size)tvAtvOn();if(r){if(!want.size)tvAtvOff()}
   if(on.length||off.length)flash([on.length?'Turning on '+on.map(tvShort).join(' and '):'',off.length?'Turning off '+off.map(tvShort).join(' and '):''].filter(Boolean).join(' · ')+'…',3000);
   const app=tp.app;tvPickClose();if(then)tvWhenAwake(then);else if(app!=null&&want.size)tvWhenAwake(()=>tvAppOpen(app))}
 function tvPowerSet(list,on){const r=tvRemote(),tv=tvSams();list.forEach(s=>on?tvOnCall(s):call('media_player','turn_off',{},s.entity_id));
-  const stillOn=tv.filter(s=>tvOn(s)&&!list.includes(s)).length;if(on)tvAtvOn();else if(r&&!stillOn)call('remote','turn_off',{},r.entity_id);flash((on?'Turning on ':'Turning off ')+list.map(tvShort).join(' and ')+'…',2500)}
+  const stillOn=tv.filter(s=>tvOn(s)&&!list.includes(s)).length;if(on)tvAtvOn();else if(r&&!stillOn)tvAtvOff();flash((on?'Turning on ':'Turning off ')+list.map(tvShort).join(' and ')+'…',2500)}
 function tvPower(on){const tv=tvSams(),r=tvRemote();
   tv.forEach(s=>on?tvOnCall(s):call('media_player','turn_off',{},s.entity_id));
-  if(on)tvAtvOn();else if(r)call('remote','turn_off',{},r.entity_id);flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
+  if(on)tvAtvOn();else if(r)tvAtvOff();flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
 function tvVolSheet(){const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
   let f=null;try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
@@ -2948,10 +2975,10 @@ function tvApp(i){const a=tvATV();if(!a)return flash('The Apple TV isn’t conne
 function tvAppOpen(i){const a=tvATV();if(!a)return;const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
   flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},a.entity_id)}
-// run cb as soon as the Apple TV reports it's awake (checks every half second, gives up after 20 s)
+// run cb as soon as the Apple TV reports it's awake (checks every half second, gives up after 30 s)
 function tvAsleep(){const a=tvATV(),s=a&&S[a.entity_id];return !s||['off','standby','unknown','unavailable'].includes(s.state)}
 function tvWhenAwake(cb){const t0=Date.now();clearInterval(tvWhenAwake.i);if(!tvAsleep())return cb();
-  tvWhenAwake.i=setInterval(()=>{if(!tvAsleep()){clearInterval(tvWhenAwake.i);setTimeout(cb,800)}else if(Date.now()-t0>20000){clearInterval(tvWhenAwake.i);flash('Apple TV didn\u2019t wake up, so the app wasn\u2019t opened',5000)}},500)}
+  tvWhenAwake.i=setInterval(()=>{if(!tvAsleep()){clearInterval(tvWhenAwake.i);setTimeout(cb,800)}else if(Date.now()-t0>30000){clearInterval(tvWhenAwake.i);flash('Apple TV didn\u2019t wake up, so the app wasn\u2019t opened',5000)}},500)}
 // channel test: open YouTube TV, step to the Live guide, then down to the channel's row (rows saved per channel)
 async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash('The Apple TV isn’t connected to the hub',3000);
   let ch={};try{const x=await wsReq({type:'frontend/get_user_data',key:'home_tv_channels'});ch=(x&&x.value)||{}}catch(e){}
@@ -2963,14 +2990,15 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
 // play/pause: ask the Apple TV's media player first (works in more apps), then fall back to the remote's play/pause button
 function tvPP(){const a=tvATV();
   if(!a){flash('Play/pause: no Apple TV found',5000);return}
+  if(tvAtvDown())return tvCmd('play_pause');
   const was=a.state;
   wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:a.entity_id}})
     .then(()=>setTimeout(()=>{const n=S[a.entity_id];if(n&&n.state===was){tvCmd('play_pause')}},2000))
     .catch(async e=>{const others=tvRoomsAll().filter(s=>s.entity_id!==a.entity_id&&tvRoomName(s)===tvRoomName(a)&&s.state!=='unavailable');
       for(const o of others){try{await wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:o.entity_id}});return}catch(_){}}
       tvCmd('play_pause')})}
-function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||a.state==='unavailable'||!r||r.state==='unavailable'}
-function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){flash('Apple TV isn\u2019t connected to Home Assistant. Restart Home Assistant to reconnect it.',5000);return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
+function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||!atvLinked(a)||!r}
+function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){if(!atvReconnect.p)atvReconnect().then(ok=>{if(ok&&!tvAtvDown())tvCmd(c,n)});return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
