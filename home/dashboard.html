@@ -337,13 +337,20 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   #pAgo{margin-left:auto;font-size:11px;letter-spacing:1px;text-transform:none;font-weight:400;color:var(--soft)}
   .ptile h2{width:100%}
   .bad{color:var(--accent)}.okk{color:var(--soft)}
-  #pBang{position:relative;width:19px;height:19px;border-radius:50%;border:1.5px solid #cf2e2e;background:none;color:#cf2e2e;font:700 12px/1 inherit;font-family:inherit;letter-spacing:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-  #pBang[hidden]{display:none}#pBang::after{content:"";position:absolute;inset:-13px}
+  #pBang{position:relative;width:15px;height:15px;border-radius:50%;border:1.3px solid currentColor;background:none;color:#cf2e2e;font-family:inherit;font-size:10px;font-weight:700;line-height:1;letter-spacing:0;padding:0;margin-left:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  #pBang::after{content:"";position:absolute;inset:-12px -16px}
+  #pLook{position:relative;width:17px;height:17px;border:0;background:none;padding:0;color:inherit;cursor:pointer;display:flex;flex:none}#pLook::after{content:"";position:absolute;inset:-13px}
+  #pLook svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9}#pLook svg path{fill:currentColor;stroke:none}html.ptheme #pLook svg{transform:scaleX(-1)}
   body.walnut #pBang,body.walnut .palert i{color:#ff6f61;border-color:#ff6f61}
+  html.ptheme body #pBang,html.ptheme body .palert i{color:var(--accent);border-color:var(--accent)}
   .palert{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;padding:7px 0}
   .palert i{width:17px;height:17px;border-radius:50%;border:1.5px solid #cf2e2e;color:#cf2e2e;font-style:normal;font-weight:700;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
   /* WaterGuru's own colors: blue = acceptable range, yellow = outside it, red = well outside */
   .ptile,.ppage{--pg:#23b8dc;--py:#f7be3f;--pr:#ff0000}
+  /* the quieter look: acceptable range in ink, the rest faint, accent color only when a reading is off */
+  html.ptheme .ptile,html.ptheme .ppage{--pg:var(--ink);--py:color-mix(in srgb,var(--ink) 15%,var(--bg));--pr:var(--py)}
+  html.ptheme .lw,html.ptheme .lc{color:var(--accent)!important}html.ptheme .pdt.w,html.ptheme .pdt.c,html.ptheme .pchart .pdot.lw,html.ptheme .pchart .pdot.lc{fill:var(--accent)}
+  html.ptheme .pbt em.w,html.ptheme .pbt em.c,html.ptheme .pcass .pbt i.w,html.ptheme .pcass .pbt i.c{background:var(--accent)}
   .lw{color:color-mix(in srgb,var(--py) 62%,var(--ink))!important}.lc{color:color-mix(in srgb,var(--pr) 88%,var(--ink))!important}
   .pdials{display:flex;justify-content:space-evenly;gap:22px;margin:4px 0 0}
   .pdial{flex:0 1 150px;min-width:0}.pdial.big{flex-basis:172px}
@@ -352,7 +359,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .pdial .pvl{stroke-width:3}.pdial .pvl.cap{stroke-linecap:round}.pvl.g{stroke:var(--pg)}.pvl.w{stroke:var(--py)}.pvl.c{stroke:var(--pr)}
   .pdial .pdt{stroke:var(--bg);stroke-width:1.6}.pdt.g{fill:var(--pg)}.pdt.w{fill:var(--py)}.pdt.c{fill:var(--pr)}
   .pdial text{font-family:inherit;stroke:none;fill:var(--soft);text-anchor:middle;font-size:7.4px;font-weight:400}
-  .pdial text.pnum{fill:var(--ink);font-size:20.5px;font-weight:200}.pdial text.pcap{letter-spacing:1px}
+  .pdial text.pnum{fill:var(--ink);font-size:20px;font-weight:200}.pdial text.pcap{letter-spacing:.8px}
   .pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:24px 0 0}
   .pstat>div+div{border-left:1px solid var(--hair)}
   .pstat b{display:block;font-size:21px;font-weight:300;line-height:1.15}.pstat span{font-size:12px;color:var(--soft)}
@@ -361,8 +368,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .pbt{position:relative;height:6px;border-radius:3px;background:var(--hair);margin-top:9px}
   .pbt i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.pbt i.g{background:var(--pg)}.pbt i.w{background:var(--py)}.pbt i.c{background:var(--pr)}
   .pbt em{position:absolute;top:50%;width:13px;height:13px;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--bg)}.pbt em.g{background:var(--pg)}.pbt em.w{background:var(--py)}.pbt em.c{background:var(--pr)}
-  .pfold{display:flex;width:100%;align-items:center;justify-content:space-between;font:inherit;font-size:13px;color:var(--soft);background:none;border:0;border-top:1px solid var(--hair);margin:20px 0 0;padding:13px 0 11px;cursor:pointer;text-align:left}
-  .pfold svg{width:16px;height:16px;fill:none;stroke:var(--wood);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.pfold.shut svg{transform:rotate(-90deg)}
+  .pfold{display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:13px;color:var(--soft);background:none;border:0;border-top:1px solid var(--hair);margin:20px 0 0;padding:13px 0 11px;cursor:pointer;text-align:left}
+  .pfold svg{margin-left:auto;width:16px;height:16px;fill:none;stroke:var(--wood);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.pfold.shut svg{transform:rotate(-90deg)}
   .pfold+.pbars{margin-top:8px}
   .pcass{display:flex;align-items:center;gap:12px;margin-top:24px}
   .pcbtn{font-size:12px;line-height:1.15;padding:7px 12px;flex:none}
@@ -853,7 +860,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   </section>
   </div>
   <section class="tile ptile" id="pTile" onclick="openDetail('pool')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14V5.5a2 2 0 0 1 4 0M15 14V5.5a2 2 0 0 1 4 0M9 8.5h6M9 11.5h6"/><path d="M2.5 17.5c2.2 0 2.2-1.4 4.4-1.4s2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4"/><path d="M2.5 21c2.2 0 2.2-1.4 4.4-1.4S9.1 21 11.3 21s2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4"/></svg>Pool<button id="pBang" hidden aria-label="Show pool alerts" onclick="pShowAlerts(event)">!</button><small id="pAgo"></small></h2>
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14V5.5a2 2 0 0 1 4 0M15 14V5.5a2 2 0 0 1 4 0M9 8.5h6M9 11.5h6"/><path d="M2.5 17.5c2.2 0 2.2-1.4 4.4-1.4s2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4"/><path d="M2.5 21c2.2 0 2.2-1.4 4.4-1.4S9.1 21 11.3 21s2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4"/></svg>Pool<button id="pLook" aria-label="Switch between WaterGuru colors and theme colors" onclick="pLook(event)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z"/></svg></button><small id="pAgo"></small></h2>
     <div id="pBody"></div>
   </section>
   <div class="tile stack vstack">
@@ -1567,7 +1574,7 @@ function pDial(k,P,big){const s=P[k],v=pVal(k,s),lev=pLevel(k,v,s,P),txt=pFmt(k,
   // rounded ends first, then the zones on top
   let z=Z.length?arc(Z[0][0],0,.01,1)+arc(Z[Z.length-1][0],.99,1,1)+Z.map(q=>arc(q[0],q[1],q[2])).join(''):'';
   if(v!=null){const t=(135+270*pAt(v,lo,hi))*Math.PI/180;z+=`<circle class="pdt ${lev.lv}" cx="${(40+34*Math.cos(t)).toFixed(2)}" cy="${(40+34*Math.sin(t)).toFixed(2)}" r="5"/>`}
-  return `<div class="pdial${big?' big':''}"><svg viewBox="3 0 74 70"><circle class="ptr" cx="40" cy="40" r="34" stroke-dasharray="${A} ${C}" transform="rotate(135 40 40)"/>${z}<text class="pnum" x="${(40-pInk(txt)*20.5).toFixed(2)}" y="44">${txt}</text><text class="pcap" x="40.5" y="55.5">${k==='fc'?'FREE CL':'pH'}</text>${mn!=null?`<text x="40" y="66.5">min ${mn}</text>`:''}</svg></div>`}
+  return `<div class="pdial${big?' big':''}"><svg viewBox="3 0 74 70"><circle class="ptr" cx="40" cy="40" r="34" stroke-dasharray="${A} ${C}" transform="rotate(135 40 40)"/>${z}<text class="pnum" x="${(40-pInk(txt)*20-(txt[0]==='1'?.5:0)).toFixed(2)}" y="40.5">${txt}</text><text class="pcap" x="40.2" y="51.5">${k==='fc'?'FREE CL':'pH'}</text>${mn!=null?`<text x="40" y="61.5">min ${mn}</text>`:''}</svg></div>`}
 // water temp, flow and battery, side by side
 function pStat(P){const f=P.flow,st=f&&ok(f)?String(f.attributes.status||'').toUpperCase():null,lowF=st&&st!=='GREEN'&&st!=='BLUE',bt=pNum(P.batt);
   const c=[P.temp?[pFmt('temp',pVal('temp',P.temp)),'Water']:0,st!=null?[lowF?'Low':'OK','Flow',lowF]:0,bt!=null?[Math.round(bt)+'%','Battery',bt<=15]:0].filter(Boolean);
@@ -1577,15 +1584,18 @@ function pCassRow(P){const d=pCassDays(P.cass);if(d==null)return '';const pct=pN
     <div class="pbt"><i class="${lv}" style="width:${Math.max(2,Math.min(100,pct!=null?pct:d/30*100))}%"></i></div></div>
     <button class="btn pcbtn" onclick="wgCassette(event)">Replace</button></div>`}
 function renderPool(){const el=$('pBody');if(!el)return;const P=pool();
-  if(!P.any){$('pAgo').textContent='';$('pBang').hidden=true;el.innerHTML='<div class="muted">Pool readings will show here once WaterGuru is connected.</div>';return}
-  $('pAgo').textContent=pAgo(P.last);$('pBang').hidden=!pAlerts(P).length;
+  if(!P.any){$('pAgo').textContent='';el.innerHTML='<div class="muted">Pool readings will show here once WaterGuru is connected.</div>';return}
+  $('pAgo').textContent=pAgo(P.last);
   const bars=['cya','si','ch','ta'].filter(k=>P[k]).map(k=>pBar(k,P)).join('');
   el.innerHTML=`<div class="pdials">${P.fc?pDial('fc',P):''}${P.ph?pDial('ph',P):''}</div>`
     +pStat(P)
-    +`<button class="pfold${pOpen?'':' shut'}" onclick="pFold(event)" aria-expanded="${pOpen}"><span>Readings</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`
+    +`<div role="button" class="pfold${pOpen?'':' shut'}" onclick="pFold(event)" aria-expanded="${pOpen}"><span>Readings</span>${pAlerts(P).length?'<button id="pBang" aria-label="Show pool alerts" onclick="pShowAlerts(event)">!</button>':''}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>`
     +(pOpen?(bars?`<div class="pbars">${bars}</div>`:'')+pCassRow(P):'')}
 // bars and cassette fold away; each device remembers how it was left
 let pOpen=true;try{pOpen=localStorage.getItem('poolOpen')!=='0'}catch(e){}
+// Pool colors: WaterGuru's, or ones that follow the theme. Remembered on each device.
+try{document.documentElement.classList.toggle('ptheme',localStorage.getItem('poolLook')==='theme')}catch(e){}
+function pLook(e){if(e)e.stopPropagation();const on=document.documentElement.classList.toggle('ptheme');try{localStorage.setItem('poolLook',on?'theme':'wg')}catch(x){}}
 function pFold(e){if(e)e.stopPropagation();pOpen=!pOpen;try{localStorage.setItem('poolOpen',pOpen?'1':'0')}catch(x){}renderPool()}
 function wgCassette(e){if(e)e.stopPropagation();const old=$('wgsheet');if(old)old.remove();
   const el=document.createElement('div');el.id='wgsheet';el.className='sheet';el.onclick=x=>{if(x.target===el)el.remove()};
