@@ -1534,22 +1534,8 @@ function confirmGroup(L,add,drop){const t0=Date.now();let resent=0,warned=0;clea
       if(a.length)call('media_player','join',{group_members:a},L&&lead(L));d.forEach(id=>(S[id].attributes.group_members||[]).length>1?call('media_player','unjoin',{},id):call('media_player','media_stop',{},id))}
     if(!warned&&el>20){warned=1;flash("Sonos hasn't confirmed "+[...a,...d].map(id=>nm(S[id])).join(', ')+' yet. Still checking…',5000)}
     if(el>45){clearInterval(confirmGroup.i);flash("Couldn't change: "+[...a,...d].map(id=>nm(S[id])).join(', ')+'. Try again or tap Reload speakers.',6000)}},800)}
-// every 60 s re-read all the Sonos speakers, so one that's playing on its own shows as playing
-setInterval(()=>{if(document.hidden||GUEST)return;const ids=sonosAll().map(s=>s.entity_id).filter(x=>S[x]&&S[x].state!=='unavailable');
-  if(ids.length)wsReq({type:'call_service',domain:'homeassistant',service:'update_entity',service_data:{},target:{entity_id:ids}}).catch(()=>{})},60000);
-// keep the speaker list honest: every 30 s while the page is open, ask Home Assistant to re-read this room's speakers
-setInterval(()=>{if(document.hidden||!myRoom||!S[myRoom])return;const L=lead(myRoom),ids=[...new Set([myRoom,L,...((S[L]&&S[L].attributes.group_members)||[])])].filter(x=>S[x]);
-  if(ids.length)wsReq({type:'call_service',domain:'homeassistant',service:'update_entity',service_data:{},target:{entity_id:ids}}).catch(()=>{})},30000);
-// auto-reload: if a Sonos (other than the battery Move) shows offline, reload the Sonos connection by itself.
-// At most every 5 minutes; if three reloads in a row don't bring it back it's probably unplugged, so back off to every 30 minutes.
-let autoRS={at:0,fails:0};
-setInterval(()=>{if(document.hidden||!sonosAll().length)return;
-  const off=sonosAll().filter(s=>!ok(s)&&!/move/i.test(s.entity_id+' '+nm(s)));
-  if(!off.length){autoRS.fails=0;return}
-  const wait=autoRS.fails>=3?30*60000:5*60000;if(Date.now()-autoRS.at<wait)return;
-  const e=sonosAll().find(s=>ok(s))||sonosAll()[0];if(!e)return;
-  autoRS.at=Date.now();autoRS.fails++;
-  call('homeassistant','reload_config_entry',{},e.entity_id);flash('Reconnecting '+off.map(s=>nm(s)).join(', ')+'…',4000)},60000);
+// No timers here on purpose: Home Assistant is told about changes by the speakers themselves, and the one automatic
+// reload lives in Home Assistant (SONOS_AUTOMATION). Reloading from every open screen kept knocking all the speakers offline.
 function reloadSonos(){const e=sonosAll().find(s=>ok(s))||sonosAll()[0];if(!e)return;
   call('homeassistant','reload_config_entry',{},e.entity_id);flash('Reloading speakers… give it 30 seconds',6000);closeAdd();closeRooms()}
 function closeAdd(){const el=$('asheet');if(el)el.remove();addPick=null}
@@ -2085,15 +2071,22 @@ function pushLG(ids,want,tries){if(tries===2)ids.forEach(id=>{LGWANT[id]=want;de
       if(want.fan&&want.fan!==a.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:want.fan},id),1000)}});
   if(tries>0)setTimeout(()=>pushLG(ids,want,tries-1),tries===2?6000:9000);
   else setTimeout(()=>{ids.forEach(id=>{if(LGWANT[id]===want&&lgBad(id,want))LGFAIL[id]={want,t:Date.now()}});paintLG()},30000)}
-const SONOS_UNAV="{{ integration_entities('sonos') | select('match','media_player\\.') | select('is_state','unavailable') | list | count > 0 }}";
-const SONOS_AUTOMATION={alias:'Sonos auto-reload',description:'Set up by the home dashboard. If any Sonos speaker has been unavailable for 3 minutes, reload the Sonos integration so it reconnects.',
-  mode:'single',triggers:[{trigger:'template',value_template:SONOS_UNAV,for:{minutes:3}},{trigger:'time_pattern',minutes:'/20'}],
-  conditions:[{condition:'template',value_template:SONOS_UNAV}],
-  actions:[{action:'homeassistant.reload_config_entry',target:{entity_id:"{{ integration_entities('sonos') | select('match','media_player\\.') | first }}"}},{delay:{minutes:5}}]};
-async function ensureSonosWatch(){
-  if(Object.values(S).some(s=>s.entity_id.startsWith('automation.')&&s.attributes.id==='sonos_auto_reload'))return;
-  try{await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/sonos_auto_reload`,
-    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(SONOS_AUTOMATION)})}catch(e){}}
+/* ---------- Sonos reconnect (lives in Home Assistant, once for the whole house) ----------
+   A reload drops and reconnects EVERY speaker in Home Assistant, so it has to be rare: once when a speaker has been gone
+   5 minutes, never more than once an hour, and the battery Move doesn't count (it goes to sleep). */
+const SONOS_VER='sonos2';
+function sonosAutomation(ids){const L=JSON.stringify(ids);return {alias:'Sonos auto-reload',description:'Set up by the home dashboard ('+SONOS_VER+'). When a Sonos speaker (not the battery Move) has been unavailable for 5 minutes, reload the Sonos connection once. Never more than once an hour. If at least half the speakers are unavailable it tries again each hour.',
+  mode:'single',max_exceeded:'silent',
+  triggers:[{trigger:'state',entity_id:ids,to:'unavailable',for:{minutes:5},id:'one'},{trigger:'time_pattern',minutes:'/10',id:'many'}],
+  conditions:[{condition:'template',value_template:"{% set n = "+L+" | select('is_state','unavailable') | list | count %}{{ n > 0 and (trigger.id == 'one' or n * 2 >= "+ids.length+") }}"},
+    {condition:'template',value_template:"{% set l = this.attributes.last_triggered if this else none %}{{ l is none or as_timestamp(now()) - as_timestamp(l) > 3600 }}"}],
+  actions:[{action:'homeassistant.reload_config_entry',target:{entity_id:ids[0]}}]}}
+async function ensureSonosWatch(){if(GUEST)return;
+  const ids=sonosAll().filter(s=>!/move/i.test(s.entity_id+' '+nm(s))).map(s=>s.entity_id).sort();if(!ids.length)return;
+  const sig=SONOS_VER+':'+ids.join(',');try{if(localStorage.getItem('sonosw')===sig)return}catch(e){}
+  try{const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/sonos_auto_reload`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(sonosAutomation(ids))});
+    if(r.ok)localStorage.setItem('sonosw',sig)}catch(e){}}
 async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(e){}if(v==='4'||!S['input_boolean.rt_garage'])return;
   try{const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/rt_thermostat`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
