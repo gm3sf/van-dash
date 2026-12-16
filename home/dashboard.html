@@ -856,7 +856,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 12:15a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 12:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1567,7 +1567,7 @@ function pAdvice(k,s,P){if(k==='fc'){const mn=fcMin(P),c=pNum(P.cya);if(mn!=null
 function renderPoolPage(b){$('dTitle').textContent='Pool';const P=pool();
   if(!P.any){b.innerHTML='<div class="muted">Pool readings will show here once WaterGuru is connected.</div>';return}
   const keys=['fc','ph','ta','ch','cya','si','temp','salt'].filter(k=>P[k]&&pVal(k,P[k])!=null);if(!keys.includes(pHist.key))pHist.key=keys[0];
-  const al=pAlerts(P),rows=keys.map(k=>{const v=pVal(k,P[k]),j=pJudge(k,v,P[k],P),adv=pAdvice(k,P[k],P);
+  const al=pAlerts(P),rows=keys.map(k=>{const v=pVal(k,P[k]),j=pJudge(k,v,P[k],P),adv='';
     return `<button class="prow${pHist.key===k?' sel':''}" onclick="pSel('${k}')"><span class="prn">${P_LBL[k]}</span><span class="prv">${pFmt(k,v)}${k==='temp'?'':` <small class="${j?'bad':'okk'}">${j||'ok'}</small>`}</span>${adv?`<span class="pra">${adv}</span>`:''}</button>`}).join('');
   b.innerHTML=`<div class="ppage">
     <div class="pcol">
