@@ -780,7 +780,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .vtap.off{opacity:.5}
   .tvmini .mart .tvi{width:44px;height:44px;opacity:.45}.tvmini .mart{display:flex;align-items:center;justify-content:center}
   #tvcPP[d^="M8 5"]{fill:none;stroke-width:3}#tvcPP[d^="M3 6"]{stroke-width:1.8}
-  .tvmini .mnow{margin-bottom:10px}.tvfoot{display:grid;grid-template-columns:44px 1fr;gap:8px;margin-top:8px}.tvfoot .btn{padding:6px 4px;font-size:13px;min-height:34px;margin:0}
+  .tvmini .mnow{margin-bottom:10px}/* text never taller than the thumbnail */.tvmini .mtt{max-height:84px;overflow:hidden}#tvcT{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:16px;line-height:20px}.tvmini #tvcS{font-size:13px;line-height:17px;margin:3px 0 0}.tvfoot{display:grid;grid-template-columns:44px 1fr;gap:8px;margin-top:8px}.tvfoot .btn{padding:6px 4px;font-size:13px;min-height:34px;margin:0}
   /* ---- big weather page: four equal cards ---- */
   .wxp .pane.wxc{cursor:default;display:flex;flex-direction:column;padding:40px 18px 8px;box-sizing:border-box}
   .wxp .pane.wxc.tap{cursor:pointer}
@@ -828,7 +828,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .whead .winfo .cur{font-size:34px!important;line-height:1}.whead .winfo>div>div{font-size:14px!important;margin-top:3px}.whead .winfo .muted{font-size:13px}
   .wstripw{flex:1;min-width:0;border-left:1px solid var(--hair);padding-left:22px}.wstripw .lbl{margin:0 0 4px}
   .wstripw .hr{margin:0;padding:0;border-top:0}.whr em{display:block;font-style:normal;height:13px;font-size:10px;line-height:13px;color:var(--wood);font-weight:600;letter-spacing:.5px}.whr .newd{border-left:1px solid var(--hair)}
-  .whr i{color:var(--accent)}.whr>div svg{width:20px;height:20px;margin:4px auto}
+  .whr i{color:var(--accent)}.whr .gg{display:inline-block;transform:translateY(-.2em);margin-right:1px}.whr>div svg{width:20px;height:20px;margin:4px auto}
   .wdays{display:flex;flex-direction:column;min-width:0;flex:1 1 280px}
   .wnd{flex:1 1 0;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto 38px;align-items:center;gap:14px;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;padding:2px 0;cursor:pointer}.wnd:first-child{border-top:0}
   .wnd b{display:block;font-weight:400;font-size:16px;line-height:1.2}.wnd small{font-size:12px;color:var(--soft);font-weight:300}.wnd .r{text-align:right}.wnd small.g{color:var(--accent)}
@@ -994,7 +994,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 11:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-17 12:05a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1475,11 +1475,12 @@ function windInfo(){
   else t+='<div class="muted">Wind data not available yet.</div>';
   return t+'</div>'}
 // arrows on this page point the way the wind blows across the drawing (same turn as the streaks), not by north-up
+const gustTxt=g=>'<span class="gg">g</span>'+Math.round(g); // the g is lifted so it sits level with the number
 const planArrow=d=>`<svg viewBox="0 0 24 24" style="transform:rotate(${Math.round(d+180-PLAN_TOP_BEARING)}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg>`;
 function windStrip(){const h=OM&&OM.hourly;if(!h)return'';const now=new Date(),today=dayKey(now),nowH=today+'T'+String(now.getHours()).padStart(2,'0');
   return h.time.map((t,i)=>{const k=t.slice(0,10),d=h.wind_direction_10m[i],sp=h.wind_speed_10m[i],g=Math.max(sp||0,h.wind_gusts_10m[i]||0);if(k<today||sp==null)return'';
     const cur=t.slice(0,13)===nowH,mid=t.slice(11,13)==='00'&&k!==today;
-    return `<div class="${cur?'nowh':''}${mid?' newd':''}" style="${t.slice(0,13)<nowH?'opacity:.5':''}" data-t="${t.slice(0,13)}" ${cur?'data-now="1"':''}><em>${mid?new Date(k+'T12:00').toLocaleDateString([], {weekday:'short'}):''}</em>${cur?'Now':hrLabel(t)}${planArrow(d)}<b>${Math.round(sp)}</b><i>${Math.round(g)>Math.round(sp)+1?'g'+Math.round(g):''}</i></div>`}).join('')}
+    return `<div class="${cur?'nowh':''}${mid?' newd':''}" style="${t.slice(0,13)<nowH?'opacity:.5':''}" data-t="${t.slice(0,13)}" ${cur?'data-now="1"':''}><em>${mid?new Date(k+'T12:00').toLocaleDateString([], {weekday:'short'}):''}</em>${cur?'Now':hrLabel(t)}${planArrow(d)}<b>${Math.round(sp)}</b><i>${Math.round(g)>Math.round(sp)+1?gustTxt(g):''}</i></div>`}).join('')}
 // one line per day: strongest wind and gust, and the direction the wind mostly comes from (stronger hours count more)
 function windDays(n){const h=OM&&OM.hourly;if(!h)return[];const by={},today=dayKey(new Date());
   h.time.forEach((t,i)=>{const k=t.slice(0,10),sp=h.wind_speed_10m[i];if(k<today||sp==null)return;const a=h.wind_direction_10m[i]*Math.PI/180,o=by[k]=by[k]||{k,s:0,g:0,x:0,y:0,n:0};
@@ -1563,7 +1564,7 @@ function windDetail(){
   head+='</div></div>';
   let strip='';
   if(h){strip='<div class="hr whr">'+upcoming(null).slice(0,24).map(i=>{const sp=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],d=h.wind_direction_10m[i];
-    return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>';}
+    return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?gustTxt(g):''}</i></div>`}).join('')+'</div>';}
   return `<div class="card" style="padding:24px">${head}${strip?'<div class="muted" style="margin-top:18px;letter-spacing:2px;font-size:11px;text-transform:uppercase">Next 24 hours · arrows point where the wind is blowing</div>'+strip:''}</div>`;
 }
 function moonAt(t){ // phase 0..1 (0=new), counted from the new moon of Jan 6 2000 18:14 UTC
