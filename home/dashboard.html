@@ -489,6 +489,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .svol b{font-weight:300;text-align:right}
   .tapcard{cursor:pointer;transition:transform .1s}.tapcard:active{transform:scale(.98)}
   .cs .big{font-size:64px;font-weight:100;line-height:1;text-align:center;margin:6px 0 2px}
+  .csrow{display:flex;align-items:center;justify-content:center;gap:22px}.csrow .big{min-width:112px}.csst{width:52px;height:52px;flex:none;padding:0;border-radius:50%;border:1px solid var(--hair);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}.csst:active{background:var(--hair)}
   .cs .sub{text-align:center;color:var(--soft);font-size:13px;margin-bottom:10px}
   .cs input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:4px 0}
   .cs input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--hair)}
@@ -971,7 +972,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 6:23p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 6:33p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2438,6 +2439,8 @@ function openCS(ids,group,all){const f=S[ids[0]].attributes,k=rtKey(group),rt=rt
   renderCS()}
 function closeCS(){cs=null;renderCS()}
 function csTemp(v){cs.temp=+v;$('csBig').textContent=deg(cs.temp);csAuto()}
+// minus / plus beside the temperature: one degree per tap, same limits as the slider
+function csStep(d){const r=$('csRange');if(!r||!cs)return;const v=Math.max(+r.min,Math.min(+r.max,Math.round(cs.temp)+d));r.value=v;csTemp(v)}
 function csFan(i){cs.fan=cs.fans[+i];document.querySelectorAll('#csTicks span').forEach((e,k)=>e.classList.toggle('on',k===+i));$('csFanLbl').textContent=fanName(cs.fan)}
 function csMode(m){cs.mode=m;document.querySelectorAll('.cs .modes .btn').forEach(e=>e.classList.toggle('on',e.dataset.m===m));csAuto()}
 function csRT(v){cs.rt=v;if(v&&cs.mode!=='heat'&&cs.mode!=='cool')cs.mode='heat';renderCS()}
@@ -2847,8 +2850,8 @@ function renderCS(){let el=$('csheet');
         <div id="csInfoBox" hidden onclick="csInfo()">Goes by the room's Govee temperature, not the LG's own reading. The Govee only reports about every 10 minutes, so the app estimates in between.${gsReady(cs.group)?'<br><br>If the room is more than 2° from what you set, both units run until it gets there. When your time is up, the schedule takes over again.':''}</div></div>`:''}${gsNote(cs.group)}
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${cs.modes.filter(m=>!cs.rt||m==='heat'||m==='cool').map(m=>`<button class="btn pill ${m===cs.mode?'on':''}" data-m="${m}" onclick="csMode('${m}')">${({fan_only:'fan',heat_cool:'heat/cool',dry:'dry'})[m]||m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div>
-        <div class="big" id="csBig">${deg(cs.temp)}</div><div class="sub">${cs.rt?'room target (Govee)':'set point'}</div>
-        <input type="range" min="${cs.rt?50:cs.min}" max="${cs.rt?85:cs.max}" step="${cs.step}" value="${cs.temp}" oninput="csTemp(this.value)">
+        <div class="csrow"><button class="csst" aria-label="One degree down" onclick="csStep(-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><div class="big" id="csBig">${deg(cs.temp)}</div><button class="csst" aria-label="One degree up" onclick="csStep(1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div><div class="sub">${cs.rt?'room target (Govee)':'set point'}</div>
+        <input type="range" id="csRange" min="${cs.rt?50:cs.min}" max="${cs.rt?85:cs.max}" step="${cs.step}" value="${cs.temp}" oninput="csTemp(this.value)">
         <div class="ticks"><span>${deg(cs.rt?50:cs.min)}</span><span>${deg(cs.rt?85:cs.max)}</span></div></div>
       ${cs.fans.length?`<div class="sec"><div class="lbl" style="margin:0 0 6px">Fan · <span id="csFanLbl" style="color:var(--ink)">${esc(fanName(cs.fan||cs.fans[0]))}</span></div>
         <input type="range" min="0" max="${cs.fans.length-1}" step="1" value="${fi}" oninput="csFan(this.value)">
