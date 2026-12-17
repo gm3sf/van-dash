@@ -980,7 +980,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 6:59p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 7:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3075,7 +3075,9 @@ const GUEST_WIFI={ssid:'',pass:''};          // fill in the guest network to sho
 const GUEST_CONTACT='Questions? Text Gus';
 let G={target:70,note:'',noteAt:0,awake:0};    // stored in Home Assistant (key home_guest), shared with the main dashboard
 async function guestLoad(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){}renderGuest()}
-function guestSave(){wsReq({type:'frontend/set_user_data',key:'home_guest',value:G}).catch(()=>{})}
+// the guest iPad only owns its temperature, bedtime and "We're awake": it takes the latest note and video from the hub first, so it can't bring back old ones
+function guestSave(){const put=()=>wsReq({type:'frontend/set_user_data',key:'home_guest',value:G});if(!GUEST){put().catch(()=>{});return}
+  wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{if(r&&r.value)G=Object.assign(G,r.value,{target:G.target,awake:G.awake,bed:G.bed});return put()}).then(renderGuest).catch(()=>{})}
 const gLG=()=>all('climate').filter(isLG).find(s=>/shop/i.test(nm(s)+s.entity_id)&&/living/i.test(nm(s)+s.entity_id));
 const gSpk=()=>sonosAll().find(s=>/kitchenette/i.test(nm(s)+s.entity_id));
 const gVacE=()=>vacs().find(s=>/shop/i.test(nm(s)+s.entity_id));
@@ -3600,7 +3602,7 @@ async function guestSheet(){try{const r=await wsReq({type:'frontend/get_user_dat
         <label class="btn" style="cursor:pointer;font-size:13px">Quick record<input type="file" accept="video/*" capture="user" hidden onchange="guestVideoUpload(this)"></label></div>
       <div class="muted" style="margin:8px 0 0;font-size:13px">For a sharp video, record it in the Camera app, then pick it with Choose from Photos. Quick record is lower quality.</div>
       <a href="?guest" style="display:inline-block;margin-top:12px;font-size:13px;color:var(--wood)">Open the guest page ›</a></div>
-    <div class="ft"><button class="btn" onclick="G.awake=0;guestSave();$('gsheet').remove();setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash('Note saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
+    <div class="ft"><button class="btn" onclick="G.awake=0;G.note='';G.noteAt=0;guestSave();$('gsheet').remove();flash('Fresh start: note cleared'+(G.video?', video kept':''),3000);setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash('Note saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
   document.body.appendChild(el)}
 /* while a game is live: refresh it every 15 s from ESPN's live scoreboard (the team schedule feed lags behind) */
 async function liveTick(){if(document.hidden)return;
