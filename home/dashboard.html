@@ -815,7 +815,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     .wxp{gap:12px;margin-top:12px}.wxp .pane{aspect-ratio:auto;height:var(--wh,290px)}
   }
   .gvw{position:relative;align-self:center;max-width:100%;border-radius:14px;overflow:hidden;background:#000;line-height:0}
-  .gvid{display:block;max-width:100%;max-height:66vh;dynamic-range-limit:standard}.live .gvid.flip{transform:scaleX(-1)}.gvw:not(.live) .gvb{display:none}
+  .gvid{display:block;max-width:100%;max-height:60vh;dynamic-range-limit:standard}.live .gvid.flip{transform:scaleX(-1)}.gvw:not(.live) .gvb{display:none}
   .gvmsg{align-self:center;color:#fff;font-size:15px}
   .gvp{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;border-radius:50%;background:rgba(0,0,0,.5);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.gvp svg{width:40px;height:40px;fill:#fff}
   .gvb{position:absolute;left:16px;right:16px;bottom:6px;height:22px;cursor:pointer}.gvb::before,.gvb i{content:"";position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);width:100%}.gvb i{width:0;background:#fff}
@@ -980,7 +980,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 6:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 6:59p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3493,6 +3493,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   $('gAwake').innerHTML=`<h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Good morning</h2>`+
     (up?`<div class="gsent"><i></i>Gus &amp; Stephanie know you’re up · ${fmtT(new Date(G.awake))}</div>${note?`<div class="gmsg"><b>A note for you</b><p>${esc(note)}</p></div>`:''}${G.video?`<button class="gcap" style="justify-content:center;gap:10px" onclick="guestVideoPlay()"><svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg><span>Play a video message from Gus &amp; Stephanie</span></button>`:''}${!note&&!G.video?'<div class="muted" style="margin-top:8px">No notes this morning. Enjoy!</div>':''}`
       :`<button class="gwake" onclick="guestAwake()">We’re awake</button><div class="muted" style="margin-top:8px;text-align:center">Lets Gus &amp; Stephanie know you’re up${note||G.video?', and shows a message they left you':''}</div>`);
+  if(up&&G.video&&gvPre!==G.video){gvPre=G.video;gvLoad().catch(()=>{})} // have the video ready before they tap it
   // music (kitchenette only)
   const k=gSpk();
   if(!k)$('gMusic').innerHTML='<div class="muted">Kitchenette speaker not found.</div>';
@@ -3533,15 +3534,32 @@ function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volum
 function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
 /* ---- video message: recorded with the phone/iPad camera, saved in Home Assistant's own media folder (stays on your network) ---- */
 const haBase=()=>(location.protocol.startsWith('http')?location.protocol:'http:')+'//'+HA_HOST;
-async function guestVideoUpload(inp){const f=inp.files&&inp.files[0];if(!f)return;const row=$('gVidRow');if(row)row.innerHTML='<span class="muted" style="margin:0">Uploading the video… keep this open</span>';
-  try{const fd=new FormData();fd.append('media_content_id','media-source://media_source/local/.');
-    const ext=(f.name.match(/\.[a-z0-9]+$/i)||['.mov'])[0];fd.append('file',new File([f],'guest-message-'+Date.now()+ext,{type:f.type||'video/quicktime'}));
-    const r=await fetch(haBase()+'/api/media_source/local_source/upload',{method:'POST',headers:{Authorization:'Bearer '+token()},body:fd});
-    if(!r.ok)throw new Error(r.status);const j=await r.json();
-    if(G.video)wsReq({type:'media_source/local_source/remove',media_content_id:G.video}).catch(()=>{});
-    G.video=j.media_content_id;G.videoAt=Date.now();guestSave();flash('Video saved for the guests',3000);const el=$('gsheet');if(el){el.remove();guestSheet()}}
-  catch(e){if(row)row.innerHTML='<span class="muted" style="margin:0;color:var(--accent)">Couldn’t save the video ('+(e.message||'error')+'). Try a shorter clip.</span>'}}
-function guestVideoRemove(){if(G.video)wsReq({type:'media_source/local_source/remove',media_content_id:G.video}).catch(()=>{});G.video='';G.videoAt=0;guestSave();const el=$('gsheet');if(el){el.remove();guestSheet()}}
+// Home Assistant takes at most 10 MB per upload, so a full-quality clip goes up in 8 MB pieces (G.videoParts) and is joined again when it plays
+const GV_PART=8*1024*1024,GV_MAX=400*1024*1024,gvParts=()=>G.videoParts&&G.videoParts.length?G.videoParts:G.video?[G.video]:[];
+const gvDrop=ids=>ids.forEach(id=>wsReq({type:'media_source/local_source/remove',media_content_id:id}).catch(()=>{}));
+async function guestVideoUpload(inp){const f=inp.files&&inp.files[0];if(!f)return;const say=(t,bad)=>{const r=$('gVidRow');if(r)r.innerHTML=`<span class="muted" style="margin:0${bad?';color:var(--accent)':''}">${t}</span>`};
+  if(f.size>GV_MAX)return say('That video is too long. Keep it under about 2 minutes.',1);
+  const quick=inp.hasAttribute('capture'),ids=[],n=Math.max(1,Math.ceil(f.size/GV_PART)),mp4=/mp4/i.test(f.type)||/\.(mp4|m4v)$/i.test(f.name),type=mp4?'video/mp4':'video/quicktime',base='guest-message-'+Date.now();
+  try{for(let i=0;i<n;i++){say('Uploading the video… '+Math.round(i/n*100)+'% · keep this open');
+      const name=base+(n>1?'-part'+String(i+1).padStart(2,'0'):'')+(mp4?'.mp4':'.mov'),send=async()=>{const fd=new FormData();fd.append('media_content_id','media-source://media_source/local/.');
+        fd.append('file',new File([f.slice(i*GV_PART,(i+1)*GV_PART)],name,{type}));
+        const r=await fetch(haBase()+'/api/media_source/local_source/upload',{method:'POST',headers:{Authorization:'Bearer '+token()},body:fd});if(!r.ok)throw new Error(r.status);return (await r.json()).media_content_id};
+      let id;try{id=await send()}catch(e){await new Promise(r=>setTimeout(r,1500));id=await send()}ids.push(id)}
+    gvDrop(gvParts());G.video=ids[0];G.videoParts=ids;G.videoType=type;G.videoAt=Date.now();G.vflip=quick; // only clips recorded inside the web page come out mirrored
+    guestSave();flash('Video saved for the guests',3000);const el=$('gsheet');if(el){el.remove();guestSheet()}}
+  catch(e){gvDrop(ids);say('Couldn’t save the video ('+(e.message||'error')+').',1)}}
+function guestVideoRemove(){gvDrop(gvParts());G.video='';G.videoParts=[];G.videoAt=0;guestSave();const el=$('gsheet');if(el){el.remove();guestSheet()}}
+// fetch the clip with the dashboard's own login (the temporary links were being refused) and keep it, so the next play starts right away
+let gvC=null,gvPre='';
+function gvLoad(tell){const ids=gvParts(),key=ids.join();if(gvC&&gvC.key===key){gvC.tell=tell||gvC.tell;if(tell&&gvC.pct!=null)tell(gvC.pct);return gvC.p}
+  if(gvC&&gvC.url)URL.revokeObjectURL(gvC.url);const c=gvC={key,tell,pct:0};
+  c.p=(async()=>{const bl=[];let ty=G.videoType||'';
+    for(const id of ids){const r=await wsReq({type:'media_source/resolve_media',media_content_id:id}),u=/^https?:/.test(r.url)?r.url:haBase()+r.url;
+      let rs=await fetch(u.split('?')[0],{headers:{Authorization:'Bearer '+token()}});if(!rs.ok&&u.includes('?'))rs=await fetch(u);if(!rs.ok)throw new Error('hub answered '+rs.status);
+      if(!ty){const h=rs.headers.get('content-type')||'';ty=/^video\//.test(h)?h:/\.mp4/i.test(u)?'video/mp4':'video/quicktime'}
+      bl.push(await rs.blob());c.pct=Math.round(bl.length/ids.length*100);if(c.tell)c.tell(c.pct)}
+    c.pct=null;return c.url=URL.createObjectURL(new Blob(bl,{type:ty}))})();
+  c.p.catch(()=>{if(gvC===c)gvC=null});return c.p}
 // front-camera clips come out harsh and mirrored: both are corrected at playback (the saved clip is untouched). The look and the flip are picked in the preview and stored for the guests.
 const gvFlip=()=>G.vflip!==false;
 function guestVideoFlip(b){G.vflip=!gvFlip();b.classList.toggle('on',G.vflip);b.closest('.sheet').querySelector('video').classList.toggle('flip',G.vflip);guestSave()}
@@ -3555,23 +3573,16 @@ function guestVideoWire(w){const v=w.querySelector('video'),p=w.querySelector('.
   v.addEventListener('play',st);v.addEventListener('pause',st);v.addEventListener('timeupdate',()=>{if(v.duration)f.style.width=v.currentTime/v.duration*100+'%'});
   bar.onclick=e=>{const r=bar.getBoundingClientRect();if(isFinite(v.duration))v.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*v.duration};st()}
 function guestVideoLook(b){const k=b.dataset.k;G.vlook=k;b.closest('.sheet').querySelector('video').dataset.look=k;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));guestSave()}
-async function guestVideoPlay(){if(!G.video)return;try{const r=await wsReq({type:'media_source/resolve_media',media_content_id:G.video,expires:3600});
-    const url=/^https?:/.test(r.url)?r.url:haBase()+r.url,ov=document.createElement('div');ov.className='sheet';ov.style.background='rgba(0,0,0,.85)';ov.onclick=e=>{if(e.target===ov)ov.remove()};
-    ov.style.zIndex='9999';
-    ov.innerHTML=`<div style="width:min(900px,100%);display:flex;flex-direction:column;gap:12px;align-items:flex-end"><button class="btn on" style="font-size:17px;padding:12px 22px" onclick="this.closest('.sheet').remove()">✕&nbsp; Close</button><div class="gvw"><video class="gvid${gvFlip()?' flip':''}" data-look="${G.vlook||'natural'}" src="${url}" controls autoplay playsinline webkit-playsinline></video><button class="gvp" style="display:none" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><div class="gvb"><i></i></div></div>${GUEST?'':`<div style="align-self:center;text-align:center"><div class="pmode" style="display:inline-flex;margin:0">${[['original','Original'],['natural','Natural'],['soft','Softer']].map(([k,l])=>`<button data-k="${k}" class="${k===(G.vlook||'natural')?'on':''}" onclick="guestVideoLook(this)">${l}</button>`).join('')}</div><button class="btn gvf${gvFlip()?' on':''}" onclick="guestVideoFlip(this)">Flip</button><div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:8px">How the guests will see it. If words look backwards, tap Flip.</div></div>`}</div>`;
-    document.body.appendChild(ov);const v=ov.querySelector('video');guestVideoWire(ov.querySelector('.gvw'));
-    /* if Safari can't stream it straight from the hub, download the whole clip first and play it from memory */
-    let tried=0;const w=v.parentElement;w.insertAdjacentHTML('afterend','<div class="gvmsg" hidden></div>');const msg=t=>{const m=ov.querySelector('.gvmsg');m.hidden=!t;m.textContent=t||''};
-    v.onerror=async()=>{const er=v.error?v.error.code:0;if(tried++)return msg('This iPad couldn’t play the video (error '+er+'). Try recording it again.');
-      try{msg('Loading the video…');const rs=await fetch(url);if(!rs.ok)throw new Error('hub answered '+rs.status);
-        const all=+rs.headers.get('content-length')||0,parts=[];let got=0;
-        if(rs.body&&rs.body.getReader){const rd=rs.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;if(!ov.isConnected){rd.cancel().catch(()=>{});return}
-          parts.push(value);got+=value.length;msg(all?'Loading the video… '+Math.min(99,Math.round(got/all*100))+'%':'Loading the video… '+Math.round(got/1e6)+' MB')}}
-        else parts.push(await rs.blob());
-        const ty=rs.headers.get('content-type')||'';v.src=URL.createObjectURL(new Blob(parts,{type:/^video\//.test(ty)?ty:/\.mp4/i.test(url)?'video/mp4':'video/quicktime'}));v.load();
-        msg('Ready. Tap play.');v.addEventListener('playing',()=>msg(''),{once:true});const q=v.play();if(q)q.catch(()=>{})}
-      catch(e){msg('Couldn’t load the video ('+(e.message||'error')+').')}};
-    v.onended=()=>{try{if(document.webkitFullscreenElement||v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(e){}setTimeout(()=>ov.remove(),400)}}catch(e){flash('Couldn’t play the video',3000)}}
+async function guestVideoPlay(){if(!G.video)return;
+    const ov=document.createElement('div');ov.className='sheet';ov.style.background='rgba(0,0,0,.85)';ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.style.zIndex='9999';
+    ov.innerHTML=`<div style="width:min(560px,100%);display:flex;flex-direction:column;gap:12px;align-items:center"><button class="btn on" style="font-size:17px;padding:12px 22px;align-self:flex-end" onclick="this.closest('.sheet').remove()">✕&nbsp; Close</button><div class="gvw" style="display:none"><video class="gvid${gvFlip()?' flip':''}" data-look="${G.vlook||'natural'}" controls playsinline webkit-playsinline></video><button class="gvp" style="display:none" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><div class="gvb"><i></i></div></div><div class="gvmsg">Loading the video…</div>${GUEST?'':`<div style="text-align:center"><div class="pmode" style="display:inline-flex;margin:0">${[['original','Original'],['natural','Natural'],['soft','Softer']].map(([k,l])=>`<button data-k="${k}" class="${k===(G.vlook||'natural')?'on':''}" onclick="guestVideoLook(this)">${l}</button>`).join('')}</div><button class="btn gvf${gvFlip()?' on':''}" onclick="guestVideoFlip(this)">Flip</button><div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:8px">How the guests will see it. If words look backwards, tap Flip.</div></div>`}</div>`;
+    document.body.appendChild(ov);const w=ov.querySelector('.gvw'),v=w.querySelector('video'),msg=t=>{const m=ov.querySelector('.gvmsg');m.hidden=!t;m.textContent=t||''};guestVideoWire(w);
+    v.onended=()=>setTimeout(()=>ov.remove(),400);
+    v.onerror=()=>msg('This device couldn’t play the video (error '+(v.error?v.error.code:0)+').');
+    // small window: never drawn bigger than the clip really is, so it stays sharp
+    v.addEventListener('loadedmetadata',()=>{const a=v.videoWidth,b=v.videoHeight;if(!a||!b)return;const k=Math.min(1,520/a,innerHeight*.52/b,(w.parentElement.clientWidth||a)/a);w.style.width=Math.round(a*k)+'px';v.style.width='100%'});
+    try{const url=await gvLoad(p=>msg('Loading the video… '+(p?p+'%':'')));if(!ov.isConnected)return;w.style.display='';msg('Tap play to start');v.addEventListener('playing',()=>msg(''),{once:true});v.src=url;const q=v.play();if(q)q.catch(()=>{})}
+    catch(e){msg('Couldn’t load the video ('+(e.message||'error')+').')}}
 /* ---- main dashboard: when the guests tap "We're awake", show it next to Live (checks every minute) ---- */
 async function guestWatch(){if(GUEST||!ws||ws.readyState!==1)return;try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){return}
   const b=$('gUp');if(!b)return;const up=sameMorning(G.awake);b.hidden=!up;if(up){const was=b.dataset.t;b.dataset.t=G.awake;b.textContent='☀ Guests up · '+fmtT(new Date(G.awake));if(was&&was!==String(G.awake))flash('The guests are up',6000)}}
@@ -3585,7 +3596,9 @@ async function guestSheet(){try{const r=await wsReq({type:'frontend/get_user_dat
       <textarea id="gNote" rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink)">${esc(G.note||'')}</textarea>
       <div class="lbl" style="margin:14px 0 6px">Video message</div>
       <div id="gVidRow" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${G.video?`<span class="muted" style="margin:0">Saved ${new Date(G.videoAt).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</span><button class="btn" onclick="guestVideoPlay()">Play</button><button class="btn" onclick="guestVideoRemove()">Remove</button>`:''}
-        <label class="btn" style="cursor:pointer">${G.video?'Record a new one':'Record a video'}<input type="file" accept="video/*" capture="user" hidden onchange="guestVideoUpload(this)"></label></div>
+        <label class="btn" style="cursor:pointer;font-size:13px">Choose from Photos<input type="file" accept="video/*" hidden onchange="guestVideoUpload(this)"></label>
+        <label class="btn" style="cursor:pointer;font-size:13px">Quick record<input type="file" accept="video/*" capture="user" hidden onchange="guestVideoUpload(this)"></label></div>
+      <div class="muted" style="margin:8px 0 0;font-size:13px">For a sharp video, record it in the Camera app, then pick it with Choose from Photos. Quick record is lower quality.</div>
       <a href="?guest" style="display:inline-block;margin-top:12px;font-size:13px;color:var(--wood)">Open the guest page ›</a></div>
     <div class="ft"><button class="btn" onclick="G.awake=0;guestSave();$('gsheet').remove();setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash('Note saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
   document.body.appendChild(el)}
