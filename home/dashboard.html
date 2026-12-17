@@ -439,6 +439,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .grp.draft{border-style:dashed;border-color:var(--soft);box-shadow:none}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
   .sheet .win{background:var(--panel);color:var(--ink);border-radius:20px;width:min(440px,100%);max-height:min(760px,90vh);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--hair)}
+  #fsheet .win{height:min(640px,84vh)}#fsheet .list{flex:1;min-height:0}   /* same size on every tab */
   .sheet .hd{padding:18px 20px 8px}.sheet .hd b{display:block;font-weight:400;font-size:19px}
   .sheet .list{overflow-y:auto;padding:4px 8px;-webkit-overflow-scrolling:touch}
   .sheet label{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;cursor:pointer;font-size:16px}
@@ -994,7 +995,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-17 1:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-17 1:25a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1961,10 +1962,10 @@ function toggleRoom(id,on){const L=lead(myRoom);
 // ♪ : SiriusXM or Spotify. Spotify splits into Gus / Stephanie / Georgie by playlist name.
 let favTab='sirius',favWho='Gus',favList=null,favAt=0;
 const PEOPLE=['Gus','Stephanie','Georgie'];
-const whoOf=t=>/steph/i.test(t)?'Stephanie':/georg/i.test(t)?'Georgie':'Gus';
+const whoOf=t=>/\bstephanie/i.test(t)?'Stephanie':/\bgeorgie/i.test(t)?'Georgie':'Gus';   // his playlists carry the person's name, usually in front
 const isRadio=(t,cls)=>/audioBroadcast|radio/i.test(cls||'')||/^ch\s*\d|sirius|siriusxm/i.test(t);
 async function loadFavs(force){
-  if(favList&&!force&&Date.now()-favAt<10*60000)return favList;
+  if(favList&&!force&&Date.now()-favAt<20000)return favList;   // looked up again on each opening, so new Sonos favorites show right away
   const L=lead(myRoom),out=[];
   try{const br=(t,id)=>wsReq({type:'media_player/browse_media',entity_id:L,media_content_type:t,media_content_id:id});
     const root=await br('favorites','');
@@ -1973,6 +1974,7 @@ async function loadFavs(force){
       const f=await br(c.media_content_type,c.media_content_id);
       (f.children||[]).forEach(x=>out.push({t:x.title,id:x.media_content_id,ty:x.media_content_type,th:x.thumbnail,cls:c.media_content_id+' '+c.title}))}
   }catch(e){}
+  if(!out.length&&favList&&favList.some(f=>!f.src))return favList;   // lookup failed: keep the good list
   if(!out.length)favs().forEach(t=>out.push({t,src:1}));   // fallback: the room's favorites list
   favList=out;favAt=Date.now();return out}
 async function favMenu(){if($('fsheet')){closeFav();return}if(!myRoom){roomMenu(document.querySelector('.mcaps .cap'));return}
@@ -1983,7 +1985,7 @@ async function favMenu(){if($('fsheet')){closeFav();return}if(!myRoom){roomMenu(
     <div class="seg" id="favWho" style="margin:8px 0 0">${PEOPLE.map(p=>`<button data-w="${p}" onclick="favWho='${p}';renderFav()">${p}</button>`).join('')}</div></div>
     <div class="list" id="favRows" style="padding:6px 12px 10px"><div class="muted" style="padding:14px">Loading favorites…</div></div>
     <div class="ft"><button class="btn" onclick="closeFav()">Close</button></div></div>`;
-  document.body.appendChild(el);renderFav();await loadFavs();renderFav()}
+  document.body.appendChild(el);renderFav();const was=JSON.stringify(favList);await loadFavs();if(JSON.stringify(favList)!==was||!was)renderFav()}
 function closeFav(){const el=$('fsheet');if(el)el.remove()}
 function renderFav(){const el=$('fsheet');if(!el)return;
   el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===favTab));
@@ -1994,7 +1996,7 @@ function renderFav(){const el=$('fsheet');if(!el)return;
   const L=favList.filter(f=>favTab==='sirius'?isRadio(f.t,f.cls):!isRadio(f.t,f.cls)&&whoOf(f.t)===favWho);
   $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" onclick="playPick(${favList.indexOf(f)})">
       <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span>${esc(f.t)}</span></button>`}).join('')
-    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos with ${favWho==='Gus'?'any name':'“'+favWho+'” in its name'}.`}</div>`}
+    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`}
 function playPick(i){const f=favList[i];if(!f)return;const L=lead(myRoom);
   if(f.src)call('media_player','select_source',{source:f.t},L);
   else call('media_player','play_media',{media_content_type:f.ty,media_content_id:f.id},L);
