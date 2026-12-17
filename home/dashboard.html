@@ -972,7 +972,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 6:33p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 6:36p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2592,7 +2592,7 @@ const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Se
    input_text.garage_sched holds one entry per unit: entity|on(1/0)|days (0=Sun)|start|end|temp|mode, joined by commas.
    The schedule only turns on the day's unit and keeps the scheduled temperature. Changing the temperature by hand
    starts a hold (input_text.garage_sched_hold = the time it ends, or minus that time when turned off by hand); if a
-   hold is more than 2° away both units help until the room gets there. Afterwards the schedule takes over again. */
+   hold is 3° or more away both units help until the room gets there. Afterwards the schedule takes over again. */
 const gsUnits=()=>all('climate').filter(s=>isLG(s)&&/garage|gym|car/i.test(nm(s)+s.entity_id)).sort((a,b)=>/gym/i.test(nm(a)+a.entity_id)-/gym/i.test(nm(b)+b.entity_id));
 const gsName=s=>nm(s).replace(/^\s*garage\s*[-–:]?\s*/i,'').replace(/\s*(mini ?split|ac|thermostat)$/i,'').replace(/^\w/,c=>c.toUpperCase())||nm(s);
 function gsAll(){const o={};((S['input_text.garage_sched']||{}).state||'').split(',').forEach(e=>{const p=e.split('|');if(p.length===7)o[p[0]]={on:p[1]==='1',days:p[2],start:p[3],end:p[4],temp:+p[5],mode:p[6]}});return o}
@@ -2615,10 +2615,10 @@ const gsForever=h=>h*1000-Date.now()>365*864e5;
 const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Object.values(gsAll()).some(e=>e.on);
 const gsT=ms=>new Date(ms).toLocaleString([], {...(ms-Date.now()>864e5?{weekday:'short'}:{}),hour:'numeric',minute:'2-digit'});
 function gsResume(){gsUnits().forEach(s=>{delete LGWANT[s.entity_id];delete LGFAIL[s.entity_id]});call('input_text','set_value',{value:''},'input_text.garage_sched_hold');closeCS()}
-// with the schedule on, the window ticks the units that will really run: the day's unit, plus the other one when the change is more than 2°
+// with the schedule on, the window ticks the units that will really run: the day's unit, plus the other one when the change is 3° or more
 function gsBase(){const w=gsWin().map(x=>x.id);if(w.length)return w;const n=new Date(),d=String(n.getHours()>=4?n.getDay():(n.getDay()+6)%7);
   return Object.entries(gsAll()).filter(([,e])=>e.on&&e.days.includes(d)).map(([id])=>id)}
-function csFar(){const sen=temps().find(t=>/garage/i.test(t.entity_id+nm(t)));if(!sen)return false;const d=cs.temp-parseFloat(sen.state);return (cs.mode==='cool'?-d:d)>2}
+function csFar(){const sen=temps().find(t=>/garage/i.test(t.entity_id+nm(t)));if(!sen)return false;const d=cs.temp-Math.round(parseFloat(sen.state));return (cs.mode==='cool'?-d:d)>=3} // counted from the whole-degree room temperature on screen, same as the rule in Home Assistant
 function csAuto(){if(!cs||!cs.rt||cs.touched||!gsReady(cs.group))return;
   const team=Object.entries(gsAll()).filter(([id,e])=>e.on&&S[id]).map(([id])=>id),base=gsBase().filter(id=>S[id]);
   cs.ids=[...new Set([...cs.ids,...gsUnits().map(s=>s.entity_id)])].sort((a,b)=>/gym/i.test(a+nm(S[a]))-/gym/i.test(b+nm(S[b])));
@@ -2664,7 +2664,7 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
-const GS_VER='gs4';
+const GS_VER='gs5';
 let gsBusy=null;
 function ensureGS(){return gsBusy=gsBusy||ensureGS1().finally(()=>gsBusy=null)}
 async function ensureGS1(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
@@ -2741,7 +2741,7 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
-const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs4). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is more than 2° away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled.',
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs5). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled.',
   mode:'single',max_exceeded:'silent',
   triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_number.rt_garage_target','input_boolean.rt_garage']}],
   actions:[
@@ -2764,8 +2764,8 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
       mode:"{{ act[0].split('|')[3] if key != prev and not held and not paused and act | length > 0 else states('input_select.rt_garage_mode') }}",
       h2:"{{ hist }}",reading:"{{ hist[2] | float(0) if raw > -90 and hist[2] | float(0) > 0 else raw }}"}},
     {variables:{room:RT_ROOM}},
-    {variables:{need:"{{ (target - room) if mode == 'heat' else (room - target) }}",run:"{{ live and (changed or rt_on) }}"}},
-    {variables:{boost:"{{ run and held and only | length == 0 and room > -90 and (need > 2 or (need > 0 and ((was and not changed) or (pick == 'both' and changed)))) }}"}},
+    {variables:{need:"{{ (target - room) if mode == 'heat' else (room - target) }}",gap:"{% set r = (raw + 0.5) | round(0, 'floor') %}{{ (target - r) if mode == 'heat' else (r - target) }}",run:"{{ live and (changed or rt_on) }}"}},
+    {variables:{boost:"{{ run and held and only | length == 0 and room > -90 and (gap >= 3 or (need > 0 and ((was and not changed) or (pick == 'both' and changed)))) }}"}},
     {variables:{want:"{{ team if boost else ids }}"}},
     {variables:{offs:"{% if paused %}{{ [] }}{% elif changed %}{{ ((team if live else []) + (units if prev else [])) | unique | reject('in', want) | list }}{% elif run %}{{ units | reject('in', want) | list }}{% else %}{{ [] }}{% endif %}"}},
     {if:[{condition:'template',value_template:"{{ boost != was }}"}],
@@ -2847,7 +2847,7 @@ function renderCS(){let el=$('csheet');
     <div class="list" style="padding:0">
       ${cs.ids.length>1?`<div class="sec csunits" style="border-top:none;padding-top:0">${cs.ids.map(id=>`<label><input type="checkbox" data-id="${id}" ${cs.on.has(id)?'checked':''} onchange="csPick('${id}',this.checked)"><span>${esc(csName(id))}</span></label>`).join('')}<div class="muted" id="csBoth"></div></div>`:''}
       ${/garage|shop/i.test(cs.group)?`<div class="sec csrt"><label><input type="checkbox" ${cs.rt?'checked':''} onchange="csRT(this.checked)"><span>Real-time thermostat</span></label><button class="csi" aria-label="About Real-time thermostat" onclick="csInfo()">i</button>
-        <div id="csInfoBox" hidden onclick="csInfo()">Goes by the room's Govee temperature, not the LG's own reading. The Govee only reports about every 10 minutes, so the app estimates in between.${gsReady(cs.group)?'<br><br>If the room is more than 2° from what you set, both units run until it gets there. When your time is up, the schedule takes over again.':''}</div></div>`:''}${gsNote(cs.group)}
+        <div id="csInfoBox" hidden onclick="csInfo()">Goes by the room's Govee temperature, not the LG's own reading. The Govee only reports about every 10 minutes, so the app estimates in between.${gsReady(cs.group)?'<br><br>If the room is 3° or more from what you set, both units run until it gets there. One or two degrees uses just the one unit. When your time is up, the schedule takes over again.':''}</div></div>`:''}${gsNote(cs.group)}
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${cs.modes.filter(m=>!cs.rt||m==='heat'||m==='cool').map(m=>`<button class="btn pill ${m===cs.mode?'on':''}" data-m="${m}" onclick="csMode('${m}')">${({fan_only:'fan',heat_cool:'heat/cool',dry:'dry'})[m]||m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div>
         <div class="csrow"><button class="csst" aria-label="One degree down" onclick="csStep(-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><div class="big" id="csBig">${deg(cs.temp)}</div><button class="csst" aria-label="One degree up" onclick="csStep(1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div><div class="sub">${cs.rt?'room target (Govee)':'set point'}</div>
