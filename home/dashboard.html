@@ -848,11 +848,11 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     html.rmopen #detail .top .back.bkx{margin:0!important;transform:none!important}
     .rmpage{height:var(--rh,480px);min-height:0}
     .rmapps{gap:0 10px;padding:0 20px 0 0;align-content:space-between}.rmapps .rmico{width:var(--ri,52px);height:var(--ri,52px)}.rmapp{gap:3px}
-    .rmbody{width:auto;max-width:none;margin:0 auto;padding:0 0 0 24px;box-sizing:border-box;display:grid;grid-template-columns:auto auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hd hd" "wh ky" "lg lg";gap:14px clamp(36px,6vw,84px);justify-content:center;align-items:center}
+    .rmbody{width:100%;max-width:none;margin:0;padding:0 0 0 24px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hd hd hd hd" ". wh ky ." "lg lg lg lg";gap:14px 0;align-items:center}
     .rmhd{grid-area:hd;display:flex;align-items:center;gap:20px;padding:10px 16px 10px 10px;border:1px solid var(--hair);border-radius:18px;background:var(--panel)}
-    .rmhd .rmnp{flex:1}.rmhd .rmnp .mart{width:76px;height:76px;border-radius:12px}.rmhd .rmnp b{font-size:22px;font-weight:300}
+    .rmhd .rmnp{flex:1}.rmhd .rmnp .mart{width:76px;height:76px;border-radius:12px}.rmhd .rmnp b{font-size:17px;font-weight:400}
     .rmhd .rmtop{align-items:center;gap:14px}.rmhd .rmtop .rmpow{margin:0}.rmhd .rmroom{background-color:var(--bg)}
-    .rmwheel{grid-area:wh;width:var(--rw,290px);gap:14px}.rmbody .lyA{grid-area:ky}.rmlog{grid-area:lg}
+    .rmwheel{grid-area:wh;width:var(--rw,290px);gap:14px}.rmwheel .pmode{height:36px;box-sizing:border-box}.rmwheel .pmode button{padding:0 16px}.rmbody .lyA{grid-area:ky;margin-left:clamp(32px,4.5vw,56px);padding-top:50px}.rmlog{grid-area:lg}
   }
 </style>
 </head>
@@ -994,7 +994,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 10:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 11:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
