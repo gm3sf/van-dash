@@ -800,6 +800,19 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   @media (max-width:700px){.rmhd{display:flex;flex-direction:column;gap:14px}}
   @media (max-width:700px){.wxp .pane.wxc{aspect-ratio:auto}.wd,.sd{flex:none;min-height:42px}.wxp .pane.wxc{padding-left:14px;padding-right:14px}
     .sd{grid-template-columns:42px repeat(3,minmax(0,1fr)) auto;font-size:14px}.sd .mo span{display:none}.sunpg .sd .mo span{display:none}.sd.h .w{display:none}}
+  .wxtop{display:flex;align-items:center;gap:22px;padding:12px 20px!important}
+  .wxtop .wxnow{flex:none;flex-wrap:nowrap;gap:12px}.wxtop .wxnow .t{font-size:56px}.wxtop #wxIco{width:52px;height:52px;flex:none}
+  .wxtop #wxD{margin:4px 0 0!important;font-size:14px;white-space:nowrap}
+  .wxtop #wxX{margin:0;flex:none;font-size:13px;line-height:1.75;white-space:nowrap;padding:0 22px;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
+  .wxtop #wxHours{flex:1;min-width:0;margin:0;padding:4px 0 0;border-top:0}
+  .wxl:has(.wxdh) .ic svg{width:18px;height:18px}
+  @media (max-width:700px){.wxtop{flex-wrap:wrap;gap:12px 16px}.wxtop #wxX{padding-right:0;border-right:0}.wxtop #wxHours{flex:1 0 100%;border-top:1px solid var(--hair);padding-top:8px}}
+  @media (min-width:701px){ /* weather and sun pages take the whole screen, so nothing scrolls */
+    html.wxopen header,html.wxopen footer{display:none}
+    html.wxopen body{grid-template-rows:auto;align-content:start}
+    html.wxopen .detail{border-top:0;padding:0}html.wxopen .detail .top{margin-bottom:10px}
+    .wxp{gap:12px;margin-top:12px}.wxp .pane{aspect-ratio:auto;height:var(--wh,290px)}
+  }
   /* ---- big remote ---- */
   .rmnp{display:flex;align-items:center;gap:14px;min-width:0}.rmnp .mart{width:60px;height:60px;display:flex;align-items:center;justify-content:center}.rmnp .mart .tvi{width:30px;height:30px;opacity:.45}
   .rmnp .tx{min-width:0}.rmnp b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:17px;font-weight:400;line-height:1.2}.rmnp .muted{margin:3px 0 0;font-size:13px}
@@ -958,7 +971,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 6:16p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 6:23p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1227,6 +1240,7 @@ function renderWeather(){
     if(a.next_rising)$('rise').textContent=fmtT(new Date(a.next_rising));
     if(a.next_setting)$('set').textContent=fmtT(new Date(a.next_setting));
     if(a.next_dusk)$('dusk').textContent=fmtT(new Date(a.next_dusk));}
+  {const d=OM&&OM.daily,i=d&&d.sunset?d.time.indexOf(dayKey(new Date())):-1;if(i>=0){const ss=new Date(d.sunset[i]);$('rise').textContent=fmtT(new Date(d.sunrise[i]));$('set').textContent=fmtT(ss);$('dusk').textContent=fmtT(lastLight(ss))}}
 }
 /* hourly + wind (Open-Meteo, same source as the van and Macan apps) */
 let OM=null, openDay=null;
@@ -1448,25 +1462,24 @@ function renderWind(b){
   $('wInfo').innerHTML=windInfo();$('wStrip').innerHTML=windStrip();
 }
 function radarURL(){return `https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricTemp=%C2%B0F&metricWind=mph`}
-function renderWxPage(b){
+function renderWxPage(b){let fresh=false;
   const w=wx(),a=w?w.attributes:{};
   if(!$('wxPage')){
-    b.innerHTML=`<div id="wxPage"><div class="card" style="padding:20px">
-      <div class="wxnow"><svg style="width:70px;height:70px" id="wxIco"></svg><div><div class="t" id="wxT"></div><div class="muted" id="wxD" style="margin:6px 0 0"></div></div>
-        <div class="muted" id="wxX" style="margin:0 0 0 auto;text-align:right;line-height:1.8"></div></div>
-      <div class="lbl" style="margin:18px 0 0">Today by the hour · swipe back for earlier</div><div class="hr" id="wxHours" style="display:flex"></div></div>
+    b.innerHTML=`<div id="wxPage"><div class="card wxtop">
+      <div class="wxnow"><svg id="wxIco"></svg><div><div class="t" id="wxT"></div><div class="muted" id="wxD"></div></div></div>
+      <div class="muted" id="wxX"></div><div class="hr" id="wxHours" style="display:flex"></div></div>
       <div class="wxp">
         <div class="pane" onclick="openDetail('wind')"><span class="lab">Wind · tap to enlarge</span><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div></div>
         <div class="pane" onclick="openRadar()"><span class="lab">Radar · tap to enlarge</span><div id="wxRadar" class="rmap"></div></div>
         <div class="pane wxc"><span class="lab">Next 7 days · tap a day for hours</span><div class="wxl" id="wxDays"></div></div>
         <div class="pane wxc tap" onclick="openDetail('sun')"><span class="lab">Sun and moon · tap for more</span><div class="wxl" id="wxSun"></div></div>
       </div></div>`;
-    mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind();
-    const hb=$('wxHours');hb.innerHTML=OM?hourCells(dayHours(dayKey(new Date()))):'';scrollNow(hb)}
-  else if(OM&&!$('wxHours').children.length){const hb=$('wxHours');hb.innerHTML=hourCells(dayHours(dayKey(new Date())));scrollNow(hb)}
+    fresh=true}
+  {const hb=$('wxHours'),h=OM?hourCells(upcoming(null).slice(0,24)):'';if(hb.dataset.h!==h){hb.dataset.h=h;hb.innerHTML=h}}  // from now on, the next 24 hours
   if(w){$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));
     $('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
     const wn=windNow();$('wxX').innerHTML=[a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
+  wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind()} // size the cards once the top row is filled in
   const wk=week(7),lo0=Math.min(...wk.map(x=>x.lo)),span=Math.max(1,Math.max(...wk.map(x=>x.hi))-lo0);
   const wxh=wk.map((x,i)=>{const k=x.k,hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
     return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><i>${x.pp>=10?x.pp+'%':''}</i></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
@@ -1475,6 +1488,11 @@ function renderWxPage(b){
   // don't rebuild while nothing changed, so a strip you're scrolling stays put
   if($('wxDays').dataset.h!==wxh){$('wxDays').dataset.h=wxh;$('wxDays').innerHTML=wxh;const st=$('wxDays').querySelector('.wxdh');if(st){if(st.dataset.k===dayKey(new Date()))scrollNow(st);else st.scrollLeft=Math.max(0,(st.children[7]||{offsetLeft:0}).offsetLeft-st.offsetLeft)}}}
 let wxOpen=null;
+// iPad / Mac: the four cards share whatever height is left, so the whole page fits on one screen
+function wxFit(){const g=document.querySelector('#wxPage .wxp');if(!g)return;if(innerWidth<=700){g.style.removeProperty('--wh');return}
+  const top=g.getBoundingClientRect().top+scrollY,pad=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
+  g.style.setProperty('--wh',Math.max(230,Math.min(520,Math.floor((innerHeight-top-pad-12)/2)))+'px')}
+addEventListener('resize',()=>{if(detailOpen==='weather')wxFit()});
 // the coming days: Home Assistant's forecast first, Open-Meteo fills any gaps
 function week(n){const od=OM&&OM.daily,h=OM&&OM.hourly,by={},today=dayKey(new Date());
   if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0}});
@@ -1753,9 +1771,19 @@ function renderPoolPage(b){$('dTitle').textContent='Pool';const P=pool(),ago=pAg
     </div></div>`}
 
 /* ---------- detail views (open in place) ---------- */
-function openDetail(k){document.documentElement.classList.add('gdet');document.documentElement.classList.toggle('rmopen',k==='remote');if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.style.marginRight='';bk.style.transform='';bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';renderDetail();
+let detBack=[];
+function openDetail(k,back){if(!back){if(detailOpen&&detailOpen!==k)detBack.push(detailOpen);else if(!detailOpen)detBack=[]}document.documentElement.classList.add('gdet');document.documentElement.classList.toggle('rmopen',k==='remote');document.documentElement.classList.toggle('wxopen',['weather','sun','wind'].includes(k));gateWake();if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.style.marginRight='';bk.style.transform='';bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';if(innerWidth>700)scrollTo(0,0);renderDetail();
   if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
-function closeDetail(){document.documentElement.classList.remove('gdet','rmopen');detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
+// the gate video pauses while the header is hidden: start it again when the header is back
+function gateWake(){if(!document.documentElement.classList.contains('wxopen')){const v=$('gateVid');if(v&&v.paused&&v.src)v.play().catch(()=>{})}}
+// swipe right = back to the previous page (or the main screen)
+function goBack(){const k=detBack.pop();k?openDetail(k,true):closeDetail()}
+(function(){const el=$('detail');let x0=0,y0=0,t0=0,ok=0;
+  el.addEventListener('touchstart',e=>{ok=e.touches.length===1;if(!ok)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();
+    for(let n=e.target;n&&n!==el;n=n.parentElement){const c=getComputedStyle(n);if(/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)||c.touchAction==='none'||(n.scrollLeft>0&&/auto|scroll/.test(c.overflowX))){ok=0;return}}},{passive:true});
+  el.addEventListener('touchend',e=>{if(!ok||!detailOpen)return;ok=0;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);if(dx>80&&dy<dx*.5&&Date.now()-t0<700)goBack()},{passive:true});
+  el.addEventListener('touchcancel',()=>{ok=0},{passive:true})})();
+function closeDetail(){detBack=[];document.documentElement.classList.remove('gdet','rmopen','wxopen');gateWake();detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
 /* ---------- Music tile: one room, big volume, saved scenes ---------- */
 const SPK='<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg>';
 let myRoom=null,mDrag=0,scenes=[];
