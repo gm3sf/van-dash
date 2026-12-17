@@ -503,7 +503,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .cs .modes{display:flex;flex-wrap:wrap;gap:8px}
   .csunits{display:flex;flex-wrap:wrap;gap:2px 22px}.cs .csunits label,.cs .csrt label{padding:4px 0}.csunits #csBoth{flex-basis:100%;margin:2px 0 0;font-size:12px}.csunits #csBoth:empty{display:none}
   .csrt{position:relative;display:flex;align-items:center;gap:10px}.csi{flex:none;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--soft);background:none;color:var(--soft);font:italic 14px/1 Georgia,serif;cursor:pointer;position:relative}.csi::after{content:"";position:absolute;inset:-10px}
-  #csInfoBox,#csBaseInfo{position:absolute;z-index:3;left:16px;right:16px;top:calc(100% - 4px);padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--hair);box-shadow:0 12px 34px rgba(0,0,0,.28);font-size:14px;line-height:1.45}#csInfoBox[hidden],#csBaseInfo[hidden],#csAsk[hidden]{display:none}
+  #csInfoBox,#csBaseInfo{position:absolute;z-index:3;left:16px;right:16px;top:calc(100% - 4px);padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--hair);box-shadow:0 12px 34px rgba(0,0,0,.28);font-size:14px;line-height:1.45}#csBaseInfo{top:auto;bottom:calc(100% - 4px)}#csInfoBox[hidden],#csBaseInfo[hidden],#csAsk[hidden]{display:none}
   .csbase{flex-wrap:wrap}.csbl{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}.csbl>div>.lbl{margin:0 0 6px;text-align:center}.csbl .r{display:flex;align-items:center;justify-content:center;gap:8px}.csbl .r b{min-width:48px;text-align:center;font-size:24px;font-weight:200}.csbl .csst{width:44px;height:44px}.csbase .muted{flex-basis:100%;margin:0;font-size:12px}
   .csft{position:relative}#csAsk{position:absolute;z-index:4;right:18px;bottom:calc(100% - 6px);width:230px;padding:12px 6px 6px;border-radius:16px;background:var(--panel);border:1px solid var(--hair);box-shadow:0 12px 40px rgba(0,0,0,.35)}#csAsk .lbl{margin:0 12px 6px}
   #csAsk button{display:flex;justify-content:space-between;align-items:baseline;width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-top:1px solid var(--hair);padding:12px;text-align:left;cursor:pointer}#csAsk button:active{background:var(--hair)}#csAsk small{color:var(--soft);font-size:12px}
@@ -994,7 +994,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 10:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 10:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2657,22 +2657,14 @@ const gsbPhase=()=>{const p=((S['input_text.garage_sched_key']||{}).state||'').s
 const gsbNow=()=>gsbCfg().on&&gsReady('Garage')&&!gsWin().length&&!gsHold();
 function gsNextStart(){const n=new Date(),c=[];Object.values(gsAll()).forEach(e=>{if(!e.on)return;const [a,b]=e.start.split(':').map(Number);
     for(let i=0;i<8;i++){const t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,a,b);if(t>n&&e.days.includes(t.getDay())){c.push(t.getTime());break}}});return c.length?Math.min(...c):0}
-let gsbEd=null,gsbT=0;
-const gsbShow=()=>gsbEd||gsbCfg();
-function gsbSet(ch){gsbEd={...gsbShow(),...ch};const l=()=>document.querySelector('#csheet .list'),top=l()?l().scrollTop:0;renderCS();if(l())l().scrollTop=top;clearTimeout(gsbT);gsbT=setTimeout(gsbSave,ch.on==null?1200:50)}
-function gsbStep(w,d){const b=gsbShow();let lo=b.lo,hi=b.hi;
-  if(w==='lo'){lo=Math.max(50,Math.min(75,lo+d));hi=Math.max(hi,lo+GSB_GAP)}else{hi=Math.max(70,Math.min(90,hi+d));lo=Math.min(lo,hi-GSB_GAP)}
-  gsbSet({lo,hi})}
-async function gsbSave(){const e=gsbEd;if(!e)return;
-  try{if(e.on&&!gsbCfg().on){const sen=temps().find(t=>/garage/i.test(t.entity_id+nm(t)));if(!sen)throw new Error('no Govee reading for the garage right now');
-      await ensureRT();await ensureGS();await haSet('input_text','set_value',{value:sen.entity_id},'input_text.rt_garage_sensor')}
-    if(e.on||S['input_text.garage_sched_base'])await haSet('input_text','set_value',{value:[e.on?1:0,e.lo,e.hi].join('|')},'input_text.garage_sched_base');
-    setTimeout(()=>{if(gsbEd===e)gsbEd=null},1500)
-  }catch(x){if(gsbEd===e){gsbEd=null;if(cs)renderCS()}alert('Could not save the off-hours baseline: '+x.message)}}
-function gsbSec(){const b=gsbShow(),st=(w,v,t)=>`<div><div class="lbl">${t}</div><div class="r"><button class="csst" aria-label="${t}: one degree down" onclick="gsbStep('${w}',-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${deg(v)}</b><button class="csst" aria-label="${t}: one degree up" onclick="gsbStep('${w}',1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div></div>`;
-  return `<div class="sec csrt csbase"><label><input type="checkbox" ${b.on?'checked':''} onchange="gsbSet({on:this.checked})"><span>Off-hours baseline</span></label><button class="csi" aria-label="About Off-hours baseline" onclick="csInfo('csBaseInfo')">i</button>
-    ${b.on?`<div class="csbl">${st('lo',b.lo,'Heat below')}${st('hi',b.hi,'Cool above')}</div>${gsReady('Garage')?'':'<div class="muted">Only works while the garage Schedule is on.</div>'}`:''}
-    <div id="csBaseInfo" hidden onclick="csInfo('csBaseInfo')">Keeps the garage from getting too cold or too hot during the hours the schedule is off.<br><br>At ${deg(b.lo)} one unit heats it up a couple of degrees, then turns off. At ${deg(b.hi)} it cools it down the same way. In between, the units stay off. It uses the unit that starts next on the schedule.<br><br>A temperature you set by hand comes first. If you turn the units off yourself, they stay off until the next scheduled start. Changes here save right away.</div></div>`}
+// edited in the Schedule window (gs.base) and saved with it
+function gsbStep(w,d){const b=gs.base;
+  if(w==='lo'){b.lo=Math.max(50,Math.min(75,b.lo+d));b.hi=Math.max(b.hi,b.lo+GSB_GAP)}else{b.hi=Math.max(70,Math.min(90,b.hi+d));b.lo=Math.min(b.lo,b.hi-GSB_GAP)}
+  gsPaint()}
+function gsbSec(){const b=gs.base,st=(w,v,t)=>`<div><div class="lbl">${t}</div><div class="r"><button class="csst" aria-label="${t}: one degree down" onclick="gsbStep('${w}',-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${deg(v)}</b><button class="csst" aria-label="${t}: one degree up" onclick="gsbStep('${w}',1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div></div>`;
+  return `<div class="sec csrt csbase"><label><input type="checkbox" ${b.on?'checked':''} onchange="gs.base.on=this.checked;gsPaint()"><span>Off-hours baseline</span></label><button class="csi" aria-label="About Off-hours baseline" onclick="csInfo('csBaseInfo')">i</button>
+    ${b.on?`<div class="csbl">${st('lo',b.lo,'Heat below')}${st('hi',b.hi,'Cool above')}</div>${gs.on?'':'<div class="muted">Only works while the schedule is on.</div>'}`:''}
+    <div id="csBaseInfo" hidden onclick="csInfo('csBaseInfo')">Keeps the garage from getting too cold or too hot during the hours the schedule is off.<br><br>At ${deg(b.lo)} one unit heats it up a couple of degrees, then turns off. At ${deg(b.hi)} it cools it down the same way. In between, the units stay off. It uses the unit that starts next on the schedule.<br><br>A temperature you set by hand comes first. If you turn the units off yourself, they stay off until the next scheduled start.</div></div>`}
 const gsbText=()=>{const p=gsbPhase(),b=gsbCfg();return !gsbNow()||!p?'':p==='heat'?'Baseline: heat to '+deg(b.lo+2):p==='cool'?'Baseline: cool to '+deg(b.hi-2):p==='rest'?'':'Off-hours baseline: no recent Govee reading, holding a safe setting'};
 const gsForever=h=>h*1000-Date.now()>365*864e5;
 const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Object.values(gsAll()).some(e=>e.on);
@@ -2706,7 +2698,7 @@ function gsNote(group){if(!gsReady(group))return'';const h=gsHold();if(!h)return
   return `<div class="sec gsrow" style="margin:0;padding:10px 20px"><span class="muted">${h>0?(gsForever(h)?'Holding until you change it':'Holding until '+gsT(h*1000)):'Schedule paused until '+gsT(-h*1000)}</span><button class="btn go" onclick="gsResume()">Back to schedule</button></div>`}
 let gs=null;
 function gsOpen(){const us=gsUnits();if(!us.length)return;const cur=gsAll(),e=us.map(s=>cur[s.entity_id]||gsDef(s)),o=e.find(x=>x.on)||e[0];
-  gs={on:e.some(x=>x.on),start:o.start,end:o.end,temp:o.temp,mode:o.mode,days:Object.fromEntries(us.map((s,i)=>[s.entity_id,e[i].on||!o.on?e[i].days:'']))};gsPaint()}
+  gs={base:gsbCfg(),on:e.some(x=>x.on),start:o.start,end:o.end,temp:o.temp,mode:o.mode,days:Object.fromEntries(us.map((s,i)=>[s.entity_id,e[i].on||!o.on?e[i].days:'']))};gsPaint()}
 function gsClose(){gs=null;const el=$('gsheet');if(el)el.remove()}
 function gsDay(id,d){d=String(d);const x=gs.days[id];gs.days[id]=x.includes(d)?x.replace(d,''):[...x+d].sort().join('');gsPaint()}
 function gsTemp(d){gs.temp=Math.max(50,Math.min(85,gs.temp+d));$('gsT').textContent=deg(gs.temp)}
@@ -2715,13 +2707,14 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
   const old=el.querySelector('.list'),top=old?old.scrollTop:0;
   el.innerHTML=`<div class="win cs"><div class="hd"><div class="lbl" style="margin:0 0 4px">Garage</div><b>Schedule</b></div>
     <div class="list" style="padding:0">
-      <div class="sec" style="border-top:none;padding-top:0"><label style="padding:4px 0"><input type="checkbox" ${gs.on?'checked':''} onchange="gs.on=this.checked"><span>Schedule on</span></label></div>
+      <div class="sec" style="border-top:none;padding-top:0"><label style="padding:4px 0"><input type="checkbox" ${gs.on?'checked':''} onchange="gs.on=this.checked;gsPaint()"><span>Schedule on</span></label></div>
       ${Object.keys(gs.days).map(id=>`<div class="sec"><div class="lbl" style="margin:0 0 10px">${esc(S[id]?gsName(S[id]):id)}</div><div class="gsdays">${GSD.map((n,d)=>`<button class="${gs.days[id].includes(d)?'on':''}" aria-label="${n}" aria-pressed="${gs.days[id].includes(d)}" onclick="gsDay('${id}',${d})">${n[0]}</button>`).join('')}</div></div>`).join('')}
       <div class="sec gstimes"><div><div class="lbl" style="margin:0 0 6px">Turn on</div><input type="time" id="gsOn" value="${gs.start}" onchange="gs.start=this.value"></div>
         <div><div class="lbl" style="margin:0 0 6px">Turn off</div><input type="time" id="gsOff" value="${gs.end}" onchange="gs.end=this.value"></div></div>
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${['heat','cool'].map(m=>`<button class="btn pill ${m===gs.mode?'on':''}" onclick="gs.mode='${m}';gsPaint()">${m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div><div class="gstemp"><button class="btn" aria-label="Lower" onclick="gsTemp(-1)">−</button><div class="big" id="gsT">${deg(gs.temp)}</div><button class="btn" aria-label="Higher" onclick="gsTemp(1)">+</button></div>
         <div class="sub">room target (Govee)</div></div>
+      ${gsbSec()}
       ${first?'<div class="sec muted" style="margin:0">Nothing runs until you tap Save.</div>':''}
     </div>
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
@@ -2795,12 +2788,13 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
     await ensureRT();
     await ensureGS();
     await haSet('input_text','set_value',{value:sen.entity_id},'input_text.rt_garage_sensor');
+    await haSet('input_text','set_value',{value:[g.base.on?1:0,g.base.lo,g.base.hi].join('|')},'input_text.garage_sched_base');
     const was=Object.values(gsAll()).some(e=>e.on),holding=gsHold();
     if(g.on&&!was&&holding)await haSet('input_text','set_value',{value:''},'input_text.garage_sched_hold');
     await haSet('input_text','set_value',{value:txt},'input_text.garage_sched');
     if(gs===g)gsClose();
     // these are hours when the garage should be off (a timer you set while the schedule was already on is left alone)
-    if(g.on&&!gsWin(o).length&&gsbCfg().on){if(!holding||!was){await haSet('input_text','set_value',{value:''},'input_text.garage_sched_key');flash('Outside the schedule hours, so the off-hours baseline takes over',6000)}}
+    if(g.on&&!gsWin(o).length&&g.base.on){if(!holding||!was){await haSet('input_text','set_value',{value:''},'input_text.garage_sched_key');flash('Outside the schedule hours, so the off-hours baseline takes over',6000)}}
     else if(g.on&&!gsWin(o).length&&!(was&&holding>0)){const run=gsUnits().filter(s=>ok(s)&&s.state!=='off').map(s=>s.entity_id);
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
@@ -2925,7 +2919,7 @@ function renderCS(){let el=$('csheet');
     <div class="list" style="padding:0">
       ${cs.ids.length>1?`<div class="sec csunits" style="border-top:none;padding-top:0">${cs.ids.map(id=>`<label><input type="checkbox" data-id="${id}" ${cs.on.has(id)?'checked':''} onchange="csPick('${id}',this.checked)"><span>${esc(csName(id))}</span></label>`).join('')}<div class="muted" id="csBoth"></div></div>`:''}
       ${/garage|shop/i.test(cs.group)?`<div class="sec csrt"><label><input type="checkbox" ${cs.rt?'checked':''} onchange="csRT(this.checked)"><span>Real-time thermostat</span></label><button class="csi" aria-label="About Real-time thermostat" onclick="csInfo()">i</button>
-        <div id="csInfoBox" hidden onclick="csInfo()">Goes by the room's Govee temperature, not the LG's own reading. The Govee only reports about every 10 minutes, so the app estimates in between.${gsReady(cs.group)?'<br><br>If the room is 3° or more from what you set, both units run until it gets there. One or two degrees uses just the one unit. When your time is up, the schedule takes over again.':''}</div></div>`:''}${cs.group==='Garage'?gsbSec():''}${gsNote(cs.group)}
+        <div id="csInfoBox" hidden onclick="csInfo()">Goes by the room's Govee temperature, not the LG's own reading. The Govee only reports about every 10 minutes, so the app estimates in between.${gsReady(cs.group)?'<br><br>If the room is 3° or more from what you set, both units run until it gets there. One or two degrees uses just the one unit. When your time is up, the schedule takes over again.':''}</div></div>`:''}${gsNote(cs.group)}
       <div class="sec"><div class="lbl" style="margin:0 0 8px">Mode</div><div class="modes">${cs.modes.filter(m=>!cs.rt||m==='heat'||m==='cool').map(m=>`<button class="btn pill ${m===cs.mode?'on':''}" data-m="${m}" onclick="csMode('${m}')">${({fan_only:'fan',heat_cool:'heat/cool',dry:'dry'})[m]||m}</button>`).join('')}</div></div>
       <div class="sec"><div class="lbl" style="margin:0">Temperature</div>
         <div class="csrow"><button class="csst" aria-label="One degree down" onclick="csStep(-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><div class="big" id="csBig">${deg(cs.temp)}</div><button class="csst" aria-label="One degree up" onclick="csStep(1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div><div class="sub">${cs.rt?'room target (Govee)':'set point'}</div>
