@@ -750,6 +750,35 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     .wx{grid-template-columns:1fr}
   }
 #detail .top .back.bkx{width:34px!important;height:34px!important;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:0;line-height:1;transform:translateY(-10px)}
+  /* ---- iPad / Mac header: temperature, wind ring and sun times level across the top, forecast in a row underneath, bigger gate video ---- */
+  @media (min-width:561px){
+    html:not(.guest) .wx{grid-template-columns:minmax(0,1fr);row-gap:12px}
+    html:not(.guest) .wx>div:first-of-type{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;align-items:start;column-gap:14px}
+    html:not(.guest) .wx .now{display:contents}
+    html:not(.guest) .wx .nowtop{gap:8px}html:not(.guest) .wx .nowtop svg{width:46px;height:46px;margin:0 0 0 -5px}
+    html:not(.guest) .wx .now .t{font-size:56px;line-height:44px}
+    html:not(.guest) .wx #nowD{font-size:20px!important;line-height:24px;margin-top:8px;color:var(--ink);white-space:nowrap}
+    html:not(.guest) .wx .nowloc{display:block!important;font-size:13px!important;line-height:16px;margin-top:2px;color:var(--soft);font-weight:300;white-space:nowrap}
+    html:not(.guest) .wx .wring{width:108px;height:108px;margin:-7px 0;cursor:pointer}
+    html:not(.guest) .wx .sunst{margin:0;height:94px;gap:0 8px;align-content:space-between;line-height:16px;white-space:nowrap}
+    html:not(.guest) .wx .sunst .moon.si{width:16px;height:16px;margin:0}
+    html:not(.guest) .wx>div:last-of-type{border-top:1px solid var(--hair);padding-top:6px}
+    html:not(.guest) .days{gap:0;margin:0 -8px;-webkit-mask:none;mask:none}
+    html:not(.guest) .days>div{flex:0 0 calc(100%/var(--dn,7));min-width:0;padding:1px 0 3px;display:grid;grid-template-columns:auto auto;gap:0 5px;justify-content:center;line-height:16px}
+    html:not(.guest) .days .nm,html:not(.guest) .days svg{grid-column:1/-1}html:not(.guest) .days svg{width:22px;height:22px;margin:3px auto}
+    html:not(.guest) .days .hi,html:not(.guest) .days .lo{min-width:0;padding:0}
+    html:not(.guest) .wx .wxalert{position:static;width:100%;box-sizing:border-box;margin:0}
+  }
+  @media (min-width:901px){
+    html:not(.guest) header{gap:clamp(16px,2.3vw,32px)}html:not(.guest) .wx{padding-left:22px}
+    html:not(.guest) header .gate{width:clamp(200px,27vw,300px)}
+  }
+  /* volume rows sit closer together; mini TV remote */
+  .vtap{padding-top:2px;padding-bottom:2px}
+  .vtap.off{opacity:.5}
+  .tvmini .mart .tvi{width:44px;height:44px;opacity:.45}.tvmini .mart{display:flex;align-items:center;justify-content:center}
+  #tvcPP[d^="M8 5"]{fill:none;stroke-width:3}#tvcPP[d^="M3 6"]{stroke-width:1.8}
+  .tvmini .mnow{margin-bottom:10px}.tvfoot{display:grid;grid-template-columns:44px 1fr;gap:8px;margin-top:8px}.tvfoot .btn{padding:6px 4px;font-size:13px;min-height:34px;margin:0}
 </style>
 </head>
 <body>
@@ -890,7 +919,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 10:15a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 5:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1145,15 +1174,15 @@ function subWeather(){const w=wx();if(!w||weatherSub)return;
 function renderWeather(){
   const w=wx(); if(w){
     $('nowT').textContent=deg(w.attributes.temperature);
-    {const c=(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('nowD').textContent=(PHONE()?'':'Jackson · ')+c}setTimeout(fitPlace,0);
+    {const c=(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('nowD').textContent=(GUEST&&!PHONE()?'Jackson · ':'')+c}setTimeout(fitPlace,0);
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
   const fd=forecast.map(f=>({d:new Date(f.datetime),ic:ICON[f.condition]||'cloud',hi:f.temperature,lo:f.templow}));
   const od=OM&&OM.daily;if(od&&od.time&&od.weather_code){const have=new Set(fd.map(x=>dayKey(x.d)));od.time.forEach((k,i)=>{if(have.has(k)||k<dayKey(new Date()))return;fd.push({d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i]})})}
   $('days').innerHTML = fd.map((f,i)=>{const d=f.d;
-    return `<div class="${dayKey(d)===openDay?'sel':''}" onclick="toggleDay('${dayKey(d)}')">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}<svg><use href="#${f.ic}"/></svg>
+    return `<div class="${dayKey(d)===openDay?'sel':''}" onclick="toggleDay('${dayKey(d)}')"><span class="nm">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}</span><svg><use href="#${f.ic}"/></svg>
       <div class="hi">${deg(f.hi)}</div><div class="lo">${deg(f.lo)}</div></div>`}).join('');
-  renderHours(); renderRing();
+  dayFit();renderHours(); renderRing();
   const sun=S['sun.sun']; if(sun){const a=sun.attributes;
     // show today's times: if already past, next_* points to tomorrow, which is close enough
     if(a.next_rising)$('rise').textContent=fmtT(new Date(a.next_rising));
@@ -1175,6 +1204,9 @@ async function loadOM(){
     const r=await fetch(u); if(r.ok){OM=await r.json();renderHours();renderRing();try{renderWeather()}catch(e){}if(detailOpen==='wind'||detailOpen==='weather')renderDetail()}}catch(e){}
 }
 loadOM();setInterval(loadOM,10*60000);
+// whole days only: as many as fit the row, swipe for the rest
+function dayFit(){const d=$('days');if(d&&d.clientWidth)d.style.setProperty('--dn',Math.max(4,Math.min(10,Math.floor(d.clientWidth/62))))}
+addEventListener('resize',()=>setTimeout(dayFit,60));
 function toggleDay(k){openDay=openDay===k?null:k;renderWeather()}
 const hrLabel = t => {const h=+t.slice(11,13);return (h%12||12)+(h<12?'a':'p')};
 function upcoming(day){ // hourly indexes for a day (today: from this hour on)
@@ -1420,12 +1452,12 @@ function windDetail(){
     return `<div>${hrLabel(h.time[i])}<svg viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 3v18M6 9l6-6 6 6"/></svg><b>${Math.round(sp)}</b><i style="color:var(--soft)">${g>sp+2?'g'+Math.round(g):''}</i></div>`}).join('')+'</div>';}
   return `<div class="card" style="padding:24px">${head}${strip?'<div class="muted" style="margin-top:18px;letter-spacing:2px;font-size:11px;text-transform:uppercase">Next 24 hours · arrows point where the wind is blowing</div>'+strip:''}</div>`;
 }
-function moon(){ // phase 0..1 (0=new)
-  const p=(((Date.now()/864e5-10957.76)/29.530588853)%1+1)%1;
+function moon(){ // phase 0..1 (0=new), counted from the new moon of Jan 6 2000 18:14 UTC
+  const p=(((Date.now()/864e5-10962.76)/29.530588853)%1+1)%1;
   const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
   $('moonName').textContent=names[Math.round(p*8)%8];
-  const k=Math.cos(p*2*Math.PI)*6, lit = p<.5 ? 1 : 0; // terminator x-radius
-  $('moonIcon').innerHTML=`<circle cx="7" cy="7" r="6"/><path fill="currentColor" stroke="none" d="M7 1 A6 6 0 0 ${lit} 7 13 A${Math.abs(k)} 6 0 0 ${(p<.25||p>.75)?lit:1-lit} 7 1Z"/>`;
+  const k=Math.abs(Math.cos(p*2*Math.PI)*6),wax=p<.5?1:0,cres=p<.25||p>.75?1:0; // lit half on the right while waxing
+  $('moonIcon').innerHTML=`<circle cx="7" cy="7" r="6" fill="#55524d"/><path fill="#f4e7bf" d="M7 1A6 6 0 0 ${wax} 7 13A${k} 6 0 0 ${wax^cres} 7 1Z"/><circle cx="7" cy="7" r="6" fill="none" stroke="#8a8a86" stroke-width=".6"/>`;
 }
 moon();setInterval(moon,36e5);
 let ALERTS=[];
@@ -2925,7 +2957,7 @@ function renderPrime(){const el=$('upRows');if(!el)return;
   let last='';el.innerHTML=PRIME.map((x,i)=>{const h=x.slot!==last?`<div class="ph">${x.slot}</div>`:'';last=x.slot;return h+gameRow(x.g,'p'+i)}).join('')}
 function setHide(on){hideScores=on;reveal.clear();try{localStorage.setItem('hideScores',on?'1':'0')}catch(e){}renderSportSheet();renderPrime()}
 
-function fold(k,open){const b=$('fb-'+k);if(!b)return;if(open===undefined)open=b.hidden;b.hidden=!open;document.querySelectorAll(`[data-fold="${k}"]`).forEach(h=>h.classList.toggle('shut',!open));try{localStorage.setItem('fold_'+k,open?'1':'0')}catch(e){}}
+function fold(k,open){const b=$('fb-'+k);if(!b)return;if(open===undefined)open=b.hidden;b.hidden=!open;document.querySelectorAll(`[data-fold="${k}"]`).forEach(h=>h.classList.toggle('shut',!open));try{localStorage.setItem('fold_'+k,open?'1':'0')}catch(e){}if(k==='music')try{renderTV()}catch(e){}}
 function wxFold(open){const h=document.documentElement;if(open===undefined)open=h.classList.contains('wxshut');h.classList.toggle('wxshut',!open);try{localStorage.setItem('fold_wx',open?'1':'0')}catch(e){}}
 function foldInit(){try{wxFold(localStorage.getItem('fold_wx')!=='0')}catch(e){}['music','tv','up'].forEach(k=>{let v=null;try{v=localStorage.getItem('fold_'+k)}catch(e){}fold(k,v!=='0')})}
 document.addEventListener('DOMContentLoaded',foldInit);setTimeout(foldInit,0);
@@ -3034,22 +3066,24 @@ function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
 
 function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(),sec=b.closest('.tvsec');if(sec)sec.style.display=(!tv.length&&!a)?'none':'';if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
-  const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},live=aOn&&(a.state==='playing'||a.state==='paused')&&(onL.length||!tv.length);
-  if(live){const m=tvMem[a.entity_id]||{};
-    if(at.media_title){m.title=at.media_title;m.app=at.app_name;m.pic=tvArt(a)}            // fresh info: remember it
+  const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},playing=aOn&&(a.state==='playing'||a.state==='paused'),isOn=onL.length||(!tv.length&&aOn),live=isOn&&(playing||!$('fb-music')||$('fb-music').hidden); // Music open and nothing playing: just the three buttons
+
+  if(live){const m=a&&playing&&tvMem[a.entity_id]||{};
+    if(playing&&at.media_title){m.title=at.media_title;m.app=at.app_name;m.pic=tvArt(a)}            // fresh info: remember it
     else if(m.app&&at.app_name&&at.app_name!==m.app){m.title=null;m.pic=null;m.app=at.app_name} // different app: forget
-    tvMem[a.entity_id]=m;
-    const art=(at.entity_picture?tvArt(a):m.pic)||tvArt(a),title=m.title||at.media_series_title||at.app_name||'Playing',sub=[m.title?at.app_name||m.app:'',onL.map(tvShort).join(' + ')].filter(Boolean).join(' · ');
-    const pp=a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
+    if(a&&playing)tvMem[a.entity_id]=m;
+    const art=(at.entity_picture?tvArt(a):m.pic)||tvArt(a),title=m.title||at.media_series_title||at.app_name||(playing?'Playing':'TV is on'),sub=(m.title?at.app_name||m.app:'')||onL.map(tvShort).join(' + ');
+    const pp=!playing?'M3 6v12l8-6z M15 6v12 M20 6v12':a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
     if(b.dataset.m!=='live'){b.dataset.m='live';
-      b.innerHTML=`<div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div><button class="cap ic tvrm" title="Remote" onclick="event.stopPropagation();openDetail('remote')"><svg class="tvi" viewBox="0 0 24 24"><path d="M8 2h8v20H8z M12 6v.01 M10.5 10h3 M12 8.5v3 M10.5 16h3"/></svg></button></div>
+      b.innerHTML=`<div class="tvmini"><div class="mnow" onclick="openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div></div>
         <div class="mctl"><button class="btn" title="Skip back (hold for ×3)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" onclick="tvPP()"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×3)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
-        <div class="mvols" id="tvcV"></div>`}
-    const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(a.state==='paused'?'Paused':'Playing')+' ('+tvRoomName(a)+')';if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',title);set('tvcS',sub);
+        <div class="mvols" id="tvcV"></div>
+        <div class="tvfoot"><button class="btn tvpw" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="openDetail('remote')">Remote</button></div></div>`}
+    const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(!playing?'On':a.state==='paused'?'Paused':'Playing')+(a?' ('+tvRoomName(a)+')':'');if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',title);set('tvcS',sub);
     const ae=$('tvcArt'),mu=matchTile(title);
-    if(ae){if(mu){if(ae.dataset.u!==mu.k){ae.dataset.u=mu.k;ae.style.backgroundImage='';ae.innerHTML=mu.html}}else{const bg=art?`url("${art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.innerHTML='';ae.style.backgroundImage=bg}}}
+    if(ae){if(mu){if(ae.dataset.u!==mu.k){ae.dataset.u=mu.k;ae.style.backgroundImage='';ae.innerHTML=mu.html}}else{const bg=art?`url("${art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.innerHTML=bg?'':'<svg class="tvi" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8"/></svg>';ae.style.backgroundImage=bg}}}
     const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);
-    const vh=onL.map(s=>{const v=tvVol(s);return `<button class="vtap" onclick="tvVolSheet()"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${v==null?'--':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
+    const vh=tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
   const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=`<div class="tvbtns"><button class="btn tvpw${onL.length?' on':''}" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
   {const ts=$('tvSt'),v=st+(onL.length&&a?' ('+esc(tvRoomName(a))+')':'');if(ts&&ts.innerHTML!==v)ts.innerHTML=v}
@@ -3130,8 +3164,8 @@ function tvPower(on){const tv=tvSams(),r=tvRemote();
   tv.forEach(s=>on?tvOnCall(s):call('media_player','turn_off',{},s.entity_id));
   if(on)tvAtvOn();else if(r)tvAtvOff();flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
-function tvVolSheet(){const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
-  let f=null;try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
+function tvVolSheet(id){const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
+  let f=id||null;if(!f)try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
   bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:'Kitchen and living room TVs',allLabel:'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
 function tvStep(i,d){const tv=tvSams(),list=i<0?tv:[tv[i]];list.forEach((s,k)=>{const j=i<0?k:i,v=tvVol(s);
@@ -3213,7 +3247,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
           <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
           <div style="grid-area:back"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button></div>
           <div style="grid-area:play"><button class="btn rmround rmplay" title="Play / pause" onclick="tvPP()">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button></div>
-          <div style="grid-area:home"><button class="btn rmround" title="TV / Home" onclick="tvCmd('home')">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
+          <div style="grid-area:home"><button class="btn rmround" title="TV / Home" onclick="tvHome()">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
           <div style="grid-area:mute"><button class="btn rmround" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
           <div style="grid-area:vol" class="hvol"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div>
         </div>
@@ -3236,10 +3270,14 @@ function tvHoldWire(root){root.querySelectorAll('[data-hold]').forEach(bt=>{let 
   bt.addEventListener('contextmenu',e=>e.preventDefault());
   bt.addEventListener('click',()=>{if(held){held=0;return}const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd('select')})})}
 function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
+// App switcher (Home pressed twice): the cards follow the finger like on the Apple remote, so left/right are swapped until something is picked
+let tvSw=0,tvHomeT=0;
+function tvSwitcher(){return Date.now()<tvSw}
+function tvHome(){const n=Date.now();tvSw=n-tvHomeT<900?n+60000:0;tvHomeT=n;tvCmd('home')}
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
   let lt=0;pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy,dist=Math.hypot(dx,dy);if(dist>32){const now=Date.now(),v=dist/Math.max(16,now-(lt||st));
-    const n=v>1.6?4:v>0.9?3:v>0.45?2:1;padHit();tvCmd(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
+    const n=v>1.6?4:v>0.9?3:v>0.45?2:1;padHit();const sw=tvSwitcher();if(sw)tvSw=now+60000;tvCmd(Math.abs(dx)>Math.abs(dy)?((dx>0)!==sw?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
   pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450){padHit();tvCmd('select')}});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
 function tvRock(d){const a2=tvSams(),o2=a2.filter(tvOn),tv=o2.length?o2:a2;if(!tv.length){const r=tvRemote();if(r)tvCmd(d>0?'volume_up':'volume_down');return}let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
   const step=list=>list.forEach(s=>{const v=tvVol(s);if(v!=null&&v>0&&(s.attributes.supported_features&4))call('media_player','volume_set',{volume_level:Math.max(0,Math.min(100,v+d))/100},s.entity_id);else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)});
@@ -3259,7 +3297,7 @@ async function ytSheet(){let ch=YT_DEFAULT;try{const r=await wsReq({type:'fronte
   document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-skip]'))e.preventDefault()})})();
 function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>tvOnCall(s));tvAtvOn();return off||(r&&r.state!=='on')}
-function tvApp(i){const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
+function tvApp(i){tvSw=0;const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   if(name==='YouTube'&&(/^youtube$/i.test(a.attributes.app_name||a.attributes.source||'')||(tvApp.lastYT&&Date.now()-tvApp.lastYT<10*60000)))return ytSheet();if(name==='YouTube')tvApp.lastYT=Date.now();
   const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
   const go=()=>{flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},tvATV().entity_id)};
@@ -3284,14 +3322,15 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
 function tvPP(){const a=tvATV();
   if(!a){flash('Play/pause: no Apple TV found',5000);return}
   if(tvAtvDown())return tvCmd('play_pause');
-  const was=a.state;
+  // one press = one command. (It used to send a second one when the state was slow to change, which undid the first.)
+  const n=Date.now();if(n-(tvPP.t||0)<500)return;tvPP.t=n;
+  if(!['playing','paused'].includes(a.state))return tvCmd('play_pause');
   wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:a.entity_id}})
-    .then(()=>setTimeout(()=>{const n=S[a.entity_id];if(n&&n.state===was){tvCmd('play_pause')}},2000))
     .catch(async e=>{const others=tvRoomsAll().filter(s=>s.entity_id!==a.entity_id&&tvRoomName(s)===tvRoomName(a)&&s.state!=='unavailable');
       for(const o of others){try{await wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:o.entity_id}});return}catch(_){}}
       tvCmd('play_pause')})}
 function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||!atvLinked(a)||!r}
-function tvCmd(c,n){const r=tvRemote();if(tvAtvDown()){if(!atvReconnect.p)atvReconnect().then(ok=>{if(ok&&!tvAtvDown())tvCmd(c,n)});return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
+function tvCmd(c,n){if(c==='select'||c==='menu')tvSw=0;const r=tvRemote();if(tvAtvDown()){if(!atvReconnect.p)atvReconnect().then(ok=>{if(ok&&!tvAtvDown())tvCmd(c,n)});return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
