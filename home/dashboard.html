@@ -374,6 +374,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .pfold+.pbars{margin-top:8px}
   .pcass{display:flex;align-items:center;gap:12px;margin-top:24px}
   .pcbtn{font-size:12px;line-height:1.15;padding:7px 12px;flex:none}
+.ptest{display:flex;justify-content:center;margin-top:14px}
   .ppage{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:34px;align-items:start}
   .ppage .palerts{margin-top:14px}.ppage .palert{font-size:14px;padding:5px 0}
   .phd{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:8px}.phd .lbl{margin:0}.pseg{display:flex;gap:6px}.pseg .btn{padding:6px 14px;font-size:13px}
@@ -1003,7 +1004,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-17 1:55a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-17 3:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1743,7 +1744,8 @@ function pStat(P){const f=P.flow,st=f&&ok(f)?String(f.attributes.status||'').toU
 function pCassRow(P){const d=pCassDays(P.cass);if(d==null)return '';const pct=pNum(P.cass),lv=d<=2?'c':d<=5?'w':'g';
   return `<div class="pcass"><div style="flex:1;min-width:0"><div class="pbh"><span>Cassette</span><span class="${pCls(lv)}">${d} day${d===1?'':'s'} left</span></div>
     <div class="pbt"><i class="${lv}" style="width:${Math.max(2,Math.min(100,pct!=null?pct:d/30*100))}%"></i></div></div>
-    <button class="btn pcbtn" onclick="wgCassette(event)">Replace</button></div>`}
+    <button class="btn pcbtn" onclick="wgCassette(event)">Replace</button></div>
+    <div class="ptest"><button class="btn pcbtn" onclick="wgTest(event)">Test now</button></div>`}
 function renderPool(){const el=$('pBody');if(!el)return;const P=pool();
   if(!P.any){$('pAgo').textContent='';el.innerHTML='<div class="muted">Pool readings will show here once WaterGuru is connected.</div>';return}
   $('pAgo').textContent=pAgo(P.last);
@@ -1758,6 +1760,8 @@ let pOpen=true;try{pOpen=localStorage.getItem('poolOpen')!=='0'}catch(e){}
 try{document.documentElement.classList.toggle('ptheme',localStorage.getItem('poolLook')==='theme')}catch(e){}
 function pLook(e){if(e)e.stopPropagation();const on=document.documentElement.classList.toggle('ptheme');try{localStorage.setItem('poolLook',on?'theme':'wg')}catch(x){}}
 function pFold(e){if(e)e.stopPropagation();pOpen=!pOpen;try{localStorage.setItem('poolOpen',pOpen?'1':'0')}catch(x){}renderPool()}
+// Home Assistant can't start a WaterGuru test, so this opens the app to tap Test there; the result arrives on the next 10-minute check
+function wgTest(e){if(e)e.stopPropagation();location.href=WG_APP}
 function wgCassette(e){if(e)e.stopPropagation();const old=$('wgsheet');if(old)old.remove();
   const el=document.createElement('div');el.id='wgsheet';el.className='sheet';el.onclick=x=>{if(x.target===el)el.remove()};
   el.innerHTML=`<div class="win" style="max-width:420px"><div class="hd"><b style="font-size:18px;font-weight:400">Replace the cassette?</b></div>
