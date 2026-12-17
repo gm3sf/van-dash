@@ -994,7 +994,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-16 11:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-16 11:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1036,7 +1036,7 @@ const PRESETS = [
   {name:'Whole House', speakers:{'ALL':25}}
 ];
 // Site plan (drone photo): compass bearing that the TOP of the drawing faces. 0 = north is up.
-const PLAN_TOP_BEARING = 98;    // corrected Dec 12: streaks ran backwards at 278
+const PLAN_TOP_BEARING = 274;   // up = west, right = north, left (pool) = south, down (garage) = east. Measured Dec 16 from the traced buildings in driveway.json; don't flip it again
 const GATE_REFRESH_MIN = 15;                    // hard-refresh the gate feed this often
 /* ========================================================= */
 
