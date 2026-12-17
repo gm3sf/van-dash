@@ -994,7 +994,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-17 12:05a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-17 1:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1618,7 +1618,7 @@ function render(){
     ['Shop',    gov(/shop/i), s=>parseFloat(s.state)]];
   $('cRows').innerHTML=rows.map(([n,s,f])=>{
     const sub=s&&s.entity_id.startsWith('climate.')&&s.state!=='off'?(()=>{const v=ecoVals(s);return `<span class="muted" style="margin:0 0 0 8px;font-size:12px">${ECO_MODE[s.state]||s.state} ${v.low!=null&&(s.state==='heat_cool'||s.state==='auto')?deg(v.low)+'–'+deg(v.high):v.one!=null?deg(v.one):''}</span>`})():'';
-    return `<div class="row" style="font-size:20px;padding:12px 0"><span>${n}${sub}</span><b style="font-weight:200">${s?deg(f(s)):'--°'}</b></div>`}).join('');
+    return `<div class="row"><span>${n}${sub}</span><b style="font-weight:300">${s?deg(f(s)):'--°'}</b></div>`}).join('');
   // music
   renderMusicTile();
   if(vs&&!busy)renderVol(); // Volumes window picks up rooms as they join or leave
