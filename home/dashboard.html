@@ -577,11 +577,13 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .tic{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
   #mPP .tic path[d^="M8 5"]{fill:none;stroke-width:3}
   .mctl .btn{padding:10px 4px}
-  .mmode{display:flex;justify-content:center;gap:34px;margin:2px 0 0}.mmode:empty{display:none}
-  .mmode button{position:relative;width:46px;height:38px;padding:0;border:none;background:none;color:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+  .mmode{position:relative;height:36px;margin:0 0 2px}.mmode:empty{display:none}
+  .mmode button{position:absolute;top:0;left:calc((100% - 16px)/3.6 + 5.7px);margin-left:-26px;width:52px;height:36px;padding:0;border:none;background:none;color:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
   .mmode svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .mmode button.on{color:var(--accent)}.mmode button.on::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+  .mmode button.on{color:var(--accent)}.mmode button.on::after{content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+  .mmode button+button{left:auto;right:calc((100% - 16px)/3.6 + 5.7px);margin:0 -26px 0 0}   /* centered under the gaps beside play/pause */
   .mmode.na button{opacity:.35}
+  .mmode:not(:empty)+#mTileHint{height:0;min-height:0!important;margin:0!important;overflow:visible}
   .spkp{overflow:visible}.spkp .cone{fill:currentColor;stroke-linejoin:round}.spkp .w1,.spkp .w2,.spkp .w3{fill:none;stroke-linecap:round;animation:wv 1.2s ease-in-out infinite}.spkp .w2{animation-delay:.2s}.spkp .w3{animation-delay:.4s}.rpb .spka{width:14px;height:14px;margin-left:-2px;stroke-width:1.6}.rn .spkp{width:13px;height:13px;vertical-align:-1px;margin-left:5px;stroke:currentColor;stroke-width:1.6}
   @keyframes wv{0%,100%{opacity:.15}50%{opacity:1}}
   .linkbtn{border:none;background:none;padding:6px 0 0;font:inherit;font-size:12px;color:var(--soft);text-decoration:underline;cursor:pointer}
@@ -1001,7 +1003,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-17 1:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-17 1:50a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
