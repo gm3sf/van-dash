@@ -562,7 +562,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .mnow{display:flex;align-items:center;gap:14px}
   .mnow .mart{width:84px;height:84px;border-radius:12px}
   .mnow{margin:2px 0 14px}
-  .mtop{margin-bottom:10px}
+  .mtop{margin:6px 0 10px}
   .mvols{margin:6px -20px 4px}.mvols .vrow{grid-template-columns:minmax(96px,36%) 1fr 34px}.mvols .vrow b{font-size:17px}
   .wxdh{margin:2px 0 10px}
   .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 34px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:5px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
@@ -955,15 +955,15 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     <div class="fbody" id="fb-music">
     <div class="mnow"><div class="mart" id="mArt" onclick="favMenu()" style="cursor:pointer" title="Sources"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
     <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar"><i id="mFill"></i></div><span id="mDur"></span></div>
+    <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
+    <div class="mmode" id="mMode"></div>
+    <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mtop">
       <div class="mcaps">
         <button class="cap" onclick="roomMenu(this)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg><span id="mRoom">Choose a room</span><span style="opacity:.5">▾</span></button>
         <button class="cap ic" title="Favorites" onclick="favMenu()">♪</button>
       </div>
     </div>
-    <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
-    <div class="mmode" id="mMode"></div>
-    <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mvols" id="mVols"></div>
     <div class="scenes" id="mScenes"></div>
     </div>
@@ -2117,7 +2117,9 @@ function renderMusicTile(){
   $('mRoom').textContent=nm(s)+(ok(s)?'':' · offline');
   const on=pl||L.state==='paused',xm=on&&xmNow(L),stn=chName(a.media_channel||a.media_title);
   $('mTitle').textContent=on?(xm?xm.title:chName(a.media_title||a.media_channel||a.source||'Playing')):'Nothing playing';
-  $('mSub').textContent=[on?(xm?[xm.artist,stn].filter(Boolean).join(' · '):(a.media_artist||a.source||'')):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
+  // year the song first came out (the now-playing script looks it up, like the Macan app), e.g. "Erasure (1986)"
+  const npY=S['sensor.kitchen_now_playing'],yA=npY&&npY.attributes,yr=on&&yA&&yA.year&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title)?' ('+yA.year+')':'';
+  $('mSub').textContent=[on?(xm?[xm.artist+yr,stn].filter(Boolean).join(' · '):(a.media_artist?a.media_artist+yr:(a.source||''))):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   renderMode(L);paintProg();
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
