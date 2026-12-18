@@ -689,6 +689,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   @media (orientation:portrait){.cgrid{grid-template-columns:1fr!important;grid-template-rows:none!important;overflow-y:auto;align-content:start}.cgrid .cell{aspect-ratio:16/9;flex:none;margin-bottom:8px}}
   .cgrid .cell{position:relative;border-radius:12px;overflow:hidden;background:#111;min-height:0;border:1px solid var(--line)}
   .cgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
+  .cgrid .cell{touch-action:pan-y}.cgrid.n1 .cell,.cgrid .cell.zm{touch-action:none}.cgrid video{transform-origin:0 0;will-change:transform}
+  .cgrid .cell .zres{left:auto;right:10px;top:auto;bottom:8px;letter-spacing:1px;opacity:0;transition:opacity .4s}.cgrid .cell.zm .zres{opacity:.85}
   .cgrid .cell span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000;z-index:1}
   .full iframe{flex:1;border:0;width:100%}
   .full video{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
@@ -1017,7 +1019,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-17 6:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-18 10:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1139,9 +1141,27 @@ let camSet=[];
 const camName=k=>(CAMERAS.find(c=>c[0]===k)||[k,k])[1];
 function openCams(src){camSet=[src];$('cams').style.display='flex';showCams()}
 function showCams(){const g=$('camGrid');g.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
-  g.className='cgrid n'+camSet.length;g.innerHTML=camSet.map(k=>`<div class="cell"><span>${esc(camName(k))}</span><video muted autoplay playsinline></video></div>`).join('');
-  g.querySelectorAll('video').forEach((v,i)=>play(v,camSet[i]));
+  g.className='cgrid n'+camSet.length;g.innerHTML=camSet.map(k=>`<div class="cell"><span>${esc(camName(k))}</span><span class="zres"></span><video muted autoplay playsinline></video></div>`).join('');
+  g.querySelectorAll('video').forEach((v,i)=>play(v,camSet[i]));g.querySelectorAll('.cell').forEach(camZoomWire);
   $('camLbl').textContent=camSet.length>1?camSet.length+' cameras':camName(camSet[0])}
+// pinch to zoom a camera, drag to look around, double-tap to go back. Corner shows the stream's real size (e.g. 1920×1080).
+function camZoomWire(c){const v=c.querySelector('video'),lab=c.querySelector('.zres'),P=new Map();let z=1,x=0,y=0,st=null,lastTap=0;
+  const clamp=()=>{const w=c.clientWidth,h=c.clientHeight;z=Math.max(1,Math.min(8,z));x=Math.min(0,Math.max(w-w*z,x));y=Math.min(0,Math.max(h-h*z,y))};
+  const paint=()=>{clamp();v.style.transform=z>1.01?`translate(${x}px,${y}px) scale(${z})`:'';c.classList.toggle('zm',z>1.01);c._zoomed=z>1.01;
+    if(lab)lab.textContent=v.videoWidth?v.videoWidth+'×'+v.videoHeight+(z>1.01?' · '+z.toFixed(1)+'×':''):''};
+  const reset=()=>{z=1;x=0;y=0;paint()};
+  const pts=()=>[...P.values()],rel=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;P.set(e.pointerId,rel(e));try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const p=pts();if(p.length===2){const [a,b]=p;st={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,z,x,y}}
+    else if(p.length===1){st={px:p[0][0],py:p[0][1],x,y};const n=Date.now();if(n-lastTap<300){z>1.01?reset():(z=2.5,x=p[0][0]-p[0][0]*2.5,y=p[0][1]-p[0][1]*2.5,paint());lastTap=0}else lastTap=n}});
+  c.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!st)return;P.set(e.pointerId,rel(e));const p=pts();
+    if(p.length>=2&&st.d){const [a,b]=p,d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nz=Math.max(1,Math.min(8,st.z*d/st.d));
+      x=mx-(st.mx-st.x)*nz/st.z;y=my-(st.my-st.y)*nz/st.z;z=nz;paint();e.preventDefault()}
+    else if(p.length===1&&z>1.01&&st.px!=null){x=st.x+p[0][0]-st.px;y=st.y+p[0][1]-st.py;paint();e.preventDefault()}});
+  const up=e=>{P.delete(e.pointerId);const p=pts();st=p.length===1?{px:p[0][0],py:p[0][1],x,y}:null};
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,up));
+  c.addEventListener('wheel',e=>{e.preventDefault();const [mx,my]=rel(e),nz=Math.max(1,Math.min(8,z*Math.exp(-e.deltaY/300)));x=mx-(mx-x)*nz/z;y=my-(my-y)*nz/z;z=nz;paint()},{passive:false});
+  v.addEventListener('loadedmetadata',paint);v.addEventListener('resize',paint);c._reset=reset}
 // Delivery button: four cameras at once (front gate, driveway, front porch, garage facing shop)
 const DELIVERY_CAMS=['gate','driveway','front_porch','garage_facing_shop'];
 function openDelivery(){camSet=DELIVERY_CAMS.slice();$('cams').style.display='flex';showCams();$('camLbl').textContent='Delivery'}
@@ -1152,7 +1172,7 @@ setInterval(()=>{if($('cams').style.display!=='flex')return;$('camGrid').querySe
 (()=>{let x0=null,y0=0,t0=0;const el=$('cams');
   el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
   el.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
-    if(dx>90&&dy<60&&Date.now()-t0<800&&!$('cpick'))closeFull('cams')},{passive:true})})();
+    if(dx>90&&dy<60&&Date.now()-t0<800&&!$('cpick')&&!e.touches.length&&![...$('camGrid').querySelectorAll('.cell')].some(c=>c._zoomed))closeFull('cams')},{passive:true})})();
 function camPick(btn){if($('cpick')){$('cpick').remove();return}
   const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2">Pick up to 4 · ${camSet.length} chosen</div>`+CAMERAS.map(([k,l])=>`<label class="${!camSet.includes(k)&&camSet.length>=4?'off':''}"><input type="checkbox" ${camSet.includes(k)?'checked':''} ${!camSet.includes(k)&&camSet.length>=4?'disabled':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
     m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(camSet.length<4)camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
