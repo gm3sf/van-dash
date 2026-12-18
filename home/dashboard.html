@@ -662,6 +662,11 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .sheet .seg{display:flex}
   .mctl .btn{flex:1!important}.mctl .btn.go{flex:1.6!important}
   .mtt{min-width:0;flex:1}
+  .cvwin{width:min(560px,100%,calc(90vh - 150px))!important;max-height:none!important;overflow:hidden}
+  .cvbox{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px 20px 0 0}.cvbox::-webkit-scrollbar{display:none}
+  .cvpg{flex:0 0 100%;aspect-ratio:1;scroll-snap-align:center;background:var(--hair);cursor:pointer}.cvpg img{width:100%;height:100%;object-fit:cover;display:block}.cvpg.na img{visibility:hidden}
+  .cvdots{display:flex;justify-content:center;gap:7px;height:8px;margin:10px 0 0}.cvdots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.22;transition:opacity .2s}.cvdots i.on{opacity:.8}
+  .cvtt{padding:6px 18px 12px;text-align:center}.cvtt b{display:block;font-size:18px;font-weight:500}.cvtt span{display:block;margin-top:2px}
   .mprog{display:flex;align-items:center;gap:9px;margin:-6px 0 12px;font-size:11px;font-variant-numeric:tabular-nums;opacity:.75}.mprog[hidden]{display:none}
   .mprog span{flex:none;min-width:30px}.mprog span:last-child{text-align:right}
   .mbar{flex:1;height:3px;border-radius:2px;background:var(--hair);position:relative;overflow:hidden}.mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);border-radius:2px;transition:width 1s linear}
@@ -953,7 +958,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   <section class="tile" id="mTile">
     <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
     <div class="fbody" id="fb-music">
-    <div class="mnow"><div class="mart" id="mArt" onclick="favMenu()" style="cursor:pointer" title="Sources"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
+    <div class="mnow"><div class="mart" id="mArt" onclick="coverPop()" style="cursor:pointer" title="Album cover"></div><div class="mtt" onclick="favMenu()" style="cursor:pointer" title="Sources"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
     <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar"><i id="mFill"></i></div><span id="mDur"></span></div>
     <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
     <div class="mmode" id="mMode"></div>
@@ -2110,6 +2115,21 @@ function paintProg(){const el=$('mProg');if(!el)return;const s=myRoom&&S[myRoom]
   pos=Math.max(0,Math.min(dur,pos));el.hidden=false;
   $('mPos').textContent=mmss(pos);$('mDur').textContent=mmss(dur);$('mFill').style.width=(pos/dur*100).toFixed(2)+'%'}
 setInterval(paintProg,1000);
+// Big album cover: tap the art on the Music card. Swipe (or tap) to flip to the back when there is one.
+let mBig=null,cvKey='';
+const bigArt=u=>!u?'':String(u).replace(/\/\d+x\d+bb\./,'/1200x1200bb.').replace(/ab67616d00001e02|ab67616d00004851/,'ab67616d0000b273');
+function coverPop(){if(!mBig||!mBig.pics.length){favMenu();return}
+  const el=document.createElement('div');el.id='cvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)coverClose()};
+  el.innerHTML='<div class="win cvwin"><div class="cvbox" id="cvBox"></div><div class="cvdots" id="cvDots"></div><div class="cvtt"><b id="cvT"></b><span class="muted" id="cvA"></span></div><div class="ft"><button class="btn" onclick="coverClose()">Done</button></div></div>';
+  document.body.appendChild(el);cvKey='';coverPaint()}
+function coverClose(){const el=$('cvsheet');if(el)el.remove()}
+function coverPaint(){if(!$('cvsheet'))return;if(!mBig||!mBig.pics.length){coverClose();return}
+  const k=mBig.pics.join('|');$('cvT').textContent=mBig.t;$('cvA').textContent=mBig.ar+(mBig.yr?' ('+mBig.yr+')':'');
+  if(k===cvKey)return;cvKey=k;const box=$('cvBox');
+  box.innerHTML=mBig.pics.map((u,i)=>`<div class="cvpg" onclick="coverFlip()"><img src="${esc(artURL(u))}" alt="${i?'Back cover':'Front cover'}" onerror="this.parentNode.classList.add('na')"></div>`).join('');
+  $('cvDots').innerHTML=mBig.pics.length>1?mBig.pics.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+  box.scrollLeft=0;box.onscroll=()=>{const i=Math.round(box.scrollLeft/box.clientWidth);$('cvDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))}}
+function coverFlip(){const box=$('cvBox');if(!box||box.children.length<2)return;const i=Math.round(box.scrollLeft/box.clientWidth);box.scrollTo({left:(i?0:1)*box.clientWidth,behavior:'smooth'})}
 function renderMusicTile(){
   const s=myRoom&&S[myRoom];
   if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mMode').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
@@ -2125,6 +2145,12 @@ function renderMusicTile(){
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
   const np=S['sensor.kitchen_now_playing'],fast=on&&!xm&&np&&np.attributes.cover&&np.attributes.title===a.media_title&&lead(NP_SPK)===L.entity_id?np.attributes.cover:'';
   const art=on&&artURL(fast||a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
+  // what the big cover window shows: the original album's front and back (Cover Art Archive) when the script found them,
+  // otherwise a large copy of the cover (for SiriusXM the song's album, not the channel logo)
+  const mine=yA&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title);
+  mBig=on?{t:xm?xm.title:chName(a.media_title||''),ar:(xm?xm.artist:a.media_artist)||'',yr:mine&&yA.year||'',
+    pics:mine&&yA.front_hi?[yA.front_hi,yA.back_hi].filter(Boolean):[bigArt(xm?(mine&&yA.entity_picture)||art:art)].filter(Boolean)}:null;
+  if($('cvsheet'))coverPaint();
   // one slider per room playing together, your room first; leave them alone while a finger is on one
   if(!busy){const ids=[myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))];
     $('mVols').innerHTML=ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<button class="vtap" ${ok(S[id])?`onclick="bigVol('${id}')"`:'disabled'}><span>${esc(nm(S[id]))}</span><i class="vbar"><i style="width:${v}%"></i></i><b>${ok(S[id])?v:'--'}</b></button>`}).join('')}
