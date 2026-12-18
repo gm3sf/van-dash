@@ -210,7 +210,8 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   .moon{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
   .radar{background:none;border:1px solid var(--line);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;cursor:pointer}
   .gateframe{padding:6px;border:1px solid var(--line);background:var(--panel);border-radius:14px}
-  .gate{width:clamp(200px,22vw,280px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden;border-radius:9px;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+  html:not(.guest) .gateframe{padding:0;border:none;background:none}html:not(.guest) .gate{border-radius:14px}
+  .gate{width:clamp(214px,calc(22vw + 14px),294px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden;border-radius:9px;-webkit-mask-image:-webkit-radial-gradient(white,black)}
   .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
   .gate .tap{position:absolute;inset:0;cursor:pointer}
   .gate>span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
@@ -662,6 +663,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .sheet .seg{display:flex}
   .mctl .btn{flex:1!important}.mctl .btn.go{flex:1.6!important}
   .mtt{min-width:0;flex:1}
+  #mStn{-webkit-line-clamp:1!important;opacity:.75;margin-top:1px}#mStn:empty{display:none}
   .cvwin{width:min(560px,100%,calc(90vh - 150px))!important;max-height:none!important;overflow:hidden}
   .cvbox{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px 20px 0 0}.cvbox::-webkit-scrollbar{display:none}
   .cvpg{flex:0 0 100%;aspect-ratio:1;scroll-snap-align:center;background:var(--hair);cursor:pointer}.cvpg img{width:100%;height:100%;object-fit:cover;display:block}.cvpg.na img{visibility:hidden}
@@ -792,7 +794,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   }
   @media (min-width:901px){
     html:not(.guest) header{gap:clamp(16px,2.3vw,32px)}html:not(.guest) .wx{padding-left:22px}
-    html:not(.guest) header .gate{width:clamp(200px,27vw,300px)}
+    html:not(.guest) header .gate{width:clamp(214px,calc(27vw + 14px),314px)}
   }
   /* volume rows sit closer together; mini TV remote */
   .vtap{padding-top:2px;padding-bottom:2px}
@@ -958,7 +960,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   <section class="tile" id="mTile">
     <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
     <div class="fbody" id="fb-music">
-    <div class="mnow"><div class="mart" id="mArt" onclick="coverPop()" style="cursor:pointer" title="Album cover"></div><div class="mtt" onclick="favMenu()" style="cursor:pointer" title="Sources"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
+    <div class="mnow"><div class="mart" id="mArt" onclick="coverPop()" style="cursor:pointer" title="Album cover"></div><div class="mtt" onclick="favMenu()" style="cursor:pointer" title="Sources"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div><div class="muted" id="mStn"></div></div></div>
     <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar"><i id="mFill"></i></div><span id="mDur"></span></div>
     <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
     <div class="mmode" id="mMode"></div>
@@ -2139,12 +2141,14 @@ function renderMusicTile(){
   $('mTitle').textContent=on?(xm?xm.title:chName(a.media_title||a.media_channel||a.source||'Playing')):'Nothing playing';
   // year the song first came out (the now-playing script looks it up, like the Macan app), e.g. "Erasure (1986)"
   const npY=S['sensor.kitchen_now_playing'],yA=npY&&npY.attributes,yr=on&&yA&&yA.year&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title)?' ('+yA.year+')':'';
-  $('mSub').textContent=[on?(xm?[xm.artist+yr,stn].filter(Boolean).join(' · '):(a.media_artist?a.media_artist+yr:(a.source||''))):''].filter(Boolean).join(' · ');   // rooms playing along show as "Kitchen + 1" on the room picker instead
+  $('mSub').textContent=on?(xm?xm.artist+yr:(a.media_artist?a.media_artist+yr:(a.source||''))):'';
+  $('mStn').textContent=on&&isLive(L)&&/^\s*ch\s*\d/i.test(a.media_channel||a.media_title||'')?stn:'';   // SiriusXM station on its own line   // rooms playing along show as "Kitchen + 1" on the room picker instead
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   renderMode(L);paintProg();
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
   const np=S['sensor.kitchen_now_playing'],fast=on&&!xm&&np&&np.attributes.cover&&np.attributes.title===a.media_title&&lead(NP_SPK)===L.entity_id?np.attributes.cover:'';
-  const art=on&&artURL(fast||a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
+  const xmArt=xm&&npY&&npY.attributes.entity_picture||'';
+  const art=on&&artURL(fast||xmArt||a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
   // what the big cover window shows: the original album's front and back (Cover Art Archive) when the script found them,
   // otherwise a large copy of the cover (for SiriusXM the song's album, not the channel logo)
   const mine=yA&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title);
