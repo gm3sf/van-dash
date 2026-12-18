@@ -662,6 +662,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .sheet .seg{display:flex}
   .mctl .btn{flex:1!important}.mctl .btn.go{flex:1.6!important}
   .mtt{min-width:0;flex:1}
+  .mprog{display:flex;align-items:center;gap:9px;margin:-6px 0 12px;font-size:11px;font-variant-numeric:tabular-nums;opacity:.75}.mprog[hidden]{display:none}
+  .mprog span{flex:none;min-width:30px}.mprog span:last-child{text-align:right}
+  .mbar{flex:1;height:3px;border-radius:2px;background:var(--hair);position:relative;overflow:hidden}.mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);border-radius:2px;transition:width 1s linear}
   .mtt #mTitle,.mtt .muted{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}
   .mtt #mTitle{font-size:19px}
   .mcaps .cap:first-child #mRoom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -951,6 +954,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
     <div class="fbody" id="fb-music">
     <div class="mnow"><div class="mart" id="mArt" onclick="favMenu()" style="cursor:pointer" title="Sources"></div><div class="mtt"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div></div></div>
+    <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar"><i id="mFill"></i></div><span id="mDur"></span></div>
     <div class="mtop">
       <div class="mcaps">
         <button class="cap" onclick="roomMenu(this)"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg><span id="mRoom">Choose a room</span><span style="opacity:.5">▾</span></button>
@@ -2098,6 +2102,14 @@ function vHide(){const v=$('vbig');if(v)setTimeout(()=>v.style.display='none',40
 function vDone(el,id){busy=0;vHide();call('media_player','volume_set',{volume_level:el.value/100},id)}
 function mCmd(svc){if(myRoom)call('media_player',svc,{},lead(myRoom))}
 function mSetVol(v){if(myRoom)call('media_player','volume_set',{volume_level:v/100},myRoom)}
+// song progress bar under the title (Spotify and other tracks; hidden for live radio like SiriusXM)
+const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function paintProg(){const el=$('mProg');if(!el)return;const s=myRoom&&S[myRoom],L=s&&(S[lead(myRoom)]||s),a=L&&L.attributes,dur=a&&+a.media_duration;
+  if(!L||!(L.state==='playing'||L.state==='paused')||!dur||!isFinite(dur)||isLive(L)){el.hidden=true;return}
+  let pos=+a.media_position||0;if(L.state==='playing'&&a.media_position_updated_at)pos+=(Date.now()-Date.parse(a.media_position_updated_at))/1000;
+  pos=Math.max(0,Math.min(dur,pos));el.hidden=false;
+  $('mPos').textContent=mmss(pos);$('mDur').textContent=mmss(dur);$('mFill').style.width=(pos/dur*100).toFixed(2)+'%'}
+setInterval(paintProg,1000);
 function renderMusicTile(){
   const s=myRoom&&S[myRoom];
   if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mMode').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
@@ -2107,7 +2119,7 @@ function renderMusicTile(){
   $('mTitle').textContent=on?(xm?xm.title:chName(a.media_title||a.media_channel||a.source||'Playing')):'Nothing playing';
   $('mSub').textContent=[on?(xm?[xm.artist,stn].filter(Boolean).join(' · '):(a.media_artist||a.source||'')):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
-  renderMode(L);
+  renderMode(L);paintProg();
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
   const np=S['sensor.kitchen_now_playing'],fast=on&&!xm&&np&&np.attributes.cover&&np.attributes.title===a.media_title&&lead(NP_SPK)===L.entity_id?np.attributes.cover:'';
   const art=on&&artURL(fast||a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
