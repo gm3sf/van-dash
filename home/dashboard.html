@@ -656,6 +656,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .ibtn .hi{width:18px;height:18px}
   .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
   .frow:active,.frow.on{background:var(--hair)}
+  .frow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .frow.fdrag{position:relative;z-index:2;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:none}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
   .sheet .seg{display:flex}
   .mctl .btn{flex:1!important}.mctl .btn.go{flex:1.6!important}
@@ -1970,6 +1972,37 @@ function renderAdd(m){m=m||$('amenu');if(!m)return;const me=S[myRoom],grp=addPic
 function toggleRoom(id,on){const L=lead(myRoom);
   groupChange(L,on?[id]:[],on?[]:[id]);
   if(on&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),800)}
+// SiriusXM through Sonos only gives the channel ("CH 17 - The Coffee House"). Show just the station name,
+// and the real song from the hub Mac's now-playing script (sensor.kitchen_now_playing, follows the Kitchen speaker).
+const chName=t=>String(t||'').replace(/^\s*ch\s*\d+\s*[-–—:]\s*/i,'').trim();
+const NP_SPK='media_player.house_kitchen_house_kitchen';
+function xmNow(L){const a=L.attributes,ch=a.media_channel||a.media_title||'';if(!/^\s*ch\s*\d/i.test(ch))return null;
+  const k=S['sensor.kitchen_now_playing'];if(!k||k.state==='off'||!k.attributes.title||lead(NP_SPK)!==L.entity_id)return null;
+  const x=chName(ch).replace(/^the\s+/i,'').toLowerCase(),y=String(k.attributes.channel||'').replace(/^the\s+/i,'').toLowerCase();
+  return x&&y&&(x.includes(y)||y.includes(x))?k.attributes:null}
+// SiriusXM channel order: his favorites first; hold and drag a channel to move it (remembered on this device)
+const XM_TOP=[/chill/i,/coffee/i,/spectrum/i,/yacht/i,/watercolou?r/i,/\b80s\b/i,/first wave|1st wave/i];
+function xmOrder(){try{return JSON.parse(localStorage.getItem('xmOrder')||'null')}catch(e){return null}}
+function xmRank(t){const o=xmOrder(),n=chName(t);if(o){const i=o.indexOf(n);if(i>=0)return i}const j=XM_TOP.findIndex(r=>r.test(n));return (o?o.length:0)+(j>=0?j:100)}
+let fd=null,fdEnd=0;
+function favDragSetup(){if(favTab!=='sirius')return;
+  $('favRows').querySelectorAll('.frow').forEach(r=>{r.onpointerdown=e=>{const st={r,x0:e.clientX,y0:e.clientY,on:0};fd=st;
+    st.timer=setTimeout(()=>{if(fd!==st)return;st.on=1;r.classList.add('fdrag');try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}},380)}})}
+function favDragMove(x,y){if(!fd)return;if(!fd.on){if(Math.hypot(x-fd.x0,y-fd.y0)>8){clearTimeout(fd.timer);fd=null}return}
+  const r=fd.r,box=r.parentNode;r.style.transform='';
+  const over=[...box.querySelectorAll('.frow')].find(o=>{if(o===r)return false;const b=o.getBoundingClientRect();return y>b.top&&y<b.bottom});
+  if(over){const before=r.offsetTop,b=over.getBoundingClientRect();box.insertBefore(r,y<b.top+b.height/2?over:over.nextSibling);fd.y0+=r.offsetTop-before}
+  r.style.transform=`translateY(${y-fd.y0}px)`}
+function favDragEnd(){if(!fd)return;clearTimeout(fd.timer);const st=fd;fd=null;if(!st.on)return;
+  st.r.classList.remove('fdrag');st.r.style.transform='';fdEnd=Date.now();
+  const names=[...$('favRows').querySelectorAll('.frow')].map(o=>o.dataset.n);
+  try{localStorage.setItem('xmOrder',JSON.stringify(names))}catch(e){}}
+document.addEventListener('pointermove',e=>{if(fd)favDragMove(e.clientX,e.clientY)});
+document.addEventListener('pointerup',favDragEnd);
+document.addEventListener('pointercancel',()=>{if(fd&&!fd.on){clearTimeout(fd.timer);fd=null}});
+document.addEventListener('touchmove',e=>{if(fd&&fd.on){e.preventDefault();const t=e.touches[0];favDragMove(t.clientX,t.clientY)}},{passive:false});
+document.addEventListener('touchend',()=>{if(fd&&fd.on)favDragEnd()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.frow'))e.preventDefault()});
 // ♪ : favorites float over the page
 // ♪ : SiriusXM or Spotify. Spotify splits into Gus / Stephanie / Georgie by playlist name.
 let favTab='sirius',favWho='Gus',favList=null,favAt=0;
@@ -2006,13 +2039,16 @@ function renderFav(){const el=$('fsheet');if(!el)return;
   if(!favList)return;
   const cur=S[lead(myRoom)]&&S[lead(myRoom)].attributes,now=cur&&(cur.media_title||cur.source||'');
   const L=favList.filter(f=>favTab==='sirius'?isRadio(f.t,f.cls):!isRadio(f.t,f.cls)&&whoOf(f.t)===favWho);
-  $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" onclick="playPick(${favList.indexOf(f)})">
-      <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span>${esc(f.t)}</span></button>`}).join('')
-    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`}
-function playPick(i){const f=favList[i];if(!f)return;const L=lead(myRoom);
+  if(favTab==='sirius')L.sort((x,y)=>xmRank(x.t)-xmRank(y.t));
+  $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" data-n="${esc(chName(f.t))}" onclick="playPick(${favList.indexOf(f)})">
+      <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span>${esc(favTab==='sirius'?chName(f.t):f.t)}</span></button>`}).join('')
+      +(favTab==='sirius'&&L.length>1?'<div class="muted" style="padding:10px 8px 2px;font-size:12px;opacity:.7">Press and hold a channel, then drag it to move it.</div>':'')
+    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`;
+  favDragSetup()}
+function playPick(i){if(Date.now()-fdEnd<500)return;const f=favList[i];if(!f)return;const L=lead(myRoom);
   if(f.src)call('media_player','select_source',{source:f.t},L);
   else call('media_player','play_media',{media_content_type:f.ty,media_content_id:f.id},L);
-  flash('Playing '+f.t);closeFav()}
+  flash('Playing '+chName(f.t));closeFav()}
 function playFavHere(f){call('media_player','select_source',{source:f},lead(myRoom))}
 // Volumes: one slider per speaker in the group, big number floats above your finger while dragging
 let vs=null;
@@ -2067,8 +2103,9 @@ function renderMusicTile(){
   if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mMode').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
   const L=S[lead(myRoom)]||s,a=L.attributes,pl=L.state==='playing',grp=(s.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]);
   $('mRoom').textContent=nm(s)+(ok(s)?'':' · offline');
-  $('mTitle').textContent=pl||L.state==='paused'?(a.media_title||a.media_channel||a.source||'Playing'):'Nothing playing';
-  $('mSub').textContent=[pl||L.state==='paused'?(a.media_artist||a.source||''):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
+  const on=pl||L.state==='paused',xm=on&&xmNow(L),stn=chName(a.media_channel||a.media_title);
+  $('mTitle').textContent=on?(xm?xm.title:chName(a.media_title||a.media_channel||a.source||'Playing')):'Nothing playing';
+  $('mSub').textContent=[on?(xm?[xm.artist,stn].filter(Boolean).join(' · '):(a.media_artist||a.source||'')):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   renderMode(L);
   const art=(pl||L.state==='paused')&&artURL(a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
@@ -2174,7 +2211,7 @@ function renderDetail(){
     if(G.length){h+='<div class="lbl">Now playing</div>';
       G.forEach(g=>{const c=S[g.c],a=c.attributes,pl=c.state==='playing',art=artURL(a.entity_picture);
         h+=`<div class="grp ${pl?'':'paused'}" data-drop="grp:${g.c}"><div class="np">${art?`<img src="${esc(art)}" alt="">`:'<div class="art"></div>'}
-          <div class="tt"><b>${esc(a.media_title||a.media_channel||a.source||'Playing')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · ')||a.source||'')}</span></div>
+          <div class="tt"><b>${esc(chName(a.media_title||a.media_channel||a.source||'Playing'))}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · ')||a.source||'')}</span></div>
           <div class="ctrl"><button class="btn" onclick="call('media_player','media_previous_track',{},'${g.c}')">‹‹</button>
             <button class="btn go" onclick="call('media_player','media_play_pause',{},'${g.c}')">${pl?'Pause':'Play'}</button>
             <button class="btn" onclick="call('media_player','media_next_track',{},'${g.c}')">››</button>
@@ -3599,7 +3636,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
   const k=gSpk();
   if(!k)$('gMusic').innerHTML='<div class="muted">Kitchenette speaker not found.</div>';
   else{const L=S[lead(k.entity_id)]||k,a=L.attributes,art=artURL(a.entity_picture),vol=Math.round((k.attributes.volume_level||0)*100),playing=L.state==='playing';
-    $('gMusic').innerHTML=`<div class="gnp"><div class="gart" style="${art?`background-image:url('${art}')`:''}"></div><div><b>${esc(a.media_title||a.source||'Nothing playing')}</b><span class="muted">${esc(a.media_artist||a.media_channel||'')}</span></div></div>
+    $('gMusic').innerHTML=`<div class="gnp"><div class="gart" style="${art?`background-image:url('${art}')`:''}"></div><div><b>${esc(chName(a.media_title||a.source||'Nothing playing'))}</b><span class="muted">${esc(a.media_artist||chName(a.media_channel)||'')}</span></div></div>
       <button class="gcap" onclick="guestChannels()"><span>♪ &nbsp;Choose a SiriusXM channel</span><span style="opacity:.5">▾</span></button>
       <div class="gctl"><button class="btn" onclick="guestCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" onclick="guestCmd('media_play_pause')">${playing?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>'}</button><button class="btn" onclick="guestCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
       <button class="btn gvolbtn" onclick="guestVolSheet()"><svg class="tic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg><span>Volume</span><b>${vol}</b></button>`}
