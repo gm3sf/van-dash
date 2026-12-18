@@ -1004,7 +1004,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-17 3:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-17 6:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3414,9 +3414,11 @@ function lgPaint(k){const st=lgState(k),b=$('lgBody');if(!b)return;document.quer
       <div class="lgscroll"><table class="lgt lgwide"><tr><th>#</th><th></th>${cols.map((c,i)=>`<th class="${i===sk?'srt':''}" onclick="lgState('${k}').sort=${i};lgPaint('${k}')">${c[0]}</th>`).join('')}</tr>
       ${rows.map((r,i)=>`<tr><td class="muted">${i+1}</td><td class="lgtm"><img src="${esc(logo(r.t))}" alt="" onerror="this.style.visibility='hidden'">${esc(r.t.abbreviation||r.t.shortDisplayName)}</td>${r.c.map(x=>`<td>${x?esc(x.t):''}</td>`).join('')}</tr>`).join('')}</table></div>`||'<div class="muted">No team stats yet.</div>'}}
 // ---- full-page remote (Apple TV layout) with app shortcuts down the left ----
+// find an app in the Apple TV's list: names are tried in order (first exact, then starts-with), so 'Prime Video' wins over the Amazon shopping app
+function tvAppSrc(list,al){const L=list.map(x=>x.toLowerCase());for(const w of al){const i=L.indexOf(w);if(i>=0)return list[i]}for(const w of al){const i=L.findIndex(x=>x.startsWith(w));if(i>=0)return list[i]}return null}
 const TV_APPS=[['YouTube TV',['youtube tv'],'M3 6h18v11H3z M8 20h8 M10 9.5v4l3.5-2z'],['YouTube',['youtube'],'M3 7.5Q3 5 6 5h12q3 0 3 2.5v9q0 2.5-3 2.5H6q-3 0-3-2.5z M10 9v6l5-3z'],
   ['Netflix',['netflix'],'M8 4v16 M16 4v16 M8 4l8 16'],['NBA',['nba'],'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3v18 M6 5.5q4 6.5 0 13 M18 5.5q-4 6.5 0 13'],
-  ['Apple TV',['tv','apple tv'],'M4 5h16v11H4z M9 20h6 M12 16v4'],['Hulu',['hulu'],'M7 4v16 M7 12q0-3 4-3t4 3v8'],['Prime Video',['prime video','prime','amazon'],'M4 15q8 5 16 0 M17 13l3 2-1 3 M8 4h5a3 3 0 0 1 0 6H8V4zm0 6v4'],
+  ['Apple TV',['tv','apple tv'],'M4 5h16v11H4z M9 20h6 M12 16v4'],['Hulu',['hulu'],'M7 4v16 M7 12q0-3 4-3t4 3v8'],['Prime Video',['prime video','amazon prime video','prime'],'M4 15q8 5 16 0 M17 13l3 2-1 3 M8 4h5a3 3 0 0 1 0 6H8V4zm0 6v4'],
   ['HBO Max',['hbo max','max'],'M4 17V7l4 6 4-6v10 M15 7l5 10 M20 7l-5 10'],['Paramount+',['paramount+','paramount plus','paramount'],'M3 18l6-10 3 4 3-6 6 12z M18 4v4 M16 6h4'],['Disney+',['disney+','disney plus','disney'],'M4 15q2-8 9-8t7 5-7 5q-5 0-6-4 M18 4v4 M16 6h4']];
 const APP_IDS={'YouTube TV':1193350206,'YouTube':544007664,'Netflix':363590051,'NBA':484672289,'Apple TV':1174078549,'Hulu':376510438,'Prime Video':545519333,'Paramount+':530168168,'Disney+':1446075923};
 let APPICON={};try{APPICON=JSON.parse(localStorage.getItem('appIcons2')||'{}')}catch(e){}
@@ -3508,12 +3510,12 @@ function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>tvOnCall(s));tvAtvOn();return off||(r&&r.state!=='on')}
 function tvApp(i){tvSw=0;const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   if(name==='YouTube'&&(/^youtube$/i.test(a.attributes.app_name||a.attributes.source||'')||(tvApp.lastYT&&Date.now()-tvApp.lastYT<10*60000)))return ytSheet();if(name==='YouTube')tvApp.lastYT=Date.now();
-  const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
+  const pick=tvAppSrc(list,al)||name;
   const go=()=>{flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},tvATV().entity_id)};
   const tv=tvSams();if(tv.length&&!tv.some(tvOn))return tvPick(go,name);tvWake();tvWhenAwake(go)}
 // open an app with no YouTube channel sheet (used by the power window's "Open directly to")
 function tvAppOpen(i){const a=tvATV();if(!a)return;const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
-  const pick=list.find(x=>al.includes(x.toLowerCase()))||list.find(x=>al.some(w=>x.toLowerCase().startsWith(w)))||name;
+  const pick=tvAppSrc(list,al)||name;
   flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},a.entity_id)}
 // run cb as soon as the Apple TV reports it's awake (checks every half second, gives up after 30 s)
 function tvAsleep(){const a=tvATV(),s=a&&S[a.entity_id];return !s||['off','standby','unknown','unavailable'].includes(s.state)}
