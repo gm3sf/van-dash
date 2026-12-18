@@ -2114,12 +2114,12 @@ function renderMusicTile(){
   const s=myRoom&&S[myRoom];
   if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mMode').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
   const L=S[lead(myRoom)]||s,a=L.attributes,pl=L.state==='playing',grp=(s.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]);
-  $('mRoom').textContent=nm(s)+(ok(s)?'':' · offline');
+  $('mRoom').textContent=nm(s)+(grp.length?' + '+grp.length:'')+(ok(s)?'':' · offline');
   const on=pl||L.state==='paused',xm=on&&xmNow(L),stn=chName(a.media_channel||a.media_title);
   $('mTitle').textContent=on?(xm?xm.title:chName(a.media_title||a.media_channel||a.source||'Playing')):'Nothing playing';
   // year the song first came out (the now-playing script looks it up, like the Macan app), e.g. "Erasure (1986)"
   const npY=S['sensor.kitchen_now_playing'],yA=npY&&npY.attributes,yr=on&&yA&&yA.year&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title)?' ('+yA.year+')':'';
-  $('mSub').textContent=[on?(xm?[xm.artist+yr,stn].filter(Boolean).join(' · '):(a.media_artist?a.media_artist+yr:(a.source||''))):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
+  $('mSub').textContent=[on?(xm?[xm.artist+yr,stn].filter(Boolean).join(' · '):(a.media_artist?a.media_artist+yr:(a.source||''))):''].filter(Boolean).join(' · ');   // rooms playing along show as "Kitchen + 1" on the room picker instead
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   renderMode(L);paintProg();
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
