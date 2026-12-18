@@ -305,8 +305,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmdpad .dpok{position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;border:1px solid var(--hair);background:var(--bg);font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
 .rmdpad .dp:active,.rmdpad .dpok:active{background:var(--hair)}.rmdpad .hit{animation:tvhit .25s}
 
-.lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:"back sel home" "sb play sf" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
-.lyA .rmsel{flex:none;width:auto;padding:0 30px}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
+.lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:". room pow" "back sel home" "sb play sf" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
+.lyA .rmsel{flex:none;width:auto;padding:0 30px}.lyA .rmpow{width:40px;height:40px;margin:0}.lyA .rmpow .tvi{width:18px;height:18px}.lyA .rmroom{height:36px;padding-top:0;padding-bottom:0}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
 .hvol{display:flex;align-items:center;height:56px;width:100%;border-radius:28px;border:1px solid var(--hair);background:var(--panel);overflow:hidden}.hvol button{border:0;background:none;flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;font:inherit;padding:0}.hvol .rmvol{flex:.8;font-size:10px;letter-spacing:1.5px;color:var(--soft)}.hvol button:active{background:var(--hair)}
 [data-hold],[data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
 .mart .mtiles{width:100%;height:100%;border-radius:inherit;overflow:hidden;display:grid;gap:2px;background:var(--bg)}.mtiles.n2,.mtiles.n3,.mtiles.n4{grid-template-columns:1fr 1fr}.mtiles.n3 .mtl:first-child{grid-row:span 2}
@@ -870,10 +870,10 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     .rmpage{height:var(--rh,480px);min-height:0}
     .rmapps{gap:0 10px;padding:0 20px 0 0;align-content:space-between}.rmapps .rmico{width:var(--ri,52px);height:var(--ri,52px)}.rmapp{gap:3px}
     .rmbody{width:100%;max-width:none;margin:0;padding:0 0 0 24px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hd hd hd hd" ". wh ky ." "lg lg lg lg";gap:14px 0;align-items:center}
-    .rmhd{grid-area:hd;display:flex;align-items:center;gap:20px;padding:10px 16px 10px 10px;border:1px solid var(--hair);border-radius:18px;background:var(--panel)}
-    .rmhd .rmnp{flex:1}.rmhd .rmnp .mart{width:76px;height:76px;border-radius:12px}.rmhd .rmnp b{font-size:17px;font-weight:400}
+    .rmhd{grid-area:hd;justify-self:center;width:min(620px,100%);box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:8px 18px 8px 8px;border:1px solid var(--hair);border-radius:16px;background:var(--panel)}
+    .rmhd .rmnp{flex:1}.rmhd .rmnp .mart{width:56px;height:56px;border-radius:10px}.rmhd .rmnp b{font-size:16px;font-weight:400}
     .rmhd .rmtop{align-items:center;gap:14px}.rmhd .rmtop .rmpow{margin:0}.rmhd .rmroom{background-color:var(--bg)}
-    .rmwheel{grid-area:wh;width:var(--rw,290px);gap:14px}.rmwheel .pmode{height:36px;box-sizing:border-box}.rmwheel .pmode button{padding:0 16px}.rmbody .lyA{grid-area:ky;margin-left:clamp(32px,4.5vw,56px);padding-top:50px}.rmlog{grid-area:lg}
+    .rmwheel{grid-area:wh;width:var(--rw,290px);gap:14px}.rmwheel .pmode{height:36px;box-sizing:border-box}.rmwheel .pmode button{padding:0 16px}.rmbody .lyA{grid-area:ky;margin-left:clamp(32px,4.5vw,56px);row-gap:14px}.rmwheel,.rmbody .lyA{align-self:start}.rmlog{grid-area:lg}
   }
 </style>
 </head>
@@ -3520,13 +3520,14 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
     const ico=a=>APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:ic(a[2]);
     b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}
         <button class="rmapp rmtest" onclick="tvChannel('espn')"><span class="rmico">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}</span><span class="rmnm">ESPN test</span></button></div>
-      <div class="rmbody"><div class="rmhd"><div class="rmnp"><div class="mart" id="rmArt"></div><div class="tx"><b id="rmNow"></b><div class="muted" id="rmSub"></div></div></div>
-        <div class="rmtop"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div></div>
+      <div class="rmbody"><div class="rmhd"><div class="rmnp"><div class="mart" id="rmArt"></div><div class="tx"><b id="rmNow"></b><div class="muted" id="rmSub"></div></div></div></div>
         <div class="rmwheel">
         <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
         <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dp dn" onclick="tvArrow('down')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dp lf" onclick="tvArrow('left')"><svg class="tvi" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dp rt" onclick="tvArrow('right')"><svg class="tvi" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dpok" data-hold="select">OK</button></div></div>
         <div class="lyA">
+          <div style="grid-area:room"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select></div>
+          <div style="grid-area:pow"><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
           <div style="grid-area:sb"><button class="btn rmround" title="Skip back" data-skip="skip_backward">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}</button></div>
           <div style="grid-area:sel"><button class="btn rmsel" data-hold="select">Select</button></div>
           <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
