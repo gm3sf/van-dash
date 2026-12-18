@@ -2108,7 +2108,9 @@ function renderMusicTile(){
   $('mSub').textContent=[on?(xm?[xm.artist,stn].filter(Boolean).join(' · '):(a.media_artist||a.source||'')):'',grp.length?'with '+grp.map(x=>nm(S[x])).join(', '):''].filter(Boolean).join(' · ');
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   renderMode(L);
-  const art=(pl||L.state==='paused')&&artURL(a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
+  // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
+  const np=S['sensor.kitchen_now_playing'],fast=on&&!xm&&np&&np.attributes.cover&&np.attributes.title===a.media_title&&lead(NP_SPK)===L.entity_id?np.attributes.cover:'';
+  const art=on&&artURL(fast||a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
   // one slider per room playing together, your room first; leave them alone while a finger is on one
   if(!busy){const ids=[myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))];
     $('mVols').innerHTML=ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<button class="vtap" ${ok(S[id])?`onclick="bigVol('${id}')"`:'disabled'}><span>${esc(nm(S[id]))}</span><i class="vbar"><i style="width:${v}%"></i></i><b>${ok(S[id])?v:'--'}</b></button>`}).join('')}
