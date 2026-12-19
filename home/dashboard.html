@@ -1049,7 +1049,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-18 8:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-18 9:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2920,7 +2920,7 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
-const GS_VER='gs6';
+const GS_VER='gs7';
 let gsBusy=null;
 function ensureGS(){return gsBusy=gsBusy||ensureGS1().finally(()=>gsBusy=null)}
 async function ensureGS1(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
@@ -2999,9 +2999,9 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
-const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs6). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
-  mode:'single',max_exceeded:'silent',
-  triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_text.garage_sched_base','input_number.rt_garage_target','input_boolean.rt_garage']}],
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs7). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
+  mode:'queued',max:3,max_exceeded:'silent',
+  triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_text.garage_sched_base']}],
   actions:[
     {variables:{ent:"{{ states('input_text.garage_sched').split(',') | select('search','^climate[.]') | list }}",
       hold:"{{ states('input_text.garage_sched_hold') | float(0) }}",
