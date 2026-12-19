@@ -542,7 +542,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .acpw{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}.acpw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.acpw.on{border-color:var(--wood);color:var(--wood)}
   .gsbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .grp .np.gshead{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}.gshead .tt{flex:1 1 auto;min-width:0}.gshead .tt b,.gshead .tt span{white-space:normal}
-  .gsroom{flex:none;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}.gsroom:active{opacity:.6}
+  .clwrap{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:max-content;max-width:100%}.clwrap>.grp{flex:0 0 auto;margin:0;max-width:100%}.clwrap .cards{grid-template-columns:repeat(var(--n),164px);gap:10px}.clwrap .card{padding:12px 12px 12px 14px}.clwrap .acpw{top:8px;right:8px;width:38px;height:38px}.clwrap .card .name{padding-right:40px!important;white-space:nowrap}
+@media (max-width:600px){.clwrap{width:auto}.clwrap .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gsroom{flex:none;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}.gsroom:active{opacity:.6}
   .gsdays{display:flex;justify-content:space-between;gap:6px}.gsdays button{font:inherit;font-size:15px;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--hair);background:var(--bg);color:var(--ink);cursor:pointer}.gsdays button.on{background:var(--wood);border-color:var(--wood);color:var(--bg)}
   .gstimes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gstimes input{font:inherit;font-size:17px;width:100%;min-width:0;box-sizing:border-box;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none}
   .gstemp{display:flex;align-items:center;justify-content:center;gap:26px}.gstemp .btn{width:48px;height:48px;padding:0;font-size:24px}.gstemp .big{min-width:110px}
@@ -1047,7 +1049,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-18 8:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-18 8:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2322,13 +2324,13 @@ function renderDetail(){
         <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div>${g.name==='Garage'?`${gsLine(s)?`<div class="gsrow"><span class="muted">${gsLine(s)}</span></div>`:''}`:''}</div>`;
       return ecoRow(short(g,s),s)};
     const adj=(g,list)=>`openCS(${esc(JSON.stringify(list.map(x=>x.entity_id)))},'${g.name}',true)`;
-    b.innerHTML=GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
+    b.innerHTML='<div class="clwrap">'+GROUPS.map(g=>{const list=cl.filter(g.test).sort((x,y)=>rank(g,x)-rank(g,y));if(!list.length)return'';
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
-      return `<div class="grp" style="border-color:var(--line)"><div class="np gshead">
+      return `<div class="grp" style="border-color:var(--line);--n:${list.length}"><div class="np gshead">
           <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature,bt=g.name==='Garage'?gsbText():'';return `<b style="color:var(--wood);font-weight:500">${bt||`Real-time ${m?m.state:''} to ${t?deg(+t.state):''}`}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`${g.name==='Garage'?`<div class="muted" style="margin:6px 0 0;font-size:12px">${gsSummary()}${gsbCfg().on&&gsReady('Garage')?`<br>${/^safe/.test(gsbPhase())&&gsbNow()?gsbText():`Off hours: kept between ${deg(gsbCfg().lo)} and ${deg(gsbCfg().hi)}`}`:''}</div>`:''}<div class="gsbtns"><button class="btn go" onclick="${adj(g,list)}">Adjust temp</button>${g.name==='Garage'?'<button class="btn go" onclick="gsOpen()">Schedule</button>':''}${list.some(s=>ok(s)&&s.state!=='off')?`<button class="btn" onclick="acOff('${g.name}',${esc(JSON.stringify(list.map(x=>x.entity_id)))})">${list.length>2?'All off':'Both off'}</button>`:''}</div>`:''}</div>
           ${sen?`<div class="gsroom" role="button" aria-label="Adjust ${g.name} temperature" onclick="${adj(g,list)}"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div><div class="muted" style="margin:1px 0 0;font-size:11px">${senAge(sen)}</div></div>`:''}
-        </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('');
+        </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('')+'</div>';
   }
   if(k==='music'){
     const F=favs(), G=activeGroups(), inG=new Set(G.flatMap(g=>g.members)), esq=t=>esc(t).replace(/'/g,"\\'");
