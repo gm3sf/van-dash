@@ -347,9 +347,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .palert{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;padding:7px 0}
   .palert i{width:17px;height:17px;border-radius:50%;border:1.5px solid #cf2e2e;color:#cf2e2e;font-style:normal;font-weight:700;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
   /* WaterGuru's own colors: blue = acceptable range, yellow = outside it, red = well outside */
-  .ptile,.ppage{--pg:#23b8dc;--py:#f7be3f;--pr:#ff0000}
+  .ptile,.ppage,.pwin{--pg:#23b8dc;--py:#f7be3f;--pr:#ff0000}
   /* the quieter look: acceptable range in ink, the rest faint, accent color only when a reading is off */
-  html.ptheme .ptile,html.ptheme .ppage{--pg:var(--ink);--py:color-mix(in srgb,var(--ink) 15%,var(--bg));--pr:var(--py)}
+  html.ptheme .ptile,html.ptheme .ppage,html.ptheme .pwin{--pg:var(--ink);--py:color-mix(in srgb,var(--ink) 15%,var(--bg));--pr:var(--py)}
   html.ptheme .lw,html.ptheme .lc{color:var(--accent)!important}html.ptheme .pdt.w,html.ptheme .pdt.c,html.ptheme .pchart .pdot.lw,html.ptheme .pchart .pdot.lc{fill:var(--accent)}
   html.ptheme .pbt em.w,html.ptheme .pbt em.c,html.ptheme .pcass .pbt i.w,html.ptheme .pcass .pbt i.c{background:var(--accent)}
   .lw{color:color-mix(in srgb,var(--py) 62%,var(--ink))!important}.lc{color:color-mix(in srgb,var(--pr) 88%,var(--ink))!important}
@@ -363,6 +363,33 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .pdial text.pnum{fill:var(--ink);font-size:20px;font-weight:200}.pdial text.pcap{letter-spacing:.8px}
   /* same width as the rings above: first item flush with the left ring, last with the right ring, middle one dead center */
   .pstat{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;max-width:330px;box-sizing:border-box;padding:0 2%;margin:24px auto 0}
+/* Pool pop-up */
+.sheet .win.pwin{width:min(600px,100%);height:min(560px,92vh);max-height:none}
+.pph{display:flex;align-items:center;gap:10px;padding:18px 22px 4px}
+.pph b{font-size:13px;letter-spacing:3px;font-weight:500;color:var(--wood);text-transform:uppercase}
+.pph small{font-size:12px;color:var(--soft)}
+.pph span{margin-left:auto;display:flex;gap:8px}
+.ppic{width:36px;height:36px;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.ppic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ppic.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ppb{flex:1;display:flex;flex-direction:column;padding:6px 26px 20px;min-height:0;overflow-y:auto}
+.ppbig{display:flex;justify-content:center;gap:56px;margin-top:6px}
+.ppfc,.ppph{position:relative;flex:0 0 150px}
+.ppfc .pdial,.ppph .pdial{width:100%;flex:none}
+.ppfc.tap{cursor:pointer}
+.pptap{text-align:center;font-size:11.5px;color:var(--py);margin-top:-4px}
+.ppinfo{position:absolute;left:-30px;top:6px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--pr);color:var(--pr);background:none;font:500 14px/1 inherit;padding:0;cursor:pointer}
+.ppinfo em{position:absolute;top:-7px;right:-9px;background:var(--pr);color:#fff;font-size:10px;font-style:normal;border-radius:8px;padding:1px 5px}
+.ppdv{display:flex;justify-content:space-around;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:9px 0;margin:12px 0 14px;text-align:center}
+.ppdv b{display:block;font-size:20px;font-weight:300;line-height:1.2}.ppdv span{font-size:11.5px;color:var(--soft)}
+.ppsm{display:flex;justify-content:space-between;gap:8px}
+.ppsm>div{flex:0 1 100px;text-align:center;min-width:0}
+.ppsm .pdial{width:100%;flex:none}
+.ppsm span{display:block;font-size:10.5px;letter-spacing:1.4px;color:var(--soft);text-transform:uppercase;margin-top:2px}
+.ppft{display:flex;justify-content:center;gap:10px;margin-top:auto;padding-top:14px}
+.ppchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.ppchips .btn{padding:5px 11px;font-size:12px}
+.ppg{margin-top:8px}.ppg .pchart{width:100%}
+@media (max-width:560px){.sheet .win.pwin{height:auto;max-height:92vh}.ppb{padding:4px 16px 16px}.ppbig{gap:20px}.ppfc,.ppph{flex-basis:132px}.ppinfo{left:-14px;top:-4px}.ppdv b{font-size:17px}}
   .pstat>div:first-child{justify-self:start}.pstat>div:last-child{justify-self:end}
   .pstat b{display:block;font-size:21px;font-weight:300;line-height:1.15}.pstat span{font-size:12px;color:var(--soft)}
   .pbars{display:grid;gap:15px;margin:28px 0 0}
@@ -1019,7 +1046,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-18 10:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-18 7:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1670,7 +1697,7 @@ function render(){
   $('lBig').textContent=on.length;
   $('lRows').innerHTML=(on.slice(0,3).map(s=>`<div class="row"><span>${esc(nm(s))}</span><b>${s.attributes.brightness?Math.round(s.attributes.brightness/2.55)+'%':'On'}</b></div>`).join(''))
     +`<div class="row"><span>All off</span><b>›</b></div>`;
-  try{renderPool()}catch(e){console.warn('pool',e)}
+  try{renderPool();renderPoolPop()}catch(e){console.warn('pool',e)}
   // outside
   const out=outside();
   $('oRows').innerHTML=out.length?out.slice(0,5).map(([n,v,raw])=>`<div class="row"><span style="display:flex;align-items:center;gap:10px">${raw?n:esc(n)}</span><b>${esc(v)}</b></div>`).join('')
@@ -1709,7 +1736,7 @@ function pool(){
     batt:L.find(s=>/battery/i.test(t(s))&&!/low/i.test(t(s)))}}
 const fcMin=P=>{const c=pNum(P.cya);return c==null?null:Math.round(c*.075*10)/10};
 function pVal(k,s){if(k==='temp'){const a=s&&s.attributes||{};const v=a.fahrenheit!=null?a.fahrenheit:pNum(s);return v==null?null:+v}return pNum(s)}
-function pFmt(k,v){if(v==null)return '--';if(k==='si')return (v>0?'+':'')+v.toFixed(2);if(k==='fc'||k==='ph')return v.toFixed(1);if(k==='temp')return Math.round(v)+'°';return String(Math.round(v))}
+function pFmt(k,v){if(v==null)return '--';if(k==='fc'&&v>=10)return '10+';if(k==='si')return (v>0?'+':'')+v.toFixed(2);if(k==='fc'||k==='ph')return v.toFixed(1);if(k==='temp')return Math.round(v)+'°';return String(Math.round(v))}
 // '' = fine, 'high' / 'low' = outside the good range
 function pJudge(k,v,s,P){if(v==null||!s)return '';
   if(k==='fc'){const mn=fcMin(P);if(mn!=null)return v<mn?'low':''}
@@ -1764,12 +1791,12 @@ function pShowAlerts(e){if(e)e.stopPropagation();const old=$('wgsheet');if(old)o
 // the cassette holds 30 daily readings and its sensor is the percent left, so 12% = about 4 days
 function pCassDays(s){const p=pNum(s);return p==null?null:Math.round(p*30/100)}
 function pDial(k,P,big){const s=P[k],v=pVal(k,s),lev=pLevel(k,v,s,P),txt=pFmt(k,v),C=2*Math.PI*34,A=C*.75;
-  const [lo,hi]=k==='fc'?[0,Math.max(16,Math.ceil((fcMin(P)||0)*1.6))]:[6.5,8.5],mn=k==='fc'?fcMin(P):null,Z=pZones(lev,lo,hi);
+  const [lo,hi]=k==='fc'?[0,Math.max(16,Math.ceil((fcMin(P)||0)*1.6))]:k==='ph'?[6.5,8.5]:k==='si'?[-1,1]:[0,Math.max(P_SCALE[k]||0,(v||0)*1.1,(lev.hi||0)+(lev.hi-lev.lo||0)*1.35)],mn=k==='fc'?fcMin(P):null,Z=pZones(lev,lo,hi);
   const arc=(c,x,y,cap)=>`<circle class="pvl ${c}${cap?' cap':''}" cx="40" cy="40" r="34" stroke-dasharray="${A*(y-x)} ${C}" stroke-dashoffset="${-A*x}" transform="rotate(135 40 40)"/>`;
   // rounded ends first, then the zones on top
   let z=Z.length?arc(Z[0][0],0,.01,1)+arc(Z[Z.length-1][0],.99,1,1)+Z.map(q=>arc(q[0],q[1],q[2])).join(''):'';
   if(v!=null){const t=(135+270*pAt(v,lo,hi))*Math.PI/180;z+=`<circle class="pdt ${lev.lv}" cx="${(40+34*Math.cos(t)).toFixed(2)}" cy="${(40+34*Math.sin(t)).toFixed(2)}" r="5"/>`}
-  return `<div class="pdial${big?' big':''}"><svg viewBox="3 0 74 70"><circle class="ptr" cx="40" cy="40" r="34" stroke-dasharray="${A} ${C}" transform="rotate(135 40 40)"/>${z}<text class="pnum" x="${(40-pInk(txt)*20-(txt[0]==='1'?.5:0)).toFixed(2)}" y="40.5">${txt}</text><text class="pcap" x="40" y="51.5">${k==='fc'?'FREE CL':'pH'}</text>${mn!=null?`<text x="40" y="61.5">min ${mn}</text>`:''}</svg></div>`}
+  return `<div class="pdial${big?' big':''}"><svg viewBox="3 0 74 70"><circle class="ptr" cx="40" cy="40" r="34" stroke-dasharray="${A} ${C}" transform="rotate(135 40 40)"/>${z}<text class="pnum" x="${(40-pInk(txt)*20-(txt[0]==='1'?.5:0)).toFixed(2)}" y="40.5">${txt}</text>${k==='fc'||k==='ph'?`<text class="pcap" x="40" y="51.5">${k==='fc'?'FREE CL':'pH'}</text>`:''}${mn!=null?`<text x="40" y="61.5">min ${mn}</text>`:''}</svg></div>`}
 // water temp, flow and battery, side by side
 function pStat(P){const f=P.flow,st=f&&ok(f)?String(f.attributes.status||'').toUpperCase():null,lowF=st&&st!=='GREEN'&&st!=='BLUE',bt=pNum(P.batt);
   const c=[P.temp?[pFmt('temp',pVal('temp',P.temp)),'Water']:0,st!=null?[lowF?'Low':'OK','Flow',lowF]:0,bt!=null?[Math.round(bt)+'%','Battery',bt<=15]:0].filter(Boolean);
@@ -1804,8 +1831,8 @@ function wgCassette(e){if(e)e.stopPropagation();const old=$('wgsheet');if(old)ol
 /* pool detail page: every reading with WaterGuru's advice, plus a history graph */
 const pHist={key:'fc',range:'1W',data:{},busy:{}};
 const P_DAYS={'1W':7,'1M':30,'3M':91,'1Y':365};
-function pSel(k){pHist.key=k;renderDetail()}
-function pRange(r){pHist.range=r;renderDetail()}
+function pSel(k){pHist.key=k;$('ppop')?renderPoolPop():renderDetail()}
+function pRange(r){pHist.range=r;$('ppop')?renderPoolPop():renderDetail()}
 async function pLoad(id,r){const ck=id+'|'+r,c=pHist.data[ck];if(pHist.busy[ck]||(c&&Date.now()-c.t<600000))return;pHist.busy[ck]=1;
   const start=new Date(Date.now()-P_DAYS[r]*864e5).toISOString();let pts=[];
   try{if(r==='1W'){const res=await wsReq({type:'history/history_during_period',start_time:start,entity_ids:[id],minimal_response:true,no_attributes:true,significant_changes_only:false});
@@ -1814,16 +1841,16 @@ async function pLoad(id,r){const ck=id+'|'+r,c=pHist.data[ck];if(pHist.busy[ck]|
       pts=((res&&res[id])||[]).map(x=>[typeof x.start==='number'?x.start:Date.parse(x.start),x.mean]).filter(p=>p[1]!=null&&!isNaN(p[0]))}}catch(e){}
   // one point per reading: drop repeats of the same value
   pts=pts.filter((p,i)=>i===0||p[1]!==pts[i-1][1]);
-  pHist.data[ck]={t:Date.now(),pts};delete pHist.busy[ck];if(detailOpen==='pool')renderDetail()}
+  pHist.data[ck]={t:Date.now(),pts};delete pHist.busy[ck];if($('ppop'))renderPoolPop();if(detailOpen==='pool')renderDetail()}
 const pKeys=P=>['fc','ph','ta','ch','cya','si','temp'].filter(k=>P[k]&&pVal(k,P[k])!=null);
 // graph height: whatever is left on screen once the header and all the rows are in
 function pChartH(P){if(innerWidth<=800)return 210;const top=$('detail').getBoundingClientRect().top+scrollY;
   return Math.round(Math.max(130,Math.min(300,innerHeight-top-10-38-8-pKeys(P).length*35-12)))}
-function pChart(k,P){const s=P[k];if(!s)return '';const id=s.entity_id,r=pHist.range,c=pHist.data[id+'|'+r];
+function pChart(k,P,dW,dH){const s=P[k];if(!s)return '';const id=s.entity_id,r=pHist.range,c=pHist.data[id+'|'+r];
   if(!c){pLoad(id,r);return '<div class="muted pempty">Loading…</div>'}
   let pts=c.pts.slice();const now=pVal(k,s);if(r==='1W'&&now!=null)pts.push([Date.now(),now]);
   if(pts.length<2)return '<div class="muted pempty">Not enough history yet. Home Assistant started recording the pool on Dec 15, 2026, so this fills in as new readings come in.</div>';
-  const bw=($('dBody')&&$('dBody').clientWidth)||640,W=Math.round(Math.max(300,innerWidth>800?bw-394:bw)),H=pChartH(P),L=10,R=46,T=14,B=28,x0=Date.now()-P_DAYS[r]*864e5,x1=Date.now();
+  const bw=($('dBody')&&$('dBody').clientWidth)||640,W=dW||Math.round(Math.max(300,innerWidth>800?bw-394:bw)),H=dH||pChartH(P),L=10,R=46,T=14,B=28,x0=Date.now()-P_DAYS[r]*864e5,x1=Date.now();
   const [glo,ghi]=pGood(k,s,P),mn=k==='fc'?fcMin(P):null;
   let ys=pts.map(p=>p[1]);if(mn!=null)ys.push(mn);let y0=Math.min(...ys),y1=Math.max(...ys);if(y1-y0<1e-6){y0-=1;y1+=1}const pad=(y1-y0)*.12;y0-=pad;y1+=pad;
   const X=t=>L+(W-L-R)*Math.max(0,Math.min(1,(t-x0)/(x1-x0))),Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
@@ -1857,9 +1884,42 @@ function renderPoolPage(b){$('dTitle').textContent='Pool';const P=pool(),ago=pAg
       <div class="prows">${rows}</div>
     </div></div>`}
 
+/* Pool pop-up: opens over the dashboard (like the volume window). Readings view: chlorine and pH, a divider row with
+   water / flow / battery / cassette, and four small dials. The graph icon swaps in the history graph, same window size. */
+let ppView='r';
+const P_SHORT={cya:'CYA',si:'Saturation',ch:'Calcium',ta:'Alkalinity'};
+const PP_DIAL='<svg viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.2-4.2"/></svg>';
+const PP_GRAPH='<svg viewBox="0 0 24 24"><path d="M3 16.5l5-6 4 3.2 5-8.2 4 5"/><path d="M3 20.5h18"/></svg>';
+const PP_X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function poolPop(){let el=$('ppop');if(!el){el=document.createElement('div');el.id='ppop';el.className='sheet';
+  el.onclick=x=>{if(x.target===el)poolPopClose()};document.body.appendChild(el)}renderPoolPop()}
+function poolPopClose(e){if(e)e.stopPropagation();const el=$('ppop');if(el)el.remove();ppView='r'}
+function ppSet(v,e){if(e)e.stopPropagation();ppView=v;renderPoolPop()}
+function ppDivider(P){const f=P.flow,st=f&&ok(f)?String(f.attributes.status||'').toUpperCase():null,lowF=st&&st!=='GREEN'&&st!=='BLUE',bt=pNum(P.batt),d=pCassDays(P.cass);
+  const c=[P.temp?[pFmt('temp',pVal('temp',P.temp)),'Water','']:0,st!=null?[lowF?'Low':'OK','Flow',lowF?'lc':'']:0,
+    bt!=null?[Math.round(bt)+'%','Battery',bt<=15?'lc':'']:0,d!=null?[d+' day'+(d===1?'':'s'),'Cassette',d<=2?'lc':d<=5?'lw':'']:0].filter(Boolean);
+  return c.length?`<div class="ppdv">${c.map(x=>`<div><b class="${x[2]}">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`:''}
+function renderPoolPop(){const el=$('ppop');if(!el)return;const P=pool(),ago=pAgo(P.last);
+  const ic=(v,svg,lab)=>`<button class="ppic${ppView===v?' on':''}" aria-label="${lab}" onclick="ppSet('${v}',event)">${svg}</button>`;
+  const head=`<div class="pph"><b>Pool</b>${ago?`<small>${esc(ago)}</small>`:''}<span>${ic('r',PP_DIAL,'Readings')}${ic('g',PP_GRAPH,'History graph')}<button class="ppic" aria-label="Close" onclick="poolPopClose(event)">${PP_X}</button></span></div>`;
+  let body;
+  if(!P.any)body='<div class="muted" style="padding:24px 0">Pool readings will show here once WaterGuru is connected.</div>';
+  else if(ppView==='r'){const al=pAlerts(P),fv=pVal('fc',P.fc),cap=fv!=null&&fv>=10;
+    // WaterGuru caps chlorine at 10 everywhere Home Assistant can see; the real number is only on the app's graph
+    const fc=P.fc?`<div class="ppfc${cap?' tap':''}"${cap?' role="button" aria-label="Open WaterGuru for the real chlorine reading" onclick="wgTest(event)"':''}>${pDial('fc',P,1)}${cap?'<div class="pptap">Tap for real reading</div>':''}${al.length?`<button class="ppinfo" aria-label="Show pool alerts" onclick="pShowAlerts(event)">i<em>${al.length}</em></button>`:''}</div>`:'';
+    body=`<div class="ppbig">${fc}${P.ph?`<div class="ppph">${pDial('ph',P,1)}</div>`:''}</div>${ppDivider(P)}
+      <div class="ppsm">${['cya','si','ch','ta'].filter(k=>P[k]).map(k=>`<div>${pDial(k,P)}<span>${P_SHORT[k]}</span></div>`).join('')}</div>
+      <div class="ppft"><button class="btn" onclick="wgCassette(event)">Replace cassette</button><button class="btn" onclick="wgTest(event)">Test now</button></div>`}
+  else{const keys=pKeys(P);if(!keys.includes(pHist.key))pHist.key=keys[0];const phone=innerWidth<=560;
+    const W=Math.round(Math.min(548,innerWidth-(phone?64:120))),H=phone?220:300;
+    body=`<div class="ppchips">${keys.map(k=>`<button class="btn${pHist.key===k?' on':''}" onclick="pSel('${k}')">${P_LBL[k]}</button>`).join('')}</div>
+      <div class="pseg">${Object.keys(P_DAYS).map(r=>`<button class="btn${pHist.range===r?' on':''}" onclick="pRange('${r}')">${r}</button>`).join('')}</div>
+      <div class="ppg">${pChart(pHist.key,P,W,H)}</div>`}
+  el.innerHTML=`<div class="win pwin" onclick="event.stopPropagation()">${head}<div class="ppb">${body}</div></div>`}
+
 /* ---------- detail views (open in place) ---------- */
 let detBack=[];
-function openDetail(k,back){if(!back){if(detailOpen&&detailOpen!==k)detBack.push(detailOpen);else if(!detailOpen)detBack=[]}document.documentElement.classList.add('gdet');document.documentElement.classList.toggle('rmopen',k==='remote');document.documentElement.classList.toggle('wxopen',['weather','sun','wind'].includes(k));gateWake();if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.style.marginRight='';bk.style.transform='';bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';if(innerWidth>700)scrollTo(0,0);renderDetail();
+function openDetail(k,back){if(k==='pool'){poolPop();return}if(!back){if(detailOpen&&detailOpen!==k)detBack.push(detailOpen);else if(!detailOpen)detBack=[]}document.documentElement.classList.add('gdet');document.documentElement.classList.toggle('rmopen',k==='remote');document.documentElement.classList.toggle('wxopen',['weather','sun','wind'].includes(k));gateWake();if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){bk.textContent=k==='remote'?'✕':'Done';bk.classList.toggle('bkx',k==='remote');bk.style.marginRight='';bk.style.transform='';bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';if(innerWidth>700)scrollTo(0,0);renderDetail();
   if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
 // the gate video pauses while the header is hidden: start it again when the header is back
 function gateWake(){if(!document.documentElement.classList.contains('wxopen')){const v=$('gateVid');if(v&&v.paused&&v.src)v.play().catch(()=>{})}}
