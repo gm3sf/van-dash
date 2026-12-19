@@ -1052,7 +1052,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 11:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 12:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -2071,13 +2071,17 @@ function toggleRoom(id,on){const L=lead(myRoom);
   groupChange(L,on?[id]:[],on?[]:[id]);
   if(on&&S[L]&&S[L].state!=='playing'&&S[L].attributes.media_title)setTimeout(()=>call('media_player','media_play',{},L),800)}
 // SiriusXM through Sonos only gives the channel ("CH 17 - The Coffee House"). Show just the station name,
-// and the real song from the hub Mac's now-playing script (sensor.kitchen_now_playing, follows the Kitchen speaker).
+// and the real song from the hub Mac's now-playing script: sensor.kitchen_now_playing follows the Kitchen speaker
+// (also drives the Tidbyt and Tuneshine); sensor.sxm_now_playing has every SiriusXM channel a speaker is leading, keyed by channel number.
 const chName=t=>String(t||'').replace(/^\s*ch\s*\d+\s*[-–—:]\s*/i,'').trim();
 const NP_SPK='media_player.house_kitchen_house_kitchen';
-function xmNow(L){const a=L.attributes,ch=a.media_channel||a.media_title||'';if(!/^\s*ch\s*\d/i.test(ch))return null;
-  const k=S['sensor.kitchen_now_playing'];if(!k||k.state==='off'||!k.attributes.title||lead(NP_SPK)!==L.entity_id)return null;
-  const x=chName(ch).replace(/^the\s+/i,'').toLowerCase(),y=String(k.attributes.channel||'').replace(/^the\s+/i,'').toLowerCase();
-  return x&&y&&(x.includes(y)||y.includes(x))?k.attributes:null}
+function xmNow(L){const a=L.attributes,ch=a.media_channel||a.media_title||'',n=(ch.match(/^\s*ch\s*(\d+)/i)||[])[1];if(!n)return null;
+  const k=S['sensor.kitchen_now_playing'];
+  if(k&&k.state!=='off'&&k.attributes.title&&lead(NP_SPK)===L.entity_id){
+    const x=chName(ch).replace(/^the\s+/i,'').toLowerCase(),y=String(k.attributes.channel||'').replace(/^the\s+/i,'').toLowerCase();
+    if(x&&y&&(x.includes(y)||y.includes(x)))return k.attributes}
+  const sx=S['sensor.sxm_now_playing'],c=sx&&sx.state!=='off'&&(sx.attributes.channels||{})[n];
+  return c&&c.title?c:null}
 // SiriusXM channel order: his favorites first; hold and drag a channel to move it (remembered on this device)
 const XM_TOP=[/chill/i,/coffee/i,/spectrum/i,/yacht/i,/watercolou?r/i,/\b80s\b/i,/first wave|1st wave/i];
 function xmOrder(){try{return JSON.parse(localStorage.getItem('xmOrder')||'null')}catch(e){return null}}
@@ -2227,18 +2231,18 @@ function renderMusicTile(){
   const on=pl||L.state==='paused',xm=on&&xmNow(L),stn=chName(a.media_channel||a.media_title);
   $('mTitle').textContent=on?(xm?xm.title:chName(a.media_title||a.media_channel||a.source||'Playing')):'Nothing playing';
   // year the song first came out (the now-playing script looks it up, like the Macan app), e.g. "Erasure (1986)"
-  const npY=S['sensor.kitchen_now_playing'],yA=npY&&npY.attributes,yr=on&&yA&&yA.year&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title)?' ('+yA.year+')':'';
+  const npY=S['sensor.kitchen_now_playing'],yA0=npY&&npY.attributes,yA=xm||yA0,yr=on&&yA&&yA.year&&(xm||lead(NP_SPK)===L.entity_id&&yA.title===a.media_title)?' ('+yA.year+')':'';
   $('mSub').textContent=on?(xm?xm.artist+yr:(a.media_artist?a.media_artist+yr:(a.source||''))):'';
   $('mStn').textContent=on&&isLive(L)&&/^\s*ch\s*\d/i.test(a.media_channel||a.media_title||'')?stn:'';   // SiriusXM station on its own line   // rooms playing along show as "Kitchen + 1" on the room picker instead
   $('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
   renderMode(L);paintProg();
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
   const np=S['sensor.kitchen_now_playing'],fast=on&&!xm&&np&&np.attributes.cover&&np.attributes.title===a.media_title&&lead(NP_SPK)===L.entity_id?np.attributes.cover:'';
-  const xmArt=xm&&npY&&npY.attributes.entity_picture||'';
+  const xmArt=xm&&xm.entity_picture||'';
   const art=on&&artURL(fast||xmArt||a.entity_picture);$('mArt').style.backgroundImage=art?`url("${art}")`:'none';
   // what the big cover window shows: the original album's front and back (Cover Art Archive) when the script found them,
   // otherwise a large copy of the cover (for SiriusXM the song's album, not the channel logo)
-  const mine=yA&&lead(NP_SPK)===L.entity_id&&yA.title===(xm?xm.title:a.media_title);
+  const mine=yA&&(xm||lead(NP_SPK)===L.entity_id&&yA.title===a.media_title);
   mBig=on?{t:xm?xm.title:chName(a.media_title||''),ar:(xm?xm.artist:a.media_artist)||'',yr:mine&&yA.year||'',
     pics:mine&&yA.front_hi?[yA.front_hi,yA.back_hi].filter(Boolean):[bigArt(xm?(mine&&yA.entity_picture)||art:art)].filter(Boolean)}:null;
   if($('cvsheet'))coverPaint();

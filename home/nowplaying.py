@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# Kitchen Sonos -> Tidbyt "now playing". Runs on the hub Mac.
+# Kitchen Sonos -> Tidbyt / Tuneshine "now playing", plus the real SiriusXM song for every speaker. Runs on the hub Mac.
+# Kept in GitHub (gm3sf/van-dash, home/nowplaying.py). Passwords and keys are NOT in here: they stay in secrets.env on the hub.
 import base64, calendar, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
 
 HOME = os.path.expanduser("~/nowplaying")
@@ -8,7 +9,9 @@ SPEAKER = "media_player.house_kitchen_house_kitchen"
 INSTALL_ID = "nowplaying"
 DELAY = 99         # Sonos plays SiriusXM this many seconds behind the live song list
 POLL = 2           # seconds between Home Assistant checks
-XM_EVERY = 15      # seconds between song lookups on xmplaylist
+XM_EVERY = 15      # seconds between song lookups on xmplaylist (per channel)
+ALL_EVERY = 15     # seconds between checks of every speaker (sensor.sxm_now_playing for the dashboard)
+CH_RE = r"\s*CH\s*(\d+)\s*[-\u2013\u2014]\s*(.*)"
 
 S = {}
 for l in open(os.path.join(HOME, "secrets.env")):
@@ -72,6 +75,17 @@ def xm_tracks(deeplink):
                     "art": sp.get("albumImageMedium") or ""})
     out.sort(key=lambda x: -x["start"])
     return out
+
+
+xm_cache = {}   # deeplink -> (fetched at, tracks); speakers on the same channel share one lookup
+
+
+def xm_get(deeplink):
+    c = xm_cache.get(deeplink)
+    if not c or time.time() - c[0] >= XM_EVERY:
+        c = (time.time(), xm_tracks(deeplink))
+        xm_cache[deeplink] = c
+    return c[1]
 
 
 def heard_now(tracks):
@@ -224,6 +238,7 @@ try:
 except Exception:
     years = {}
 YR = {"k": None, "y": 0}
+years_lock = threading.Lock()
 
 
 def nz(s):
@@ -309,11 +324,12 @@ def song_info(artist, song, album=""):
         if fr and bk:
             cv = {"front": fr, "back": bk}
             break
-    if y:
-        years[key] = y
-    if mb_ok:   # only remember when MusicBrainz actually answered
-        years["c:" + key] = cv
-    json.dump(years, open(YEARS_FILE, "w"))
+    with years_lock:
+        if y:
+            years[key] = y
+        if mb_ok:   # only remember when MusicBrainz actually answered
+            years["c:" + key] = cv
+        json.dump(years, open(YEARS_FILE, "w"))
     return y, cv
 
 
@@ -340,6 +356,88 @@ def tell_ha(state, attrs):
         log("HA sensor error:", x)
 
 
+# ---------- every speaker: the real song on each SiriusXM channel a speaker is leading (or playing alone) ----------
+year_q, year_wanted = [], set()
+
+
+def want_year(artist, song):
+    k = nz(artist) + "|" + nz(song) + "|"
+    if k in year_wanted:
+        return
+    year_wanted.add(k)
+    year_q.append((artist, song))
+
+
+def year_worker():   # one lookup at a time, so MusicBrainz isn't flooded
+    while True:
+        if year_q:
+            artist, song = year_q.pop(0)
+            try:
+                song_info(artist, song)
+            except Exception as x:
+                log("year (all speakers):", x)
+            time.sleep(2)
+        else:
+            time.sleep(1)
+
+
+threading.Thread(target=year_worker, daemon=True).start()
+all_last, all_sent, all_sent_at = 0, None, 0
+
+
+def all_speakers():
+    out = {}
+    for e in ha("states") or []:
+        eid = e.get("entity_id", "")
+        if not eid.startswith("media_player.") or e.get("state") != "playing":
+            continue
+        a = e.get("attributes", {})
+        g = a.get("group_members") or [eid]
+        if g[0] != eid:   # only the speaker leading a group (or playing alone)
+            continue
+        m = re.match(CH_RE, a.get("media_channel") or a.get("media_title") or "")
+        if not m:
+            continue
+        num = m.group(1)
+        if num in out:
+            out[num]["speakers"].append(eid)
+            continue
+        st = station_for(num)
+        info = heard_now(xm_get(st["deeplink"])) if st else None
+        if not info:
+            continue
+        artist, song = info["artist"], info["song"]
+        k = nz(artist) + "|" + nz(song) + "|"
+        cv = years.get("c:" + k) or {}
+        if artist and (k not in years or "c:" + k not in years):
+            want_year(artist, song)
+        out[num] = {"channel": re.sub(r"^The\s+", "", st.get("name") or m.group(2)), "artist": artist, "title": song,
+                    "entity_picture": info["art"], "year": years.get(k, 0),
+                    "front_hi": cv.get("front", ""), "back_hi": cv.get("back", ""), "speakers": [eid]}
+    return out
+
+
+def all_tick():
+    global all_last, all_sent, all_sent_at
+    if time.time() - all_last < ALL_EVERY:
+        return
+    all_last = time.time()
+    try:
+        out = all_speakers()
+    except Exception as x:
+        log("all speakers error:", x)
+        return
+    if out != all_sent or time.time() - all_sent_at > 300:
+        try:
+            ha("states/sensor.sxm_now_playing", {"state": str(len(out)) if out else "off",
+                                                 "attributes": {"channels": out, "friendly_name": "SiriusXM now playing"}})
+            if out != all_sent:
+                log("all speakers:", "; ".join(c["channel"] + ": " + c["artist"] + " | " + c["title"] for c in out.values()) or "no SiriusXM")
+            all_sent, all_sent_at = out, time.time()
+        except Exception as x:
+            log("HA sxm sensor error:", x)
+
+
 shown = None        # what's on the Tidbyt now
 not_playing = 0
 last_xm, xm_list, xm_for = 0, [], None
@@ -354,13 +452,12 @@ while True:
         if e.get("state") == "playing":
             not_playing = 0
             title = a.get("media_channel") or a.get("media_title") or ""
-            m = re.match(r"\s*CH\s*(\d+)\s*[-\u2013\u2014]\s*(.*)", title)
+            m = re.match(CH_RE, title)
             if m:  # SiriusXM
                 st = station_for(m.group(1))
                 channel = re.sub(r"^The\s+", "", (st or {}).get("name") or m.group(2))
-                if st and (time.time() - last_xm >= XM_EVERY or xm_for != st["deeplink"]):
-                    xm_list = xm_tracks(st["deeplink"])
-                    last_xm, xm_for = time.time(), st["deeplink"]
+                if st:
+                    xm_list = xm_get(st["deeplink"])
                 info = heard_now(xm_list) if st else None
                 artist = (info or {}).get("artist", "")
                 song = (info or {}).get("song", "") or channel
@@ -408,4 +505,5 @@ while True:
                 tell_ha("off", {"friendly_name": "Kitchen now playing"})
     except Exception as x:
         log("error:", x)
+    all_tick()
     time.sleep(POLL)
