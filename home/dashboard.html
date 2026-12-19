@@ -311,7 +311,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 [data-hold],[data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
 .mart .mtiles{width:100%;height:100%;border-radius:inherit;overflow:hidden;display:grid;gap:2px;background:var(--bg)}.mtiles.n2,.mtiles.n3,.mtiles.n4{grid-template-columns:1fr 1fr}.mtiles.n3 .mtl:first-child{grid-row:span 2}
 .mtl{position:relative;overflow:hidden}.mtl i{position:absolute;inset:0}.mtl i+i{box-shadow:inset 0 0 0 0}
-.mtl img{position:absolute;width:46%;height:46%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.mtl .m1{left:5%;top:5%}.mtl .m2{right:5%;bottom:5%}
+.mtl img{position:absolute;width:46%;height:46%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.35))}.mtl img.mlo{filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 3px rgba(255,255,255,.6))}.mtl .m1{left:5%;top:5%}.mtl .m2{right:5%;bottom:5%}
 .tvrm{margin-left:auto;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}.tvrm .tvi{width:18px;height:18px}
 .rmrow3{display:flex;align-items:center;justify-content:space-between;gap:12px}.rmsel{flex:1;height:52px;font-size:16px}
 .rmgrid{display:grid;grid-template-columns:64px 64px;grid-template-rows:64px 64px 64px;gap:16px 56px;justify-content:center}
@@ -1047,7 +1047,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-18 8:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-18 8:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3413,13 +3413,27 @@ async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)re
   const add=[];await Promise.all(['football/nfl','basketball/nba','football/college-football','basketball/mens-college-basketball'].map(l=>fetch(ESPN+l+'/scoreboard').then(r=>r.ok?r.json():null).then(j=>{
     ((j||{}).events||[]).forEach(e=>(((e.competitions||[])[0]||{}).competitors||[]).forEach(c=>{const tm=c.team||{};if(tm.displayName)add.push({l,full:tm.displayName,short:tm.shortDisplayName||'',nick:tm.name||'',ab:tm.abbreviation||'',loc:tm.location||'',c:tm.color||'444444',c2:tm.alternateColor||'888888',logo:tm.logo||''})}))}).catch(()=>{})));
   if(add.length){const m=new Map((TEAMDB||[]).map(x=>[x.l+x.ab,x]));add.forEach(x=>{if(!m.has(x.l+x.ab))m.set(x.l+x.ab,x)});TEAMDB=[...m.values()];renderTV()}}
+// logo contrast: if a team's logo is close in colour to its half of the tile (e.g. Indiana red on red),
+// switch that half to the team's second colour, and give the logo a stronger white outline
+const MTLC={};
+function mtlRGB(s){if(!s)return null;s=String(s).trim();let m=s.match(/^#?([0-9a-f]{6})$/i);if(m){const n=parseInt(m[1],16);return [n>>16,n>>8&255,n&255]}m=s.match(/(\d+)[, ]+(\d+)[, ]+(\d+)/);return m?[+m[1],+m[2],+m[3]]:null}
+const mtlD=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function mtlChk(img){const box=img.parentNode;if(!box||img.dataset.ck)return;img.dataset.ck=1;const half=box.querySelectorAll('i')[img.classList.contains('m1')?0:1];if(!half)return;
+  const apply=col=>{if(!col){img.classList.add('mlo');return}const bg=mtlRGB(getComputedStyle(half).backgroundColor);if(!bg)return;
+    if(mtlD(col,bg)<120){img.classList.add('mlo');const alt=mtlRGB(img.dataset.c2);if(alt&&mtlD(col,alt)>Math.max(150,mtlD(col,bg)+60))half.style.background='rgb('+alt.join(',')+')'}};
+  const u=img.src;if(u in MTLC)return apply(MTLC[u]);
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(im,0,0,32,32);const d=x.getImageData(0,0,32,32).data;
+      let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<160)continue;const w=d[i]+d[i+1]+d[i+2]>720||d[i]+d[i+1]+d[i+2]<45?0.2:1;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
+      MTLC[u]=n?[r/n,g/n,b/n]:null}catch(e){MTLC[u]=null}apply(MTLC[u])};
+  im.onerror=()=>{MTLC[u]=null;apply(null)};im.src=u}
 function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').trim();if(MTC[title])return MTC[title];if(!TEAMDB){loadTeamDB();boardsFill();return null}
   // keep only the pieces that look like 'Team at Team' (drops dates, 'Live', channel names...) and trim extra words around them
   const SEP=/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i;
   const parts=title.split(/\s*[,|]\s*|\s+[-–—]\s+/).map(g=>g.replace(/^[^:]{1,30}:\s*/,'').replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+(live|replay|highlights|pregame|postgame|full game)$/i,'').trim()).filter(g=>SEP.test(g));
   const games=parts.slice(0,4).map(g=>{const m=g.split(SEP);if(m.length!==2)return null;const a=findTeam(m[0]);if(!a)return null;const b=findTeam(m[1],a.l);return b?[a,b]:null});
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
-  const one=([a,b])=>`<div class="mtl"><i style="background:#${a.c};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${b.c};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()"></div>`;
+  const one=([a,b])=>`<div class="mtl"><i style="background:#${a.c};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${b.c};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" data-c2="${esc(a.c2)}" alt="" onload="mtlChk(this)" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" data-c2="${esc(b.c2)}" alt="" onload="mtlChk(this)" onerror="this.remove()"></div>`;
   const r={k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
   MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc1',JSON.stringify(MTC))}catch(e){}return r}
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
