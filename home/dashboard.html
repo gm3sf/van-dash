@@ -1047,7 +1047,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-18 8:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-18 8:12p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3407,7 +3407,7 @@ function findTeam(name,pref){if(!TEAMDB)return null;const n=name.trim().toLowerC
   const pool=pref?[...TEAMDB.filter(t=>t.l===pref),...TEAMDB.filter(t=>t.l!==pref)]:TEAMDB;
   return pool.find(t=>t.full.toLowerCase()===n)||pool.find(t=>t.ab.toLowerCase()===n&&n.length<=4)||pool.find(t=>t.short.toLowerCase()===n)||pool.find(t=>t.nick.toLowerCase()===n)
     ||pool.find(t=>n.endsWith(' '+t.nick.toLowerCase())&&n.startsWith(t.loc.toLowerCase().split(' ')[0]))||null}
-let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc1')||'{}')}catch(e){}
+let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc2')||'{}')}catch(e){}
 // backup team source: today's ESPN scoreboards (the game on TV is almost always on them)
 async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)return;boardsFill.at=n;
   const add=[];await Promise.all(['football/nfl','basketball/nba','football/college-football','basketball/mens-college-basketball'].map(l=>fetch(ESPN+l+'/scoreboard').then(r=>r.ok?r.json():null).then(j=>{
@@ -3435,7 +3435,7 @@ function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
   const one=([a,b])=>`<div class="mtl"><i style="background:#${a.c};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${b.c};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" data-c2="${esc(a.c2)}" alt="" onload="mtlChk(this)" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" data-c2="${esc(b.c2)}" alt="" onload="mtlChk(this)" onerror="this.remove()"></div>`;
   const r={k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
-  MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc1',JSON.stringify(MTC))}catch(e){}return r}
+  MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc2',JSON.stringify(MTC))}catch(e){}return r}
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
 
 // what the Apple TV says is playing (remembers the last title while an app goes quiet); used by the main card and the big remote
