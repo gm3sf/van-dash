@@ -10,7 +10,7 @@ INSTALL_ID = "nowplaying"
 DELAY = 99         # Sonos plays SiriusXM this many seconds behind the live song list
 POLL = 2           # seconds between Home Assistant checks
 XM_EVERY = 15      # seconds between song lookups on xmplaylist (per channel)
-ALL_EVERY = 15     # seconds between checks of every speaker (sensor.sxm_now_playing for the dashboard)
+ALL_EVERY = 5      # seconds between checks of every speaker (sensor.sxm_now_playing for the dashboard)
 CH_RE = r"\s*CH\s*(\d+)\s*[-\u2013\u2014]\s*(.*)"
 
 S = {}
