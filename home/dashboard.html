@@ -907,6 +907,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
     .rmhd .rmtop{align-items:center;gap:14px}.rmhd .rmtop .rmpow{margin:0}.rmhd .rmroom{background-color:var(--bg)}
     .rmwheel{grid-area:wh;width:var(--rw,290px);gap:14px}.rmwheel .pmode{height:36px;box-sizing:border-box}.rmwheel .pmode button{padding:0 16px}.rmbody .lyA{grid-area:ky;margin-left:clamp(32px,4.5vw,56px);row-gap:14px}.rmwheel,.rmbody .lyA{align-self:start}.rmlog{grid-area:lg}
   }
+/* no text selection or long-press callout anywhere, except where you type */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </head>
 <body>
@@ -1049,7 +1052,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-18 9:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 11:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
