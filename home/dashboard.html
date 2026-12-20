@@ -45,9 +45,10 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   svg{stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   button{font:inherit;color:inherit}
   header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:start}
-  /* top row (time, post-it, weather, camera) stays put on the iPad and Mac; everything under it scrolls */
-  @media (min-width:700px){html:not(.guest) header{position:sticky;top:0;z-index:20;background:var(--bg);margin-top:calc(-28px - env(safe-area-inset-top));padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:16px;margin-bottom:-16px}
-    html:not(.guest) header.stuck{box-shadow:0 1px 0 var(--line),0 10px 18px -12px rgba(0,0,0,.35)}}
+  /* top row (time, post-it, weather, camera) is pinned on the iPad and Mac; everything under it scrolls (fixed, not sticky: iPad Safari ignores sticky here) */
+  html:not(.guest) header.fix{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:16px}
+  html.headfix .bar,html.headfix .detail .top{top:var(--headH,0px)!important}
+  html:not(.guest) header.fix.stuck{box-shadow:0 1px 0 var(--line),0 10px 18px -12px rgba(0,0,0,.35)}
   .time{font-size:clamp(54px,10vw,124px);font-weight:200;letter-spacing:-3px;line-height:.92;margin-left:-.06em}
   @media (max-width:560px){.time{font-size:56px;letter-spacing:-2px}}
   .date{font-size:13px;color:var(--soft);margin-top:16px;letter-spacing:2px;text-transform:uppercase}
@@ -754,7 +755,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .mctl .btn{flex:1;min-width:0;padding:9px 4px;text-align:center;white-space:nowrap;margin-left:0!important}
   .scenes{justify-content:center}
   .mctl .btn{flex:.8}.mctl .btn.go,.mctl .btn:last-child{flex:1.4}
-  .full{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
+  .full{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:30}
   #cams{background:var(--bg)}
   .camxl{display:none}html.guest .camxl{display:inline}html.guest .camx{width:auto!important;height:auto!important;border-radius:999px!important;display:inline-flex;align-items:center;white-space:nowrap;padding:10px 20px!important;font-size:16px}
 .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
@@ -1099,7 +1100,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 10:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 10:45a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3258,7 +3259,14 @@ function updateDash(){
 }
 
 connect();
+function pinHead(){const h=document.querySelector('header'),b=document.body;if(!h)return;
+  if(document.documentElement.classList.contains('guest')||innerWidth<700){if(h.classList.contains('fix')){h.classList.remove('fix');h.style.paddingLeft=h.style.paddingRight='';b.style.paddingTop=''}document.documentElement.classList.remove('headfix');return}
+  if(!h.classList.contains('fix')){b.style.paddingTop='';const cs=getComputedStyle(b);h.style.paddingLeft=cs.paddingLeft;h.style.paddingRight=cs.paddingRight;h.classList.add('fix')}
+  const cs=getComputedStyle(b),gap=parseFloat(cs.rowGap)||0,want=(h.offsetHeight+gap)+'px';if(b.style.paddingTop!==want)b.style.paddingTop=want;const R2=document.documentElement;R2.classList.add('headfix');R2.style.setProperty('--headH',h.offsetHeight+'px')}
+addEventListener('resize',()=>{const h=document.querySelector('header');if(h){h.classList.remove('fix');document.body.style.paddingTop=''}pinHead()});
 addEventListener('scroll',()=>{const h=document.querySelector('header');if(h)h.classList.toggle('stuck',scrollY>4)},{passive:true});
+try{new ResizeObserver(()=>pinHead()).observe(document.querySelector('header'))}catch(e){}
+pinHead();setTimeout(pinHead,800);
 /* the iPad keeps an old copy of this page and opens it from the home-screen icon:
    check the copy on the hub, and if it's newer, reload it (keeps the guest view) */
 async function freshCheck(){try{if(sessionStorage.getItem('freshAt')&&Date.now()-sessionStorage.getItem('freshAt')<20000)return;
