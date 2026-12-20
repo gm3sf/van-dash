@@ -1105,7 +1105,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 12:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 12:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3812,7 +3812,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
           <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
           <div style="grid-area:back"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button></div>
           <div style="grid-area:play"><button class="btn rmround rmplay" id="rmPP" title="Play / pause" onclick="tvPP()"><svg class="tvi" viewBox="0 0 24 24"><path id="rmPPi" d="M4 6v12l8-6z M15 6v12 M19 6v12"/></svg></button></div>
-          <div style="grid-area:home"><button class="btn rmround" title="TV / Home" onclick="tvHome()">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
+          <div style="grid-area:home"><button class="btn rmround" title="TV / Home (hold for Control Center)" data-hold="home">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
           <div style="grid-area:mute"><button class="btn rmround" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
           <div style="grid-area:vol" class="hvol"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div>
         </div>
@@ -3839,11 +3839,12 @@ function tvPadMode(m){try{if(m)localStorage.setItem('padMode',m);else m=localSto
 // one step per tap; taps closer than 0.3 s apart are ignored so a double tap can't skip ahead
 function tvArrow(k){const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd(k);const b=event&&event.currentTarget;if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}}
 // Select / OK: tap = select, hold ~0.6 s = long press (jiggle icons on the home screen, show options in apps)
-function tvHoldWire(root){root.querySelectorAll('[data-hold]').forEach(bt=>{let tm=null,held=0;
-  bt.addEventListener('pointerdown',()=>{held=0;tm=setTimeout(()=>{held=1;const r=tvRemote();if(tvAtvDown())return tvCmd('select');if(r)call('remote','send_command',{command:'select',hold_secs:1},r.entity_id);flash('Long press',1200)},600)});
+// hold = the Apple remote's long press: Select (context menu) or TV/Home (Control Center: audio output, sleep, …)
+function tvHoldWire(root){root.querySelectorAll('[data-hold]').forEach(bt=>{let tm=null,held=0;const cmd=bt.dataset.hold||'select';
+  bt.addEventListener('pointerdown',()=>{held=0;tm=setTimeout(()=>{held=1;const r=tvRemote();if(tvAtvDown())return tvCmd(cmd);if(r)call('remote','send_command',{command:cmd,hold_secs:1},r.entity_id);try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}flash(cmd==='home'?'Control Center':'Long press',1200)},600)});
   const up=()=>{clearTimeout(tm)};bt.addEventListener('pointerup',up);bt.addEventListener('pointerleave',up);bt.addEventListener('pointercancel',up);
   bt.addEventListener('contextmenu',e=>e.preventDefault());
-  bt.addEventListener('click',()=>{if(held){held=0;return}const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd('select')})})}
+  bt.addEventListener('click',()=>{if(held){held=0;return}if(cmd==='home')return tvHome();const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd('select')})})}
 function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 // App switcher (Home pressed twice): the cards follow the finger like on the Apple remote, so left/right are swapped until something is picked
 let tvSw=0,tvHomeT=0;
