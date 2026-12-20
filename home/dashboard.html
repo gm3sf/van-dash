@@ -355,8 +355,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .rmdpad .dpok{position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;border:1px solid var(--hair);background:var(--bg);font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
 .rmdpad .dp:active,.rmdpad .dpok:active{background:var(--hair)}.rmdpad .hit{animation:tvhit .25s}
 
-.lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:". room pow" "back sel home" "sb play sf" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
-.lyA .rmsel{flex:none;width:auto;padding:0 30px}.lyA .rmpow{width:40px;height:40px;margin:0}.lyA .rmpow .tvi{width:18px;height:18px}.lyA .rmroom{height:36px;padding-top:0;padding-bottom:0}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
+.lyA{display:grid;grid-template-columns:repeat(3,auto);grid-template-areas:"prv room pow" "back sel home" "sb play sf" "mute vol vol";gap:16px 18px;justify-content:center;align-items:center;justify-items:center}
+.lyA .rmsel{flex:none;width:auto;padding:0 30px}.lyA .rmpow{width:40px;height:40px;margin:0}.lyA .rmpow .tvi{width:18px;height:18px}.rmprv{font-size:11px;font-weight:600;letter-spacing:1px;padding:0}.rmprv[hidden]{display:none!important}
+.lyA .rmroom{height:36px;padding-top:0;padding-bottom:0}.rmplay{width:96px!important;height:96px!important}.rmplay .tvi{width:36px;height:36px}
 .hvol{display:flex;align-items:center;height:56px;width:100%;border-radius:28px;border:1px solid var(--hair);background:var(--panel);overflow:hidden}.hvol button{border:0;background:none;flex:1;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;font:inherit;padding:0}.hvol .rmvol{flex:.8;font-size:10px;letter-spacing:1.5px;color:var(--soft)}.hvol button:active{background:var(--hair)}
 [data-hold],[data-skip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}[data-skip].held{background:var(--hair)}
 .mart .mtiles{width:100%;height:100%;border-radius:inherit;overflow:hidden;display:grid;gap:2px;background:var(--bg)}.mtiles.n2,.mtiles.n3,.mtiles.n4{grid-template-columns:1fr 1fr}.mtiles.n3 .mtl:first-child{grid-row:span 2}
@@ -1105,7 +1106,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 12:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 12:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3805,6 +3806,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
         <div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · faster swipe goes further</span></div>
         <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dp dn" onclick="tvArrow('down')"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dp lf" onclick="tvArrow('left')"><svg class="tvi" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dp rt" onclick="tvArrow('right')"><svg class="tvi" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dpok" data-hold="select">OK</button></div></div>
         <div class="lyA">
+          <div style="grid-area:prv"><button class="btn rmround rmpow rmprv" id="rmPrv" hidden title="Previous channel (YouTube TV)" onclick="tvPrev()">PRV</button></div>
           <div style="grid-area:room"><select class="rmroom" id="rmRoom" onchange="tvSetRoom(this.value)"></select></div>
           <div style="grid-area:pow"><button class="btn rmround rmpow" id="rmPow" title="Power" onclick="tvPowerMenu()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button></div>
           <div style="grid-area:sb"><button class="btn rmround" title="Skip back" data-skip="skip_backward">${ic('M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3')}</button></div>
@@ -3825,7 +3827,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
   set('rmNow',dn?'Apple TV not connected':!on?'TVs are off':n.title);$('rmNow').style.color=dn?'var(--accent)':'';
   set('rmSub',dn?'':!on?'':[n.m.title?n.app:'',tvSams().filter(tvOn).map(tvShort).join(' + ')].filter(Boolean).join(' · '));
   tvPaintArt($('rmArt'),on&&!dn?n:{title:'',art:''});
-  {const st2=on&&!dn&&a?a.state:'',d2=st2==='playing'?'M8 5v14M16 5v14':st2==='paused'?'M7 4.5 19 12 7 19.5Z':'M4 6v12l8-6z M15 6v12 M19 6v12',pi=$('rmPPi');if(pi&&pi.getAttribute('d')!==d2)pi.setAttribute('d',d2);const pb=$('rmPP');if(pb)pb.classList.toggle('pulse',st2==='playing')}
+  {const st2=on&&!dn&&a?a.state:'',d2=st2==='playing'?'M8 5v14M16 5v14':st2==='paused'?'M7 4.5 19 12 7 19.5Z':'M4 6v12l8-6z M15 6v12 M19 6v12',pi=$('rmPPi');if(pi&&pi.getAttribute('d')!==d2)pi.setAttribute('d',d2);const pb=$('rmPP');if(pb)pb.classList.toggle('pulse',st2==='playing');const pv=$('rmPrv');if(pv){const y=!!(on&&!dn&&a&&/youtube\s*tv/i.test((a.attributes||{}).app_name||''));if(pv.hidden===y)pv.hidden=!y}}
   set('rmLog',[atvLogText(),tvLogText()].filter(Boolean).join(' · '))}
 // iPad / Mac: size the remote so everything fits on one screen, no scrolling
 function rmFit(){const pg=document.querySelector('.rmpage');if(!pg)return;if(innerWidth<=700){pg.removeAttribute('style');rmAlignX();return}
@@ -3847,6 +3849,8 @@ function tvHoldWire(root){root.querySelectorAll('[data-hold]').forEach(bt=>{let 
   bt.addEventListener('click',()=>{if(held){held=0;return}if(cmd==='home')return tvHome();const n=Date.now();if(n-(tvArrow.t||0)<300)return;tvArrow.t=n;tvCmd('select')})})}
 function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
 // App switcher (Home pressed twice): the cards follow the finger like on the Apple remote, so left/right are swapped until something is picked
+// YouTube TV's previous channel = a long press on Select (its "Last Channel Shortcut")
+function tvPrev(){const r=tvRemote();if(tvAtvDown())return tvCmd('select');if(!r)return;call('remote','send_command',{command:'select',hold_secs:1},r.entity_id);flash('Previous channel',1200)}
 let tvSw=0,tvHomeT=0;
 function tvSwitcher(){return Date.now()<tvSw}
 function tvHome(){const n=Date.now();tvSw=n-tvHomeT<900?n+60000:0;tvHomeT=n;tvCmd('home')}
