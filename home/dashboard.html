@@ -21,7 +21,19 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   body.slate{--bg:#1d2023;--ink:#e6e8ea;--soft:#8b9298;--line:#3a3f44;--hair:rgba(255,255,255,.08);--wood:#a9bccd;--accent:#6f9bd1;--panel:#25292d}
   body.foothill{--bg:#f3ead8;--ink:#2e2418;--soft:#8c7a60;--line:#3b2f22;--hair:rgba(60,40,10,.11);--wood:#b5562f;--accent:#c7873d;--panel:#fbf6ec}
   body.vice{--bg:#0f1517;--ink:#eaf4f3;--soft:#7f9a9a;--line:#2a3b3e;--hair:rgba(255,255,255,.08);--wood:#35c9c4;--accent:#f07aa8;--panel:#162125}
-  body.blueprint,body.slate,body.vice,body.walnut{color-scheme:dark}
+  body.blueprint,body.slate,body.vice,body.walnut,body.macan,body.motorsport{color-scheme:dark}
+/* ---- Porsche-style themes (Macan, Motorsport): Macan Dash look — DIN, caps with wide letter spacing, round outlined buttons ---- */
+body.macan{--bg:#000;--ink:#f2f2f2;--soft:#8b9098;--line:#2c2c2e;--hair:rgba(255,255,255,.1);--wood:#f2f2f2;--accent:#d5001c;--panel:#0e0f11;--bez:#9ba0a6}
+/* Motorsport: British racing green with saddle-brown (cognac) accents, cream text */
+body.motorsport{--bg:#0e2419;--ink:#efe6d2;--soft:#a3ad9c;--line:#2f5a42;--hair:rgba(239,230,210,.12);--wood:#efe6d2;--accent:#b5703f;--panel:#1f4a33;--bez:#a3ad9c}
+body.pstyle{font-family:"DIN Alternate","DIN Condensed","Barlow Semi Condensed","Arial Narrow",-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+body.pstyle input,body.pstyle textarea{text-transform:none}
+body.pstyle .btn,body.pstyle button.btn{border-radius:999px;border:1.5px solid color-mix(in srgb,var(--soft) 70%,transparent);background:transparent;color:var(--ink);text-transform:uppercase;letter-spacing:.12em}
+body.pstyle .btn.go{border:2px solid var(--accent)}
+body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
+body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
+body.pstyle h1,body.pstyle h2,body.pstyle h3{letter-spacing:.14em}
+body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{overflow-x:hidden}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,sans-serif;font-weight:300;
@@ -1052,7 +1064,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 4:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 7:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1108,10 +1120,11 @@ let ws, msgId = 1, forecast = [], detailOpen = null, weatherSub = null;
 // [class, name, swatch colours: background, card, text, accent]
 const THEMES=[['','Gallery',['#fafaf8','#fff','#111','#4a3426']],['walnut','Walnut',['#1c1814','#241f1a','#f1ebe3','#d9a35b']],['olive','Olive',['#f3f1ea','#faf9f4','#1f2a1d','#5d6b3f']],
   ['blueprint','Blueprint',['#13233b','#1a2e4a','#e9eef5','#86b8e8']],['slate','Slate',['#1d2023','#25292d','#e6e8ea','#a9bccd']],['foothill','Foothill',['#f3ead8','#fbf6ec','#2e2418','#b5562f']],
-  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']]];
-function showTheme(t){document.body.className=t;const n=$('thName'),x=THEMES.find(z=>z[0]===t);if(n)n.textContent=x?x[1]:'Gallery';
-  if(typeof paintPlan==='function')setTimeout(paintPlan,450)}
-function setTheme(t){if(!THEMES.some(z=>z[0]===t))t='';showTheme(t);try{localStorage.setItem('theme',t)}catch(e){}}
+  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Macan',['#000','#0e0f11','#f2f2f2','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#efe6d2','#b5703f']]];
+const PSTYLE=['macan','motorsport'];
+function showTheme(t){t=String(t||'').split(' ')[0];document.body.className=t+(PSTYLE.includes(t)?' pstyle':'');const n=$('thName'),x=THEMES.find(z=>z[0]===t);if(n)n.textContent=x?x[1]:'Gallery';
+  if(typeof paintPlan==='function')setTimeout(paintPlan,450);try{renderRing()}catch(e){}}
+function setTheme(t){t=String(t||'').split(' ')[0];if(!THEMES.some(z=>z[0]===t))t='';showTheme(t);try{localStorage.setItem('theme',t)}catch(e){}}
 let thPrev=null;
 function openThemes(){if($('thsheet'))return;thPrev=document.body.className;
   const el=document.createElement('div');el.id='thsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeThemes(false)};
@@ -1263,7 +1276,7 @@ function rqPick(n){const x=rqRes[n],m=$('radarMap')._map;if(!x||!m)return;$('rRe
 function radarToggle(){const el=$('radarMap');if(el.dataset.paused){delete el.dataset.paused;$('rPlay').innerHTML='<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'}else{el.dataset.paused=1;$('rPlay').innerHTML='<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>'}}
 // Full radar = the Macan Dash map (home/map.html on GitHub Pages): Light grey / Slate blue / 3D / Satellite, radar, traffic, TomTom search.
 function openRadar(){$('radar').style.display='flex';const el=$('radarMap');
-  const cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue('--'+k).trim(),dark=/walnut|blueprint|slate|vice/.test(document.body.className);
+  const cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue('--'+k).trim(),dark=/walnut|blueprint|slate|vice|macan|motorsport/.test(document.body.className);
   const q=new URLSearchParams({lat:LAT,lon:LON,z:7,bg:v('bg'),panel:v('panel'),ink:v('ink'),soft:v('soft'),ac:v('wood'),hair:v('hair'),dark:dark?1:0,v:Date.now()});
   el.innerHTML=`<iframe src="https://gm3sf.github.io/van-dash/home/map.html?${q}" allow="geolocation" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>`}
 
@@ -1383,6 +1396,7 @@ function windNow(){
   const w=wx();if(w&&w.attributes.wind_speed!=null)return{s:w.attributes.wind_speed,d:w.attributes.wind_bearing||0,g:null};
   return null}
 function ringSVG(w,big){
+  if(document.body.classList.contains('pstyle'))return ringMacan(w,big);
   let t='<circle cx="32" cy="32" r="27" stroke-opacity=".35"/>';
   for(let i=0;i<12;i++){const a=i*30*Math.PI/180,m=i%3===0,r2=m?22:24;
     t+=`<line x1="${32+27*Math.sin(a)}" y1="${32-27*Math.cos(a)}" x2="${32+r2*Math.sin(a)}" y2="${32-r2*Math.cos(a)}" stroke-opacity="${m?1:.4}"/>`}
@@ -1392,6 +1406,19 @@ function ringSVG(w,big){
   if(!calm)t+=`<g transform="rotate(${w.d} 32 32)"><path d="M32 12 L28 3.5 L36 3.5Z" fill="currentColor" stroke="none" style="fill:var(--accent)"/></g>`;
   t+=`<text x="32" y="${big?34:37}" text-anchor="middle" font-size="${calm?8:(big?13:17)}" font-weight="200">${calm?'Calm':Math.round(w.s)}</text>`;
   if(!calm)t+=`<text x="32" y="${big?42:46.5}" text-anchor="middle" font-size="${big?5:6.5}" letter-spacing=".6" fill-opacity=".6">${big?'MPH':compass(w.d)}</text>`;
+  return t}
+// Macan Dash compass: white bezel, ticks, N E S W, red chevrons pointing where the wind blows to, speed underneath
+function ringMacan(w,big){
+  let t='<circle cx="32" cy="32" r="29" style="fill:var(--bg);stroke:var(--bez)" stroke-width="1.4"/>';
+  for(let i=0;i<24;i++){const a=i*15*Math.PI/180,m=i%6===0,r2=m?24.5:26.8;
+    t+=`<line x1="${32+28*Math.sin(a)}" y1="${32-28*Math.cos(a)}" x2="${32+r2*Math.sin(a)}" y2="${32-r2*Math.cos(a)}" style="stroke:${m?'var(--ink)':'var(--soft)'};stroke-opacity:${m?1:.6}" stroke-width="${m?1.6:.7}"/>`}
+  [['N',32,13],['E',51.5,34],['S',32,55],['W',12.5,34]].forEach(([l,x,y])=>t+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="5.5" stroke="none" style="fill:${l==='N'?'var(--ink)':'var(--soft)'}">${l}</text>`);
+  if(!w)return t+'<text x="32" y="36" text-anchor="middle" font-size="9" stroke="none" style="fill:var(--ink)">--</text>';
+  const calm=w.s<1;
+  if(!calm){const dur=Math.max(.9,2.6-w.s/12).toFixed(2);
+    t+=`<g transform="rotate(${(w.d+180)%360} 32 32)" fill="none" style="stroke:var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`+
+      [[24.5,.3,0],[29.5,.6,.2],[34.5,1,.4]].map(([y,o,dl])=>`<path d="M26 ${y}L32 ${y+5}L38 ${y}" opacity="${o}"><animate attributeName="opacity" values="${o};1;${o}" dur="${dur}s" begin="${dl}s" repeatCount="indefinite"/></path>`).join('')+'</g>'}
+  t+=`<text x="32" y="${calm?35:46}" text-anchor="middle" font-size="${calm?7:5.6}" stroke="none" style="fill:var(--ink)" letter-spacing=".5">${calm?'CALM':Math.round(w.s)+' MPH'}</text>`;
   return t}
 function renderRing(){$('wRing').innerHTML=ringSVG(windNow(),false)}
 /* ---------- site plan sketch + wind animation ---------- */
@@ -3364,7 +3391,7 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   const wxb=document.querySelector('header .wx');if(wxb)wxb.appendChild($('gHours'));
   // dark themes: show the real sketch (light walls) instead of the line mask, like the phone's Walnut fix
   // guest page shows the shop (where guests stay) instead of the house
-  const dk=SHOP_DK,DKT=['walnut','slate','blueprint','vice'];
+  const dk=SHOP_DK,DKT=['walnut','slate','blueprint','vice','macan','motorsport'];
   if(dk){const st=document.createElement('style');st.textContent=''+DKT.map(c=>'html.guest body.'+c+' .ghs,html.guest body.'+c+' .hsketch').join(',')+'{-webkit-mask:none!important;mask:none!important;background:url('+dk+') center/contain no-repeat!important;opacity:1!important}html.guest .hsketch{-webkit-mask-image:url('+SHOP_MASK+');mask-image:url('+SHOP_MASK+')}';document.head.appendChild(st)}
   // open straight in the right theme (no flash): use the last decision until the forecast loads
   try{if(localStorage.getItem('guestDark')==='1')showTheme('walnut')}catch(e){}
