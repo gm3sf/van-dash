@@ -253,7 +253,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .tvpad.hit{animation:tvhit .25s}@keyframes tvhit{50%{background:var(--hair)}}
 .lgb{display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:.5px;border:1px solid var(--hair);border-radius:50%;color:var(--wood)}
 .grk{display:inline;font-size:.72em;color:var(--soft);margin-right:4px;font-weight:600}
-.cfbnote{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin:10px 0 -4px}
+.cfbnote{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin:0 0 6px 4px}
+.lggames .cfbday{grid-column:1/-1;margin:12px 0 0}
+.cfbg{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
 .cfbbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.cfbbar select{font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid var(--hair);background:var(--panel);color:var(--ink)}.cfbbar .btn{padding:7px 14px;font-size:13px}.cfbwk{flex:1;text-align:center;font-weight:600;min-width:120px}
 .lgtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.lgtab{padding:8px 16px;font-size:13px}
 .lggames{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px 28px;padding:6px 14px 10px}@media (max-width:860px){.lggames{grid-template-columns:1fr}}
@@ -1068,7 +1070,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 11:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 11:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3666,7 +3668,7 @@ function cfbScores(k,st,d,b,L){const W=cfbWeeks(d);if(W.length)st.weeks=W;const 
   const cur={st:+((st.wk&&st.wk.st)||(d.season||{}).type),w:+((st.wk&&st.wk.w)||(d.week||{}).number)},wi=ws.findIndex(x=>x.st===cur.st&&x.w===cur.w),wl=wi>=0?ws[wi]:null;
   const evs=(d.events||[]).slice().sort((a,c)=>new Date(a.date)-new Date(c.date));
   let last='',rows='';evs.forEach((ev,i)=>{const g=gameOf(ev,{path:L.path,id:'-'});if(!g)return;const day=g.date.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'});
-    if(day!==last){rows+=`<div class="ph0" style="margin-top:14px">${day}</div>`;last=day}rows+=(g.note?`<div class="cfbnote">${esc(g.note)}</div>`:'')+gameRow(g,k+'g'+i)});
+    if(day!==last){rows+=`<div class="ph0 cfbday">${day}</div>`;last=day}rows+=`<div class="cfbg">${g.note?`<div class="cfbnote">${esc(g.note)}</div>`:''}${gameRow(g,k+'g'+i)}</div>`});
   b.innerHTML=`<div class="cfbbar"><select onchange="lgState('${k}').grp=this.value;cfbReload('${k}')">${CFB_GRP.map(([v,n])=>`<option value="${v}" ${String(st.grp||'')===v?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="cfbbar"><button class="btn" onclick="cfbGo('${k}',-1)" ${wi<=0?'disabled':''}>‹</button><span class="cfbwk">${esc(wl?wl.label:(cur.w?'Week '+cur.w:'Games'))}${wl&&wl.alt&&wl.alt!==wl.label?`<div class="muted" style="font-size:11px;font-weight:400">${esc(wl.alt)}</div>`:''}</span><button class="btn" onclick="cfbGo('${k}',1)" ${wi<0||wi>=ws.length-1?'disabled':''}>›</button>${st.wk?`<button class="btn" onclick="lgState('${k}').wk=null;cfbReload('${k}')">This week</button>`:''}</div>
     <div class="lggames">${rows||'<div class="muted" style="padding:14px 0">No games for this pick.</div>'}</div>`;
