@@ -1100,7 +1100,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 10:45a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 11:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1348,7 +1348,7 @@ function connect(){
     else if(m.type==='auth_invalid'){try{localStorage.removeItem('ha_token')}catch(x){}setConn('Token rejected',1);$('login').style.display='flex'}
     else if(m.type==='auth_ok'){setConn('Live');pongWait=false;setTimeout(GUEST?guestLoad:guestWatch,800);
       pending[send({type:'get_states'})]='states';
-      send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);}
+      send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);setTimeout(loadPlat,500);}
     else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000);setTimeout(upgradeRT,4000)}
     else if(m.type==='event' && m.event.event_type==='state_changed'){
       const d=m.event.data; if(d.new_state)S[d.entity_id]=d.new_state; else delete S[d.entity_id]; schedule()}
@@ -2806,11 +2806,14 @@ setTimeout(()=>{try{if(S['input_boolean.rt_garage']&&localStorage.getItem('rtv')
    A lost Apple TV does NOT show as "unavailable": its media player says "off" or "unknown", same as a sleeping one.
    The remote entity is the honest signal: "on" = connected, anything else = not connected.
    Not connected for 2 minutes (or still so at the 10-minute check): reconnect + reload. If that fails, restart Home Assistant, at most every 6 hours. */
-const ATV_WATCH_VER='atv3';
+const ATV_WATCH_VER='atv4';
 function atvWatchIds(){const l=tvRoomsAll().filter(s=>atvRem(s)),g=l.filter(atvIsGreat);return (g.length?g:l).map(s=>s.entity_id).sort()}
-function atvAutomation(ids){const rem=ids.map(x=>x.replace('media_player.','remote.')),R=JSON.stringify(rem);
+function atvWatchGroups(){// one watchdog per room: Great Room keeps its original automation, other rooms get their own
+  const L=tvRooms().filter(s=>atvRem(s)),g=L.filter(atvIsGreat),o=L.filter(s=>!atvIsGreat(s));
+  return [...(g.length?[{id:'atv_watchdog',room:'',ids:g.map(s=>s.entity_id)}]:[]),...o.map(s=>({id:'atv_watchdog_'+s.entity_id.split('.')[1].slice(0,40),room:tvRoomName(s),ids:[s.entity_id]}))]}
+function atvAutomation(ids,room){const rem=ids.map(x=>x.replace('media_player.','remote.')),R=JSON.stringify(rem);
   const down="{{ "+R+" | select('is_state','on') | list | count == 0 }}",up="{{ "+R+" | select('is_state','on') | list | count > 0 }}";
-  return {alias:'Apple TV watchdog',description:'Set up by the home dashboard ('+ATV_WATCH_VER+'). When Home Assistant has had no connection to the Apple TV for 2 minutes (its remote is not on) it reloads the Apple TV connection, and tries again every 10 minutes. If a reload does not help it restarts Home Assistant, at most once every 6 hours.',
+  return {alias:'Apple TV watchdog'+(room?' ('+room+')':''),description:'Set up by the home dashboard ('+ATV_WATCH_VER+'). When Home Assistant has had no connection to the Apple TV for 2 minutes (its remote is not on) it reloads the Apple TV connection, and tries again every 10 minutes. '+(room?'':'If a reload does not help it restarts Home Assistant, at most once every 6 hours.')+'',
   mode:'single',max_exceeded:'silent',
   triggers:[{trigger:'state',entity_id:rem,from:'on',for:{minutes:2}},
     {trigger:'time_pattern',minutes:'/10'},
@@ -2827,20 +2830,22 @@ function atvAutomation(ids){const rem=ids.map(x=>x.replace('media_player.','remo
     {delay:{seconds:10}},
     {action:'remote.turn_on',target:{entity_id:rem},continue_on_error:true},
     {wait_template:up,timeout:{minutes:3},continue_on_timeout:true},
-    {if:[{condition:'template',value_template:"{{ "+R+" | select('is_state','on') | list | count == 0 and (now().timestamp() - (states('input_text.atv_restart_at') | float(0))) > 21600 }}"}],
+    // only the Great Room watchdog may restart Home Assistant (an unplugged gym Apple TV must not restart it every 6 hours)
+    ...(room?[]:[{if:[{condition:'template',value_template:"{{ "+R+" | select('is_state','on') | list | count == 0 and (now().timestamp() - (states('input_text.atv_restart_at') | float(0))) > 21600 }}"}],
      then:[{action:'input_text.set_value',target:{entity_id:'input_text.atv_restart_at'},data:{value:"{{ now().timestamp() | int }}"}},
-       {action:'homeassistant.restart'}]}]}}
-async function ensureATVWatch(ids){
+       {action:'homeassistant.restart'}]}])]}}
+async function ensureATVWatch(ids,aid='atv_watchdog',room=''){
   const need=[];
   if(!S['counter.atv_reconnects'])need.push({type:'counter/create',name:'atv reconnects',icon:'mdi:apple',initial:0,step:1});
   if(!S['input_text.atv_reconnect_log'])need.push({type:'input_text/create',name:'atv reconnect log',max:255});
   if(!S['input_text.atv_restart_at'])need.push({type:'input_text/create',name:'atv restart at',max:20});
   for(const m of need)await wsReq(m);
-  const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/atv_watchdog`,
-    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(atvAutomation(ids))});
+  const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/${aid}`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(atvAutomation(ids,room))});
   if(!r.ok)throw new Error('automation '+r.status)}
-setTimeout(()=>{try{if(GUEST)return;const ids=atvWatchIds();if(!ids.length)return;const sigA=ATV_WATCH_VER+':'+ids.join(',');
-  if(localStorage.getItem('atvw')!==sigA)ensureATVWatch(ids).then(()=>{localStorage.setItem('atvw',sigA);if(!atvLinked(tvATV()))atvReconnect()}).catch(e=>{console.warn('atv watchdog',e);flash('Apple TV auto-reset could not be set up: '+e.message,7000)})}catch(e){}},12000);
+setTimeout(async()=>{try{if(GUEST)return;const G=atvWatchGroups();if(!G.length)return;const sigA=ATV_WATCH_VER+':'+G.map(g=>g.id+'='+g.ids.join('+')).join(',');
+  if(localStorage.getItem('atvw')===sigA)return;
+  try{for(const g of G)await ensureATVWatch(g.ids,g.id,g.room);localStorage.setItem('atvw',sigA);if(!atvLinked(tvATV()))atvReconnect()}catch(e){console.warn('atv watchdog',e);flash('Apple TV auto-reset could not be set up: '+e.message,7000)}}catch(e){}},12000);
 /* ---------- Samsung volume-link watchdog (lives in Home Assistant) ----------
    When a Samsung TV is on but Home Assistant has no volume reading for a minute, reload the Samsung connection
    (each TV at most every 10 minutes) and log it, so the dashboard can show how often it happens. */
@@ -2857,12 +2862,12 @@ function tvWatchAutomation(ids){return {alias:'Samsung TV volume watchdog',descr
      then:[{action:'input_text.set_value',target:{entity_id:'input_text.tv_reload_log'},data:{value:"{{ ((log + [ key ~ ':' ~ (now().timestamp() | int) ])[-10:]) | join(',') }}"}},
        {action:'homeassistant.reload_config_entry',target:{entity_id:'{{ repeat.item }}'}},
        {delay:{seconds:20}}]}]}}]}}
-async function ensureTVWatch(){const ids=tvSams().map(s=>s.entity_id);if(!ids.length)return;
+async function ensureTVWatch(){const ids=tvSamsAll().map(s=>s.entity_id);if(!ids.length)return;
   if(!S['input_text.tv_reload_log'])await wsReq({type:'input_text/create',name:'tv reload log',max:255});
   const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/tv_volume_watchdog`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(tvWatchAutomation(ids))});
   if(!r.ok)throw new Error('automation '+r.status)}
-setTimeout(()=>{try{const sig=TVW_VER+':'+tvSams().map(s=>s.entity_id).sort().join(',');if(!GUEST&&tvSams().length&&localStorage.getItem('tvw')!==sig)ensureTVWatch().then(()=>localStorage.setItem('tvw',sig)).catch(e=>console.warn('tv watchdog',e))}catch(e){}},25000);
+setTimeout(()=>{try{const sig=TVW_VER+':'+tvSamsAll().map(s=>s.entity_id).sort().join(',');if(!GUEST&&tvSamsAll().length&&localStorage.getItem('tvw')!==sig)ensureTVWatch().then(()=>localStorage.setItem('tvw',sig)).catch(e=>console.warn('tv watchdog',e))}catch(e){}},25000);
 function tvLogText(){const s=S['input_text.tv_reload_log'];if(!s)return'';const ts=(s.state||'').split(',').map(e=>+e.split(':')[1]).filter(Boolean);
   const wk=ts.filter(x=>Date.now()/1000-x<7*86400);return wk.length?`TV volume link reset ${wk.length} time${wk.length>1?'s':''} this week`:''}
 function atvLogText(){const s=S['input_text.atv_reconnect_log'];if(!s)return'';const ts=(s.state||'').split(',').map(Number).filter(Boolean);
@@ -3472,10 +3477,19 @@ function guestModeSheet(){const e=gLG();if(!e)return;const el=document.createEle
     <div class="ft"><button class="btn on" onclick="$('gmsheet').remove()">Done</button></div></div>`;
   document.body.appendChild(el)}
 
-// ---- TV: great room Apple TV feeding the kitchen + living room Samsungs (on a splitter) ----
-function tvSams(){if(!tvIsGreat())return[];return all('media_player').filter(s=>{const t=s.entity_id+' '+nm(s);return !/apple|sonos|denon|heos|avr|receiver/i.test(t)&&(s.attributes.device_class==='tv'||/samsung|qn\d|q60|kitchen.?tv|living.?room.?tv/i.test(t))})
-  .sort((a,b)=>/kitchen/i.test(a.entity_id+nm(a))?-1:1)}
-function tvRoomsAll(){return all('media_player').filter(s=>/apple.?tv|appletv|\batv\b/i.test(s.entity_id+' '+nm(s))&&!/samsung/i.test(s.entity_id+nm(s)))}
+// ---- TV rooms: each Apple TV is a room. The Great Room Apple TV feeds the kitchen + living room Samsungs (on a splitter);
+// other rooms (Garage / Gym, later Shop, Master Bedroom) get the Samsung whose name shares a word with the room ("Samsung garage" -> Garage / Gym).
+let PLAT={};   // entity -> integration, from Home Assistant's entity registry (so "Garage / Gym" is known to be an Apple TV without "Apple TV" in its name)
+async function loadPlat(){try{const r=await wsReq({type:'config/entity_registry/list_for_display'});const m={};(r&&r.entities||[]).forEach(e=>{if(e.ei&&e.pl)m[e.ei]=e.pl});if(Object.keys(m).length){PLAT=m;renderTV()}}catch(e){}}
+function isSamTV(s){const p=PLAT[s.entity_id];if(p)return p==='samsungtv';const t=s.entity_id+' '+nm(s);return !/apple|sonos|denon|heos|avr|receiver/i.test(t)&&(s.attributes.device_class==='tv'||/samsung|qn\d|q60|kitchen.?tv|living.?room.?tv/i.test(t))}
+function isATV(s){const p=PLAT[s.entity_id];if(p)return p==='apple_tv';return (/apple.?tv|appletv|\batv\b/i.test(s.entity_id+' '+nm(s))||/^com\.|^net\.|^tv\./.test(s.attributes.app_id||''))&&!/samsung/i.test(s.entity_id+nm(s))}
+function tvSamsAll(){return all('media_player').filter(isSamTV)}
+const tvWords=a=>(tvRoomName(a)||'').toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2&&!['apple','the','room'].includes(w));
+function tvSamsFor(a){const L=tvSamsAll(),txt=s=>(s.entity_id+' '+nm(s)).toLowerCase();
+  if(!a||atvIsGreat(a)){const other=tvRooms().filter(r=>!atvIsGreat(r)).flatMap(tvWords);return L.filter(s=>!other.some(w=>txt(s).includes(w))).sort((x,y)=>/kitchen/i.test(x.entity_id+nm(x))?-1:1)}
+  const w=tvWords(a);return L.filter(s=>w.some(x=>txt(s).includes(x)))}
+function tvSams(){return tvSamsFor(tvATV())}
+function tvRoomsAll(){return all('media_player').filter(isATV)}
 // Home Assistant can end up with two entities for one Apple TV (after a re-add): keep the healthiest one per room
 function atvRem(s){return s&&S[s.entity_id.replace('media_player.','remote.')]}
 function atvLinked(s){const r=atvRem(s);return !!s&&(r?r.state==='on':!['unavailable','unknown'].includes(s.state))}
@@ -3487,7 +3501,7 @@ function tvATV(){const r=tvRooms();let k=null;try{k=localStorage.getItem('tvRoom
 function tvIsGreat(){const a=tvATV();return !a||/great.?room/i.test(a.entity_id+nm(a))}
 function tvOn(s){return s.state==='on'||s.state==='playing'}
 function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:a&&all('remote').find(s=>tvRoomName(a)&&new RegExp(tvRoomName(a).replace(/\s+/g,'.?'),'i').test(s.entity_id+nm(s)))}
-function tvShort(s){return /kitchen/i.test(s.entity_id+nm(s))?'Kitchen':'Living room'}
+function tvShort(s){const k=s.entity_id+' '+nm(s);return /kitchen/i.test(k)?'Kitchen':/living/i.test(k)?'Living room':/gym|garage/i.test(k)?'Gym':/bed|master/i.test(k)?'Bedroom':/shop/i.test(k)?'Shop':nm(s)}
 function tvArt(a){const at=a&&a.attributes||{};if(at.entity_picture)return /^https?:/.test(at.entity_picture)?at.entity_picture:haBase()+at.entity_picture;
   const app=TV_APPS.find(x=>x[1].includes((at.app_name||'').toLowerCase()));return app&&APPICON[app[0]]||''}
 let tvMem={};
@@ -3575,8 +3589,8 @@ function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(!tv.length){const isOn=a&&
 // then: after Done, run this (e.g. open an app). Selected = TVs that should be on.
 // turn a Samsung on and say so if it fails or never wakes.
 // A fully-off Samsung can't take 'turn_on' here, so it gets a Wake-on-LAN packet sent to its network address.
-const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98'};
-function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:null}
+const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98',gym:'f8:77:b8:89:b3:74'};
+function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:null}
 function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.supported_features||0)&128,nmS=tvShort(s)+' TV: ';
   const svc=(domain,service,data,target)=>wsReq({type:'call_service',domain,service,service_data:data,...(target?{target:{entity_id:target}}:{})});
   // press Home Assistant's own Wake on LAN button for this TV (the way that's proven to work); fall back to a plain magic packet
@@ -3620,6 +3634,7 @@ function tvAppPick(){const el=document.createElement('div');el.id='tvapick';el.c
     <div class="ft" style="justify-content:space-between"><button class="btn" onclick="tp.app=null;tvAppBtn();$('tvapick').remove()">None</button><button class="btn" onclick="$('tvapick').remove()">Cancel</button></div></div>`;
   document.body.appendChild(el)}
 function tvPick(then,title){const tv=tvSams();if(!tv.length){if(then)then();return}
+  if(tv.length===1){const s=tv[0];if(then){if(!tvOn(s))tvPowerSet([s],true);tvWhenAwake(then)}else tvPowerSet([s],!tvOn(s));return}
   tp={then,app:null,pending:new Set(tv.filter(tvOn).map(s=>s.entity_id))};if(then&&!tp.pending.size)tv.forEach(s=>tp.pending.add(s.entity_id));
   const el=document.createElement('div');el.id='tvpick';el.className='sheet';el.onclick=e=>{if(e.target===el)tvPickClose()};
   el.innerHTML=`<div class="win" style="width:min(460px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">${then?esc(title||'Watch on'):'TVs'}</div><b>${then?'Which TVs?':'Which TVs should be on?'}</b><div class="muted" style="margin:4px 0 0;font-size:13px">Tap TVs to add or remove them, then Done.</div></div>
@@ -3647,7 +3662,7 @@ function tvPower(on){const tv=tvSams(),r=tvRemote();
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
 function tvVolSheet(id){const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
   let f=id||null;if(!f)try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
-  bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:'Kitchen and living room TVs',allLabel:'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
+  bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:tvIsGreat()?'Kitchen and living room TVs':(tv.length>1?tvRoomName(tvATV())+' TVs':tvShort(tv[0])+' TV'),allLabel:tv.length>2?'All TVs together':'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
 function tvStep(i,d){const tv=tvSams(),list=i<0?tv:[tv[i]];list.forEach((s,k)=>{const j=i<0?k:i,v=tvVol(s);
     if(v!=null&&(s.attributes.supported_features&4)){const n=Math.max(0,Math.min(100,v+d));call('media_player','volume_set',{volume_level:n/100},s.entity_id);const N=$('tvN'+j),Rg=$('tvR'+j);if(N)N.textContent=n;if(Rg)Rg.value=n}
