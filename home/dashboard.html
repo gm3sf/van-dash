@@ -1052,7 +1052,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 12:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 4:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3401,25 +3401,36 @@ function tvArt(a){const at=a&&a.attributes||{};if(at.entity_picture)return /^htt
   const app=TV_APPS.find(x=>x[1].includes((at.app_name||'').toLowerCase()));return app&&APPICON[app[0]]||''}
 let tvMem={};
 // ---- matchup tiles: "Chicago Bears • Miami Dolphins" -> split square in team colours with ESPN logos ----
-const TEAMDB_LEAGUES=['football/nfl','basketball/nba','football/college-football','baseball/mlb','hockey/nhl','basketball/mens-college-basketball'];try{localStorage.removeItem('teamdb1')}catch(e){}
+// college lists need groups= or ESPN only returns some teams (80 = all of FBS football, 50 = all of Division I basketball)
+const TEAMDB_LEAGUES=['football/nfl','basketball/nba','football/college-football','baseball/mlb','hockey/nhl','basketball/mens-college-basketball','basketball/womens-college-basketball','basketball/wnba','soccer/usa.1','soccer/eng.1'];
+const TQ={'football/college-football':'&groups=80','basketball/mens-college-basketball':'&groups=50','basketball/womens-college-basketball':'&groups=50'};
+try{localStorage.removeItem('teamdb1');localStorage.removeItem('teamdb2')}catch(e){}
 let TEAMDB=null,teamdbLoading=0;
 async function loadTeamDB(force){if(teamdbLoading||(TEAMDB&&!force))return;teamdbLoading=1;
-  if(!force)try{const c=JSON.parse(localStorage.getItem('teamdb2')||'null');if(c&&Date.now()-c.at<7*864e5&&c.t.length>100){TEAMDB=c.t;teamdbLoading=0;renderTV();return}}catch(e){}
+  if(!force)try{const c=JSON.parse(localStorage.getItem('teamdb3')||'null');if(c&&Date.now()-c.at<7*864e5&&c.t.length>100){TEAMDB=c.t;teamdbLoading=0;renderTV();return}}catch(e){}
   const got=new Map((TEAMDB||[]).map(t=>[t.l+t.ab,t]));const tget=u=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);return fetch(u,{signal:ac.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(tm))};
-  for(const l of TEAMDB_LEAGUES){const j=await tget(ESPN+l+'/teams?limit=1000');const lg=(((j||{}).sports||[])[0]||{}).leagues;const teams=lg&&lg[0]&&lg[0].teams||[];
+  for(const l of TEAMDB_LEAGUES){const j=await tget(ESPN+l+'/teams?limit=1000'+(TQ[l]||''));const lg=(((j||{}).sports||[])[0]||{}).leagues;const teams=lg&&lg[0]&&lg[0].teams||[];
     teams.forEach(x=>{const t=x.team||{};const lo=(t.logos||[]).find(z=>(z.rel||[]).includes('default'))||(t.logos||[])[0];
       got.set(l+t.abbreviation,{l,full:t.displayName||'',short:t.shortDisplayName||'',nick:t.name||'',ab:t.abbreviation||'',loc:t.location||'',c:t.color||'444444',c2:t.alternateColor||'888888',logo:lo&&lo.href||''})});
     if(teams.length){TEAMDB=[...got.values()];renderTV()}}
   teamdbLoading=0;const list=[...got.values()];
-  if(list.some(t=>t.l==='football/nfl')&&list.some(t=>t.l==='basketball/nba'))try{localStorage.setItem('teamdb2',JSON.stringify({at:Date.now(),t:list}))}catch(e){}}
-function findTeam(name,pref){if(!TEAMDB)return null;const n=name.trim().toLowerCase().replace(/^(the|no\.?\s*\d+)\s+/,'');if(!n)return null;
-  const pool=pref?[...TEAMDB.filter(t=>t.l===pref),...TEAMDB.filter(t=>t.l!==pref)]:TEAMDB;
-  return pool.find(t=>t.full.toLowerCase()===n)||pool.find(t=>t.ab.toLowerCase()===n&&n.length<=4)||pool.find(t=>t.short.toLowerCase()===n)||pool.find(t=>t.nick.toLowerCase()===n)
-    ||pool.find(t=>n.endsWith(' '+t.nick.toLowerCase())&&n.startsWith(t.loc.toLowerCase().split(' ')[0]))||null}
-let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc3')||'{}')}catch(e){}
+  if(list.some(t=>t.l==='football/nfl')&&list.some(t=>t.l==='basketball/nba'))try{localStorage.setItem('teamdb3',JSON.stringify({at:Date.now(),t:list}))}catch(e){}}
+// team names as written in TV titles: drop rankings/seeds/records, "St." = State, & = and, no punctuation
+const TALIAS={'uconn':'connecticut huskies','ole miss':'mississippi rebels','umass':'massachusetts minutemen','pitt':'pittsburgh panthers','usc':'usc trojans','lsu':'lsu tigers','smu':'smu mustangs','tcu':'tcu horned frogs','ucf':'ucf knights','byu':'byu cougars','unlv':'unlv rebels','utsa':'utsa roadrunners','fiu':'florida international panthers','fau':'florida atlantic owls','miami (fl)':'miami hurricanes','miami fl':'miami hurricanes','the u':'miami hurricanes','miami (oh)':'miami (oh) redhawks','cal':'california golden bears','penn st':'penn state nittany lions'};
+function tnorm(s){return String(s||'').toLowerCase().replace(/^\s*(the)\s+/,'').replace(/(^|\s)(no\.?\s*|#)\d+\b/g,' ').replace(/\(\s*\d+(-\d+)*\s*\)/g,' ').replace(/^\s*\d{1,2}\s+(?=[a-z])/,'')
+  .replace(/\bst\.?$/,'state').replace(/\bst\.\s/g,'state ').replace(/&/g,' and ').replace(/[^a-z0-9() ]+/g,' ').replace(/\s+/g,' ').trim()}
+function findTeam(name,pref){if(!TEAMDB)return null;const n0=tnorm(name);if(!n0)return null;
+  const al=TALIAS[n0]||TALIAS[n0.replace(/[()]/g,'')]||(/^the u$/i.test(String(name).trim())?TALIAS['the u']:'');
+  return findTeam1(n0,pref)||(al?findTeam1(tnorm(al),pref):null)}
+function findTeam1(n,pref){
+  const pool=pref?[...TEAMDB.filter(t=>t.l===pref),...TEAMDB.filter(t=>t.l!==pref)]:TEAMDB,f=k=>t=>tnorm(t[k])===n;
+  return pool.find(f('full'))||pool.find(t=>t.ab.toLowerCase()===n&&n.length<=4)||pool.find(f('short'))||pool.find(f('loc'))||pool.find(f('nick'))
+    ||pool.find(t=>t.nick&&n.endsWith(' '+tnorm(t.nick))&&n.startsWith(tnorm(t.loc).split(' ')[0]))
+    ||pool.find(t=>tnorm(t.full).startsWith(n+' '))||null}
+let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc4')||'{}')}catch(e){}
 // backup team source: today's ESPN scoreboards (the game on TV is almost always on them)
 async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)return;boardsFill.at=n;
-  const add=[];await Promise.all(['football/nfl','basketball/nba','football/college-football','basketball/mens-college-basketball'].map(l=>fetch(ESPN+l+'/scoreboard').then(r=>r.ok?r.json():null).then(j=>{
+  const add=[];await Promise.all(['football/nfl','basketball/nba','football/college-football','basketball/mens-college-basketball'].map(l=>fetch(ESPN+l+'/scoreboard'+(TQ[l]?'?limit=300'+TQ[l]:'')).then(r=>r.ok?r.json():null).then(j=>{
     ((j||{}).events||[]).forEach(e=>(((e.competitions||[])[0]||{}).competitors||[]).forEach(c=>{const tm=c.team||{};if(tm.displayName)add.push({l,full:tm.displayName,short:tm.shortDisplayName||'',nick:tm.name||'',ab:tm.abbreviation||'',loc:tm.location||'',c:tm.color||'444444',c2:tm.alternateColor||'888888',logo:tm.logo||''})}))}).catch(()=>{})));
   if(add.length){const m=new Map((TEAMDB||[]).map(x=>[x.l+x.ab,x]));add.forEach(x=>{if(!m.has(x.l+x.ab))m.set(x.l+x.ab,x)});TEAMDB=[...m.values()];renderTV()}}
 // teams whose logo is the same colour as their main colour: use their second colour behind the logo (add more as they turn up)
@@ -3428,12 +3439,16 @@ function mtlBg(x){const k=MTL_CLASH[x.full];return k?(x.c2&&!/^(000000|ffffff)$/
 function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').trim();if(MTC[title])return MTC[title];if(!TEAMDB){loadTeamDB();boardsFill();return null}
   // keep only the pieces that look like 'Team at Team' (drops dates, 'Live', channel names...) and trim extra words around them
   const SEP=/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i;
-  const parts=title.split(/\s*[,|]\s*|\s+[-–—]\s+/).map(g=>g.replace(/^[^:]{1,30}:\s*/,'').replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+(live|replay|highlights|pregame|postgame|full game)$/i,'').trim()).filter(g=>SEP.test(g));
-  const games=parts.slice(0,4).map(g=>{const m=g.split(SEP);if(m.length!==2)return null;const a=findTeam(m[0]);if(!a)return null;const b=findTeam(m[1],a.l);return b?[a,b]:null});
+  const parts=title.split(/\s*[,|]\s*|\s+[-–—]\s+/).map(g=>g.replace(/^[^:]{1,30}:\s*/,'').replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+(live|replay|re-?air|encore|highlights|pregame|postgame|full game|in spanish|en español)$/i,'').trim()).filter(g=>SEP.test(g));
+  // a team ESPN doesn't know (e.g. a small college) still gets the other team's logo: that half shows a neutral grey
+  const NONE={c:'3a3f47',c2:'3a3f47',logo:'',ab:'?',full:''};
+  const games=parts.slice(0,4).map(g=>{const m=g.split(SEP);if(m.length!==2)return null;let a=findTeam(m[0]),b=findTeam(m[1],a&&a.l);if(!a&&b)a=findTeam(m[0],b.l);
+    return a&&b?[a,b]:(a||b)&&!matchTile.strict?[a||NONE,b||NONE]:null});
+  if(games.some(g=>g&&(g[0]===NONE||g[1]===NONE))&&Date.now()-(boardsFill.at||0)>120000)boardsFill();
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
-  const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i><img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()"><img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()"></div>`;
+  const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i>${a.logo?`<img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()">`:''}${b.logo?`<img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()">`:''}</div>`;
   const r={k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
-  MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc3',JSON.stringify(MTC))}catch(e){}return r}
+  if(!games.some(g=>g[0]===NONE||g[1]===NONE))MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc4',JSON.stringify(MTC))}catch(e){}return r}
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
 
 // what the Apple TV says is playing (remembers the last title while an app goes quiet); used by the main card and the big remote
