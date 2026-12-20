@@ -65,6 +65,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .themes button{padding:5px 11px!important;font-size:10px!important;letter-spacing:1.5px!important;margin-left:6px}
   .postit b{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;letter-spacing:0}
   @media (max-width:560px){html:not(.guest) body{padding-top:calc(10px + env(safe-area-inset-top))!important}}   /* phone: start the page right under the status bar */
+  .vtic{width:18px;height:18px;margin-left:7px;vertical-align:-2px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
   .tvrooms[hidden]{display:none!important}   /* an empty room row was adding 12px above the TV thumbnail */
   @media (max-width:560px){.tvsec #tvBlock{margin-top:-6px}}
   .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
@@ -1110,7 +1111,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 1:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 1:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3613,7 +3614,7 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(!playing?'On':a.state==='paused'?'Paused':'Playing')+(a?' ('+tvRoomName(a)+')':'');if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',title);set('tvcS',sub);
     tvPaintArt($('tvcArt'),n);
     const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);{const pb=$('tvcPPb');if(pb)pb.classList.toggle('pulse',!!(a&&a.state==='playing'))}
-    const vh=tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}</span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
+    const vh=tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}<svg class="vtic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${on?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6 M18.3 6.5a8 8 0 0 1 0 11"/>':''}</svg></span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
   const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=`<div class="tvbtns"><button class="btn tvpw${onL.length?' on':''}" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
   {const ts=$('tvSt'),v=st+(onL.length&&a?' ('+esc(tvRoomName(a))+')':'');if(ts&&ts.innerHTML!==v)ts.innerHTML=v}
