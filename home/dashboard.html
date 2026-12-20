@@ -1105,7 +1105,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 12:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 12:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2806,7 +2806,7 @@ async function upgradeRT(){let v='';try{v=localStorage.getItem('rtv')||''}catch(
   try{const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/rt_thermostat`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(RT_AUTOMATION)});
     if(r.ok)try{localStorage.setItem('rtv','4')}catch(e){}}catch(e){}}
-setTimeout(()=>{try{if(S['input_boolean.rt_garage']&&localStorage.getItem('rtv')!=='v6')ensureRT().then(()=>localStorage.setItem('rtv','v6')).catch(()=>{})}catch(e){}},15000);
+setTimeout(()=>{try{if(S['input_boolean.rt_garage']&&localStorage.getItem('rtv')!=='v7')ensureRT().then(()=>localStorage.setItem('rtv','v7')).catch(()=>{})}catch(e){}},15000);
 /* ---------- Apple TV watchdog (lives in Home Assistant) ----------
    A lost Apple TV does NOT show as "unavailable": its media player says "off" or "unknown", same as a sleeping one.
    The remote entity is the honest signal: "on" = connected, anything else = not connected.
@@ -2895,10 +2895,10 @@ async function ensureRT(){ // one-time setup in Home Assistant: helpers + the au
   if(need.length)await new Promise(r=>setTimeout(r,1500))}
 // best guess of the room temperature right now, from the last two Govee reports (shared with the garage schedule)
 const RT_ROOM="{% set v1 = h2[0] | float(0) %}{% set t1 = h2[1] | float(0) %}{% set v2 = h2[2] | float(-99) %}{% set t2 = h2[3] | float(0) %}{% if reading < -90 %}-99{% elif t1 > 0 and t2 > t1 %}{% set rate = [[ (v2 - v1) / (t2 - t1), -0.005 ] | max, 0.005 ] | min %}{% set el = [ [ as_timestamp(now()) - t2, 0 ] | max, 900 ] | min %}{% set est = [[ reading + rate * el, reading - 2 ] | max, reading + 2 ] | min %}{% if (mode == 'heat' and rate > 0) or (mode == 'cool' and rate < 0) %}{{ est | round(2) }}{% else %}{{ reading }}{% endif %}{% else %}{{ reading }}{% endif %}";
-const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard (v6). Runs by the Govee reading, which only arrives every ~10 minutes, so it remembers the last two readings and estimates the room temperature right now from how fast it is changing (up to 15 minutes ahead). Heating: once the estimate reaches your target the LGs are turned down to their lowest so they stop, and they start again when the room drops three-quarters of a degree below. Cooling works the same the other way. While working, each LG gets your target plus the gap between its own sensor and the Govee, re-sent when that changes by 2° or more. Checks every 2 minutes.',
+const RT_AUTOMATION={alias:'Real-time thermostat (Govee → LG)',description:'Set up by the home dashboard (v7). Runs by the Govee reading, which only arrives every ~10 minutes, so it remembers the last two readings and estimates the room temperature right now from how fast it is changing (up to 15 minutes ahead). Heating: once the estimate reaches your target the LGs are turned down to their lowest so they stop, and they start again when the room drops three-quarters of a degree below. Cooling works the same the other way. While working, each LG gets your target plus the gap between its own sensor and the Govee, re-sent when that changes by 2° or more. Checks every 2 minutes.',
   mode:'queued',max:3,
   triggers:[{trigger:'time_pattern',minutes:'/2'},
-    {trigger:'state',entity_id:['input_boolean.rt_garage','input_boolean.rt_shop','input_number.rt_garage_target','input_number.rt_shop_target','input_select.rt_garage_mode','input_select.rt_shop_mode']}],
+    {trigger:'state',entity_id:['input_boolean.rt_garage','input_boolean.rt_shop','input_number.rt_garage_target','input_number.rt_shop_target','input_select.rt_garage_mode','input_select.rt_shop_mode','input_text.rt_garage_units','input_text.rt_shop_units']}],   // v7: a unit ticked on the dashboard starts right away
   actions:[{variables:{force:"{{ trigger.platform == 'state' }}"}},{repeat:{for_each:['garage','shop'],sequence:[
     {variables:{b:'{{ repeat.item }}'}},
     {variables:{rt_on:"{{ is_state('input_boolean.rt_' ~ b, 'on') }}",
@@ -3019,7 +3019,7 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
-const GS_VER='gs9';
+const GS_VER='gs10';
 let gsBusy=null;
 function ensureGS(){return gsBusy=gsBusy||ensureGS1().finally(()=>gsBusy=null)}
 async function ensureGS1(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
@@ -3104,13 +3104,13 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
-const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs9). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs10). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Both units ticked by hand stay on together for the whole timer if that was the choice, otherwise they help until the room gets there. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
   mode:'queued',max:3,max_exceeded:'silent',
   triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_text.garage_sched_base']}],
   actions:[
     {variables:{ent:"{{ states('input_text.garage_sched').split(',') | select('search','^climate[.]') | list }}",
       hold:"{{ states('input_text.garage_sched_hold') | float(0) }}",
-      pick:"{{ 'both' if is_state('input_text.garage_sched_pick','both') else '' }}",only:"{{ states('input_text.garage_sched_pick').split(',') | select('search','^climate[.]') | list }}",
+      pick:"{{ 'both' if states('input_text.garage_sched_pick') in ['both','both!'] else '' }}",stay:"{{ is_state('input_text.garage_sched_pick','both!') }}",only:"{{ states('input_text.garage_sched_pick').split(',') | select('search','^climate[.]') | list }}",
       prev:"{% set k = states('input_text.garage_sched_key') %}{{ k if '|' in k else '' }}",
       units:"{{ states('input_text.rt_garage_units').split(',') | map('trim') | select('search','^climate[.]') | list }}",
       rt_on:"{{ is_state('input_boolean.rt_garage','on') }}",was:"{{ is_state('input_boolean.garage_sched_boost','on') }}",
@@ -3136,7 +3136,8 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
     {variables:{room:RT_ROOM}},
     {variables:{need:"{{ (target - room) if mode == 'heat' else (room - target) }}",gap:"{% set r = (raw + 0.5) | round(0, 'floor') %}{{ (target - r) if mode == 'heat' else (r - target) }}",run:"{{ live and (changed or rt_on) }}"}},
     {variables:{boost:"{{ run and held and only | length == 0 and room > -90 and (gap >= 3 or (need > 0 and ((was and not changed) or (pick == 'both' and changed)))) }}"}},
-    {variables:{want:"{{ team if boost else ids }}"}},
+    // gs10: both units ticked by hand, and "Keep both on" picked in the dashboard's question: both stay on for the whole timer (holding the temperature together)
+    {variables:{want:"{{ team if boost or (run and held and stay) else ids }}"}},
     {variables:{offs:"{% if paused %}{{ [] }}{% elif changed %}{{ ((team if live or base else []) + (units if prev else [])) | unique | reject('in', want) | list }}{% elif run %}{{ units | reject('in', want) | list }}{% else %}{{ [] }}{% endif %}"}},
     {if:[{condition:'template',value_template:"{{ boost != was }}"}],
      then:[{action:"input_boolean.turn_{{ 'on' if boost else 'off' }}",target:{entity_id:'input_boolean.garage_sched_boost'}}]},
@@ -3192,13 +3193,19 @@ function acPower(group,id){if(S[id].state!=='off'){acOff(group,[id]);return}
   if(!rtOn(group)){cs.rt=true;if(cs.mode!=='heat'&&cs.mode!=='cool')cs.mode=(S['input_select.rt_'+rtKey(group)+'_mode']||{}).state||'heat'}
   const t=S['input_number.rt_'+rtKey(group)+'_target'];if(t&&!rtOn(group))cs.temp=+t.state||cs.temp;
   if(rtOn(group))cs.on.add(id);else cs.on=new Set([id]);cs.touched=true;renderCS()}
+function csBothAsk(c){const el=document.createElement('div');el.id='csboth';el.className='sheet';el.style.zIndex=45;el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="win" style="width:min(400px,100%)"><div class="hd"><b>Once it reaches ${esc(c.temp)}°</b><div class="muted" style="margin:6px 0 0;font-size:14px;line-height:1.4">Both units will heat${c.mode==='cool'?'… cool':''} until the garage gets there. After that, for the rest of the timer:</div></div>
+    <div style="display:flex;flex-direction:column;gap:10px;padding:8px 20px 20px"><button class="btn on" style="padding:14px" onclick="cs.stay=true;$('csboth').remove();applyCS()">Keep both on</button><button class="btn" style="padding:14px" onclick="cs.stay=false;$('csboth').remove();applyCS()">Switch to the scheduled unit</button></div></div>`;
+  if(c.mode==='cool')el.querySelector('.muted').textContent='Both units will cool until the garage gets there. After that, for the rest of the timer:';
+  document.body.appendChild(el)}
 async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on],drop=csDrop();
+  if(c.rt&&gsReady(c.group)&&c.touched&&gsUnits().length>1&&gsUnits().every(s=>c.on.has(s.entity_id))&&c.stay==null){csBothAsk(c);return}
   if(c.rt){
     c.ids.forEach(id=>{delete LGWANT[id];delete LGFAIL[id]});
     $('csApply').textContent='Setting up…';
     try{await ensureRT();
       if(gsReady(c.group)){if(!S['input_text.garage_sched_pick'])await ensureGS();
-        await haSet('input_text','set_value',{value:!c.touched?'':gsUnits().every(s=>c.on.has(s.entity_id))?'both':ids.join(',')},'input_text.garage_sched_pick')}
+        await haSet('input_text','set_value',{value:!c.touched?'':gsUnits().every(s=>c.on.has(s.entity_id))?(c.stay?'both!':'both'):ids.join(',')},'input_text.garage_sched_pick')}
       const sen=temps().find(t=>new RegExp(c.group,'i').test(t.entity_id+nm(t)));
       await wsReq({type:'call_service',domain:'input_text',service:'set_value',service_data:{value:ids.join(',')},target:{entity_id:'input_text.rt_'+k+'_units'}});
       if(sen)await wsReq({type:'call_service',domain:'input_text',service:'set_value',service_data:{value:sen.entity_id},target:{entity_id:'input_text.rt_'+k+'_sensor'}});
