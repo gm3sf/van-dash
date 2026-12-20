@@ -64,6 +64,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   footer .conn{margin:0;font-size:10px}
   .themes button{padding:5px 11px!important;font-size:10px!important;letter-spacing:1.5px!important;margin-left:6px}
   .postit b{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;letter-spacing:0}
+  @media (max-width:560px){html:not(.guest) body{padding-top:calc(10px + env(safe-area-inset-top))!important}}   /* phone: start the page right under the status bar */
   .tvrooms[hidden]{display:none!important}   /* an empty room row was adding 12px above the TV thumbnail */
   @media (max-width:560px){.tvsec #tvBlock{margin-top:-6px}}
   .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
@@ -1106,7 +1107,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 12:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 1:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
