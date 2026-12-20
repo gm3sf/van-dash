@@ -1065,7 +1065,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 10:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 10:06p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1647,7 +1647,7 @@ let wxOpen=null;
 // expected rain for a day, e.g. 0.8 in / 0.05 in (nothing under a hundredth)
 const rainTxt=r=>r==null||r<0.01?'':(r<0.1?r.toFixed(2):r.toFixed(1))+' in';
 function dayHum(k){const h=OM&&OM.hourly;if(!h||!h.relative_humidity_2m)return null;let s=0,n=0;h.time.forEach((t,i)=>{if(t.slice(0,10)===k&&h.relative_humidity_2m[i]!=null){s+=h.relative_humidity_2m[i];n++}});return n?Math.round(s/n):null}
-function dayInfo(x){const hu=dayHum(x.k);return [x.rain!=null?'Rain '+(rainTxt(x.rain)||'none'):'',x.gust!=null?'Gusts '+Math.round(x.gust)+' mph':'',hu!=null?'Humidity '+hu+'%':'',x.uv!=null?'UV '+Math.round(x.uv):''].filter(Boolean).join(' · ')}
+function dayInfo(x){const hu=dayHum(x.k);return [x.rain!=null?(rainTxt(x.rain)?'<span style="color:#4f9fe0">Rain '+rainTxt(x.rain)+'</span>':'Rain none'):'',x.gust!=null?'Gusts '+Math.round(x.gust)+' mph':'',hu!=null?'Humidity '+hu+'%':'',x.uv!=null?'UV '+Math.round(x.uv):''].filter(Boolean).join(' · ')}
 // iPad / Mac: the four cards share whatever height is left, so the whole page fits on one screen
 function wxFit(){const g=document.querySelector('#wxPage .wxp');if(!g)return;if(innerWidth<=700){g.style.removeProperty('--wh');return}
   const top=g.getBoundingClientRect().top+scrollY,pad=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
