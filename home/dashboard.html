@@ -1102,7 +1102,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 11:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 11:30a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3016,7 +3016,7 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
-const GS_VER='gs7';
+const GS_VER='gs8';
 let gsBusy=null;
 function ensureGS(){return gsBusy=gsBusy||ensureGS1().finally(()=>gsBusy=null)}
 async function ensureGS1(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
@@ -3052,7 +3052,7 @@ function lgRetry(){const p=lgProblems(),m=(S['input_select.rt_garage_mode']||{})
     call('automation','trigger',{skip_condition:true},(Object.values(S).find(s=>s.attributes.id==='rt_thermostat')||{}).entity_id)}
   $('lgAlert').hidden=true}
 // every minute: is each garage unit doing what the schedule / real-time control last told it to?
-const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home dashboard ('+GS_VER+'). Half a minute after each schedule check it looks at what the garage LG units are really doing. A unit that was told to turn off and did not is told again every minute for 10 minutes. Anything still wrong after 4 minutes is shown as a banner on the dashboard, and clears by itself when the unit catches up.',
+const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home dashboard ('+GS_VER+'). Half a minute after each schedule check it looks at what the garage LG units are really doing. A unit that was told to turn off and still shows on is refreshed first, then told again, at most twice (about 1 and 2 minutes later), so it does not keep beeping. Anything still wrong after 4 minutes is shown as a banner on the dashboard, and clears by itself when the unit catches up.',
   mode:'single',max_exceeded:'silent',triggers:[{trigger:'time_pattern',seconds:'30'}],
   actions:[
     {variables:{units:"{{ states('input_text.rt_garage_units').split(',') | map('trim') | select('search','^climate[.]') | list if is_state('input_boolean.rt_garage','on') else [] }}",
@@ -3072,8 +3072,13 @@ const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home 
     {if:[{condition:'template',value_template:"{{ left | sort != offs | sort }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_offs'},data:{value:"{{ left | join(',') }}"}}]},
     {if:[{condition:'template',value_template:"{{ states('input_text.garage_sched_watch') != watch }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_watch'},data:{value:'{{ watch }}'}}]},
     {if:[{condition:'template',value_template:"{{ states('input_text.garage_sched_alert') != alert }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_alert'},data:{value:'{{ alert }}'}}]},
-    {if:[{condition:'template',value_template:"{{ left | reject('is_state','unavailable') | list | length > 0 and as_timestamp(now()) - since < 600 }}"}],
-     then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:"{{ left | reject('is_state','unavailable') | list }}"},data:{hvac_mode:'off'}}]}]};
+    // gs8: re-send "off" only twice, and only after asking the LG for its real state (a stale "on" made it beep every minute for 10 minutes)
+    {if:[{condition:'template',value_template:"{{ left | reject('is_state','unavailable') | list | length > 0 and as_timestamp(now()) - since < 150 }}"}],
+     then:[{action:'homeassistant.update_entity',continue_on_error:true,target:{entity_id:"{{ left | reject('is_state','unavailable') | list }}"}},
+       {delay:{seconds:8}},
+       {variables:{still:"{{ left | reject('is_state',['off','unavailable']) | list }}"}},
+       {if:[{condition:'template',value_template:'{{ still | length > 0 }}'}],
+        then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ still }}'},data:{hvac_mode:'off'}}]}]}]};
 async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
   if(!g.start||!g.end){alert('Please set both times.');return}
   const o=Object.fromEntries(Object.entries(g.days).map(([id,days])=>[id,{...g,days}]));
@@ -3095,7 +3100,7 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
-const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs7). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs8). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
   mode:'queued',max:3,max_exceeded:'silent',
   triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_text.garage_sched_base']}],
   actions:[
