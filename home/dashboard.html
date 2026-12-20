@@ -25,7 +25,7 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
 /* ---- Porsche-style themes (Macan, Motorsport): Macan Dash look — DIN, caps with wide letter spacing, round outlined buttons ---- */
 body.macan{--bg:#000;--ink:#f2f2f2;--soft:#8b9098;--line:#2c2c2e;--hair:rgba(255,255,255,.1);--wood:#f2f2f2;--accent:#d5001c;--panel:#0e0f11;--bez:#9ba0a6}
 /* Motorsport: British racing green with saddle-brown (cognac) accents, cream text */
-body.motorsport{--bg:#0e2419;--ink:#efe6d2;--soft:#a3ad9c;--line:#2f5a42;--hair:rgba(239,230,210,.12);--wood:#efe6d2;--accent:#b5703f;--panel:#1f4a33;--bez:#a3ad9c}
+body.motorsport{--bg:#0e2419;--ink:#f7f0e0;--soft:#b3bdac;--line:#2f5a42;--hair:rgba(239,230,210,.12);--wood:#efe6d2;--accent:#b5703f;--panel:#1f4a33;--bez:#a3ad9c}
 body.pstyle{font-family:"DIN Alternate","DIN Condensed","Barlow Semi Condensed","Arial Narrow",-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 body.pstyle input,body.pstyle textarea{text-transform:none}
 body.pstyle .btn,body.pstyle button.btn{border-radius:999px;border:1.5px solid color-mix(in srgb,var(--soft) 70%,transparent);background:transparent;color:var(--ink);text-transform:uppercase;letter-spacing:.12em}
@@ -1114,7 +1114,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 2:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 2:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1171,7 +1171,7 @@ let ws, msgId = 1, forecast = [], detailOpen = null, weatherSub = null;
 // [class, name, swatch colours: background, card, text, accent]
 const THEMES=[['','Gallery',['#fafaf8','#fff','#111','#4a3426']],['walnut','Walnut',['#1c1814','#241f1a','#f1ebe3','#d9a35b']],['olive','Olive',['#f3f1ea','#faf9f4','#1f2a1d','#5d6b3f']],
   ['blueprint','Blueprint',['#13233b','#1a2e4a','#e9eef5','#86b8e8']],['slate','Slate',['#1d2023','#25292d','#e6e8ea','#a9bccd']],['foothill','Foothill',['#f3ead8','#fbf6ec','#2e2418','#b5562f']],
-  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Macan',['#000','#0e0f11','#f2f2f2','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#efe6d2','#b5703f']]];
+  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Macan',['#000','#0e0f11','#f2f2f2','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#f7f0e0','#b5703f']]];
 const PSTYLE=['macan','motorsport'];
 function showTheme(t){t=String(t||'').split(' ')[0];document.body.className=t+(PSTYLE.includes(t)?' pstyle':'');const n=$('thName'),x=THEMES.find(z=>z[0]===t);if(n)n.textContent=x?x[1]:'Gallery';
   if(typeof paintPlan==='function')setTimeout(paintPlan,450);try{renderRing()}catch(e){}}
