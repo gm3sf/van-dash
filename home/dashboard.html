@@ -1096,7 +1096,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 10:30a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 10:30a2</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2160,10 +2160,12 @@ function xmNow(L){const a=L.attributes,ch=a.media_channel||a.media_title||'',n=(
   return c&&c.title?c:null}
 // SiriusXM channel order: his favorites first; hold and drag a channel to move it (remembered on this device)
 const XM_TOP=[/chill/i,/coffee/i,/spectrum/i,/yacht/i,/watercolou?r/i,/\b80s\b/i,/first wave|1st wave/i];
-function xmOrder(){try{return JSON.parse(localStorage.getItem('xmOrder')||'null')}catch(e){return null}}
+const favKey=()=>favTab==='sirius'?'xmOrder':'spOrder_'+favWho;   // SiriusXM, and each person's Spotify list, keep their own order
+function xmOrder(k){try{return JSON.parse(localStorage.getItem(k||'xmOrder')||'null')}catch(e){return null}}
+function spRank(t){const o=xmOrder(favKey());if(o){const i=o.indexOf(t);if(i>=0)return i}return 1e4}
 function xmRank(t){const o=xmOrder(),n=chName(t);if(o){const i=o.indexOf(n);if(i>=0)return i}const j=XM_TOP.findIndex(r=>r.test(n));return (o?o.length:0)+(j>=0?j:100)}
 let fd=null,fdEnd=0;
-function favDragSetup(){if(favTab!=='sirius')return;
+function favDragSetup(){
   $('favRows').querySelectorAll('.frow').forEach(r=>{r.onpointerdown=e=>{const st={r,x0:e.clientX,y0:e.clientY,on:0};fd=st;
     st.timer=setTimeout(()=>{if(fd!==st)return;st.on=1;r.classList.add('fdrag');try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}},380)}})}
 function favDragMove(x,y){if(!fd)return;if(!fd.on){if(Math.hypot(x-fd.x0,y-fd.y0)>8){clearTimeout(fd.timer);fd=null}return}
@@ -2174,7 +2176,7 @@ function favDragMove(x,y){if(!fd)return;if(!fd.on){if(Math.hypot(x-fd.x0,y-fd.y0
 function favDragEnd(){if(!fd)return;clearTimeout(fd.timer);const st=fd;fd=null;if(!st.on)return;
   st.r.classList.remove('fdrag');st.r.style.transform='';fdEnd=Date.now();
   const names=[...$('favRows').querySelectorAll('.frow')].map(o=>o.dataset.n);
-  try{localStorage.setItem('xmOrder',JSON.stringify(names))}catch(e){}}
+  try{localStorage.setItem(favKey(),JSON.stringify(names))}catch(e){}}
 document.addEventListener('pointermove',e=>{if(fd)favDragMove(e.clientX,e.clientY)});
 document.addEventListener('pointerup',favDragEnd);
 document.addEventListener('pointercancel',()=>{if(fd&&!fd.on){clearTimeout(fd.timer);fd=null}});
@@ -2217,10 +2219,10 @@ function renderFav(){const el=$('fsheet');if(!el)return;
   if(!favList)return;
   const cur=S[lead(myRoom)]&&S[lead(myRoom)].attributes,now=cur&&(cur.media_title||cur.source||'');
   const L=favList.filter(f=>favTab==='sirius'?isRadio(f.t,f.cls):!isRadio(f.t,f.cls)&&whoOf(f.t)===favWho);
-  if(favTab==='sirius')L.sort((x,y)=>xmRank(x.t)-xmRank(y.t));
-  $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" data-n="${esc(chName(f.t))}" onclick="playPick(${favList.indexOf(f)})">
+  if(favTab==='sirius')L.sort((x,y)=>xmRank(x.t)-xmRank(y.t));else L.sort((x,y)=>spRank(x.t)-spRank(y.t));
+  $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" data-n="${esc(favTab==='sirius'?chName(f.t):f.t)}" onclick="playPick(${favList.indexOf(f)})">
       <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span>${esc(favTab==='sirius'?chName(f.t):f.t)}</span></button>`}).join('')
-      +(favTab==='sirius'&&L.length>1?'<div class="muted" style="padding:10px 8px 2px;font-size:12px;opacity:.7">Press and hold a channel, then drag it to move it.</div>':'')
+      +(L.length>1?`<div class="muted" style="padding:10px 8px 2px;font-size:12px;opacity:.7">Press and hold a ${favTab==='sirius'?'channel':'playlist'}, then drag it to move it.</div>`:'')
     :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`;
   favDragSetup()}
 function playPick(i){if(Date.now()-fdEnd<500)return;const f=favList[i];if(!f)return;const L=lead(myRoom);
