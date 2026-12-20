@@ -30,9 +30,9 @@ body.pstyle{font-family:"DIN Alternate","DIN Condensed","Barlow Semi Condensed",
 body.pstyle input,body.pstyle textarea{text-transform:none}
 body.pstyle .btn,body.pstyle button.btn{border-radius:999px;border:1.5px solid color-mix(in srgb,var(--soft) 70%,transparent);background:transparent;color:var(--ink);text-transform:uppercase;letter-spacing:.12em}
 body.pstyle .btn.go{border:2px solid var(--accent)}
-/* Macan: play button glows and pulses while something is playing */
+/* Macan: play button glows steadily while something is playing */
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
-body.macan .btn.go.pulse,body.macan .rmplay.pulse{animation:ppGlow 2.4s ease-in-out infinite}
+body.macan .btn.go.pulse,body.macan .rmplay.pulse{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}
 body.macan .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
@@ -1074,7 +1074,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 12:02a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 12:04a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
