@@ -850,7 +850,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .wxp .pane.wxc{cursor:default;display:flex;flex-direction:column;padding:40px 18px 8px;box-sizing:border-box}
   .wxp .pane.wxc.tap{cursor:pointer}
   .wxl{flex:1;min-height:0;display:flex;flex-direction:column}
-  .wd{flex:1 1 0;min-height:0;display:grid;grid-template-columns:50px 84px 32px minmax(0,1fr) 32px;align-items:center;gap:8px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
+  .wd{flex:1 1 0;min-height:0;display:grid;grid-template-columns:50px 66px 32px minmax(0,1fr) 32px;align-items:center;gap:8px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
   .wxl>:first-child{border-top:0}
   .wd .ic{display:flex;align-items:center;gap:6px}.wd .ic svg{width:22px;height:22px;flex:none}.wd .ic i{font-style:normal;font-size:12px;color:#4f9fe0}.hr .newd{border-left:1px solid var(--hair)}.hr .dn{font-weight:600;font-size:inherit}.wd .pr{display:flex;flex-direction:column;line-height:1.15}.wd .pr s{text-decoration:none;font-size:11px;color:#4f9fe0;opacity:.85;white-space:nowrap}.wdinfo{font-size:12px;color:var(--soft);padding:6px 0 2px;letter-spacing:.02em}
   .wd .lo{color:var(--soft);text-align:right}.wd .hi{font-weight:400}
@@ -1064,7 +1064,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 10:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 10:02p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1636,7 +1636,7 @@ function renderWxPage(b){let fresh=false;
   wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind()} // size the cards once the top row is filled in
   const wk=week(7),lo0=Math.min(...wk.map(x=>x.lo)),span=Math.max(1,Math.max(...wk.map(x=>x.hi))-lo0);
   const wxh=wk.map((x,i)=>{const k=x.k,hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
-    return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><span class="pr"><i>${x.pp>=10?x.pp+'%':''}</i><s>${rainTxt(x.rain)}</s></span></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
+    return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><i>${x.pp>=10?x.pp+'%':''}</i></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
       +(wxOpen===k?`<div class="wdinfo">${dayInfo(x)}</div>`:'')
       +(wxOpen===k?(hrs.length?`<div class="hr wxdh" style="display:flex" data-k="${k}">${hourCells(hrs)}</div>`:'<div class="muted" style="padding:8px 0 12px">No hourly forecast for this day yet.</div>'):'')}).join('');
   {const h=sunRows(7),e=$('wxSun');if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
