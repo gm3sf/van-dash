@@ -1110,7 +1110,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 1:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 1:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3855,10 +3855,10 @@ function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offs
 // App switcher (Home pressed twice): the cards follow the finger like on the Apple remote, so left/right are swapped until something is picked
 // YouTube TV's previous channel = a long press on Select (its "Last Channel Shortcut")
 function tvPrev(){const r=tvRemote();if(tvAtvDown())return tvCmd('select');if(!r)return;call('remote','send_command',{command:'select',hold_secs:1},r.entity_id);flash('Previous channel',1200)}
-// myQ: Chamberlain blocks Home Assistant, so this just opens their app. Its link isn't published: try myq://, and if the app
-// didn't open (the page is still showing 1.5 s later), go to its App Store page, which has an Open button when it's installed.
-function openMyQ(){let left=0;const away=()=>{left=1};document.addEventListener('visibilitychange',away,{once:true});addEventListener('pagehide',away,{once:true});
-  location.href='myq://';setTimeout(()=>{if(!left&&!document.hidden)location.href='https://apps.apple.com/app/id456282559'},1500)}
+// myQ: Chamberlain blocks Home Assistant, so this just opens their app. The app has no link of its own (myq:// gave
+// "address is invalid"), so: an Apple Shortcut named "Open myQ" if one is set up on this device (myqShortcut=1), else the App Store page.
+function openMyQ(){let sc=0;try{sc=localStorage.getItem('myqShortcut')==='1'}catch(e){}
+  location.href=sc?'shortcuts://run-shortcut?name='+encodeURIComponent('Open myQ'):'https://apps.apple.com/app/id456282559'}
 let tvSw=0,tvHomeT=0;
 function tvSwitcher(){return Date.now()<tvSw}
 function tvHome(){const n=Date.now();tvSw=n-tvHomeT<900?n+60000:0;tvHomeT=n;tvCmd('home')}
