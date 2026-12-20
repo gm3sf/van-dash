@@ -32,7 +32,7 @@ body.pstyle .btn,body.pstyle button.btn{border-radius:999px;border:1.5px solid c
 body.pstyle .btn.go{border:2px solid var(--accent)}
 /* play buttons glow steadily while something is playing (every theme; Macan/Motorsport in their accent, the rest in the button colour) */
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
-body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}
+body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[class=""]{--glow:#f08a3c}   /* Gallery: a lit-looking warm orange instead of a dark brown halo */
 .btn.go.pulse,.rmplay.pulse{border-color:var(--glow)!important;box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 35%,transparent)}
 body.macan .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
@@ -1103,7 +1103,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 11:55a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 12:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
