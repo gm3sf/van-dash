@@ -32,7 +32,8 @@ body.pstyle .btn,body.pstyle button.btn{border-radius:999px;border:1.5px solid c
 body.pstyle .btn.go{border:2px solid var(--accent)}
 /* Macan: play button glows and pulses while something is playing */
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
-body.macan .btn.go.pulse{animation:ppGlow 2.4s ease-in-out infinite}
+body.macan .btn.go.pulse,body.macan .rmplay.pulse{animation:ppGlow 2.4s ease-in-out infinite}
+body.macan .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
 body.pstyle h1,body.pstyle h2,body.pstyle h3{letter-spacing:.14em}
@@ -1073,7 +1074,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 11:58p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 12:02a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -3727,7 +3728,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
           <div style="grid-area:sel"><button class="btn rmsel" data-hold="select">Select</button></div>
           <div style="grid-area:sf"><button class="btn rmround" title="Skip forward" data-skip="skip_forward">${ic('M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3')}</button></div>
           <div style="grid-area:back"><button class="btn rmround" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button></div>
-          <div style="grid-area:play"><button class="btn rmround rmplay" title="Play / pause" onclick="tvPP()">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button></div>
+          <div style="grid-area:play"><button class="btn rmround rmplay" id="rmPP" title="Play / pause" onclick="tvPP()"><svg class="tvi" viewBox="0 0 24 24"><path id="rmPPi" d="M4 6v12l8-6z M15 6v12 M19 6v12"/></svg></button></div>
           <div style="grid-area:home"><button class="btn rmround" title="TV / Home" onclick="tvHome()">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
           <div style="grid-area:mute"><button class="btn rmround" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
           <div style="grid-area:vol" class="hvol"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><button class="rmvol" title="Volume levels" onclick="tvVolSheet()">VOL</button><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div>
@@ -3741,6 +3742,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams()
   set('rmNow',dn?'Apple TV not connected':!on?'TVs are off':n.title);$('rmNow').style.color=dn?'var(--accent)':'';
   set('rmSub',dn?'':!on?'':[n.m.title?n.app:'',tvSams().filter(tvOn).map(tvShort).join(' + ')].filter(Boolean).join(' · '));
   tvPaintArt($('rmArt'),on&&!dn?n:{title:'',art:''});
+  {const st2=on&&!dn&&a?a.state:'',d2=st2==='playing'?'M8 5v14M16 5v14':st2==='paused'?'M7 4.5 19 12 7 19.5Z':'M4 6v12l8-6z M15 6v12 M19 6v12',pi=$('rmPPi');if(pi&&pi.getAttribute('d')!==d2)pi.setAttribute('d',d2);const pb=$('rmPP');if(pb)pb.classList.toggle('pulse',st2==='playing')}
   set('rmLog',[atvLogText(),tvLogText()].filter(Boolean).join(' · '))}
 // iPad / Mac: size the remote so everything fits on one screen, no scrolling
 function rmFit(){const pg=document.querySelector('.rmpage');if(!pg)return;if(innerWidth<=700){pg.removeAttribute('style');rmAlignX();return}
