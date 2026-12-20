@@ -1111,7 +1111,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 1:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 1:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1389,8 +1389,8 @@ function renderWeather(){
     {const c=(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('nowD').textContent=(GUEST&&!PHONE()?'Jackson · ':'')+c}setTimeout(fitPlace,0);
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
-  const fd=forecast.map(f=>({d:new Date(f.datetime),ic:ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud',hi:f.temperature,lo:f.templow}));
-  const od=OM&&OM.daily;if(od&&od.time&&od.weather_code){const have=new Set(fd.map(x=>dayKey(x.d)));od.time.forEach((k,i)=>{if(have.has(k)||k<dayKey(new Date()))return;fd.push({d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i]})})}
+  const fd=forecast.map(f=>{const d=new Date(f.datetime);return {d,ic:dayIc(dayKey(d),ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi:f.temperature,lo:f.templow}});
+  const od=OM&&OM.daily;if(od&&od.time&&od.weather_code){const have=new Set(fd.map(x=>dayKey(x.d)));od.time.forEach((k,i)=>{if(have.has(k)||k<dayKey(new Date()))return;fd.push({d:new Date(k+'T12:00'),ic:dayIc(k,wmo(od.weather_code[i],true)),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i]})})}
   $('days').innerHTML = fd.map((f,i)=>{const d=f.d;
     return `<div class="${dayKey(d)===openDay?'sel':''}" data-k="${dayKey(d)}" onclick="toggleDay('${dayKey(d)}')"><span class="nm">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}</span><svg><use href="#${f.ic}"/></svg>
       <div class="hi">${deg(f.hi)}</div><div class="lo">${deg(f.lo)}</div></div>`}).join('');
@@ -1404,6 +1404,12 @@ function renderWeather(){
 }
 /* hourly + wind (Open-Meteo, same source as the van and Macan apps) */
 let OM=null, openDay=null;
+// a day's icon from its daylight hours only (sunrise to sunset): rain/snow/storm if it shows up in a quarter of them, else the most common sky
+function dayIc(k,fb){const h=OM&&OM.hourly;if(!h||!h.time)return fb;const c={};let n=0;
+  h.time.forEach((t,i)=>{if(t.slice(0,10)!==k||!h.is_day||!h.is_day[i])return;const ic=wmo(h.weather_code[i],true,h.cloud_cover&&h.cloud_cover[i]);c[ic]=(c[ic]||0)+1;n++});
+  if(n<3)return fb;for(const w of ['storm','snow','rain'])if((c[w]||0)>=Math.max(2,n/4))return w;
+  const wet=(c.storm||0)+(c.snow||0)+(c.rain||0);if(wet>=Math.max(2,n/4))return 'rain';
+  return Object.keys(c).filter(x=>!['storm','snow','rain'].includes(x)).sort((a,b)=>c[b]-c[a])[0]||fb}
 const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const compass = d => DIRS[Math.round(((d%360)+360)%360/22.5)%16];
 const dayKey = d => d.toLocaleDateString('en-CA');            // YYYY-MM-DD, local
@@ -1702,9 +1708,9 @@ function wxFit(){const g=document.querySelector('#wxPage .wxp');if(!g)return;if(
 addEventListener('resize',()=>{if(detailOpen==='weather')wxFit()});
 // the coming days: Home Assistant's forecast first, Open-Meteo fills any gaps
 function week(n){const od=OM&&OM.daily,h=OM&&OM.hourly,by={},today=dayKey(new Date());
-  if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0,rain:od.precipitation_sum?od.precipitation_sum[i]:null,gust:od.wind_gusts_10m_max?od.wind_gusts_10m_max[i]:null,uv:od.uv_index_max?od.uv_index_max[i]:null}});
+  if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:dayIc(k,wmo(od.weather_code[i],true)),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0,rain:od.precipitation_sum?od.precipitation_sum[i]:null,gust:od.wind_gusts_10m_max?od.wind_gusts_10m_max[i]:null,uv:od.uv_index_max?od.uv_index_max[i]:null}});
   if(h&&h.time)h.time.forEach((t,i)=>{const x=by[t.slice(0,10)];if(x)x.pp=Math.max(x.pp,h.precipitation_probability[i]||0)});
-  forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today)return;const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={...o,k,d,ic:ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud',hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
+  forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today)return;const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={...o,k,d,ic:dayIc(k,ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
   return Object.keys(by).sort().slice(0,n).map(k=>by[k])}
 // last light = end of civil twilight (sun 6 degrees below the horizon), worked out from that day's sunset
 function lastLight(ss){const r=Math.PI/180,day=(ss-new Date(ss.getFullYear(),0,0))/864e5,dec=-23.44*r*Math.cos(2*Math.PI*(day+10)/365.25),
