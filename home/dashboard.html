@@ -1039,7 +1039,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 <div id="gNight" onclick="guestBed(false)"><div class="gnt" id="gNightT"></div><div class="gnd" id="gNightD"></div><div class="gnh">Tap to wake the screen</div></div>
 
 <div id="alStack">
-<div class="wxalert" id="lgAlert" role="alert" hidden onclick="openDetail('climate')"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="lgaT"></b></span><button class="btn" onclick="event.stopPropagation();lgRetry()">Try again</button><i onclick="event.stopPropagation();lgHid=$('lgAlert').dataset.k;paintLG()" title="Hide">✕</i></div>
+<div class="wxalert" id="lgAlert" role="alert" hidden onclick="openDetail('climate')"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="lgaT"></b></span><button class="btn" onclick="event.stopPropagation();lgRetry()">Try again</button><i onclick="event.stopPropagation();lgHid=$('lgAlert').dataset.k;try{localStorage.setItem('lgHid',lgHid)}catch(e){}paintLG()" title="Hide">✕</i></div>
 <div class="wxalert" id="vacAlert" role="alert" hidden onclick="openDetail('outside')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.6"/><path d="M6 17.5h12"/></svg><span><b id="vacT"></b><small id="vacS"></small></span><i onclick="event.stopPropagation();vacHide()" title="Hide">✕</i></div>
 </div>
 <main id="tiles">
@@ -1103,7 +1103,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 11:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 11:55a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2782,7 +2782,7 @@ function pushLG(ids,want,tries){if(tries===2)ids.forEach(id=>{LGWANT[id]=want;de
     if(want.mode!=='off'){
       if(want.temp!=null&&+a.temperature!==+want.temp)setTimeout(()=>call('climate','set_temperature',{temperature:want.temp},id),500);
       if(want.fan&&want.fan!==a.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:want.fan},id),1000)}});
-  if(tries>0)setTimeout(()=>pushLG(ids,want,tries-1),tries===2?6000:9000);
+  if(tries>0)setTimeout(()=>{const ask=ids.filter(id=>LGWANT[id]===want);if(ask.length)call('homeassistant','update_entity',{},ask);setTimeout(()=>pushLG(ids,want,tries-1),4000)},tries===2?6000:9000);
   else setTimeout(()=>{ids.forEach(id=>{if(LGWANT[id]===want&&lgBad(id,want))LGFAIL[id]={want,t:Date.now()}});paintLG()},30000)}
 /* ---------- Sonos reconnect (lives in Home Assistant, once for the whole house) ----------
    A reload drops and reconnects EVERY speaker in Home Assistant, so it has to be rare: once when a speaker has been gone
@@ -3017,7 +3017,7 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
-const GS_VER='gs8';
+const GS_VER='gs9';
 let gsBusy=null;
 function ensureGS(){return gsBusy=gsBusy||ensureGS1().finally(()=>gsBusy=null)}
 async function ensureGS1(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
@@ -3035,16 +3035,17 @@ async function ensureGS1(){ // helpers + the two rules in Home Assistant (the sc
 setTimeout(()=>{try{if(!GUEST&&S['input_text.garage_sched']&&localStorage.getItem('gsv')!==GS_VER)ensureGS().catch(e=>console.warn('garage schedule',e))}catch(e){}},18000);
 /* ---------- "an LG didn't do what it was told" banner ----------
    Schedule / Real-time problems come from Home Assistant (input_text.garage_sched_alert); changes made by hand on this screen are checked here. */
-const LGWANT={},LGFAIL={};let lgHid='';
+const LGWANT={},LGFAIL={};let lgHid='';try{lgHid=localStorage.getItem('lgHid')||''}catch(e){}   // ✕ keeps the same warning hidden after a reload; a new or different one still shows
 const lgBad=(id,w)=>{const s=S[id];if(!s)return'';if(!ok(s))return'offline';const a=s.attributes;
   if(w.mode&&s.state!==w.mode)return w.mode==='off'?'off':'on';return w.temp!=null&&w.mode!=='off'&&s.state!=='off'&&a.temperature!=null&&Math.abs(+a.temperature-+w.temp)>=1?'temp':''};
 function lgProblems(){const out={};
   Object.keys(LGFAIL).forEach(id=>{const f=LGFAIL[id],k=Date.now()-f.t<30*60e3&&lgBad(id,f.want);if(k)out[id]={k,want:f.want};else delete LGFAIL[id]});
-  ((S['input_text.garage_sched_alert']||{}).state||'').split(',').forEach(e=>{const [k,id]=e.split('~');if(id&&S[id]&&!out[id])out[id]={k,ha:true}});return out}
+  ((S['input_text.garage_sched_alert']||{}).state||'').split(',').forEach(e=>{const [k,id]=e.split('~');const s=S[id];if(!id||!s||out[id])return;
+    if(k==='off'&&s.state==='off')return;if(k==='on'&&s.state!=='off'&&ok(s))return;if(k==='offline'&&ok(s))return;out[id]={k,ha:true}});return out}   // Home Assistant's warning is dropped as soon as the unit itself shows the right state
 const LGTXT={off:"didn't turn off",on:"didn't turn on",temp:"didn't take the new temperature",offline:'is not responding'};
 function paintLG(){const b=$('lgAlert');if(!b)return;const p=GUEST?{}:lgProblems(),ids=Object.keys(p),key=ids.map(i=>i+p[i].k).join();
-  if(!ids.length)lgHid='';if(!ids.length||key===lgHid){b.hidden=true;return}b.dataset.k=key;
-  $('lgaT').innerHTML=ids.map(i=>esc(nm(S[i]).replace(/\s+[-–]\s+/,' ')+' '+LGTXT[p[i].k])).join('<br>');b.hidden=false}
+  if(!ids.length){if(lgHid){lgHid='';try{localStorage.removeItem('lgHid')}catch(e){}}}if(!ids.length||key===lgHid){b.hidden=true;return}b.dataset.k=key;
+  $('lgaT').innerHTML=ids.map(i=>esc(nm(S[i]).replace(/\s+[-–]\s+/,' ')+' '+LGTXT[p[i].k])+(p[i].k==='off'?`<small style="display:block;font-weight:400;opacity:.85;font-size:.8em">Home Assistant still shows it as ${esc(String(S[i].state).replace('_','/'))}${S[i].attributes.temperature!=null?' · set to '+esc(S[i].attributes.temperature)+'°':''}</small>`:'')).join('<br>');b.hidden=false}
 function lgRetry(){const p=lgProblems(),m=(S['input_select.rt_garage_mode']||{}).state||'heat';
   Object.entries(p).forEach(([id,x])=>{if(x.want){delete LGFAIL[id];pushLG([id],x.want,2)}
     else if(x.k==='off')call('climate','set_hvac_mode',{hvac_mode:'off'},id);
@@ -3053,7 +3054,7 @@ function lgRetry(){const p=lgProblems(),m=(S['input_select.rt_garage_mode']||{})
     call('automation','trigger',{skip_condition:true},(Object.values(S).find(s=>s.attributes.id==='rt_thermostat')||{}).entity_id)}
   $('lgAlert').hidden=true}
 // every minute: is each garage unit doing what the schedule / real-time control last told it to?
-const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home dashboard ('+GS_VER+'). Half a minute after each schedule check it looks at what the garage LG units are really doing. A unit that was told to turn off and still shows on is refreshed first, then told again, at most twice (about 1 and 2 minutes later), so it does not keep beeping. Anything still wrong after 4 minutes is shown as a banner on the dashboard, and clears by itself when the unit catches up.',
+const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home dashboard ('+GS_VER+'). Half a minute after each schedule check it looks at what the garage LG units are really doing. A unit that was told to turn off and still shows on a minute later is refreshed first, then told once more, and only if it really is still on, so it does not keep beeping. Anything still wrong after 4 minutes is shown as a banner on the dashboard, and clears by itself when the unit catches up.',
   mode:'single',max_exceeded:'silent',triggers:[{trigger:'time_pattern',seconds:'30'}],
   actions:[
     {variables:{units:"{{ states('input_text.rt_garage_units').split(',') | map('trim') | select('search','^climate[.]') | list if is_state('input_boolean.rt_garage','on') else [] }}",
@@ -3074,7 +3075,7 @@ const GS_CHECK={alias:'Garage mini-split check',description:'Set up by the home 
     {if:[{condition:'template',value_template:"{{ states('input_text.garage_sched_watch') != watch }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_watch'},data:{value:'{{ watch }}'}}]},
     {if:[{condition:'template',value_template:"{{ states('input_text.garage_sched_alert') != alert }}"}],then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_alert'},data:{value:'{{ alert }}'}}]},
     // gs8: re-send "off" only twice, and only after asking the LG for its real state (a stale "on" made it beep every minute for 10 minutes)
-    {if:[{condition:'template',value_template:"{{ left | reject('is_state','unavailable') | list | length > 0 and as_timestamp(now()) - since < 150 }}"}],
+    {if:[{condition:'template',value_template:"{{ left | reject('is_state','unavailable') | list | length > 0 and as_timestamp(now()) - since >= 50 and as_timestamp(now()) - since < 110 }}"}],
      then:[{action:'homeassistant.update_entity',continue_on_error:true,target:{entity_id:"{{ left | reject('is_state','unavailable') | list }}"}},
        {delay:{seconds:8}},
        {variables:{still:"{{ left | reject('is_state',['off','unavailable']) | list }}"}},
@@ -3101,7 +3102,7 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
-const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs8). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs9). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
   mode:'queued',max:3,max_exceeded:'silent',
   triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_text.garage_sched_base']}],
   actions:[
@@ -3159,12 +3160,16 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
        {action:'climate.set_temperature',continue_on_error:true,target:{entity_id:'{{ next }}'},data:{temperature:"{{ [[ blo + 4 if phase == 'safeheat' else bhi, state_attr(next,'min_temp') | float(60) ] | max, state_attr(next,'max_temp') | float(86) ] | min }}"}}]},
     {if:[{condition:'template',value_template:'{{ offs | length > 0 }}'}],
      then:[{action:'input_text.set_value',target:{entity_id:'input_text.garage_sched_offs'},data:{value:"{{ ((states('input_text.garage_sched_offs').split(',') | select('search','^climate[.]') | list) + offs) | unique | reject('in', want) | join(',') }}"}},
-       {repeat:{sequence:[
-        {variables:{left:"{{ offs | reject('is_state', ['off','unavailable']) | list }}"}},
-        {if:[{condition:'template',value_template:'{{ left | length > 0 }}'}],
-         then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ left }}'},data:{hvac_mode:'off'}}]},
-        {delay:{seconds:15}}],
-        until:[{condition:'template',value_template:"{{ repeat.index >= 3 or offs | reject('is_state','off') | list | length == 0 }}"}]}}]}]};
+       // gs9: "off" once, then one backup only if the LG, asked for its real state, still says it's on (a stale "on" used to cost extra beeps)
+       {variables:{left:"{{ offs | reject('is_state', ['off','unavailable']) | list }}"}},
+       {if:[{condition:'template',value_template:'{{ left | length > 0 }}'}],
+        then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ left }}'},data:{hvac_mode:'off'}},
+          {delay:{seconds:12}},
+          {action:'homeassistant.update_entity',continue_on_error:true,target:{entity_id:'{{ left }}'}},
+          {delay:{seconds:6}},
+          {variables:{still:"{{ left | reject('is_state', ['off','unavailable']) | list }}"}},
+          {if:[{condition:'template',value_template:'{{ still | length > 0 }}'}],
+           then:[{action:'climate.set_hvac_mode',continue_on_error:true,target:{entity_id:'{{ still }}'},data:{hvac_mode:'off'}}]}]}]}]};
 // turn units off. The others keep going; when nothing is left the real-time control stops too, and a running schedule waits for its next start.
 async function acOff(group,ids){const k=rtKey(group),gar=gsReady(group),u=S['input_text.rt_'+k+'_units'],
     run=rtOn(group)&&u?u.state.split(',').map(x=>x.trim()).filter(x=>S[x]):[],left=run.filter(x=>!ids.includes(x)),hit=run.some(x=>ids.includes(x));
