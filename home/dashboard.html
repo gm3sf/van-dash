@@ -850,9 +850,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .wxp .pane.wxc{cursor:default;display:flex;flex-direction:column;padding:40px 18px 8px;box-sizing:border-box}
   .wxp .pane.wxc.tap{cursor:pointer}
   .wxl{flex:1;min-height:0;display:flex;flex-direction:column}
-  .wd{flex:1 1 0;min-height:0;display:grid;grid-template-columns:50px 66px 32px minmax(0,1fr) 32px;align-items:center;gap:8px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
+  .wd{flex:1 1 0;min-height:0;display:grid;grid-template-columns:50px 84px 32px minmax(0,1fr) 32px;align-items:center;gap:8px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
   .wxl>:first-child{border-top:0}
-  .wd .ic{display:flex;align-items:center;gap:6px}.wd .ic svg{width:22px;height:22px;flex:none}.wd .ic i{font-style:normal;font-size:12px;color:#4f9fe0}
+  .wd .ic{display:flex;align-items:center;gap:6px}.wd .ic svg{width:22px;height:22px;flex:none}.wd .ic i{font-style:normal;font-size:12px;color:#4f9fe0}.hr .newd{border-left:1px solid var(--hair)}.hr .dn{font-weight:600;font-size:inherit}.wd .pr{display:flex;flex-direction:column;line-height:1.15}.wd .pr s{text-decoration:none;font-size:11px;color:#4f9fe0;opacity:.85;white-space:nowrap}.wdinfo{font-size:12px;color:var(--soft);padding:6px 0 2px;letter-spacing:.02em}
   .wd .lo{color:var(--soft);text-align:right}.wd .hi{font-weight:400}
   .wd .rg{position:relative;height:6px;border-radius:3px;background:var(--hair)}
   .wd .rg>i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#5fb8ff,#7fe08a,#ffd34d,#ff9a3c)}
@@ -1064,7 +1064,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-19 7:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-19 9:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme · <span id="thName">Gallery</span></button></div>
 </footer>
 
@@ -1344,7 +1344,7 @@ function renderWeather(){
   const fd=forecast.map(f=>({d:new Date(f.datetime),ic:ICON[f.condition]||'cloud',hi:f.temperature,lo:f.templow}));
   const od=OM&&OM.daily;if(od&&od.time&&od.weather_code){const have=new Set(fd.map(x=>dayKey(x.d)));od.time.forEach((k,i)=>{if(have.has(k)||k<dayKey(new Date()))return;fd.push({d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i]})})}
   $('days').innerHTML = fd.map((f,i)=>{const d=f.d;
-    return `<div class="${dayKey(d)===openDay?'sel':''}" onclick="toggleDay('${dayKey(d)}')"><span class="nm">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}</span><svg><use href="#${f.ic}"/></svg>
+    return `<div class="${dayKey(d)===openDay?'sel':''}" data-k="${dayKey(d)}" onclick="toggleDay('${dayKey(d)}')"><span class="nm">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}</span><svg><use href="#${f.ic}"/></svg>
       <div class="hi">${deg(f.hi)}</div><div class="lo">${deg(f.lo)}</div></div>`}).join('');
   dayFit();renderHours(); renderRing();
   const sun=S['sun.sun']; if(sun){const a=sun.attributes;
@@ -1364,15 +1364,22 @@ function wmo(c,day,cc){if(cc!=null&&c<=3){if(cc>=75)return'cloud';if(cc>=35)retu
 async function loadOM(){
   try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
       +'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m'
-      +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
-      +'&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min&forecast_days=14&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles';
+      +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m'
+      +'&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,uv_index_max&forecast_days=14&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles';
     const r=await fetch(u); if(r.ok){OM=await r.json();renderHours();renderRing();try{renderWeather()}catch(e){}if(['wind','weather','sun'].includes(detailOpen))renderDetail()}}catch(e){}
 }
 loadOM();setInterval(loadOM,10*60000);
 // whole days only: as many as fit the row, swipe for the rest
 function dayFit(){const d=$('days');if(d&&d.clientWidth)d.style.setProperty('--dn',Math.max(4,Math.min(10,Math.floor(d.clientWidth/62))))}
 addEventListener('resize',()=>setTimeout(dayFit,60));
-function toggleDay(k){openDay=openDay===k?null:k;renderWeather()}
+let hrFrom=null,hrJump=false;
+function toggleDay(k){if(openDay===k){openDay=null;hrFrom=null}else{openDay=k;hrFrom=k;hrJump=true}renderWeather()}
+function hoursFrom(day){if(!OM)return[];const t=OM.hourly.time,f=t.findIndex(x=>x.slice(0,10)===day);if(f<0)return[];const out=[];for(let i=f;i<t.length&&i<f+24*7;i++)out.push(i);return out}
+// as you slide the hours, highlight the day you're looking at in the row above
+function hrSync(){const box=$('hours');if(!box||!openDay)return;const x=box.scrollLeft+box.clientWidth*0.35;let k=null;
+  for(const c of box.children){if(c.offsetLeft-box.offsetLeft+c.offsetWidth>x){k=c.dataset.k;break}}
+  if(!k||k===openDay)return;openDay=k;
+  $('days').querySelectorAll('[data-k]').forEach(d=>{const on=d.dataset.k===k;d.classList.toggle('sel',on);if(on)d.scrollIntoView({block:'nearest',inline:'nearest'})})}
 const hrLabel = t => {const h=+t.slice(11,13);return (h%12||12)+(h<12?'a':'p')};
 function upcoming(day){ // hourly indexes for a day (today: from this hour on)
   if(!OM)return[];const h=OM.hourly,now=new Date(),nowKey=dayKey(now),out=[];
@@ -1382,14 +1389,17 @@ function dayHours(day){ // every hour of a day (today included from midnight) so
   if(!OM)return[];return OM.hourly.time.map((t,i)=>t.slice(0,10)===day?i:-1).filter(i=>i>=0)}
 function hourCells(ix){const h=OM.hourly,nowH=new Date().toISOString&&(dayKey(new Date())+'T'+String(new Date().getHours()).padStart(2,'0'));
   return ix.map(i=>{const pp=h.precipitation_probability[i]||0,now=h.time[i].slice(0,13)===nowH,past=h.time[i].slice(0,13)<nowH;
-    return `<div class="${now?'nowh':''}" style="${past?'opacity:.55':''}" ${now?'data-now="1"':''}>${now?'Now':hrLabel(h.time[i])}<svg><use href="#${wmo(h.weather_code[i],h.is_day[i],h.cloud_cover&&h.cloud_cover[i])}"/></svg><b>${Math.round(h.temperature_2m[i])}°</b><i>${pp>=20?pp+'%':''}</i></div>`}).join('')}
+    const k=h.time[i].slice(0,10),mid=h.time[i].slice(11,13)==='00'&&i!==ix[0];
+    return `<div class="${now?'nowh':''}${mid?' newd':''}" style="${past?'opacity:.55':''}" data-k="${k}" ${now?'data-now="1"':''}>${now?'Now':mid?'<b class="dn">'+new Date(k+'T12:00').toLocaleDateString([], {weekday:'short'})+'</b>':hrLabel(h.time[i])}<svg><use href="#${wmo(h.weather_code[i],h.is_day[i],h.cloud_cover&&h.cloud_cover[i])}"/></svg><b>${Math.round(h.temperature_2m[i])}°</b><i>${pp>=20?pp+'%':''}</i></div>`}).join('')}
 function scrollNow(box){const n=box.querySelector('[data-now]');if(n)box.scrollLeft=Math.max(0,n.offsetLeft-box.offsetLeft-8)}
 function renderHours(){
   const box=$('hours');if(!openDay){box.style.display='none';return}
   box.style.display='flex';const h=OM&&OM.hourly;
   if(!h){box.innerHTML='<div style="width:auto">Loading hours…</div>';return}
-  const first=!box.dataset.day||box.dataset.day!==openDay;box.dataset.day=openDay;
-  box.innerHTML=hourCells(dayHours(openDay));if(first)scrollNow(box);
+  if(!box.dataset.sync){box.dataset.sync=1;box.addEventListener('scroll',()=>requestAnimationFrame(hrSync),{passive:true})}
+  const html=hourCells(hoursFrom(hrFrom||openDay));if(box.dataset.h!==html){const x=box.scrollLeft;box.dataset.h=html;box.innerHTML=html;box.scrollLeft=x}
+  if(hrJump){hrJump=false;const today=dayKey(new Date());
+    if((hrFrom||openDay)===today)scrollNow(box);else box.scrollLeft=0}
 }
 function windNow(){
   if(OM&&OM.current)return{s:OM.current.wind_speed_10m,d:OM.current.wind_direction_10m,g:OM.current.wind_gusts_10m};
@@ -1613,9 +1623,9 @@ function renderWxPage(b){let fresh=false;
       <div class="wxnow"><svg id="wxIco"></svg><div><div class="t" id="wxT"></div><div class="muted" id="wxD"></div></div></div>
       <div class="muted" id="wxX"></div><div class="hr" id="wxHours" style="display:flex"></div></div>
       <div class="wxp">
+        <div class="pane wxc"><span class="lab">Next 7 days · tap a day for hours</span><div class="wxl" id="wxDays"></div></div>
         <div class="pane" onclick="openDetail('wind')"><span class="lab">Wind · tap to enlarge</span><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div></div>
         <div class="pane" onclick="openRadar()"><span class="lab">Radar · tap to enlarge</span><div id="wxRadar" class="rmap"></div></div>
-        <div class="pane wxc"><span class="lab">Next 7 days · tap a day for hours</span><div class="wxl" id="wxDays"></div></div>
         <div class="pane wxc tap" onclick="openDetail('sun')"><span class="lab">Sun and moon · tap for more</span><div class="wxl" id="wxSun"></div></div>
       </div></div>`;
     fresh=true}
@@ -1626,12 +1636,17 @@ function renderWxPage(b){let fresh=false;
   wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind()} // size the cards once the top row is filled in
   const wk=week(7),lo0=Math.min(...wk.map(x=>x.lo)),span=Math.max(1,Math.max(...wk.map(x=>x.hi))-lo0);
   const wxh=wk.map((x,i)=>{const k=x.k,hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
-    return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><i>${x.pp>=10?x.pp+'%':''}</i></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
+    return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><span class="pr"><i>${x.pp>=10?x.pp+'%':''}</i><s>${rainTxt(x.rain)}</s></span></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
+      +(wxOpen===k?`<div class="wdinfo">${dayInfo(x)}</div>`:'')
       +(wxOpen===k?(hrs.length?`<div class="hr wxdh" style="display:flex" data-k="${k}">${hourCells(hrs)}</div>`:'<div class="muted" style="padding:8px 0 12px">No hourly forecast for this day yet.</div>'):'')}).join('');
   {const h=sunRows(7),e=$('wxSun');if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
   // don't rebuild while nothing changed, so a strip you're scrolling stays put
   if($('wxDays').dataset.h!==wxh){$('wxDays').dataset.h=wxh;$('wxDays').innerHTML=wxh;const st=$('wxDays').querySelector('.wxdh');if(st){if(st.dataset.k===dayKey(new Date()))scrollNow(st);else st.scrollLeft=Math.max(0,(st.children[7]||{offsetLeft:0}).offsetLeft-st.offsetLeft)}}}
 let wxOpen=null;
+// expected rain for a day, e.g. 0.8 in / 0.05 in (nothing under a hundredth)
+const rainTxt=r=>r==null||r<0.01?'':(r<0.1?r.toFixed(2):r.toFixed(1))+' in';
+function dayHum(k){const h=OM&&OM.hourly;if(!h||!h.relative_humidity_2m)return null;let s=0,n=0;h.time.forEach((t,i)=>{if(t.slice(0,10)===k&&h.relative_humidity_2m[i]!=null){s+=h.relative_humidity_2m[i];n++}});return n?Math.round(s/n):null}
+function dayInfo(x){const hu=dayHum(x.k);return [x.rain!=null?'Rain '+(rainTxt(x.rain)||'none'):'',x.gust!=null?'Gusts '+Math.round(x.gust)+' mph':'',hu!=null?'Humidity '+hu+'%':'',x.uv!=null?'UV '+Math.round(x.uv):''].filter(Boolean).join(' · ')}
 // iPad / Mac: the four cards share whatever height is left, so the whole page fits on one screen
 function wxFit(){const g=document.querySelector('#wxPage .wxp');if(!g)return;if(innerWidth<=700){g.style.removeProperty('--wh');return}
   const top=g.getBoundingClientRect().top+scrollY,pad=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
@@ -1639,9 +1654,9 @@ function wxFit(){const g=document.querySelector('#wxPage .wxp');if(!g)return;if(
 addEventListener('resize',()=>{if(detailOpen==='weather')wxFit()});
 // the coming days: Home Assistant's forecast first, Open-Meteo fills any gaps
 function week(n){const od=OM&&OM.daily,h=OM&&OM.hourly,by={},today=dayKey(new Date());
-  if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0}});
+  if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:wmo(od.weather_code[i],true),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0,rain:od.precipitation_sum?od.precipitation_sum[i]:null,gust:od.wind_gusts_10m_max?od.wind_gusts_10m_max[i]:null,uv:od.uv_index_max?od.uv_index_max[i]:null}});
   if(h&&h.time)h.time.forEach((t,i)=>{const x=by[t.slice(0,10)];if(x)x.pp=Math.max(x.pp,h.precipitation_probability[i]||0)});
-  forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today)return;const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={k,d,ic:ICON[f.condition]||'cloud',hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
+  forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today)return;const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={...o,k,d,ic:ICON[f.condition]||'cloud',hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
   return Object.keys(by).sort().slice(0,n).map(k=>by[k])}
 // last light = end of civil twilight (sun 6 degrees below the horizon), worked out from that day's sunset
 function lastLight(ss){const r=Math.PI/180,day=(ss-new Date(ss.getFullYear(),0,0))/864e5,dec=-23.44*r*Math.cos(2*Math.PI*(day+10)/365.25),
