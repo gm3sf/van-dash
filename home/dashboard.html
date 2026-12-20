@@ -39,12 +39,15 @@ body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text
 body.pstyle h1,body.pstyle h2,body.pstyle h3{letter-spacing:.14em}
 body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{overflow-x:hidden}
+  html{overflow-x:hidden}body{overflow-x:clip}   /* clip, not hidden: hidden would stop the top row from staying put */
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,sans-serif;font-weight:300;
        min-height:100vh;padding:calc(28px + env(safe-area-inset-top)) calc(clamp(16px,3vw,40px) + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(clamp(16px,3vw,40px) + env(safe-area-inset-left));display:grid;grid-template-rows:auto auto 1fr auto;gap:20px;transition:background .4s,color .4s}
   svg{stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   button{font:inherit;color:inherit}
   header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:start}
+  /* top row (time, post-it, weather, camera) stays put on the iPad and Mac; everything under it scrolls */
+  @media (min-width:700px){html:not(.guest) header{position:sticky;top:0;z-index:20;background:var(--bg);margin-top:calc(-28px - env(safe-area-inset-top));padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:16px;margin-bottom:-16px}
+    html:not(.guest) header.stuck{box-shadow:0 1px 0 var(--line),0 10px 18px -12px rgba(0,0,0,.35)}}
   .time{font-size:clamp(54px,10vw,124px);font-weight:200;letter-spacing:-3px;line-height:.92;margin-left:-.06em}
   @media (max-width:560px){.time{font-size:56px;letter-spacing:-2px}}
   .date{font-size:13px;color:var(--soft);margin-top:16px;letter-spacing:2px;text-transform:uppercase}
@@ -1096,7 +1099,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 10:30a2</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 10:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3255,6 +3258,7 @@ function updateDash(){
 }
 
 connect();
+addEventListener('scroll',()=>{const h=document.querySelector('header');if(h)h.classList.toggle('stuck',scrollY>4)},{passive:true});
 /* the iPad keeps an old copy of this page and opens it from the home-screen icon:
    check the copy on the hub, and if it's newer, reload it (keeps the guest view) */
 async function freshCheck(){try{if(sessionStorage.getItem('freshAt')&&Date.now()-sessionStorage.getItem('freshAt')<20000)return;
