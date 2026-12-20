@@ -261,6 +261,8 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
   .gate .tap{position:absolute;inset:0;cursor:pointer}
   .gate>span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
+  .gate .camq{text-transform:none!important;position:absolute;left:auto;top:auto;right:8px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:6px}.camq svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+  html.guest .camq{display:none!important}
   .camtop{position:absolute;left:8px;top:8px;z-index:2;display:flex;gap:6px;align-items:center}.camtop .camcap{position:static}
   .camd{width:27px;height:27px;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:13px!important;font-weight:700;letter-spacing:0!important}html.guest .camd{display:none!important}
   .camcap{position:absolute;left:8px;top:8px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
@@ -1012,6 +1014,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
       <i id="gateDot"></i>
       <div class="tap" onclick="openCams(gateCam)"></div>
       <div class="camtop"><button class="camcap" onclick="camMenu(this)"><span id="gateLbl">Front gate</span> ▾</button><button class="camcap camd" onclick="openDelivery()" title="Delivery cameras">D</button></div>
+      <button class="camcap camq" onclick="openMyQ()" title="Open the myQ app"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M6.5 20v-7.5h11V20 M6.5 15h11 M6.5 17.5h11"/></svg>myQ</button>
     </div>
   </div>
 </header>
@@ -1107,7 +1110,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 1:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 1:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3852,6 +3855,10 @@ function padHit(){const p=$('tvPad');if(p){p.classList.remove('hit');void p.offs
 // App switcher (Home pressed twice): the cards follow the finger like on the Apple remote, so left/right are swapped until something is picked
 // YouTube TV's previous channel = a long press on Select (its "Last Channel Shortcut")
 function tvPrev(){const r=tvRemote();if(tvAtvDown())return tvCmd('select');if(!r)return;call('remote','send_command',{command:'select',hold_secs:1},r.entity_id);flash('Previous channel',1200)}
+// myQ: Chamberlain blocks Home Assistant, so this just opens their app. Its link isn't published: try myq://, and if the app
+// didn't open (the page is still showing 1.5 s later), go to its App Store page, which has an Open button when it's installed.
+function openMyQ(){let left=0;const away=()=>{left=1};document.addEventListener('visibilitychange',away,{once:true});addEventListener('pagehide',away,{once:true});
+  location.href='myq://';setTimeout(()=>{if(!left&&!document.hidden)location.href='https://apps.apple.com/app/id456282559'},1500)}
 let tvSw=0,tvHomeT=0;
 function tvSwitcher(){return Date.now()<tvSw}
 function tvHome(){const n=Date.now();tvSw=n-tvHomeT<900?n+60000:0;tvHomeT=n;tvCmd('home')}
