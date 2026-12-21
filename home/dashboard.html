@@ -24,6 +24,8 @@ document.write(g?'<meta name="apple-mobile-web-app-title" content="Shop"><link r
   body.blueprint,body.slate,body.vice,body.walnut,body.macan,body.motorsport{color-scheme:dark}
 /* ---- Porsche-style themes (Macan, Motorsport): Macan Dash look — DIN, caps with wide letter spacing, round outlined buttons ---- */
 body.macan{--bg:#000;--ink:#f2f2f2;--soft:#8b9098;--line:#2c2c2e;--hair:rgba(255,255,255,.1);--wood:#f2f2f2;--accent:#d5001c;--panel:#0e0f11;--bez:#9ba0a6}
+/* Macan White: the Macan look on white — black text and bezels, Guards Red accent */
+body.chalk{--bg:#fff;--ink:#111214;--soft:#6b7079;--line:#d4d6da;--hair:rgba(0,0,0,.09);--wood:#111214;--accent:#d5001c;--panel:#f5f6f7;--bez:#3a3d42}
 /* Motorsport: British racing green with saddle-brown (cognac) accents, cream text */
 body.motorsport{--bg:#0e2419;--ink:#f7f0e0;--soft:#b3bdac;--line:#2f5a42;--hair:rgba(239,230,210,.12);--wood:#efe6d2;--accent:#b5703f;--panel:#1f4a33;--bez:#a3ad9c}
 body.pstyle{font-family:"DIN Alternate","DIN Condensed","Barlow Semi Condensed","Arial Narrow",-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em}
@@ -34,7 +36,7 @@ body.pstyle .btn.go{border:2px solid var(--accent)}
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
 body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[class=""]{--glow:#f08a3c}   /* Gallery: a lit-looking warm orange instead of a dark brown halo */
 .btn.go.pulse,.rmplay.pulse{border-color:var(--glow)!important;box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 35%,transparent)}
-body.macan .rmplay{border:2px solid var(--accent)!important}
+body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
 body.pstyle h1,body.pstyle h2,body.pstyle h3{letter-spacing:.14em}
@@ -1116,7 +1118,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 12:30a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 10:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1173,8 +1175,8 @@ let ws, msgId = 1, forecast = [], detailOpen = null, weatherSub = null;
 // [class, name, swatch colours: background, card, text, accent]
 const THEMES=[['','Gallery',['#fafaf8','#fff','#111','#4a3426']],['walnut','Walnut',['#1c1814','#241f1a','#f1ebe3','#d9a35b']],['olive','Olive',['#f3f1ea','#faf9f4','#1f2a1d','#5d6b3f']],
   ['blueprint','Blueprint',['#13233b','#1a2e4a','#e9eef5','#86b8e8']],['slate','Slate',['#1d2023','#25292d','#e6e8ea','#a9bccd']],['foothill','Foothill',['#f3ead8','#fbf6ec','#2e2418','#b5562f']],
-  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Macan',['#000','#0e0f11','#f2f2f2','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#f7f0e0','#b5703f']]];
-const PSTYLE=['macan','motorsport'];
+  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Macan',['#000','#0e0f11','#f2f2f2','#d5001c']],['chalk','Macan White',['#fff','#f5f6f7','#111214','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#f7f0e0','#b5703f']]];
+const PSTYLE=['macan','chalk','motorsport'];
 function showTheme(t){t=String(t||'').split(' ')[0];document.body.className=t+(PSTYLE.includes(t)?' pstyle':'');const n=$('thName'),x=THEMES.find(z=>z[0]===t);if(n)n.textContent=x?x[1]:'Gallery';
   if(typeof paintPlan==='function')setTimeout(paintPlan,450);try{renderRing()}catch(e){}}
 function setTheme(t){t=String(t||'').split(' ')[0];if(!THEMES.some(z=>z[0]===t))t='';showTheme(t);try{localStorage.setItem('theme',t)}catch(e){}}
