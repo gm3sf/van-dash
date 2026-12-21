@@ -1116,7 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 10:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 12:25a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3996,7 +3996,7 @@ async function ytSheet(){let ch=YT_DEFAULT;try{const r=await wsReq({type:'fronte
 function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>tvOnCall(s));tvAtvOn();return off||(r&&r.state!=='on')}
 function tvApp(i){tvSw=0;const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
-  if(name==='YouTube'&&(/^youtube$/i.test(a.attributes.app_name||a.attributes.source||'')||(tvApp.lastYT&&Date.now()-tvApp.lastYT<10*60000)))return ytSheet();if(name==='YouTube')tvApp.lastYT=Date.now();
+  // (the old YouTube "My channels" test sheet is off: tapping YouTube just opens YouTube)
   const pick=tvAppSrc(list,al)||name;
   const go=()=>{flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},tvATV().entity_id)};
   const tv=tvSams();if(tv.length&&!tv.some(tvOn))return tvPick(go,name);tvWake();tvWhenAwake(go)}
