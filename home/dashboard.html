@@ -1116,7 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 9:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 9:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1445,13 +1445,13 @@ async function loadRain(){try{
   const m=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&minutely_15=precipitation&forecast_minutely_15=8&past_minutely_15=1&timezone=America%2FLos_Angeles&precipitation_unit=mm`)).json();
   RAIN.min=m&&m.minutely_15||null}catch(e){}
   try{const j=await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json(),past=(j.radar&&j.radar.past)||[],f=past[past.length-1];
-    if(f){const px=await radarPx(j.host+f.path,6);if(px){RAIN.near=px.near;RAIN.radar=px.near>80;RAIN.radarNear=px.wide>40;RAIN.at=Date.now()}}}catch(e){}
+    if(f){const px=await radarPx(j.host+f.path,8);/* zoom 8: one radar pixel is about 300 m here */if(px){RAIN.near=px.near;RAIN.radar=px.near>80;RAIN.radarNear=px.wide>40;RAIN.at=Date.now()}}}catch(e){}
   try{renderWeather()}catch(e){}}
 function radarPx(base,z){return new Promise(res=>{const n=256*Math.pow(2,z),s=Math.sin(LAT*Math.PI/180),X=(LON+180)/360*n,Y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n,tx=Math.floor(X/256),ty=Math.floor(Y/256);
   const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>res(null);
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,256,256).data,cx=Math.floor(X-tx*256),cy=Math.floor(Y-ty*256);
     const mx=r=>{let m=0;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const A=cx+x,B=cy+y;if(A<0||B<0||A>255||B>255)continue;m=Math.max(m,d[(B*256+A)*4+3])}return m};
-    res({near:mx(1),wide:mx(10)})}catch(e){res(null)}};im.src=base+'/256/'+z+'/'+tx+'/'+ty+'/2/1_1.png'})}
+    res({near:mx(2),wide:mx(40)})/* near ≈ within 0.7 mi of the house, wide ≈ within 12 mi */}catch(e){res(null)}};im.src=base+'/256/'+z+'/'+tx+'/'+ty+'/2/1_1.png'})}
 // rain right now: the radar over the house decides (strong echo = rain; light echo = rain if the models also have rain now);
 // "stopping in ~N min" while it rains, "rain in ~N min" only when the radar over the house is still dry
 function rainNow(){const m=RAIN.min;let wet=null,soon=null,stop=null;const WET=0.01;   // mm per 15 min: light rain counts
@@ -1461,7 +1461,7 @@ function rainNow(){const m=RAIN.min;let wet=null,soon=null,stop=null;const WET=0
       if(w&&soon==null&&!wet)soon=mins;if(!w&&stop==null&&wet)stop=mins}}
   let pp=0;try{const h=OM.hourly,k=new Date();const key=dayKey(k)+'T'+String(k.getHours()).padStart(2,'0');const i=h.time.findIndex(x=>x.startsWith(key));pp=i>=0?(h.precipitation_probability[i]||0):0}catch(e){}
   const fresh=RAIN.at&&Date.now()-RAIN.at<20*60000,near=fresh?(RAIN.near||0):null;
-  const raining=fresh?(near>80||(near>30&&(wet||pp>=60))):!!wet;   // radar unreadable: the model alone decides
+  const raining=fresh?((near>80&&(wet||pp>=40))||(near>30&&wet)):!!wet;/* radar AND the models must agree */   // radar unreadable: the model alone decides
   return {raining,stop:raining&&stop?stop:null,soon:!raining&&soon&&(!fresh||(near<=30&&RAIN.radarNear))?soon:null}}
 const ICTXT={sun:'Sunny',night:'Clear',partly:'Partly cloudy',cloud:'Cloudy',fog:'Foggy',rain:'Rain',snow:'Snow',storm:'Thunderstorms'};
 // what the top of the page shows: the consensus temperature, and its sky unless the rain check above says it's raining
