@@ -1116,7 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 10:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 10:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3369,7 +3369,8 @@ function updateDash(){
 
 connect();
 function pinHead(){const h=document.querySelector('header'),b=document.body;if(!h)return;
-  if(document.documentElement.classList.contains('guest')||innerWidth<700){if(h.classList.contains('fix')){h.classList.remove('fix');h.style.paddingLeft=h.style.paddingRight='';b.style.paddingTop=''}document.documentElement.classList.remove('headfix');return}
+  if(document.documentElement.classList.contains('guest')||innerWidth<700||getComputedStyle(h).display==='none'){   // a full page (Weather, Scores…) hides the top row: keep the normal top margin
+if(h.classList.contains('fix')){h.classList.remove('fix');h.style.paddingLeft=h.style.paddingRight='';b.style.paddingTop=''}document.documentElement.classList.remove('headfix');return}
   if(!h.classList.contains('fix')){b.style.paddingTop='';const cs=getComputedStyle(b);h.style.paddingLeft=cs.paddingLeft;h.style.paddingRight=cs.paddingRight;h.classList.add('fix')}
   const cs=getComputedStyle(b),gap=parseFloat(cs.rowGap)||0,want=(h.offsetHeight+gap)+'px';if(b.style.paddingTop!==want)b.style.paddingTop=want;const R2=document.documentElement;R2.classList.add('headfix');R2.style.setProperty('--headH',h.offsetHeight+'px')}
 addEventListener('resize',()=>{const h=document.querySelector('header');if(h){h.classList.remove('fix');document.body.style.paddingTop=''}pinHead()});
