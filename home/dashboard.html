@@ -1115,7 +1115,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 5:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 5:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1428,10 +1428,11 @@ function omBlend(d){// collapse "temperature_2m_ecmwf_ifs"-style keys into one v
   const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
   const mode=a=>{const c={};let b=null;a.forEach(x=>{if(x==null)return;c[x]=(c[x]||0)+1;if(b==null||c[x]>c[b])b=x});return b};
   const pick=v=>v.find(x=>x!=null)??null;
+  const circ=a=>{a=a.filter(x=>x!=null&&!isNaN(x));if(!a.length)return null;const r=Math.PI/180,s=a.reduce((p,c)=>p+Math.sin(c*r),0),c2=a.reduce((p,c)=>p+Math.cos(c*r),0);return (Math.atan2(s,c2)/r+360)%360};   // directions: 350° and 10° average to 0°, not 180°
   ['current','hourly','daily'].forEach(sec=>{const s=d[sec];if(!s)return;const groups={};
     Object.keys(s).forEach(k=>{const m=WX_MODELS.find(m=>k.endsWith('_'+m));const base=m?k.slice(0,-m.length-1):k;(groups[base]=groups[base]||[]).push(s[k])});
     const out={};Object.keys(groups).forEach(base=>{const vs=groups[base];if(vs.length===1){out[base]=vs[0];return}
-      const how=base==='weather_code'?mode:/^(time|sunrise|sunset|is_day|interval)$/.test(base)?pick:avg;
+      const how=base==='weather_code'?mode:/^(time|sunrise|sunset|is_day|interval)$/.test(base)?pick:/direction/.test(base)?circ:avg;
       if(Array.isArray(vs[0]))out[base]=vs[0].map((_,i)=>{const r=how(vs.map(v=>v&&v[i]));return base==='weather_code'||base==='is_day'||base==='precipitation_probability'?(r==null?r:Math.round(r)):r});
       else out[base]=how(vs)});
     d[sec]=out});
@@ -1529,7 +1530,7 @@ function ringMacan(w,big){
   if(!w)return t+'<text x="32" y="36" text-anchor="middle" font-size="9" stroke="none" style="fill:var(--ink)">--</text>';
   const calm=w.s<1;
   if(!calm){const dur=Math.max(.9,2.6-w.s/12).toFixed(2);
-    t+=`<g transform="rotate(${(w.d+180)%360} 32 32)" fill="none" style="stroke:var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`+
+    t+=`<g transform="rotate(${w.d%360} 32 32)" fill="none" style="stroke:var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">`+
       [[24.5,.3,0],[29.5,.6,.2],[34.5,1,.4]].map(([y,o,dl])=>`<path d="M26 ${y}L32 ${y+5}L38 ${y}" opacity="${o}"><animate attributeName="opacity" values="${o};1;${o}" dur="${dur}s" begin="${dl}s" repeatCount="indefinite"/></path>`).join('')+'</g>'}
   t+=`<text x="32" y="${calm?35:46}" text-anchor="middle" font-size="${calm?7:5.6}" stroke="none" style="fill:var(--ink)" letter-spacing=".5">${calm?'CALM':Math.round(w.s)+' MPH'}</text>`;
   return t}
