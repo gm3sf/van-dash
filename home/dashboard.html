@@ -1116,7 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 12:25a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 12:30a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3912,8 +3912,7 @@ function tvRemoteSheet(){openDetail('remote')}
 function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams().length&&a0&&!['off','standby','unavailable'].includes(a0.state));
   if(!b.querySelector('.rmpage')){const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
     const ico=a=>APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:ic(a[2]);
-    b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}
-        <button class="rmapp rmtest" onclick="tvChannel('espn')"><span class="rmico">${ic('M4 6h16v12H4z M8 10h3 M8 14h3 M14 10v4h3')}</span><span class="rmnm">ESPN test</span></button></div>
+    b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}</div>
       <div class="rmbody"><div class="rmhd"><div class="rmnp"><div class="mart" id="rmArt"></div><div class="tx"><b id="rmNow"></b><div class="muted" id="rmSub"></div></div></div></div>
         <div class="rmwheel">
         <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
