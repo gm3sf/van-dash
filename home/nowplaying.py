@@ -385,6 +385,99 @@ threading.Thread(target=year_worker, daemon=True).start()
 all_last, all_sent, all_sent_at = 0, None, 0
 
 
+# ---------- TV logos for the dashboard: YouTube channel pictures and show logos (RedZone, SportsCenter, PTI...) ----------
+# A web page can't read YouTube or Wikipedia pages (they block it), so the hub fetches them and shares the picture links
+# with Home Assistant as sensor.tv_logos. Keys must match the dashboard: "yt:<channel, no spaces, lowercase>" / "wp:<Wikipedia page>".
+LOGOS_FILE = os.path.join(HOME, "logos1.json")
+try:
+    logos = json.load(open(LOGOS_FILE))
+except Exception:
+    logos = {}
+PROG = [(r"red\s*zone", "NFL_RedZone"), (r"sportscenter", "SportsCenter"), (r"pardon the interruption|\bPTI\b", "Pardon_the_Interruption"),
+        (r"around the horn", "Around_the_Horn"), (r"college gameday", "College_GameDay_(football_TV_program)"), (r"inside the nba", "Inside_the_NBA"),
+        (r"first take", "First_Take_(talk_show)"), (r"good morning football", "Good_Morning_Football"), (r"\bnfl live\b", "NFL_Live"),
+        (r"sunday night football", "NBC_Sunday_Night_Football"), (r"monday night football", "Monday_Night_Football"),
+        (r"thursday night football", "Thursday_Night_Football"), (r"jimmy kimmel", "Jimmy_Kimmel_Live!"), (r"\bnfl network\b", "NFL_Network"),
+        (r"\bformula 1\b|\bf1\b", "Formula_One")]
+BROWSER = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+           "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"}
+
+
+def page(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=BROWSER), timeout=20) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def yt_logo(channel):
+    name = re.sub(r"\s+", "", channel)
+    try:   # the channel's own page: its picture is the og:image
+        m = re.search(r'<meta property="og:image" content="([^"]+)"', page("https://www.youtube.com/@" + urllib.parse.quote(name)))
+        if m and "yt3." in m.group(1):
+            return m.group(1)
+    except Exception:
+        pass
+    try:   # otherwise the first channel in a YouTube search for the name
+        h = page("https://www.youtube.com/results?" + urllib.parse.urlencode({"search_query": channel, "sp": "EgIQAg%3D%3D"}))
+        m = re.search(r'"channelRenderer".*?"thumbnails":\[\{"url":"([^"]+)"', h)
+        if m:
+            u = m.group(1)
+            return ("https:" + u) if u.startswith("//") else u
+    except Exception:
+        pass
+    return ""
+
+
+def wp_logo(title):
+    try:
+        h = page("https://en.wikipedia.org/wiki/" + urllib.parse.quote(title))
+        m = re.search(r'class="infobox[^"]*".*?<img[^>]+src="([^"]+)"', h, re.S)
+        if m:
+            u = m.group(1)
+            return ("https:" + u) if u.startswith("//") else u
+    except Exception:
+        pass
+    return ""
+
+
+def logo_worker():
+    sent = None
+    while True:
+        try:
+            want = set()
+            for e in ha("states") or []:
+                a = e.get("attributes", {})
+                if not e.get("entity_id", "").startswith("media_player.") or e.get("state") not in ("playing", "paused") or not a.get("app_id"):
+                    continue
+                title, artist, app = a.get("media_title") or "", a.get("media_artist") or "", a.get("app_name") or ""
+                for rx, pg in PROG:
+                    if re.search(rx, title, re.I):
+                        want.add(("wp:" + pg, pg))
+                        break
+                else:
+                    if app.lower() == "youtube" and artist:
+                        want.add(("yt:" + re.sub(r"\s+", "", artist).lower(), artist))
+            for k, name in want:
+                if k in logos and (logos[k] or time.time() - logos.get("@" + k, 0) < 86400):
+                    continue   # known (a miss is retried once a day)
+                u = yt_logo(name) if k.startswith("yt:") else wp_logo(name)
+                logos[k], logos["@" + k] = u, time.time()
+                log("logo", k, "->", u or "none found")
+                try:
+                    json.dump(logos, open(LOGOS_FILE, "w"))
+                except Exception:
+                    pass
+            out = {k: v for k, v in logos.items() if not k.startswith("@") and v}
+            if out != sent:
+                ha("states/sensor.tv_logos", {"state": str(len(out)), "attributes": {"logos": out, "friendly_name": "TV logos"}})
+                sent = out
+        except Exception as x:
+            log("logo error:", x)
+        time.sleep(10)
+
+
+threading.Thread(target=logo_worker, daemon=True).start()
+
+
 def all_speakers():
     out = {}
     for e in ha("states") or []:

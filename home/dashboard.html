@@ -1116,7 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 6:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 6:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3677,13 +3677,11 @@ let LOGO={};try{LOGO=JSON.parse(localStorage.getItem('logo1')||'{}')}catch(e){}
 const logoSave=()=>{try{localStorage.setItem('logo1',JSON.stringify(LOGO))}catch(e){}};
 function tvLogo(n){const txt=(n.title||'')+' '+(n.artist||'');
   for(const [re,u] of LOGO_PIN)if(re.test(txt))return u;
-  const pr=PROG.find(([re])=>re.test(n.title||''));
-  if(pr){const k='wp:'+pr[1],v=LOGO[k];if(v===undefined){LOGO[k]=null;
-      fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(pr[1])).then(r=>r.ok?r.json():null).then(j=>{LOGO[k]=j&&(j.originalimage||j.thumbnail||{}).source||'';logoSave();renderTV();try{if(detailOpen==='remote')renderRemotePage($('dBody'))}catch(e){}}).catch(()=>{delete LOGO[k]})}
-    if(v)return v}
-  if(/^youtube$/i.test(n.app||'')&&n.artist){const k='yt:'+n.artist.replace(/\s+/g,'').toLowerCase();if(LOGO[k]==='')return null;return 'https://unavatar.io/youtube/'+encodeURIComponent(n.artist.replace(/\s+/g,''))+'?fallback=false'}
-  return null}
-function tvLogoBad(img,u){Object.keys(LOGO).forEach(k=>{if(LOGO[k]===u)LOGO[k]=''});const yt=u.match(/unavatar\.io\/youtube\/([^?]+)/);if(yt)LOGO['yt:'+decodeURIComponent(yt[1]).toLowerCase()]='';   // no picture for this channel: keep the app iconlogoSave();
+  // the hub Mac finds the pictures (web pages can't read YouTube or Wikipedia) and shares them as sensor.tv_logos
+  const L=((S['sensor.tv_logos']||{}).attributes||{}).logos||{},pr=PROG.find(([re])=>re.test(n.title||''));
+  const k=pr?'wp:'+pr[1]:(/^youtube$/i.test(n.app||'')&&n.artist?'yt:'+n.artist.replace(/\s+/g,'').toLowerCase():'');
+  return k&&L[k]&&LOGO[k]!==L[k]?L[k]:null}
+function tvLogoBad(img,u){Object.keys(((S['sensor.tv_logos']||{}).attributes||{}).logos||{}).forEach(k=>{if((S['sensor.tv_logos'].attributes.logos||{})[k]===u)LOGO[k]=u});logoSave();
   const ae=img.closest('.mart,.rmart,[id$="Art"]');if(ae){ae.dataset.u='';renderTV();try{if(detailOpen==='remote')renderRemotePage($('dBody'))}catch(e){}}}
 function tvPaintArt(ae,n){if(!ae)return;const mu=n.title&&matchTile(n.title);
   if(mu){if(ae.dataset.u!==mu.k){ae.dataset.u=mu.k;ae.style.backgroundImage='';ae.innerHTML=mu.html}return}
