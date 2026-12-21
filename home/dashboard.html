@@ -70,6 +70,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tvmini .tvico svg{flex:0 0 auto;min-width:19px;max-width:none!important;width:19px!important;height:19px!important;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .tvmini .mtt{min-width:0;flex:1}
   .rsoon{display:block;color:#4f9fe0;font-size:.78em;margin-top:4px;white-space:nowrap}
+  .tvlogo{width:100%;height:100%;object-fit:contain;padding:10%;box-sizing:border-box;background:#fff;border-radius:inherit;display:block}
   .tvrooms[hidden]{display:none!important}   /* an empty room row was adding 12px above the TV thumbnail */
   @media (max-width:560px){.tvsec #tvBlock{margin-top:-6px}}
   .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
@@ -1115,7 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 5:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 6:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3655,7 +3656,8 @@ function tvNow(){const a=tvATV(),at=a&&a.attributes||{},playing=!!a&&(a.state===
   if(playing&&at.media_title){m.title=at.media_title;m.app=at.app_name;m.pic=tvArt(a)}            // fresh info: remember it
   else if(m.app&&at.app_name&&at.app_name!==m.app){m.title=null;m.pic=null;m.app=at.app_name} // different app: forget
   if(playing)tvMem[a.entity_id]=m;
-  return{a,m,playing,app:at.app_name||m.app||'',art:(at.entity_picture?tvArt(a):m.pic)||tvArt(a),title:m.title||at.media_series_title||at.app_name||(playing?'Playing':'TV is on')}}
+  if(playing&&at.media_title)m.artist=at.media_artist||'';
+  return{a,m,playing,artist:m.artist||'',app:at.app_name||m.app||'',art:(at.entity_picture?tvArt(a):m.pic)||tvArt(a),title:m.title||at.media_series_title||at.app_name||(playing?'Playing':'TV is on')}}
 // hold the TV thumbnail ~1 s: show exactly what Home Assistant reports for what's playing (to match logos to apps, networks and channels)
 function tvInfoHold(e){clearTimeout(tvInfoHold.t);tvInfoHold.t=setTimeout(()=>{tvInfoHold.shown=Date.now();const a=tvATV();if(!a)return;const at=a.attributes||{};
   const keys=['app_name','app_id','media_title','media_artist','media_album_name','media_series_title','media_season','media_episode','media_channel','media_content_type','media_content_id','entity_picture','source'];
@@ -3664,8 +3666,28 @@ function tvInfoHold(e){clearTimeout(tvInfoHold.t);tvInfoHold.t=setTimeout(()=>{t
     <div style="padding:4px 20px 16px;font-size:14px;line-height:1.5;-webkit-user-select:text;user-select:text">${keys.filter(k=>at[k]!=null&&at[k]!=='').map(k=>`<div style="display:flex;gap:10px;border-bottom:1px solid var(--hair);padding:6px 0"><span class="muted" style="flex:0 0 150px">${k}</span><span style="word-break:break-all">${esc(String(at[k]))}</span></div>`).join('')||'<div class="muted">Nothing reported.</div>'}</div>
     <div class="ft"><button class="btn on" onclick="$('tvinfo').remove()">Close</button></div></div>`;document.body.appendChild(el)},900)}
 function tvNice(s){const mt=s&&matchTile(s);return mt&&mt.name||s}   // "Miami Dolphins at Green Bay Packers" -> "Dolphins at Packers"
+// ---- logos for what's playing: games get the team tile; known shows (RedZone, SportsCenter, PTI…) their own logo from Wikipedia;
+// YouTube videos the channel's picture (Home Assistant gives the channel as the "artist"); anything else keeps the app icon ----
+const LOGO_PIN=[];   // [regex, image url] — exact logos to use when the lookups below get it wrong
+const PROG=[[/red\s*zone/i,'NFL_RedZone'],[/sportscenter/i,'SportsCenter'],[/pardon the interruption|\bPTI\b/i,'Pardon_the_Interruption'],[/around the horn/i,'Around_the_Horn'],
+  [/college gameday/i,'College_GameDay_(football_TV_program)'],[/inside the nba/i,'Inside_the_NBA'],[/first take/i,'First_Take_(talk_show)'],[/good morning football/i,'Good_Morning_Football'],
+  [/\bnfl live\b/i,'NFL_Live'],[/sunday night football/i,'NBC_Sunday_Night_Football'],[/monday night football/i,'Monday_Night_Football'],[/thursday night football/i,'Thursday_Night_Football'],
+  [/jimmy kimmel/i,'Jimmy_Kimmel_Live!'],[/\bnfl network\b/i,'NFL_Network'],[/\bformula 1\b|\bf1\b/i,'Formula_One']];
+let LOGO={};try{LOGO=JSON.parse(localStorage.getItem('logo1')||'{}')}catch(e){}
+const logoSave=()=>{try{localStorage.setItem('logo1',JSON.stringify(LOGO))}catch(e){}};
+function tvLogo(n){const txt=(n.title||'')+' '+(n.artist||'');
+  for(const [re,u] of LOGO_PIN)if(re.test(txt))return u;
+  const pr=PROG.find(([re])=>re.test(n.title||''));
+  if(pr){const k='wp:'+pr[1],v=LOGO[k];if(v===undefined){LOGO[k]=null;
+      fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(pr[1])).then(r=>r.ok?r.json():null).then(j=>{LOGO[k]=j&&(j.originalimage||j.thumbnail||{}).source||'';logoSave();renderTV();try{if(detailOpen==='remote')renderRemotePage($('dBody'))}catch(e){}}).catch(()=>{delete LOGO[k]})}
+    if(v)return v}
+  if(/^youtube$/i.test(n.app||'')&&n.artist){const k='yt:'+n.artist.replace(/\s+/g,'').toLowerCase();if(LOGO[k]==='')return null;return 'https://unavatar.io/youtube/'+encodeURIComponent(n.artist.replace(/\s+/g,''))+'?fallback=false'}
+  return null}
+function tvLogoBad(img,u){Object.keys(LOGO).forEach(k=>{if(LOGO[k]===u)LOGO[k]=''});const yt=u.match(/unavatar\.io\/youtube\/([^?]+)/);if(yt)LOGO['yt:'+decodeURIComponent(yt[1]).toLowerCase()]='';   // no picture for this channel: keep the app iconlogoSave();
+  const ae=img.closest('.mart,.rmart,[id$="Art"]');if(ae){ae.dataset.u='';renderTV();try{if(detailOpen==='remote')renderRemotePage($('dBody'))}catch(e){}}}
 function tvPaintArt(ae,n){if(!ae)return;const mu=n.title&&matchTile(n.title);
   if(mu){if(ae.dataset.u!==mu.k){ae.dataset.u=mu.k;ae.style.backgroundImage='';ae.innerHTML=mu.html}return}
+  const lg=tvLogo(n);if(lg){const k='lg:'+lg;if(ae.dataset.u!==k){ae.dataset.u=k;ae.style.backgroundImage='';ae.innerHTML=`<img class="tvlogo" alt="" src="${esc(lg)}" onerror="tvLogoBad(this,this.getAttribute('src'))">`}return}
   const bg=n.art?`url("${n.art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg;ae.innerHTML=bg?'':'<svg class="tvi" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8"/></svg>'}}
 function tvRoomChips(b,a){let row=$('tvRoomRow');if(!row){row=document.createElement('div');row.id='tvRoomRow';row.className='tvrooms';b.parentNode.insertBefore(row,b)}
   const L=tvRooms().filter(s=>tvActive(s)||s===a),h=L.length>1?L.map(s=>`<button class="btn${s===a?' on':''}" onclick="tvSetRoom('${s.entity_id}')">${esc(tvRoomShort(s))}${tvActive(s)?'<i class="tvdot"></i>':''}</button>`).join(''):'';
