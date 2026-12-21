@@ -1114,7 +1114,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-20 3:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-20 5:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1387,12 +1387,15 @@ const wx = () => all('weather')[0];
 function subWeather(){const w=wx();if(!w||weatherSub)return;
   weatherSub=send({type:'weather/subscribe_forecast',entity_id:w.entity_id,forecast_type:'daily'})}
 function renderWeather(){
-  const w=wx(); if(w){
+  const w=wx(),nw=nowWx(); if(nw){
+    $('nowT').textContent=deg(nw.t);$('nowD').textContent=(GUEST&&!PHONE()?'Jackson · ':'')+nw.tx;setTimeout(fitPlace,0);
+    $('nowIcon').innerHTML=`<use href="#${nw.ic}"/>`;
+  } else if(w){
     $('nowT').textContent=deg(w.attributes.temperature);
     {const c=(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('nowD').textContent=(GUEST&&!PHONE()?'Jackson · ':'')+c}setTimeout(fitPlace,0);
     $('nowIcon').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
   }
-  const fd=forecast.map(f=>{const d=new Date(f.datetime);return {d,ic:dayIc(dayKey(d),ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi:f.temperature,lo:f.templow}});
+  const omd=new Set(OM&&OM.daily&&OM.daily.time||[]);const fd=forecast.filter(f=>!omd.has(dayKey(new Date(f.datetime)))).map(f=>{const d=new Date(f.datetime);return {d,ic:dayIc(dayKey(d),ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi:f.temperature,lo:f.templow}});
   const od=OM&&OM.daily;if(od&&od.time&&od.weather_code){const have=new Set(fd.map(x=>dayKey(x.d)));od.time.forEach((k,i)=>{if(have.has(k)||k<dayKey(new Date()))return;fd.push({d:new Date(k+'T12:00'),ic:dayIc(k,wmo(od.weather_code[i],true)),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i]})})}
   $('days').innerHTML = fd.map((f,i)=>{const d=f.d;
     return `<div class="${dayKey(d)===openDay?'sel':''}" data-k="${dayKey(d)}" onclick="toggleDay('${dayKey(d)}')"><span class="nm">${i===0?'Today':d.toLocaleDateString([], {weekday:'short'})}</span><svg><use href="#${f.ic}"/></svg>
@@ -1418,14 +1421,55 @@ const compass = d => DIRS[Math.round(((d%360)+360)%360/22.5)%16];
 const dayKey = d => d.toLocaleDateString('en-CA');            // YYYY-MM-DD, local
 function wmo(c,day,cc){if(cc!=null&&c<=3){if(cc>=75)return'cloud';if(cc>=35)return day?'partly':'cloud';if(cc<20)return day?'sun':'night'}if(c<=1)return day?'sun':'night';if(c===2)return day?'partly':'cloud';if(c===3)return'cloud';
   if(c===45||c===48)return'fog';if((c>=71&&c<=77)||c===85||c===86)return'snow';if(c>=95)return'storm';return'rain'}
+// ---- weather: the same three-model consensus as Van Dash (NWS blend NBM, European ECMWF, US GFS, all via Open-Meteo) ----
+const WX_MODELS=['ncep_nbm_conus','ecmwf_ifs','gfs_seamless'];
+function omBlend(d){// collapse "temperature_2m_ecmwf_ifs"-style keys into one value: average numbers, most-agreed weather code
+  const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
+  const mode=a=>{const c={};let b=null;a.forEach(x=>{if(x==null)return;c[x]=(c[x]||0)+1;if(b==null||c[x]>c[b])b=x});return b};
+  const pick=v=>v.find(x=>x!=null)??null;
+  ['current','hourly','daily'].forEach(sec=>{const s=d[sec];if(!s)return;const groups={};
+    Object.keys(s).forEach(k=>{const m=WX_MODELS.find(m=>k.endsWith('_'+m));const base=m?k.slice(0,-m.length-1):k;(groups[base]=groups[base]||[]).push(s[k])});
+    const out={};Object.keys(groups).forEach(base=>{const vs=groups[base];if(vs.length===1){out[base]=vs[0];return}
+      const how=base==='weather_code'?mode:/^(time|sunrise|sunset|is_day|interval)$/.test(base)?pick:avg;
+      if(Array.isArray(vs[0]))out[base]=vs[0].map((_,i)=>{const r=how(vs.map(v=>v&&v[i]));return base==='weather_code'||base==='is_day'||base==='precipitation_probability'?(r==null?r:Math.round(r)):r});
+      else out[base]=how(vs)});
+    d[sec]=out});
+  return d}
+// rain right now = radar shows rain over the house (within ~1 mi) AND the 15-minute model has rain falling now (Van Dash's rule);
+// "rain in ~N min" = the 15-minute model has rain coming within the hour and the radar has rain within ~25 mi
+let RAIN={radar:null,radarNear:null,min:null,at:0};
+async function loadRain(){try{
+  const m=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&minutely_15=precipitation&forecast_minutely_15=8&past_minutely_15=1&timezone=America%2FLos_Angeles&precipitation_unit=mm`)).json();
+  RAIN.min=m&&m.minutely_15||null}catch(e){}
+  try{const j=await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json(),past=(j.radar&&j.radar.past)||[],f=past[past.length-1];
+    if(f){const px=await radarPx(j.host+f.path,6);if(px){RAIN.radar=px.near>80;RAIN.radarNear=px.wide>80;RAIN.at=Date.now()}}}catch(e){}
+  try{renderWeather()}catch(e){}}
+function radarPx(base,z){return new Promise(res=>{const n=256*Math.pow(2,z),s=Math.sin(LAT*Math.PI/180),X=(LON+180)/360*n,Y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n,tx=Math.floor(X/256),ty=Math.floor(Y/256);
+  const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>res(null);
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,256,256).data,cx=Math.floor(X-tx*256),cy=Math.floor(Y-ty*256);
+    const mx=r=>{let m=0;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const A=cx+x,B=cy+y;if(A<0||B<0||A>255||B>255)continue;m=Math.max(m,d[(B*256+A)*4+3])}return m};
+    res({near:mx(1),wide:mx(10)})}catch(e){res(null)}};im.src=base+'/256/'+z+'/'+tx+'/'+ty+'/2/1_1.png'})}
+function rainNow(){const m=RAIN.min;let wet=null,soon=null;
+  if(m&&m.time){const now=Date.now();let s=0;const ts=m.time.map(x=>new Date(x).getTime());while(s<ts.length-1&&ts[s+1]<=now)s++;
+    wet=(m.precipitation[s]||0)>=0.05;for(let i=s+1;i<ts.length;i++)if((m.precipitation[i]||0)>=0.05){const mins=(ts[i]-now)/60000;if(mins<=60)soon=Math.max(5,Math.round(mins/5)*5);break}}
+  const radarFresh=RAIN.at&&Date.now()-RAIN.at<20*60000;
+  const raining=radarFresh?(RAIN.radar&&wet!==false):!!wet;   // radar unreadable: the model alone decides
+  return {raining,soon:!raining&&soon&&(!radarFresh||RAIN.radarNear)?soon:null}}
+const ICTXT={sun:'Sunny',night:'Clear',partly:'Partly cloudy',cloud:'Cloudy',fog:'Foggy',rain:'Rain',snow:'Snow',storm:'Thunderstorms'};
+// what the top of the page shows: the consensus temperature, and its sky unless the rain check above says it's raining
+function nowWx(){const c=OM&&OM.current;if(!c||c.temperature_2m==null)return null;const r=rainNow();
+  let ic=wmo(c.weather_code,c.is_day,c.cloud_cover);if(/rain|storm|snow/.test(ic)&&!r.raining)ic=wmo(3,c.is_day,c.cloud_cover);
+  if(r.raining&&!/rain|storm|snow/.test(ic))ic='rain';
+  let tx=ICTXT[ic]||'Cloudy';if(r.soon)tx+=' · rain in ~'+r.soon+' min';
+  return {t:c.temperature_2m,ic,tx,hum:c.relative_humidity_2m}}
 async function loadOM(){
   try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
-      +'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+      +'&current=temperature_2m,weather_code,cloud_cover,is_day,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&models='+WX_MODELS.join(',')
       +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m'
       +'&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,uv_index_max&forecast_days=14&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles';
-    const r=await fetch(u); if(r.ok){OM=await r.json();renderHours();renderRing();try{renderWeather()}catch(e){}if(['wind','weather','sun'].includes(detailOpen))renderDetail()}}catch(e){}
+    const r=await fetch(u); if(r.ok){OM=omBlend(await r.json());loadRain();renderHours();renderRing();try{renderWeather()}catch(e){}if(['wind','weather','sun'].includes(detailOpen))renderDetail()}}catch(e){}
 }
-loadOM();setInterval(loadOM,10*60000);
+loadOM();setInterval(loadOM,10*60000);setInterval(()=>{if(!document.hidden)loadRain()},5*60000);
 // whole days only: as many as fit the row, swipe for the rest
 function dayFit(){const d=$('days');if(d&&d.clientWidth)d.style.setProperty('--dn',Math.max(4,Math.min(10,Math.floor(d.clientWidth/62))))}
 addEventListener('resize',()=>setTimeout(dayFit,60));
@@ -1447,7 +1491,7 @@ function dayHours(day){ // every hour of a day (today included from midnight) so
 function hourCells(ix){const h=OM.hourly,nowH=new Date().toISOString&&(dayKey(new Date())+'T'+String(new Date().getHours()).padStart(2,'0'));
   return ix.map(i=>{const pp=h.precipitation_probability[i]||0,now=h.time[i].slice(0,13)===nowH,past=h.time[i].slice(0,13)<nowH;
     const k=h.time[i].slice(0,10),mid=h.time[i].slice(11,13)==='00'&&i!==ix[0];
-    return `<div class="${now?'nowh':''}${mid?' newd':''}" style="${past?'opacity:.55':''}" data-k="${k}" ${now?'data-now="1"':''}>${now?'Now':mid?'<b class="dn">'+new Date(k+'T12:00').toLocaleDateString([], {weekday:'short'})+'</b>':hrLabel(h.time[i])}<svg><use href="#${wmo(h.weather_code[i],h.is_day[i],h.cloud_cover&&h.cloud_cover[i])}"/></svg><b>${Math.round(h.temperature_2m[i])}°</b><i>${pp>=20?pp+'%':''}</i></div>`}).join('')}
+    return `<div class="${now?'nowh':''}${mid?' newd':''}" style="${past?'opacity:.55':''}" data-k="${k}" ${now?'data-now="1"':''}>${now?'Now':mid?'<b class="dn">'+new Date(k+'T12:00').toLocaleDateString([], {weekday:'short'})+'</b>':hrLabel(h.time[i])}<svg><use href="#${wmo(h.weather_code[i],h.is_day[i],h.cloud_cover&&h.cloud_cover[i])}"/></svg><b>${Math.round(now&&OM.current&&OM.current.temperature_2m!=null?OM.current.temperature_2m:h.temperature_2m[i])}°</b><i>${pp>=20?pp+'%':''}</i></div>`}).join('')}
 function scrollNow(box){const n=box.querySelector('[data-now]');if(n)box.scrollLeft=Math.max(0,n.offsetLeft-box.offsetLeft-8)}
 function renderHours(){
   const box=$('hours');if(!openDay){box.style.display='none';return}
@@ -1687,9 +1731,9 @@ function renderWxPage(b){let fresh=false;
       </div></div>`;
     fresh=true}
   {const hb=$('wxHours'),h=OM?hourCells(upcoming(null).slice(0,24)):'';if(hb.dataset.h!==h){hb.dataset.h=h;hb.innerHTML=h}}  // from now on, the next 24 hours
-  if(w){$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));
-    $('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`;
-    const wn=windNow();$('wxX').innerHTML=[a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
+  const nw=nowWx();if(w||nw){if(nw){$('wxT').textContent=deg(nw.t);$('wxD').textContent='Jackson · '+nw.tx;$('wxIco').innerHTML=`<use href="#${nw.ic}"/>`}
+    else{$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`}
+    const wn=windNow();$('wxX').innerHTML=[(nw&&nw.hum!=null)?'Humidity '+Math.round(nw.hum)+'%':a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
   wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind()} // size the cards once the top row is filled in
   const wk=week(7),lo0=Math.min(...wk.map(x=>x.lo)),span=Math.max(1,Math.max(...wk.map(x=>x.hi))-lo0);
   const wxh=wk.map((x,i)=>{const k=x.k,hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
@@ -1713,7 +1757,8 @@ addEventListener('resize',()=>{if(detailOpen==='weather')wxFit()});
 function week(n){const od=OM&&OM.daily,h=OM&&OM.hourly,by={},today=dayKey(new Date());
   if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:dayIc(k,wmo(od.weather_code[i],true)),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0,rain:od.precipitation_sum?od.precipitation_sum[i]:null,gust:od.wind_gusts_10m_max?od.wind_gusts_10m_max[i]:null,uv:od.uv_index_max?od.uv_index_max[i]:null}});
   if(h&&h.time)h.time.forEach((t,i)=>{const x=by[t.slice(0,10)];if(x)x.pp=Math.max(x.pp,h.precipitation_probability[i]||0)});
-  forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today)return;const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={...o,k,d,ic:dayIc(k,ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
+  forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today||by[k])return;   // consensus days win; Home Assistant only fills gaps
+    const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={...o,k,d,ic:dayIc(k,ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
   return Object.keys(by).sort().slice(0,n).map(k=>by[k])}
 // last light = end of civil twilight (sun 6 degrees below the horizon), worked out from that day's sunset
 function lastLight(ss){const r=Math.PI/180,day=(ss-new Date(ss.getFullYear(),0,0))/864e5,dec=-23.44*r*Math.cos(2*Math.PI*(day+10)/365.25),
