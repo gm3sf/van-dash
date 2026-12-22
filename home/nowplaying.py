@@ -505,8 +505,9 @@ def stations_worker():
                 if not num or not name:
                     continue
                 desc = pick(st, "shortDescription", "description", "longDescription", "summary")
+                more = pick(st, "longDescription")   # usually names the artists the channel plays: searched, not shown
                 out.append({"n": num, "name": name, "genre": pick(st, "genre", "category", "genres", "type"),
-                            "desc": desc[:160], "id": pick(st, "deeplink", "id", "channelId")})
+                            "desc": desc[:160], "more": more[:400] if more != desc else "", "id": pick(st, "deeplink", "id", "channelId")})
             if out:
                 out.sort(key=lambda x: int(re.sub(r"\D", "", x["n"]) or 9999))
                 keys = sorted(lst[0].keys()) if lst and isinstance(lst[0], dict) else []
