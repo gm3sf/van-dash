@@ -1148,7 +1148,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 9:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 1:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3194,8 +3194,8 @@ function gsbStep(w,d){const b=gs.base;
 function gsbSec(){const b=gs.base,st=(w,v,t)=>`<div><div class="lbl">${t}</div><div class="r"><button class="csst" aria-label="${t}: one degree down" onclick="gsbStep('${w}',-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${deg(v)}</b><button class="csst" aria-label="${t}: one degree up" onclick="gsbStep('${w}',1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div></div>`;
   return `<div class="sec csrt csbase"><label><input type="checkbox" ${b.on?'checked':''} onchange="gs.base.on=this.checked;gsPaint()"><span>Off-hours baseline</span></label><button class="csi" aria-label="About Off-hours baseline" onclick="csInfo('csBaseInfo')">i</button>
     ${b.on?`<div class="csbl">${st('lo',b.lo,'Heat below')}${st('hi',b.hi,'Cool above')}</div>${gs.on?'':'<div class="muted">Only works while the schedule is on.</div>'}`:''}
-    <div id="csBaseInfo" hidden onclick="csInfo('csBaseInfo')">Keeps the garage from getting too cold or too hot during the hours the schedule is off.<br><br>At ${deg(b.lo)} one unit heats it up a couple of degrees, then turns off. At ${deg(b.hi)} it cools it down the same way. In between, the units stay off. It uses the unit that starts next on the schedule.<br><br>A temperature you set by hand comes first. If you turn the units off yourself, they stay off until the next scheduled start.</div></div>`}
-const gsbText=()=>{const p=gsbPhase(),b=gsbCfg();return !gsbNow()||!p?'':p==='heat'?'Baseline: heat to '+deg(b.lo+2):p==='cool'?'Baseline: cool to '+deg(b.hi-2):p==='rest'?'':'Off-hours baseline: no recent Govee reading, holding a safe setting'};
+    <div id="csBaseInfo" hidden onclick="csInfo('csBaseInfo')">Keeps the garage from getting too cold or too hot during the hours the schedule is off.<br><br>If it drops below ${deg(b.lo)}, one unit heats it back to ${deg(b.lo)}, then turns off. Above ${deg(b.hi)}, it cools it back to ${deg(b.hi)} the same way. In between, the units stay off. It uses the unit that starts next on the schedule.<br><br>A temperature you set by hand comes first. If you turn the units off yourself, they stay off until the next scheduled start.</div></div>`}
+const gsbText=()=>{const p=gsbPhase(),b=gsbCfg();return !gsbNow()||!p?'':p==='heat'?'Baseline: heat to '+deg(b.lo):p==='cool'?'Baseline: cool to '+deg(b.hi):p==='rest'?'':'Off-hours baseline: no recent Govee reading, holding a safe setting'};
 const gsForever=h=>h*1000-Date.now()>365*864e5;
 const gsReady=group=>group==='Garage'&&!!S['input_text.garage_sched_hold']&&Object.values(gsAll()).some(e=>e.on);
 const gsT=ms=>new Date(ms).toLocaleString([], {...(ms-Date.now()>864e5?{weekday:'short'}:{}),hour:'numeric',minute:'2-digit'});
@@ -3250,7 +3250,7 @@ function gsPaint(){let el=$('gsheet');if(!gs)return;const first=!Object.keys(gsA
     <div class="ft"><button class="btn" onclick="gsClose()">Cancel</button><button class="btn on" id="gsSave" onclick="gsSave()">Save</button></div></div>`;
   el.querySelector('.list').scrollTop=top}
 const haSet=(domain,service,data,entity_id)=>wsReq({type:'call_service',domain,service,service_data:data,target:{entity_id}});
-const GS_VER='gs10';
+const GS_VER='gs11';   // gs11: the baseline heats/cools to the limit you set (was 2° past it)
 let gsBusy=null;
 function ensureGS(){return gsBusy=gsBusy||ensureGS1().finally(()=>gsBusy=null)}
 async function ensureGS1(){ // helpers + the two rules in Home Assistant (the schedule, and the check that the LGs did what they were told)
@@ -3335,7 +3335,7 @@ async function gsSave(){const g=gs,btn=$('gsSave');if(!g||btn.disabled)return;
       if(rtOn('Garage'))await haSet('input_boolean','turn_off',{},'input_boolean.rt_garage');
       if(run.length){pushLG(run,{mode:'off'},2);flash('Outside the schedule hours, so the garage units are turning off',6000)}}
   }catch(e){btn.disabled=false;btn.textContent='Save';alert('Could not save the schedule: '+e.message)}}
-const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard (gs10). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Both units ticked by hand stay on together for the whole timer if that was the choice, otherwise they help until the room gets there. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
+const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by the home dashboard ('+GS_VER+'). Turns on the garage LG unit scheduled for the day and keeps the scheduled temperature, by the Govee reading. A temperature set by hand is held for the time picked on the dashboard; if it is 3° or more away both units run until the room gets there, then the off-day one turns off. Both units ticked by hand stay on together for the whole timer if that was the choice, otherwise they help until the room gets there. Units ticked by hand in the window are respected for that hold. When the hold ends the schedule takes over again, or the units turn off if nothing is scheduled. Off-hours baseline: between schedule times the unit that starts next heats when the garage falls to the low limit and cools when it rises to the high one, two degrees past the limit, then turns off.',
   mode:'queued',max:3,max_exceeded:'silent',
   triggers:[{trigger:'time_pattern',minutes:'/1'},{trigger:'state',entity_id:['input_text.garage_sched','input_text.garage_sched_hold','input_text.garage_sched_base']}],
   actions:[
@@ -3356,12 +3356,12 @@ const GS_AUTOMATION={alias:'Garage mini-split schedule',description:'Set up by t
       blo:"{% set b = states('input_text.garage_sched_base').split('|') %}{{ b[1] | float(62) if b | length == 3 else 62 }}",bhi:"{% set b = states('input_text.garage_sched_base').split('|') %}{{ b[2] | float(85) if b | length == 3 else 85 }}",
       next:"{% set ns = namespace(m=99999,u=(team[0] if team else '')) %}{% set d = (now().weekday() + 1) % 7 %}{% set m = now().hour * 60 + now().minute %}{% for e in ent %}{% set p = e.split('|') %}{% if p | length == 7 and p[1] == '1' %}{% set on = p[3][:2] | int * 60 + p[3][3:5] | int %}{% for k in range(8) %}{% set w = k * 1440 + on - m %}{% if (((d + k) % 7) | string) in p[2] and w > 0 and w < ns.m %}{% set ns.m = w %}{% set ns.u = p[0] %}{% endif %}{% endfor %}{% endif %}{% endfor %}{{ ns.u }}",
       est:"{% set v2 = hist[2] | float(0) %}{% set t1 = hist[1] | float(0) %}{% set t2 = hist[3] | float(0) %}{% if t1 > 0 and t2 > t1 %}{% set rate = [[ (v2 - hist[0] | float(0)) / (t2 - t1), -0.005 ] | max, 0.005 ] | min %}{% set el = [[ as_timestamp(now()) - t2, 0 ] | max, 900 ] | min %}{{ (v2 + [[ rate * el, -2 ] | max, 2 ] | min) | round(2) }}{% else %}{{ v2 }}{% endif %}",quiet:"{{ as_timestamp(now()) - hist[3] | float(0) > 3600 }}",pb:"{{ prev.split('|')[1] if prev.startswith('B|') else '' }}"}},
-    {variables:{phase:"{% if not base %}none{% elif quiet %}{{ 'safecool' if hist[3] | float(0) > 0 and est > (blo + bhi) / 2 else 'safeheat' }}{% elif est <= blo or (pb == 'heat' and est < blo + 2) %}heat{% elif est >= bhi or (pb == 'cool' and est > bhi - 2) %}cool{% else %}rest{% endif %}"}},
+    {variables:{phase:"{% if not base %}none{% elif quiet %}{{ 'safecool' if hist[3] | float(0) > 0 and est > (blo + bhi) / 2 else 'safeheat' }}{% elif est < blo or (pb == 'heat' and est < blo + 0.5) %}heat{% elif est > bhi or (pb == 'cool' and est > bhi - 0.5) %}cool{% else %}rest{% endif %}"}},
     {variables:{safe:"{{ phase in ['safeheat','safecool'] }}",
       key:"{% if held %}H|{{ hold | int }}{% elif paused %}P|{{ -hold | int }}{% elif base %}B|{{ phase }}|{{ blo | int }}|{{ bhi | int }}|{{ next }}{% else %}{{ act | join('+') }}{% endif %}",
       ids:"{% set a = act | map('regex_replace','[|].*$','') | list %}{{ ([next] if phase != 'rest' else []) if base else only if held and only | length > 0 else (a if a else ((duty if duty else units) if held else [])) }}"}},
     {variables:{changed:"{{ key != prev }}",live:"{{ not paused and ids | length > 0 }}",fresh_start:"{{ key != prev and not paused and not safe and ids | length > 0 }}",
-      target:"{{ (blo + 2 if phase == 'heat' else bhi - 2) if key != prev and phase in ['heat','cool'] else act[0].split('|')[2] | float if key != prev and not held and not paused and act | length > 0 else states('input_number.rt_garage_target') | float(65) }}",
+      target:"{{ (blo if phase == 'heat' else bhi) if key != prev and phase in ['heat','cool'] else act[0].split('|')[2] | float if key != prev and not held and not paused and act | length > 0 else states('input_number.rt_garage_target') | float(65) }}",
       mode:"{{ phase if key != prev and phase in ['heat','cool'] else act[0].split('|')[3] if key != prev and not held and not paused and act | length > 0 else states('input_select.rt_garage_mode') }}",
       h2:"{{ hist }}",reading:"{{ hist[2] | float(0) if raw > -90 and hist[2] | float(0) > 0 else raw }}"}},
     {variables:{room:RT_ROOM}},
