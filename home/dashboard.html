@@ -1148,7 +1148,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 1:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 10:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2667,9 +2667,33 @@ function vacCards(list){
         <button class="btn" onclick="call('vacuum','return_to_base',{},'${id}')">Send home</button>
         <button class="btn" onclick="call('vacuum','locate',{},'${id}')">Find me</button>
       </div>
-      ${fans.length?`<div class="ctrl"><button class="btn" onclick="vacMode('${id}')">Mode · ${esc(String(a.fan_speed||'').replace(/_/g,' '))}</button></div>`:''}
+      <div class="ctrl">${fans.length?`<button class="btn" onclick="vacMode('${id}')">Mode · ${esc(String(a.fan_speed||'').replace(/_/g,' '))}</button>`:''}<button class="btn" onclick="vacMap('${id}')">Map</button></div>
     </div>`}).join('')+'</div>'}
 
+// live map: the Roborock integration draws the same map as the app (rooms, where it has cleaned, its path) as an image entity per floor
+let VACIMG=null,vmT=null;
+async function vacMapIds(id){
+  if(!VACIMG){VACIMG={};try{const r=await wsReq({type:'config/entity_registry/list_for_display'}),E=(r&&r.entities)||[],dev={};
+      E.forEach(e=>{if(e.ei&&e.di&&e.ei.startsWith('vacuum.'))dev[e.di]=e.ei});
+      E.forEach(e=>{if(e.ei&&e.ei.startsWith('image.')&&dev[e.di])(VACIMG[dev[e.di]]=VACIMG[dev[e.di]]||[]).push(e.ei)})}catch(e){}}
+  let L=(VACIMG[id]||[]).filter(k=>S[k]);
+  if(!L.length){const base=id.replace('vacuum.','');L=Object.keys(S).filter(k=>k.startsWith('image.'+base))}
+  return L}
+async function vacMap(id){const L=await vacMapIds(id);
+  const el=document.createElement('div');el.id='vmsheet';el.className='sheet';const close=()=>{clearInterval(vmT);el.remove()};el.onclick=e=>{if(e.target===el)close()};
+  el.innerHTML=`<div class="win" style="max-width:640px"><div class="hd"><b>${esc(vacName(S[id]))} · map</b></div>
+    <div class="list" style="padding:12px;text-align:center">${L.length?`${L.length>1?`<div class="xchips" style="justify-content:center">${L.map((k,i)=>`<button class="btn pill ${i?'':'on'}" data-k="${k}" onclick="vacMapPick(this)">${esc(nm(S[k]).replace(new RegExp('^'+vacName(S[id])+'\\s*','i'),'')||'Map')}</button>`).join('')}</div>`:''}
+      <img id="vmImg" data-k="${L[0]}" alt="Vacuum map" style="width:100%;height:auto;border-radius:12px;background:var(--panel)">
+      <div class="muted" id="vmNote" style="font-size:12px;margin-top:8px"></div>`
+    :`<div class="muted" style="padding:20px;line-height:1.5">Home Assistant isn’t showing a map for this vacuum. In Home Assistant: Settings → Devices &amp; services → Roborock → this vacuum, and turn on its map entity.</div>`}</div>
+    <div class="ft"><button class="btn on" id="vmDone">Done</button></div></div>`;
+  document.body.appendChild(el);$('vmDone').onclick=close;
+  if(L.length){vacMapLoad();clearInterval(vmT);vmT=setInterval(()=>{if(!$('vmImg')){clearInterval(vmT);return}vacMapLoad()},S[id].state==='cleaning'?5000:20000)}}
+function vacMapPick(b){document.querySelectorAll('#vmsheet .xchips .btn').forEach(x=>x.classList.toggle('on',x===b));$('vmImg').dataset.k=b.dataset.k;vacMapLoad()}
+function vacMapLoad(){const i=$('vmImg');if(!i)return;const s=S[i.dataset.k];if(!s||!s.attributes.entity_picture)return;
+  const u=haBase()+s.attributes.entity_picture+(s.attributes.entity_picture.includes('?')?'&':'?')+'t='+Date.now();
+  const n=new Image();n.onload=()=>{i.src=u};n.src=u;
+  const t=Date.parse(s.state);$('vmNote').textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 // rooms saved in the Roborock app, read through Home Assistant
 const vacRooms={};
 async function loadVacRooms(id){if(vacRooms[id]!==undefined)return;vacRooms[id]=null;
