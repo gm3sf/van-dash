@@ -1139,7 +1139,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 8:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 8:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1779,7 +1779,11 @@ function renderWxPage(b){let fresh=false;
   const nw=nowWx();if(w||nw){if(nw){$('wxT').textContent=deg(nw.t);$('wxD').innerHTML=esc('Jackson · '+nw.tx)+soonLine(nw);$('wxIco').innerHTML=`<use href="#${nw.ic}"/>`}
     else{$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`}
     const wn=windNow();$('wxX').innerHTML=[(nw&&nw.hum!=null)?'Humidity '+Math.round(nw.hum)+'%':a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
-  wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind()} // size the cards once the top row is filled in
+  wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind();
+    // the page is still sliding in on the first draw, so it measured itself too short and waited for the next refresh (~10 s):
+    // measure again as soon as it has settled
+    requestAnimationFrame(()=>requestAnimationFrame(wxFit));[150,350,700,1200].forEach(t=>setTimeout(wxFit,t));
+    const pg=$('wxPage').closest('.detail,.page,.full,[id$="Detail"]')||document;pg.addEventListener('transitionend',wxFit,{once:true})} // size the cards once the top row is filled in
   const wk=week(7),lo0=Math.min(...wk.map(x=>x.lo)),span=Math.max(1,Math.max(...wk.map(x=>x.hi))-lo0);
   const wxh=wk.map((x,i)=>{const k=x.k,hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
     return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><i>${x.pp>=10?x.pp+'%':''}</i></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
