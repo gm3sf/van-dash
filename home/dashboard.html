@@ -768,6 +768,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .vmapb.on{border-color:var(--glow);color:var(--glow);border-width:1.5px;box-shadow:0 0 14px 3px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 30%,transparent)}
   body.chalk .vmapb.on{box-shadow:0 0 10px 1px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 20%,transparent)}
   .vpname{display:flex;align-items:center;gap:14px}
+  .sheet .win.vlw{width:min(420px,94vw)}#vlBody .cards{grid-template-columns:1fr;gap:10px}
   .sheet .win.vpw2{width:min(520px,94vw);max-height:97vh}.vphd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.vphd .muted{font-size:13px;margin-top:3px}
   .vpic{display:flex;gap:6px}.vpic button{width:38px;height:38px;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.vpic svg,.vpside svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .vpstats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:6px 10px 6px}.vpstats b{display:block;font-size:28px;font-weight:200;line-height:1.1}.vpstats small{font-size:13px;margin-left:2px;color:var(--soft)}.vpstats span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
@@ -1145,7 +1146,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div id="pBody"></div>
   </section>
   <div class="tile stack vstack">
-    <section class="sub" onclick="openDetail('outside')">
+    <section class="sub" onclick="vacList()">
     <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
     <div id="oRows"></div>
     </section>
@@ -1166,7 +1167,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 11:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 11:45a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2703,6 +2704,12 @@ function vpLive(keep){const slot=$('vpLiveSlot');if(!slot||!vp||!vp.L||!vp.L.len
   const now=Date.now(),every=S[id]&&S[id].state==='cleaning'?5000:20000;if(now-(+box.dataset.t)<every)return;box.dataset.t=String(now);
   if(F){const c=box.querySelector('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%';vmDraw(id,{cv:'vpCv',img:'vpImg',note:'vpNote'})}
   else{const s=S[k];if(s&&s.attributes.entity_picture){$('vpImg').src=haBase()+s.attributes.entity_picture+(s.attributes.entity_picture.includes('?')?'&':'?')+'t='+now;const t=Date.parse(s.state);$('vpNote').textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}}}
+/* tapping Vacuums on the main page: the vacuum cards in a pop-up over the dashboard (tap one for its panel) */
+let vlT=null;
+function vacList(){const el=document.createElement('div');el.id='vlsheet';el.className='sheet';const close=()=>{clearInterval(vlT);el.remove()};el.onclick=e=>{if(e.target===el)close()};
+  el.innerHTML=`<div class="win vlw"><div class="hd vphd"><b>Vacuums</b><div class="vpic"><button aria-label="Close" onclick="clearInterval(vlT);$('vlsheet').remove()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="list" id="vlBody" style="padding:10px 14px 16px"></div></div>`;
+  document.body.appendChild(el);paintVL();clearInterval(vlT);vlT=setInterval(()=>{if(!$('vlsheet')){clearInterval(vlT);return}paintVL()},3000)}
+function paintVL(){const b=$('vlBody');if(!b)return;const v=vacs();b.innerHTML=v.length?vacCards(v):'<div class="muted vpnote">Vacuums will show here once they’re connected.</div>'}
 function vacPanelClose(){const el=$('vpsheet');if(el)el.remove();if(vp)clearInterval(vp.t);vp=null}
 function vpStat(s,re,fmt){const x=vacExtra(s,re);if(!x||isNaN(parseFloat(x.state)))return '–';return fmt(parseFloat(x.state),x.attributes.unit_of_measurement||'')}
 function vpTap(rid){vp.sel.has(rid)?vp.sel.delete(rid):vp.sel.add(rid);paintVP()}
