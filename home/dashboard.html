@@ -982,11 +982,11 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   @media (max-width:700px){.rmhd{display:flex;flex-direction:column;gap:14px}}
   @media (max-width:700px){.wxp .pane.wxc{aspect-ratio:auto}.wd,.sd{flex:none;min-height:42px}.wxp .pane.wxc{padding-left:14px;padding-right:14px}
     .sd{grid-template-columns:42px repeat(3,minmax(0,1fr)) auto;font-size:14px}.sd .mo span{display:none}.sunpg .sd .mo span{display:none}.sd.h .w{display:none}}
-  .wxtop{display:flex;align-items:center;gap:22px;padding:12px 110px 12px 20px!important;position:relative;overflow:visible!important}@media (max-width:700px){.wxtop{padding-right:20px!important}.wxtop #wxX{margin-right:92px}}
+  .wxtop{display:flex;align-items:center;gap:22px;padding:12px 160px 12px 20px!important;position:relative;overflow:visible!important}@media (max-width:700px){.wxtop{padding-right:20px!important}.wxtop #wxX{margin-right:140px}}
   .wxtools{position:absolute;top:10px;right:12px;display:flex;gap:8px;z-index:2}.wxtools button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
   .wxtools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wxtools button.on{color:var(--accent);border-color:var(--accent)}
   .wxsrch{position:absolute;top:0;left:0;right:0;min-height:100%;box-sizing:border-box;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:30;background:var(--panel);border-radius:inherit;padding:12px 16px;display:flex;flex-direction:column}.wxsrch[hidden]{display:none}.wxsrch .xback{align-self:flex-end;margin-top:6px}
-  .wxsug{overflow-y:auto;max-height:260px;position:relative;z-index:4;background:var(--panel)}.wxsug button{display:flex;align-items:baseline;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 6px;cursor:pointer}.wxsug b{font-weight:500}.wxsug span{color:var(--soft);font-size:13px}
+  .wxsug{overflow-y:auto;max-height:260px;position:relative;z-index:4;background:var(--panel)}.wxr{display:flex;align-items:center;border-bottom:1px solid var(--hair)}.wxgo{flex:1;display:flex;align-items:baseline;gap:10px;border:none;background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 6px;cursor:pointer}.wxst{flex:none;width:40px;height:40px;border:none;background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer;padding:0}.wxst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.wxst.on{color:var(--accent)}.wxst.on svg{fill:currentColor}.wxtools .wxst{border:1px solid var(--line);border-radius:50%;width:38px;height:38px;background:var(--panel)}.wxtools .wxst svg{width:18px;height:18px}.wxfh{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding:4px 6px 4px}.wxsug b{font-weight:500}.wxsug span{color:var(--soft);font-size:13px}
   .wxtop .wxnow{flex:none;flex-wrap:nowrap;gap:12px}.wxtop .wxnow .t{font-size:56px}.wxtop #wxIco{width:52px;height:52px;flex:none}
   .wxtop #wxD{margin:4px 0 0!important;font-size:14px;white-space:nowrap}
   .wxtop #wxX{margin:0;flex:none;font-size:13px;line-height:1.75;white-space:nowrap;padding:0 22px;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
@@ -1187,7 +1187,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 1:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1434,7 +1434,7 @@ function connect(){
     if(m.type==='result'&&waiters[m.id]){waiters[m.id](m);delete waiters[m.id];return}
     if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:token()}));
     else if(m.type==='auth_invalid'){try{localStorage.removeItem('ha_token')}catch(x){}setConn('Token rejected',1);$('login').style.display='flex'}
-    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;setTimeout(ordPull,600);setTimeout(GUEST?guestLoad:guestWatch,800);
+    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;setTimeout(ordPull,600);setTimeout(wxFavPull,700);setTimeout(GUEST?guestLoad:guestWatch,800);
       pending[send({type:'get_states'})]='states';
       send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);setTimeout(loadPlat,500);}
     else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000);setTimeout(upgradeRT,4000)}
@@ -1817,13 +1817,26 @@ let WXC=null,wxsT=null;
 function wxSwap(fn){if(!WXC||!WXC.om)return fn();const sv=[OM,LAT,LON,forecast,RAIN];OM=WXC.om;LAT=WXC.lat;LON=WXC.lon;forecast=[];RAIN={radar:null,radarNear:null,min:null,at:0};
   try{return fn()}finally{[OM,LAT,LON,forecast,RAIN]=sv}}
 const wxPlace=()=>WXC?WXC.name:'Jackson';
-function wxSearchOpen(){const box=$('wxSrch');if(!box)return;box.hidden=false;const i=$('wxQ');i.value='';$('wxSug').innerHTML='';i.focus()}
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>';
+function wxFavs(){try{return JSON.parse(localStorage.getItem('wxFav')||'[]')}catch(e){return []}}
+const wxKey=c=>(+c.lat).toFixed(2)+','+(+c.lon).toFixed(2);
+const wxIsFav=c=>wxFavs().some(f=>wxKey(f)===wxKey(c));
+function wxFavSave(L){try{localStorage.setItem('wxFav',JSON.stringify(L))}catch(e){}if(!GUEST)wsReq({type:'frontend/set_user_data',key:'dash_wxfav',value:L}).catch(()=>{})}
+function wxFavPull(){if(GUEST)return;wsReq({type:'frontend/get_user_data',key:'dash_wxfav'}).then(r=>{const v=r&&r.value;
+  if(Array.isArray(v))try{localStorage.setItem('wxFav',JSON.stringify(v))}catch(e){}else if(wxFavs().length)wxFavSave(wxFavs())}).catch(()=>{})}
+function wxFavToggle(c,btn){let L=wxFavs();const k=wxKey(c);if(L.some(f=>wxKey(f)===k))L=L.filter(f=>wxKey(f)!==k);else L.push({n:c.n,lat:c.lat,lon:c.lon,sub:c.sub||''});wxFavSave(L);
+  if(btn)btn.classList.toggle('on',wxIsFav(c));if(!($('wxQ')||{}).value)wxFavList();const t=$('wxStar');if(t&&WXC&&WXC.c)t.classList.toggle('on',wxIsFav(WXC.c))}
+function wxRow(c){const j=JSON.stringify(c).replace(/'/g,"&#39;");
+  return `<div class="wxr"><button class="wxgo" onclick='wxPick(${j})'><b>${esc(c.n)}</b><span>${esc(c.sub||'')}</span></button><button class="wxst${wxIsFav(c)?' on':''}" aria-label="Favorite" onclick='event.stopPropagation();wxFavToggle(${j},this)'>${STAR}</button></div>`}
+function wxFavList(){const L=wxFavs(),el=$('wxSug');if(!el)return;
+  el.innerHTML='<div class="wxfh">Favorites</div>'+(L.length?L.map(wxRow).join(''):'<div class="muted" style="padding:8px 6px 12px">Search a city and tap the star to save it here</div>')}
+function wxSearchOpen(){const box=$('wxSrch');if(!box)return;box.hidden=false;const i=$('wxQ');i.value='';wxFavList();i.focus()}
 function wxSearchClose(){const box=$('wxSrch');if(box)box.hidden=true}
-function wxSearchType(q){clearTimeout(wxsT);q=q.trim();if(q.length<2){$('wxSug').innerHTML='';return}
+function wxSearchType(q){clearTimeout(wxsT);q=q.trim();if(q.length<2){wxFavList();return}
   wxsT=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name='+encodeURIComponent(q.replace(/,.*$/,'')));const j=await r.json();
     const st=(q.split(',')[1]||'').trim().toLowerCase(),L=(j.results||[]).filter(x=>!st||[x.admin1,x.country,x.country_code].some(v=>String(v||'').toLowerCase().startsWith(st)));
     if(($('wxQ')||{}).value.trim()!==q)return;
-    $('wxSug').innerHTML=L.length?L.map(x=>{const sub=[x.admin1,x.country_code==='US'?'':x.country].filter(Boolean).join(', ');return `<button onclick='wxPick(${JSON.stringify({n:x.name,lat:x.latitude,lon:x.longitude,sub}).replace(/'/g,"&#39;")})'><b>${esc(x.name)}</b><span>${esc(sub)}</span></button>`}).join('')
+    $('wxSug').innerHTML=L.length?L.map(x=>wxRow({n:x.name,lat:x.latitude,lon:x.longitude,sub:[x.admin1,x.country_code==='US'?'':x.country].filter(Boolean).join(', ')})).join('')
       :'<div class="muted" style="padding:10px 12px">No places found</div>'}catch(e){}},220)}
 async function wxPick(c){wxSearchClose();flash('Getting the weather for '+c.n+'…',2500);
   try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}`
@@ -1833,7 +1846,7 @@ async function wxPick(c){wxSearchClose();flash('Getting the weather for '+c.n+'�
     const r=await fetch(u);if(!r.ok)throw 0;const om=omBlend(await r.json());
     try{const z=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&daily=sunrise,sunset&forecast_days=14&timezone=auto`)).json();  // sun times in the city's own clock
       if(z.daily&&z.daily.sunrise&&z.daily.sunrise.length===om.daily.time.length){om.daily.sunrise=z.daily.sunrise;om.daily.sunset=z.daily.sunset}}catch(e){}
-    WXC={name:c.n+(c.sub?', '+c.sub.split(',')[0]:''),lat:c.lat,lon:c.lon,om,at:Date.now()};
+    WXC={name:c.n+(c.sub?', '+c.sub.split(',')[0]:''),lat:c.lat,lon:c.lon,om,at:Date.now(),c};
     wxRebuild()}catch(e){flash('Couldn’t get the weather for '+c.n,4000)}}
 function wxHome(){if(!WXC)return;WXC=null;wxRebuild()}
 function wxRebuild(){const p=$('wxPage');if(p){const m=$('wxRadar');if(m&&m._map){try{m._map.remove()}catch(e){}}p.remove()}if(detailOpen==='weather')renderDetail()}
@@ -1844,7 +1857,7 @@ function renderWxPage0(b){let fresh=false;
     b.innerHTML=`<div id="wxPage"><div class="card wxtop">
       <div class="wxnow"><svg id="wxIco"></svg><div><div class="t" id="wxT"></div><div class="muted" id="wxD"></div></div></div>
       <div class="muted" id="wxX"></div><div class="hr" id="wxHours" style="display:flex"></div>
-      <div class="wxtools"><button aria-label="Search another city" title="Search another city" onclick="event.stopPropagation();wxSearchOpen()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="${WXC?'on':''}" aria-label="Back to Jackson" title="Back to Jackson" onclick="event.stopPropagation();wxHome()"><svg viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.5L12.5 21z"/></svg></button></div>
+      <div class="wxtools">${WXC?`<button id="wxStar" class="wxst${wxIsFav(WXC.c)?' on':''}" aria-label="Favorite" title="Save to favorites" onclick='event.stopPropagation();wxFavToggle(WXC.c)'>${STAR}</button>`:''}<button aria-label="Search another city" title="Search another city" onclick="event.stopPropagation();wxSearchOpen()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="${WXC?'on':''}" aria-label="Back to Jackson" title="Back to Jackson" onclick="event.stopPropagation();wxHome()"><svg viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.5L12.5 21z"/></svg></button></div>
       <div class="wxsrch" id="wxSrch" hidden onclick="event.stopPropagation()"><div class="xqw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="wxQ" class="xq" placeholder="City, e.g. Miami or Austin, TX" autocomplete="off" enterkeyhint="search" oninput="wxSearchType(this.value)" onkeydown="if(event.key==='Escape')wxSearchClose();if(event.key==='Enter'){const b=$('wxSug').querySelector('button');if(b)b.click()}"></div><div class="wxsug" id="wxSug"></div><button class="xback" onclick="wxSearchClose()">Cancel</button></div></div>
       <div class="wxp">
         <div class="pane wxc"><span class="lab">Next 7 days · tap a day for hours</span><div class="wxl" id="wxDays"></div></div>
