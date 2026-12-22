@@ -693,7 +693,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   #mPP .tic path[d^="M8 5"]{fill:none;stroke-width:3}
   .mctl .btn{padding:10px 4px}
   .mmode{position:relative;height:36px;margin:-6px 0 2px}.mmode:empty{display:none}
-  .mnow .mtt{flex:1;min-width:0}.mqb{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+  .mnow .mtt{flex:1;min-width:0}.mqb[hidden]{display:none!important}.mqb{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
   .mqb>svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .mqb .qsh{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}.mqb .qsh svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .mnext{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:8px 12px;border:1px solid var(--hair);border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
@@ -1183,7 +1183,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
