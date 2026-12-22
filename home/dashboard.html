@@ -32,6 +32,8 @@ body.pstyle{font-family:"DIN Alternate","DIN Condensed","Barlow Semi Condensed",
 body.pstyle input,body.pstyle textarea{text-transform:none}
 body.pstyle .btn,body.pstyle button.btn{border-radius:999px;border:1.5px solid color-mix(in srgb,var(--soft) 70%,transparent);background:transparent;color:var(--ink);text-transform:uppercase;letter-spacing:.12em}
 body.pstyle .btn.go{border:2px solid var(--accent)}
+/* Porsche themes: a picked pill (mode, fan, swing) or the OK/Apply button gets the accent outline, so the choice shows */
+body.pstyle .btn.on{border:2px solid var(--accent);color:var(--ink)}
 /* play buttons glow steadily while something is playing (every theme; Macan/Motorsport in their accent, the rest in the button colour) */
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
 body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[class=""]{--glow:#f08a3c}   /* Gallery: a lit-looking warm orange instead of a dark brown halo */
@@ -1120,7 +1122,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 4:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 4:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2851,7 +2853,8 @@ const rtKey=g=>String(g).toLowerCase();
 const rtOn=g=>{const x=S['input_boolean.rt_'+rtKey(g)];return !!x&&x.state==='on'};
 function openCS(ids,group,all){const f=S[ids[0]].attributes,k=rtKey(group),rt=rtOn(group);
   cs={ids:[...ids],on:new Set(ids),group,all:!!all,temp:f.temperature!=null?f.temperature:72,fan:f.fan_mode||null,mode:S[ids[0]].state,
-      min:f.min_temp||60,max:f.max_temp||86,step:f.target_temp_step||1,fans:f.fan_modes||[],modes:f.hvac_modes||[],rt};
+      min:f.min_temp||60,max:f.max_temp||86,step:f.target_temp_step||1,fans:f.fan_modes||[],modes:f.hvac_modes||[],rt,
+      swings:f.swing_modes||[],swing:f.swing_mode||null,swing0:f.swing_mode||null,hswings:f.swing_horizontal_modes||[],hswing:f.swing_horizontal_mode||null,hswing0:f.swing_horizontal_mode||null};
   if(all&&group){const g=Object.values(S).filter(x=>x.entity_id.startsWith('climate.')&&isLG(x)&&ok(x)&&(group==='Garage')===/garage|gym|car/i.test(nm(x)+x.entity_id));cs.ids=g.map(x=>x.entity_id)}
   if(rt){const t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],u=S['input_text.rt_'+k+'_units'];
     if(t)cs.temp=+t.state;if(m)cs.mode=m.state;if(u&&u.state){const set=u.state.split(',').map(x=>x.trim()).filter(Boolean);if(set.length){cs.on=new Set(set);cs.ids=[...new Set([...cs.ids,...set])]}}}
@@ -2862,6 +2865,10 @@ function csTemp(v){cs.temp=+v;$('csBig').textContent=deg(cs.temp);csAuto()}
 // minus / plus beside the temperature: one degree per tap, same limits as the slider
 function csStep(d){const r=$('csRange');if(!r||!cs)return;const v=Math.max(+r.min,Math.min(+r.max,Math.round(cs.temp)+d));r.value=v;csTemp(v)}
 function csFan(i){cs.fan=cs.fans[+i];document.querySelectorAll('#csTicks span').forEach((e,k)=>e.classList.toggle('on',k===+i));$('csFanLbl').textContent=fanName(cs.fan)}
+// swing: LG reports its own names; show them plainly (on/off read as Swing/Fixed)
+const swName=v=>({on:'Swing',off:'Fixed',swing:'Swing',auto:'Auto'})[String(v).toLowerCase()]||String(v).replace(/_/g,' ');
+function csSwing(v,h){cs[h?'hswing':'swing']=v;document.querySelectorAll('.cs .swings'+(h?'.h':'.v')+' .btn').forEach(e=>e.classList.toggle('on',e.dataset.v===v))}
+function csSwWant(c){const w={};if(c.swing&&c.swing!==c.swing0)w.swing=c.swing;if(c.hswing&&c.hswing!==c.hswing0)w.hswing=c.hswing;return w}
 function csMode(m){cs.mode=m;document.querySelectorAll('.cs .modes .btn').forEach(e=>e.classList.toggle('on',e.dataset.m===m));csAuto()}
 function csRT(v){cs.rt=v;if(v&&cs.mode!=='heat'&&cs.mode!=='cool')cs.mode='heat';renderCS()}
 // send settings, then check and re-send anything the LG didn't take (the units sometimes miss a command)
@@ -2869,7 +2876,9 @@ function pushLG(ids,want,tries){if(tries===2)ids.forEach(id=>{LGWANT[id]=want;de
     if(want.mode&&want.mode!==st.state)call('climate','set_hvac_mode',{hvac_mode:want.mode},id);
     if(want.mode!=='off'){
       if(want.temp!=null&&+a.temperature!==+want.temp)setTimeout(()=>call('climate','set_temperature',{temperature:want.temp},id),500);
-      if(want.fan&&want.fan!==a.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:want.fan},id),1000)}});
+      if(want.fan&&want.fan!==a.fan_mode)setTimeout(()=>call('climate','set_fan_mode',{fan_mode:want.fan},id),1000);
+      if(want.swing&&want.swing!==a.swing_mode&&(a.swing_modes||[]).includes(want.swing))setTimeout(()=>call('climate','set_swing_mode',{swing_mode:want.swing},id),1500);
+      if(want.hswing&&want.hswing!==a.swing_horizontal_mode&&(a.swing_horizontal_modes||[]).includes(want.hswing))setTimeout(()=>call('climate','set_swing_horizontal_mode',{swing_horizontal_mode:want.hswing},id),2000)}});
   if(tries>0)setTimeout(()=>{const ask=ids.filter(id=>LGWANT[id]===want);if(ask.length)call('homeassistant','update_entity',{},ask);setTimeout(()=>pushLG(ids,want,tries-1),4000)},tries===2?6000:9000);
   else setTimeout(()=>{ids.forEach(id=>{if(LGWANT[id]===want&&lgBad(id,want))LGFAIL[id]={want,t:Date.now()}});paintLG()},30000)}
 /* ---------- Sonos reconnect (lives in Home Assistant, once for the whole house) ----------
@@ -3301,7 +3310,7 @@ async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on],drop=csDrop()
       if(gsReady(c.group)){const end=c.hold==='hold'?gsNextOff()||Date.now()+3650*864e5:Date.now()+(+c.hold||2)*3600e3;
         await haSet('input_text','set_value',{value:String(Math.round(end/1000))},'input_text.garage_sched_hold')}
       if(drop.length)pushLG(drop,{mode:'off'},2);
-      if(c.fan)pushLG(ids,{fan:c.fan},2);
+      if(c.fan||csSwWant(c).swing||csSwWant(c).hswing)pushLG(ids,{fan:c.fan,...csSwWant(c)},2);
       cs=null;renderCS();
     }catch(e){$('csApply').textContent='Apply';alert('Could not set up real-time thermostat: '+e.message)}
     return}
@@ -3310,7 +3319,7 @@ async function applyCS(){const c=cs,k=rtKey(c.group),ids=[...c.on],drop=csDrop()
     if(w.length||h||gsbCfg().on)call('input_text','set_value',{value:String(-Math.round((w.length?Math.max(...w.map(x=>x.end)):Date.now()+4*3600e3)/1000))},'input_text.garage_sched_hold')}
   if(rtOn(c.group))call('input_boolean','turn_off',{},'input_boolean.rt_'+k);
   if(drop.length)pushLG(drop,{mode:'off'},2);
-  pushLG(ids,{mode:c.mode,temp:c.temp,fan:c.fan},2)}
+  pushLG(ids,{mode:c.mode,temp:c.temp,fan:c.fan,...csSwWant(c)},2)}
 function renderCS(){let el=$('csheet');
   if(!cs){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='csheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeCS()};document.body.appendChild(el)}
@@ -3330,6 +3339,8 @@ function renderCS(){let el=$('csheet');
       ${cs.fans.length?`<div class="sec"><div class="lbl" style="margin:0 0 6px">Fan · <span id="csFanLbl" style="color:var(--ink)">${esc(fanName(cs.fan||cs.fans[0]))}</span></div>
         <input type="range" min="0" max="${cs.fans.length-1}" step="1" value="${fi}" oninput="csFan(this.value)">
         <div class="ticks" id="csTicks">${cs.fans.map((f,k)=>`<span class="${k===fi?'on':''}">${esc(fanName(f))}</span>`).join('')}</div></div>`:''}
+      ${cs.swings.length?`<div class="sec"><div class="lbl" style="margin:0 0 8px">Swing${cs.hswings.length?' · up / down':''}</div><div class="modes swings v">${cs.swings.map(v=>`<button class="btn pill ${v===cs.swing?'on':''}" data-v="${esc(v)}" onclick="csSwing(this.dataset.v)">${esc(swName(v))}</button>`).join('')}</div>
+        ${cs.hswings.length?`<div class="lbl" style="margin:12px 0 8px">Swing · side to side</div><div class="modes swings h">${cs.hswings.map(v=>`<button class="btn pill ${v===cs.hswing?'on':''}" data-v="${esc(v)}" onclick="csSwing(this.dataset.v,1)">${esc(swName(v))}</button>`).join('')}</div>`:''}</div>`:''}
     </div>
     <div class="ft csft"><div id="csAsk" hidden></div><button class="btn" onclick="closeCS()">Cancel</button><button class="btn on" id="csApply" onclick="csApplyTap()">Apply</button></div></div>`;csAuto()}
 function renderSheet(){let el=$('sheet');
