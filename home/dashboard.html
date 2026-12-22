@@ -1148,7 +1148,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 9:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 9:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4167,8 +4167,11 @@ async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash(
   send('up',4);await W(2000);send('right');await W(700);send('select');await W(2500);
   if(rows){send('down',rows);await W(rows*400+600);send('select');flash('ESPN should be on',2500)}else flash('Stopped at the Live guide — tell Claude which row ESPN is in',5000)}
 // play/pause: ask the Apple TV's media player first (works in more apps), then fall back to the remote's play/pause button
+// NBA app ignores the play/pause button (even on the real remote): it pauses with the center Select click
+const tvNBA=()=>{const a=tvATV();return !!a&&/\bnba\b/i.test((a.attributes||{}).app_name||'')};
 function tvPP(){const a=tvATV();
   if(!a){flash('Play/pause: no Apple TV found',5000);return}
+  if(tvNBA()){const n=Date.now();if(n-(tvPP.t||0)<500)return;tvPP.t=n;return tvCmd('select')}
   if(tvAtvDown())return tvCmd('play_pause');
   // one press = one command. (It used to send a second one when the state was slow to change, which undid the first.)
   const n=Date.now();if(n-(tvPP.t||0)<500)return;tvPP.t=n;
@@ -4178,7 +4181,8 @@ function tvPP(){const a=tvATV();
       for(const o of others){try{await wsReq({type:'call_service',domain:'media_player',service:'media_play_pause',service_data:{},target:{entity_id:o.entity_id}});return}catch(_){}}
       tvCmd('play_pause')})}
 function tvAtvDown(){const a=tvATV(),r=tvRemote();return !a||!atvLinked(a)||!r}
-function tvCmd(c,n){if(c==='select'||c==='menu')tvSw=0;const r=tvRemote();if(tvAtvDown()){if(!atvReconnect.p)atvReconnect().then(ok=>{if(ok&&!tvAtvDown())tvCmd(c,n)});return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
+function tvCmd(c,n){if(/^skip_/.test(c)&&tvNBA())c=c==='skip_forward'?'right':'left';   // NBA app: skips are a click on the right/left of the ring
+  if(c==='select'||c==='menu')tvSw=0;const r=tvRemote();if(tvAtvDown()){if(!atvReconnect.p)atvReconnect().then(ok=>{if(ok&&!tvAtvDown())tvCmd(c,n)});return}if(!r)return;call('remote','send_command',n>1?{command:c,num_repeats:n,delay_secs:/^skip/.test(c)?0.35:0.04}:{command:c},r.entity_id);}
 function guestTempSheet(){const el=document.createElement('div');el.id='gtsheet';el.className='sheet';const close=()=>{el.remove();renderGuest()};el.onclick=e=>{if(e.target===el)close()};
   const t=G.target||70;
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Temperature</div><b>Set the room to</b></div>
