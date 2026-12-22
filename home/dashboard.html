@@ -1183,7 +1183,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2571,13 +2571,13 @@ async function qLoad(L,force){const id=L.entity_id,a=L.attributes,sig=(a.media_c
 function qNow(L,items){const a=L.attributes,qp=+a.queue_position,t=(a.media_title||'').toLowerCase();
   for(const i of [qp,qp-1])if(items[i]&&items[i].t.toLowerCase()===t)return i;const j=items.findIndex(x=>x.t.toLowerCase()===t);return j>=0?j:(isNaN(qp)?-1:Math.max(0,qp-1))}
 function paintNext(){const el=$('mNext'),L=myRoom&&S[lead(myRoom)];if(!el)return;
-  if(!L||isLive(L)||!/playing|paused/.test(L.state)){el.hidden=true;return}
-  const c=QC[L.entity_id];qLoad(L);const items=c&&c.items||[];if(items.length<2){el.hidden=true;return}
+  if(!L||isLive(L)||!/playing|paused/.test(L.state)){el.hidden=true;el.style.display='none';return}
+  const c=QC[L.entity_id];qLoad(L);const items=c&&c.items||[];if(items.length<2){el.hidden=true;el.style.display='none';return}
   const k=L.entity_id,np=(L.attributes.media_title||'');(QPLAYED[k]=QPLAYED[k]||new Set()).add(np.toLowerCase());
   const sh=modeNow(L).shuffle,i=qNow(L,items),nx=!sh&&items[i+1];
   el.title=sh?'Track list · shuffle on':nx?'Up next: '+nx.t+(nx.ar?' · '+nx.ar:''):'Track list';
   el.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'+(sh?'<span class="qsh"><svg viewBox="0 0 24 24"><path d="M3 7h3c2 0 3.3.9 4.4 2.6l2.8 4.8c1.1 1.7 2.4 2.6 4.4 2.6H21M18 14l3 3-3 3M3 17h3c1.6 0 2.8-.6 3.8-1.7M14 8.7c1-1.1 2.2-1.7 3.8-1.7H21M18 4l3 3-3 3"/></svg></span>':'');
-  el.hidden=false}
+  el.hidden=false;el.style.display=''}
 function queuePop(){const L=myRoom&&S[lead(myRoom)];if(!L)return;const el=document.createElement('div');el.id='qsheet';el.className='sheet';const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
   el.innerHTML=`<div class="win qwin"><div class="hd vphd"><div><b>Queue</b><div class="muted" id="qSub" style="font-size:13px;margin-top:3px"></div></div><div class="vpic"><button aria-label="Close" onclick="$('qsheet').remove()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="list" id="qList" style="padding:4px 12px 14px"></div></div>`;
   document.body.appendChild(el);paintQueue();qLoad(L,true)}
