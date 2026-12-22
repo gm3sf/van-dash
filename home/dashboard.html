@@ -1137,7 +1137,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 4:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 4:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2916,10 +2916,10 @@ function afOpen(ids){af={ids};renderAF();clearInterval(afPoll);afPoll=setInterva
 function afClose(){af=null;clearInterval(afPoll);const el=$('afsheet');if(el)el.remove()}
 function afCur(id,h){const a=S[id].attributes,real=h?a.swing_horizontal_mode:a.swing_mode,p=AFP[id+h];
   if(p&&(p.v===real||Date.now()-p.t>20000)){delete AFP[id+h];return real}return p?p.v:real}
-function afSend(id,h,v){AFP[id+h]={v,t:Date.now()};renderAF();clearTimeout(afT[id+h]);afT[id+h]=setTimeout(()=>{
-    if(h)call('climate','set_swing_horizontal_mode',{swing_horizontal_mode:v},id);else call('climate','set_swing_mode',{swing_mode:v},id)},600)}
+function afSend(id,h,v,now){AFP[id+h]={v,t:Date.now()};renderAF();clearTimeout(afT[id+h]);afT[id+h]=setTimeout(()=>{
+    if(h)call('climate','set_swing_horizontal_mode',{swing_horizontal_mode:v},id);else call('climate','set_swing_mode',{swing_mode:v},id)},now?0:600)}
 function afToggle(id,h){const a=S[id].attributes,L=(h?a.swing_horizontal_modes:a.swing_modes)||[],cur=afCur(id,h),lv=swLevels(L);
-  if(swIsSw(cur)){const back=AFP['last'+id+h]||lv[Math.floor(lv.length/2)]||L.find(swIsOff);if(back!=null)afSend(id,h,back)}else{const on=L.find(swIsSw);if(on!=null)afSend(id,h,on)}}
+  if(swIsSw(cur)){const back=AFP['last'+id+h]||lv[Math.floor(lv.length/2)]||L.find(swIsOff);if(back!=null)afSend(id,h,back,1)}else{const on=L.find(swIsSw);if(on!=null)afSend(id,h,on,1)}}
 function afStep(id,h,d){const a=S[id].attributes,lv=swLevels((h?a.swing_horizontal_modes:a.swing_modes)||[]);if(!lv.length)return;let i=lv.indexOf(afCur(id,h));
   if(i<0)i=lv.indexOf(AFP['last'+id+h]);i=i<0?Math.floor(lv.length/2):Math.max(0,Math.min(lv.length-1,i+d));AFP['last'+id+h]=lv[i];afSend(id,h,lv[i])}
 function afCard(id,h,live){const a=S[id].attributes,L=(h?a.swing_horizontal_modes:a.swing_modes)||[];if(!L.length)return'';const cur=afCur(id,h),lv=swLevels(L),i=lv.indexOf(cur),q=`'${id}',${h?1:0}`;
