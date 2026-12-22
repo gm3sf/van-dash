@@ -1165,7 +1165,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 11:12a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 11:15a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2688,7 +2688,9 @@ function vacGo(id){const s=S[id];if(!s)return;if(s.state==='cleaning')return cal
   call('vacuum','start',{},id)}
 /* vacuum panel, laid out like the Roborock app: stats on top, Full / Rooms tabs, and a bottom bar with Mode · power · Dock */
 let vp=null;
-function vacPanel(id){vp={id,tab:'full',sel:new Set()};const el=document.createElement('div');el.id='vpsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)vacPanelClose()};document.body.appendChild(el);paintVP();vp.t=setInterval(()=>{if(!$('vpsheet')||!vp)return;paintVP()},3000)}
+function vacPanel(id){vp={id,tab:'full',sel:new Set()};vpRooms(id);const el=document.createElement('div');el.id='vpsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)vacPanelClose()};document.body.appendChild(el);paintVP();vp.t=setInterval(()=>{if(!$('vpsheet')||!vp)return;paintVP()},3000)}
+// the panel loads the vacuum's rooms itself (opened from the main page, the Vacuums page may never have loaded them); an earlier failed load is retried
+async function vpRooms(id){if(Array.isArray(vacRooms[id])&&vacRooms[id].length)return;delete vacRooms[id];try{await loadVacRooms(id)}catch(e){}if(vp&&vp.id===id)paintVP()}
 function vacPanelClose(){const el=$('vpsheet');if(el)el.remove();if(vp)clearInterval(vp.t);vp=null}
 function vpStat(s,re,fmt){const x=vacExtra(s,re);if(!x||isNaN(parseFloat(x.state)))return '–';return fmt(parseFloat(x.state),x.attributes.unit_of_measurement||'')}
 function vpTap(rid){vp.sel.has(rid)?vp.sel.delete(rid):vp.sel.add(rid);paintVP()}
@@ -2711,7 +2713,8 @@ function paintVP(){const el=$('vpsheet');if(!el||!vp)return;const s=S[vp.id];if(
     <div class="seg vptabs"><button class="${vp.tab==='full'?'on':''}" onclick="vp.tab='full';paintVP()">Full</button><button class="${vp.tab==='rooms'?'on':''}" onclick="vp.tab='rooms';paintVP()">Rooms</button></div>
     <div class="list vpbody">${vp.tab==='full'?`<div class="muted vpnote">${on?'Cleaning the whole '+esc(vacName(s).toLowerCase())+'.':'Cleans every room. Tap Start to begin.'}</div>`
       :rooms.length?`${vpRoomMap(id,rooms)}<div class="muted vpnote">${vp.sel.size?vp.sel.size+' room'+(vp.sel.size>1?'s':'')+' picked · tap Start to clean them':'Tap the rooms on the map to clean'}</div>`
-      :'<div class="muted vpnote">No rooms saved in the Roborock app for this vacuum.</div>'}</div>
+      :vacRooms[id]===null||vacRooms[id]===undefined?'<div class="muted vpnote">Loading rooms…</div>'
+      :`<div class="muted vpnote">No rooms came back from the Roborock app for this vacuum. <a href="#" onclick="event.preventDefault();vpRooms('${id}')">Try again</a></div>`}</div>
     <div class="vpbar"><button class="vpside" onclick="vacMode('${id}')">${I('<path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8a4 4 0 1 0 4 4"/><circle cx="12" cy="12" r="1"/>')}<span>Mode · ${esc(String(a.fan_speed||'').replace(/_/g,' '))||'–'}</span></button>
       <button class="acpw vpgo vss ${on?'on':''}" aria-label="${on?'Stop (pause)':s.state==='paused'?'Resume':'Start'}" onclick="vacGo('${id}');setTimeout(paintVP,400)">${SS_FACE}</button>
       <button class="vpside" onclick="call('vacuum','return_to_base',{},'${id}')">${I('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>')}<span>Dock</span></button></div></div>`}
