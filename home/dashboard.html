@@ -827,7 +827,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .cvtt{padding:6px 18px 12px;text-align:center}.cvtt b{display:block;font-size:18px;font-weight:500}.cvtt span{display:block;margin-top:2px}
   .mprog{display:flex;align-items:center;gap:9px;margin:-6px 0 12px;font-size:11px;font-variant-numeric:tabular-nums;opacity:.75}.mprog[hidden]{display:none}
   .mprog span{flex:none;min-width:30px}.mprog span:last-child{text-align:right}
-  .mbar{flex:1;height:3px;border-radius:2px;background:var(--hair);position:relative;overflow:hidden}.mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);border-radius:2px;transition:width 1s linear}
+  .mbar{flex:1;height:3px;border-radius:2px;background:var(--hair);position:relative;touch-action:none;cursor:pointer}.mbar::before{content:'';position:absolute;left:0;right:0;top:-16px;bottom:-16px}.mbar b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);left:0;opacity:0;transform:scale(.4);transition:opacity .15s,transform .15s;pointer-events:none}.mbar.drag b,.mbar:hover b{opacity:1;transform:scale(1)}.mbar.drag{height:5px}.mbar.drag i,.mbar.drag b{transition:none!important}.mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);border-radius:2px;transition:width 1s linear}
   .mtt #mTitle,.mtt .muted{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}
   .mtt #mTitle{font-size:19px}
   .mcaps .cap:first-child #mRoom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -1131,7 +1131,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <h2 class="foldh" data-fold="music" onclick="fold('music')"><svg class="hi" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span><i class="fchev">›</i></h2>
     <div class="fbody" id="fb-music">
     <div class="mnow"><div class="mart" id="mArt" onclick="coverPop()" style="cursor:pointer" title="Album cover"></div><div class="mtt" onclick="favMenu()" style="cursor:pointer" title="Sources"><div id="mTitle">Nothing playing</div><div class="muted" id="mSub"></div><div class="muted" id="mStn"></div></div><button class="mqb" id="mNext" hidden onclick="queuePop()" aria-label="Track list" title="Track list"></button></div>
-    <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar"><i id="mFill"></i></div><span id="mDur"></span></div>
+    <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar" id="mBar"><i id="mFill"></i><b id="mKnob"></b></div><span id="mDur"></span></div>
     <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
     <div class="mmode" id="mMode"></div>
     <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
@@ -1187,7 +1187,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2523,8 +2523,20 @@ const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart
 function paintProg(){const el=$('mProg');if(!el)return;const s=myRoom&&S[myRoom],L=s&&(S[lead(myRoom)]||s),a=L&&L.attributes,dur=a&&+a.media_duration;
   if(!L||!(L.state==='playing'||L.state==='paused')||!dur||!isFinite(dur)||isLive(L)){el.hidden=true;return}
   let pos=+a.media_position||0;if(L.state==='playing'&&a.media_position_updated_at)pos+=(Date.now()-Date.parse(a.media_position_updated_at))/1000;
-  pos=Math.max(0,Math.min(dur,pos));el.hidden=false;
-  $('mPos').textContent=mmss(pos);$('mDur').textContent=mmss(dur);$('mFill').style.width=(pos/dur*100).toFixed(2)+'%'}
+  pos=Math.max(0,Math.min(dur,pos));el.hidden=false;SK.dur=dur;SK.ent=L.entity_id;
+  if(SK.drag)return;if(SK.hold&&Date.now()<SK.hold)pos=SK.to+(L.state==='playing'?(Date.now()-SK.at)/1000:0);
+  $('mPos').textContent=mmss(pos);$('mDur').textContent=mmss(dur);$('mFill').style.width=(pos/dur*100).toFixed(2)+'%';$('mKnob').style.left=(pos/dur*100).toFixed(2)+'%'}
+/* drag the track timeline to jump forward or back (Sonos media_seek on the group leader) */
+const SK={drag:false,hold:0,to:0,at:0,dur:0,ent:null};
+function seekAt(e){const b=$('mBar').getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));SK.to=f*SK.dur;
+  $('mFill').style.width=(f*100)+'%';$('mKnob').style.left=(f*100)+'%';$('mPos').textContent=mmss(SK.to)}
+(function(){const bar=$('mBar');if(!bar)return;
+  bar.addEventListener('pointerdown',e=>{if(!SK.dur)return;e.preventDefault();e.stopPropagation();SK.drag=true;bar.classList.add('drag');try{bar.setPointerCapture(e.pointerId)}catch(x){}seekAt(e)});
+  bar.addEventListener('pointermove',e=>{if(SK.drag)seekAt(e)});
+  const end=e=>{if(!SK.drag)return;SK.drag=false;bar.classList.remove('drag');seekAt(e);SK.at=Date.now();SK.hold=Date.now()+4000;
+    if(SK.ent)call('media_player','media_seek',{seek_position:Math.round(SK.to)},SK.ent);paintProg()};
+  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',e=>{SK.drag=false;bar.classList.remove('drag');paintProg()});
+  bar.addEventListener('click',e=>e.stopPropagation())})();
 setInterval(paintProg,1000);
 // Big album cover: tap the art on the Music card. Swipe (or tap) to flip to the back when there is one.
 let mBig=null,cvKey='';
