@@ -1139,7 +1139,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 8:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 8:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3499,6 +3499,7 @@ async function freshCheck(){try{if(sessionStorage.getItem('freshAt')&&Date.now()
 setTimeout(freshCheck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshCheck()});
 
 /* ---------- Sports & Scoreboard (ESPN's public feed) ---------- */
+const LGBAD=new Set();   // league logos ESPN doesn't have: show the letters badge from then on (no blink on every scores refresh)
 const LEAGUES=[{k:'nfl',name:'NFL',abbr:'NFL',path:'football/nfl',full:'National Football League',stand:'?level=3'},{k:'nba',name:'NBA',abbr:'NBA',path:'basketball/nba',full:'National Basketball Association',stand:''},{k:'cfb',name:'College Football',abbr:'CFB',logo:'ncaa',path:'football/college-football',full:'College Football',stand:''}];
 const TEAMS=[{k:'heat',name:'Miami Heat',path:'basketball/nba',id:'mia'},{k:'canes',name:'Miami Hurricanes',path:'football/college-football',id:'2390'},{k:'fins',name:'Miami Dolphins',path:'football/nfl',id:'mia'}];
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/';
@@ -3549,7 +3550,7 @@ const SPORTS_LIST=[...TEAMS.map(t=>({k:t.k,name:t.name})),{k:'f1',name:'Formula 
 const logoImg=(k,cls)=>{const d=SPORT[k];return d&&d.logo?`<img class="${cls}" src="${esc(d.logo)}" alt="" onerror="this.style.visibility='hidden'">`:`<span class="${cls}"></span>`};
 function renderSports(){const el=$('sRows');if(!el)return;
   el.innerHTML=SPORTS_LIST.map(t=>`<button class="srh" onclick="openSport('${t.k}')">${logoImg(t.k,'slogo')}<span class="sn">${t.name}</span><i>›</i></button>`).join('')
-    +LEAGUES.map(l=>`<button class="srh" onclick="openDetail('${l.k}')"><img class="slogo" src="https://a.espncdn.com/i/teamlogos/leagues/500/${l.logo||l.k}.png" alt="" onerror="this.outerHTML='<span class=&quot;slogo lgb&quot;>${l.abbr}</span>'"><span class="sn">${l.name}</span><i>›</i></button>`).join('');
+    +LEAGUES.map(l=>`<button class="srh" onclick="openDetail('${l.k}')">${LGBAD.has(l.k)?`<span class="slogo lgb">${l.abbr}</span>`:`<img class="slogo" src="https://a.espncdn.com/i/teamlogos/leagues/500/${l.logo||l.k}.png" alt="" onerror="LGBAD.add('${l.k}');this.outerHTML='<span class=&quot;slogo lgb&quot;>${l.abbr}</span>'">`}<span class="sn">${l.name}</span><i>›</i></button>`).join('');
   if($('spsheet'))renderSportSheet()}
 let spK=null;
 function openSport(k){spK=k;const el=document.createElement('div');el.id='spsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)closeSport()};document.body.appendChild(el);renderSportSheet()}
