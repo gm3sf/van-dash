@@ -1183,7 +1183,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2435,7 +2435,7 @@ function volSheet(){if(!myRoom)return;vs=1;renderVol()}
 function renderVol(){let el=$('vsheet');if(!vs){if(el)el.remove();const v=$('vbig');if(v)v.style.display='none';return}
   if(!el){el=document.createElement('div');el.id='vsheet';el.className='sheet';el.onclick=e=>{if(e.target===el){vs=null;renderVol()}};document.body.appendChild(el)}
   if(!$('vbig')){const v=document.createElement('div');v.id='vbig';v.className='vbig';document.body.appendChild(v)}
-  const L=lead(myRoom),ids=((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>S[x]);
+  const L=lead(myRoom),ids=volSort(((S[L]&&S[L].attributes.group_members)||[myRoom]).filter(x=>S[x]));
   el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volumes</div><b>${ids.length>1?ids.length+' rooms playing together':esc(nm(S[myRoom]))}</b></div><div class="list" style="padding:8px 0 12px">
     ${ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<div class="vrow"><span>${esc(nm(S[id]))}</span>
       <input type="range" min="0" max="100" value="${v}" oninput="vDrag(this,'${id}')" onchange="vDone(this,'${id}')" ontouchend="vHide()" onpointerup="vHide()"><b>${v}</b></div>`}).join('')}
@@ -2445,7 +2445,13 @@ function vDrag(el,id){busy=1;el.nextElementSibling.textContent=el.value;const v=
 // Big volume window: a large slider for every room in the group. Drag one on its own; with "All rooms together"
 // ticked, ± and dragging move every room by the same amount, keeping their gaps. Half the sensitivity of a normal slider.
 let bv=null;
-function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||[id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))];const key=o.key||'volAll',lab=o.name||(x=>nm(S[x]));
+// volume sliders grouped by building, the building you're in first (in the gym: Gym, Gym - Soundbar, then Kitchen, Living Room…),
+// and inside a building in a set order of rooms that sit together
+const VOL_ROOMS=['kitchen','living','dining','den','master bed','bedroom','master bath','guest','gym','garage','bay','shop','kitchenette','living space'];
+function volSort(ids){const me=myRoom&&S[myRoom],b0=me?building(me):'House',bo=[b0,...['House','Garage','Shop'].filter(x=>x!==b0)];
+  const rk=id=>{const n=nm(S[id]).toLowerCase(),i=VOL_ROOMS.findIndex(w=>n.includes(w));return i<0?99:i};
+  return [...new Set(ids)].filter(x=>S[x]).sort((a,b)=>{const ba=bo.indexOf(building(S[a])),bb=bo.indexOf(building(S[b]));return ba-bb||rk(a)-rk(b)||nm(S[a]).length-nm(S[b]).length||nm(S[a]).localeCompare(nm(S[b]))})}
+function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||volSort([id,...(((S[L]&&S[L].attributes.group_members)||[id]).filter(x=>x!==id&&S[x]&&ok(S[x])))]);const key=o.key||'volAll',lab=o.name||(x=>nm(S[x]));
   let keepAll=false;try{keepAll=localStorage.getItem(key)==='1'}catch(e){}
   bv={focus:id,ids,key,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,volUnknown(x)?50:Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
@@ -2540,7 +2546,7 @@ function renderMusicTile(){
     pics:mine&&yA.front_hi?[yA.front_hi,yA.back_hi].filter(Boolean):[bigArt(xm?(mine&&yA.entity_picture)||art:art)].filter(Boolean)}:null;
   if($('cvsheet'))coverPaint();
   // one slider per room playing together, your room first; leave them alone while a finger is on one
-  if(!busy){const ids=[myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))];
+  if(!busy){const ids=volSort([myRoom,...((L.attributes.group_members||[]).filter(x=>x!==myRoom&&S[x]))]);
     $('mVols').innerHTML=ids.map(id=>{const v=Math.round((S[id].attributes.volume_level||0)*100);return `<button class="vtap" ${ok(S[id])?`onclick="bigVol('${id}')"`:'disabled'}><span>${esc(nm(S[id]))}</span><i class="vbar"><i style="width:${v}%"></i></i><b>${ok(S[id])?v:'--'}</b></button>`}).join('')}
   $('mScenes').innerHTML=sceneBtns()}
 // Shuffle and repeat, like Spotify: lit with a dot when on; repeat steps off → all → one song. Sonos keeps these per group, so they go to the lead room.
