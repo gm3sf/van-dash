@@ -1139,7 +1139,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 6:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 8:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2778,16 +2778,31 @@ function ecoDialWire(d){let y0=null,acc=0,moved=0;
 }});
   const end=e=>{if(moved)ES.drag=Date.now();y0=null};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',()=>{y0=null});
   d.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
+// When a timed hold ends, the ecobee goes back to ITS OWN schedule (like tapping Resume on the thermostat), not to the old number.
+// Both ecobees are in HA through HomeKit, which gives each one a "Clear hold" button; that's what gets pressed.
+// (ecobee cloud integration: ecobee.resume_program. Neither found: old behaviour, put the earlier set point back.)
+let ECOCLR=null;
+async function ecoClearBtn(id){
+  if(!ECOCLR){ECOCLR={};try{const r=await wsReq({type:'config/entity_registry/list_for_display'}),E=(r&&r.entities)||[],dev={};
+      E.forEach(e=>{if(e.ei&&e.di)dev[e.ei]=e.di});
+      E.forEach(e=>{if(e.ei&&/^button\..*clear_hold/.test(e.ei)&&e.di)Object.keys(dev).forEach(c=>{if(c.startsWith('climate.')&&dev[c]===e.di)ECOCLR[c]=e.ei})})}catch(e){}}
+  if(ECOCLR[id])return ECOCLR[id];
+  const base=id.replace('climate.','').replace(/_?(thermostat|ecobee)$/,''),b=Object.keys(S).find(k=>/^button\..*clear_hold/.test(k)&&k.includes(base));return b||null}
 async function ecoApply(hours){const {id,v,orig,mode}=ES,auto=ecoAuto(mode);ecoClose();
   ecoPend[id]={t:Date.now(),v:{...v}};render();
   call('climate','set_temperature',auto?{target_temp_low:v.low,target_temp_high:v.high}:{temperature:v.one},id);
-  const sid='eco_hold_'+id.replace('climate.','').replace(/[^a-z0-9_]/g,'_');
+  const tag=id.replace('climate.','').replace(/[^a-z0-9_]/g,'_'),sid='eco_resume_'+tag,old='script.eco_hold_'+tag;
+  if(S[old]&&S[old].state==='on')call('script','turn_off',{},old);   // the old timer would put the earlier number back
   if(!hours){if(S['script.'+sid])call('script','turn_off',{},'script.'+sid);flash('Holding until you change it',2500);return}
-  try{if(!S['script.'+sid]){const r=await fetch(haBase()+'/api/config/script/config/'+sid,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({alias:'Ecobee hold timer ('+nm(S[id])+')',mode:'restart',icon:'mdi:timer-outline',
-      sequence:[{delay:{minutes:'{{ minutes }}'}},{choose:[{conditions:[{condition:'template',value_template:"{{ low is defined and low != '' }}"}],sequence:[{action:'climate.set_temperature',target:{entity_id:'{{ entity }}'},data:{target_temp_low:'{{ low }}',target_temp_high:'{{ high }}'}}]}],
+  try{const clr=await ecoClearBtn(id),cloud=(S[id].attributes||{}).preset_modes&&!clr&&/ecobee/i.test(PLAT&&PLAT[id]||'');
+    if(!S['script.'+sid]){const r=await fetch(haBase()+'/api/config/script/config/'+sid,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({alias:'Ecobee hold, then back to schedule ('+nm(S[id])+')',mode:'restart',icon:'mdi:timer-outline',
+      sequence:[{delay:{minutes:'{{ minutes }}'}},{choose:[
+        {conditions:[{condition:'template',value_template:"{{ clear is defined and clear != '' }}"}],sequence:[{action:'button.press',target:{entity_id:'{{ clear }}'}}]},
+        {conditions:[{condition:'template',value_template:"{{ cloud is defined and cloud }}"}],sequence:[{action:'ecobee.resume_program',data:{entity_id:'{{ entity }}',resume_all:false}}]},
+        {conditions:[{condition:'template',value_template:"{{ low is defined and low != '' }}"}],sequence:[{action:'climate.set_temperature',target:{entity_id:'{{ entity }}'},data:{target_temp_low:'{{ low }}',target_temp_high:'{{ high }}'}}]}],
         default:[{action:'climate.set_temperature',target:{entity_id:'{{ entity }}'},data:{temperature:'{{ one }}'}}]}]})});if(!r.ok)throw new Error('could not create the hold timer ('+r.status+')');await new Promise(r=>setTimeout(r,1500))}
-    await wsReq({type:'call_service',domain:'script',service:'turn_on',service_data:{variables:{entity:id,minutes:hours*60,low:auto?orig.low:'',high:auto?orig.high:'',one:auto?'':orig.one}},target:{entity_id:'script.'+sid}});
-    flash('Holding for '+hours+' hours, then back to '+(auto?Math.round(orig.low)+'–'+Math.round(orig.high):Math.round(orig.one))+'°',3500)}
+    await wsReq({type:'call_service',domain:'script',service:'turn_on',service_data:{variables:{entity:id,minutes:hours*60,clear:clr||'',cloud:!!cloud,low:auto?orig.low:'',high:auto?orig.high:'',one:auto?'':orig.one}},target:{entity_id:'script.'+sid}});
+    flash('Holding for '+hours+' hours, then '+(clr||cloud?'back to the ecobee schedule':'back to '+(auto?Math.round(orig.low)+'–'+Math.round(orig.high):Math.round(orig.one))+'°'),3500)}
   catch(e){flash('Set, but the '+hours+'-hour timer failed: '+e.message,6000)}}
 function bump(id,d){const a=S[id].attributes;
   if(a.temperature!=null) call('climate','set_temperature',{temperature:a.temperature+d},id);
