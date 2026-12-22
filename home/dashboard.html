@@ -91,6 +91,8 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tdck svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
   .tdi.done .tdck{background:var(--accent);border-color:var(--accent);color:#fff}.tdi.done .tdck svg{visibility:visible}
   .tdt{flex:1;min-width:0;font-size:16px;line-height:1.3;word-break:break-word}.tdi.done .tdt{text-decoration:line-through;color:var(--soft)}
+  .tded{flex:0 0 auto;border:none;background:none;color:var(--soft);padding:4px 6px;cursor:pointer;display:grid;place-items:center}.tded svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tdin{flex:1 1 auto;min-width:0;font:inherit;color:var(--ink);background:transparent;border:none;border-bottom:1.5px solid var(--accent);padding:4px 2px;outline:none;border-radius:0}
   .tdx{flex:0 0 auto;border:none;background:none;color:var(--soft);font-size:20px;line-height:1;padding:4px 6px;cursor:pointer}
   .tdg{flex:0 0 auto;touch-action:none;cursor:grab;color:var(--soft);padding:6px 4px;display:flex}.tdg svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
   .tdsec{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:16px 8px 4px;display:flex;align-items:center}.tdsec button{margin-left:auto;font-size:12px;padding:5px 12px}
@@ -1137,7 +1139,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 6:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 6:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4301,8 +4303,8 @@ async function todoOpen(){if($('tdsheet'))return;
   if(!e){$('tdList').innerHTML='<div class="muted" style="padding:16px 8px">Couldn’t set up the list in Home Assistant. In Home Assistant, add the “Local To-do” integration and name the list House.</div>';return}
   todoLoad()}
 async function todoLoad(){const e=todoEnt();if(!e||!$('tdList'))return;try{const r=await wsReq({type:'todo/item/list',entity_id:e});TD.items=(r&&r.items)||[];todoPaint()}catch(x){$('tdList').innerHTML='<div class="muted" style="padding:16px 8px">Couldn’t load the list.</div>'}}
-function todoPaint(){const L=$('tdList');if(!L)return;const open=TD.items.filter(i=>i.status!=='completed'),done=TD.items.filter(i=>i.status==='completed');
-  const row=i=>`<div class="tdi${i.status==='completed'?' done':''}" data-uid="${esc(i.uid)}"><button class="tdck" onclick="todoTick('${esc(i.uid)}')"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div class="tdt">${esc(i.summary)}</div><button class="tdx" title="Delete" onclick="todoDel('${esc(i.uid)}')">×</button>${i.status==='completed'?'':`<span class="tdg" onpointerdown="todoDrag(event,this)"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>`}</div>`;
+function todoPaint(){const L=$('tdList');if(!L||TD.edit)return;const open=TD.items.filter(i=>i.status!=='completed'),done=TD.items.filter(i=>i.status==='completed');
+  const row=i=>`<div class="tdi${i.status==='completed'?' done':''}" data-uid="${esc(i.uid)}"><button class="tdck" onclick="todoTick('${esc(i.uid)}')"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div class="tdt" onclick="todoEdit('${esc(i.uid)}')">${esc(i.summary)}</div><button class="tded" title="Edit" aria-label="Edit" onclick="todoEdit('${esc(i.uid)}')"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="tdx" title="Delete" onclick="todoDel('${esc(i.uid)}')">×</button>${i.status==='completed'?'':`<span class="tdg" onpointerdown="todoDrag(event,this)"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>`}</div>`;
   L.innerHTML=(open.length?`<div id="tdOpen">${open.map(row).join('')}</div>`:'<div class="muted" style="padding:18px 8px">Nothing to do. Nice.</div>')+(done.length?`<div class="tdsec">Done<button class="btn" onclick="todoClear()">Clear</button></div>${done.map(row).join('')}`:'')}
 async function todoAct(fn){TD.busy=true;try{await fn()}catch(x){flash('Couldn’t update the list',2500)}TD.busy=false;await todoLoad()}
 function todoSvc(svc,data){return wsReq({type:'call_service',domain:'todo',service:svc,service_data:data,target:{entity_id:todoEnt()}})}
@@ -4310,6 +4312,13 @@ function todoAdd(){const v=$('tdIn').value.trim();if(!v)return;$('tdIn').value='
   todoAct(async()=>{const before=new Set(TD.items.map(i=>i.uid));await todoSvc('add_item',{item:v});// new items land at the bottom in HA: move it to the top
     const r=await wsReq({type:'todo/item/list',entity_id:todoEnt()}),n=((r&&r.items)||[]).find(i=>!before.has(i.uid)&&i.summary===v);if(n)await wsReq({type:'todo/item/move',entity_id:todoEnt(),uid:n.uid})})}
 function todoTick(uid){const it=TD.items.find(i=>i.uid===uid);if(!it)return;const st=it.status==='completed'?'needs_action':'completed';it.status=st;todoPaint();todoAct(()=>todoSvc('update_item',{item:uid,status:st}))}
+// edit: tap the words (or the pencil) to change them in place; Return or tapping away saves, Esc cancels
+function todoEdit(uid){const row=document.querySelector(`#tdList .tdi[data-uid="${CSS.escape(uid)}"]`),it=TD.items.find(i=>i.uid===uid);if(!row||!it||row.querySelector('.tdin'))return;
+  TD.edit=uid;const t=row.querySelector('.tdt'),inp=document.createElement('input');inp.className='tdin';inp.value=it.summary;inp.enterKeyHint='done';t.replaceWith(inp);
+  row.querySelectorAll('.tded,.tdg').forEach(b=>b.style.display='none');inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(x){}
+  let done=false;const fin=save=>{if(done)return;done=true;TD.edit=null;const v=inp.value.trim();
+    if(save&&v&&v!==it.summary){it.summary=v;todoPaint();todoAct(()=>todoSvc('update_item',{item:uid,rename:v}))}else todoPaint()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
 function todoDel(uid){TD.items=TD.items.filter(i=>i.uid!==uid);todoPaint();todoAct(()=>todoSvc('remove_item',{item:uid}))}
 function todoClear(){TD.items=TD.items.filter(i=>i.status!=='completed');todoPaint();todoAct(()=>todoSvc('remove_completed_items',{}))}
 function todoDrag(ev,g){ev.preventDefault();const row=g.closest('.tdi'),box=$('tdOpen');if(!row||!box)return;try{g.setPointerCapture(ev.pointerId)}catch(x){}
