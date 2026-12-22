@@ -1145,7 +1145,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 8:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 9:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2362,6 +2362,10 @@ function renderFav(){const el=$('fsheet');if(!el)return;
 /* ---- SiriusXM channel finder: pick a music type (or type a word), see each channel's number, name and description.
    The list comes from the hub (sensor.sxm_stations, refreshed daily). Channels already in Sonos favorites play with a tap. ---- */
 let xmF=null;
+// a search word also finds channels described with related words (Caricia says "Spanish", not "Latin")
+const XM_ALSO={latin:['latin','latino','spanish','español','espanol','salsa','tropical','mexican','mexicana','reggaeton','caricia'],spanish:['spanish','español','espanol','latin','latino'],
+  country:['country','nashville','honky','outlaw'],jazz:['jazz','swing','big band'],classical:['classical','symphony','opera'],oldies:['oldies','50s','60s','doo-wop'],
+  love:['love','romantic','ballad'],ballads:['ballad','romantic','love'],christmas:['christmas','holiday']};
 const xmNorm=t=>String(t||'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
 function xmStations(){const s=S['sensor.sxm_stations'];return (s&&s.attributes&&s.attributes.stations)||[]}
 function xmFavFor(st){if(!favList)return -1;return favList.findIndex(f=>{if(!isRadio(f.t,f.cls))return false;const m=String(f.t).match(/^\s*ch\s*(\d+)/i);return (m&&m[1]===String(st.n))||xmNorm(chName(f.t))===xmNorm(st.name)})}
@@ -2369,7 +2373,8 @@ function xmFindPaint(){const all=xmStations(),box=$('favRows');
   if(!all.length){box.innerHTML=`<button class="xfind" onclick="xmF=null;renderFav()">‹ Back to favorites</button><div class="muted" style="padding:14px;line-height:1.5">The channel guide isn’t in Home Assistant yet. It comes from the hub’s now-playing script once it has been updated.</div>`;return}
   const gOf=x=>String(x.genre||'').split(/\s*[,/]\s*/).filter(Boolean);   // a channel can have several music types
   const gs=[...new Set(all.flatMap(gOf))].sort((a,b)=>a.localeCompare(b));
-  const q=xmF.q.trim().toLowerCase(),L=all.filter(x=>(!xmF.g||gOf(x).includes(xmF.g))&&(!q||(x.name+' '+x.genre+' '+x.desc+' '+x.n).toLowerCase().includes(q)));
+  const q=xmF.q.trim().toLowerCase(),qs=q?(XM_ALSO[q]||[q]):[],L=all.filter(x=>{if(xmF.g&&!gOf(x).includes(xmF.g))return false;if(!qs.length)return true;
+    const t=(x.name+' '+x.genre+' '+x.desc+' '+x.n).toLowerCase();return qs.some(w=>t.includes(w))});
   const keep=document.activeElement&&document.activeElement.id==='xQ',pos=keep?document.activeElement.selectionStart:0;
   box.innerHTML=`<button class="xfind" onclick="xmF=null;renderFav()">‹ Back to favorites</button>
     <input id="xQ" class="xq" placeholder="Search: 80s, jazz, comedy, Hair Nation…" value="${esc(xmF.q)}" oninput="xmF.q=this.value;xmFindPaint()" autocomplete="off" enterkeyhint="search">
