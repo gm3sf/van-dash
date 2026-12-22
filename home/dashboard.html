@@ -1166,7 +1166,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 11:25a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 11:35a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2689,9 +2689,20 @@ function vacGo(id){const s=S[id];if(!s)return;if(s.state==='cleaning')return cal
   call('vacuum','start',{},id)}
 /* vacuum panel, laid out like the Roborock app: stats on top, Full / Rooms tabs, and a bottom bar with Mode · power · Dock */
 let vp=null;
-function vacPanel(id){vp={id,tab:'full',sel:new Set()};vpRooms(id);const el=document.createElement('div');el.id='vpsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)vacPanelClose()};document.body.appendChild(el);paintVP();vp.t=setInterval(()=>{if(!$('vpsheet')||!vp)return;paintVP()},3000)}
+function vacPanel(id){vp={id,tab:'full',sel:new Set(),L:null};vpRooms(id);vacMapIds(id).then(L=>{if(vp&&vp.id===id){vp.L=L;paintVP()}});const el=document.createElement('div');el.id='vpsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)vacPanelClose()};document.body.appendChild(el);paintVP();vp.t=setInterval(()=>{if(!$('vpsheet')||!vp)return;paintVP()},3000)}
 // the panel loads the vacuum's rooms itself (opened from the main page, the Vacuums page may never have loaded them); an earlier failed load is retried
 async function vpRooms(id){if(Array.isArray(vacRooms[id])&&vacRooms[id].length)return;delete vacRooms[id];try{await loadVacRooms(id)}catch(e){}if(vp&&vp.id===id)paintVP()}
+// the cleaned-area map in the panel's Full tab: our plan with Roborock's colours (house) or Roborock's own picture (others)
+function vpLive(keep){const slot=$('vpLiveSlot');if(!slot||!vp||!vp.L||!vp.L.length)return;const id=vp.id,F=vmFitFor(id),k=vp.L[0];
+  let box=keep&&keep.dataset.k===k?keep:null;
+  if(!box){box=document.createElement('div');box.id='vpLive';box.dataset.k=k;const pu=PLAN_URL+'house';
+    box.innerHTML=F?`<div class="vmap" onclick="vacMap('${id}')"><img src="${pu}.png" alt=""><canvas id="vpCv" width="${F.W*2}" height="${F.H*2}"></canvas><div class="vink" style="-webkit-mask-image:url('${pu}-a.png');mask-image:url('${pu}-a.png')"></div></div><img id="vpImg" data-k="${k}" hidden alt="">`
+      :`<img id="vpImg" data-k="${k}" alt="Vacuum map" onclick="vacMap('${id}')" style="display:block;width:100%;max-height:300px;object-fit:contain">`;
+    box.insertAdjacentHTML('beforeend','<div class="muted" id="vpNote" style="font-size:11px;text-align:center;margin-top:6px"></div>');box.dataset.t='0'}
+  slot.replaceWith(box);
+  const now=Date.now(),every=S[id]&&S[id].state==='cleaning'?5000:20000;if(now-(+box.dataset.t)<every)return;box.dataset.t=String(now);
+  if(F){const c=box.querySelector('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%';vmDraw(id,{cv:'vpCv',img:'vpImg',note:'vpNote'})}
+  else{const s=S[k];if(s&&s.attributes.entity_picture){$('vpImg').src=haBase()+s.attributes.entity_picture+(s.attributes.entity_picture.includes('?')?'&':'?')+'t='+now;const t=Date.parse(s.state);$('vpNote').textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}}}
 function vacPanelClose(){const el=$('vpsheet');if(el)el.remove();if(vp)clearInterval(vp.t);vp=null}
 function vpStat(s,re,fmt){const x=vacExtra(s,re);if(!x||isNaN(parseFloat(x.state)))return '–';return fmt(parseFloat(x.state),x.attributes.unit_of_measurement||'')}
 function vpTap(rid){vp.sel.has(rid)?vp.sel.delete(rid):vp.sel.add(rid);paintVP()}
@@ -2703,7 +2714,7 @@ function vpRoomMap(id,rooms){const bname=vacName(S[id]).replace(/^roborock\s*-?\
     ${zones.map(({z,r})=>{const on=vp.sel.has(r[0]),pts=z.p.map(q=>q.join(',')).join(' '),cx=z.p.reduce((a,q)=>a+q[0],0)/z.p.length,cy=z.p.reduce((a,q)=>a+q[1],0)/z.p.length;
       return `<polygon class="vz ${on?'on':''}" points="${pts}" onclick="vpTap(${r[0]})"/>${on?`<circle cx="${cx}" cy="${cy}" r="${P.vb[2]/50}" class="vzc"/><path d="M${cx-P.vb[2]/110} ${cy} l${P.vb[2]/220} ${P.vb[2]/220} l${P.vb[2]/110} -${P.vb[2]/110}" class="vzk"/>`:''}`}).join('')}</svg></div>
     ${left.length?`<div class="vpnote" style="padding-bottom:4px">Not on the map</div><div class="rpgrid">${left.map(btn).join('')}</div>`:''}`}
-function paintVP(){const el=$('vpsheet');if(!el||!vp)return;const s=S[vp.id];if(!s){vacPanelClose();return}const a=s.attributes,id=vp.id,on=s.state==='cleaning',bat=vacBattery(s);
+function paintVP(){const el=$('vpsheet');if(!el||!vp)return;const keep=$('vpLive');if(keep)keep.remove();const s=S[vp.id];if(!s){vacPanelClose();return}const a=s.attributes,id=vp.id,on=s.state==='cleaning',bat=vacBattery(s);
   const area=vpStat(s,/cleaning_area$|clean_area$/,(v,u)=>/m/.test(u)?Math.round(v*10.764)+'<small>ft²</small>':Math.round(v)+'<small>'+esc(u||'ft²')+'</small>');
   const time=vpStat(s,/cleaning_time$|clean_time$/,(v,u)=>(/^s/.test(u)?Math.round(v/60):/^h/.test(u)?Math.round(v*60):Math.round(v))+'<small>min</small>');
   const rooms=vacRooms[id]||[],I=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
@@ -2712,13 +2723,14 @@ function paintVP(){const el=$('vpsheet');if(!el||!vp)return;const s=S[vp.id];if(
       <button aria-label="Close" title="Close" onclick="vacPanelClose()">${I('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div></div>
     <div class="vpstats"><div><b>${area}</b><span>Cleaned</span></div><div><b>${bat!=null?bat+'<small>%</small>':'–'}</b><span>Battery</span></div><div><b>${time}</b><span>Time</span></div></div>
     <div class="seg vptabs"><button class="${vp.tab==='full'?'on':''}" onclick="vp.tab='full';paintVP()">Full</button><button class="${vp.tab==='rooms'?'on':''}" onclick="vp.tab='rooms';paintVP()">Rooms</button></div>
-    <div class="list vpbody">${vp.tab==='full'?`<div class="muted vpnote">${on?'Cleaning the whole '+esc(vacName(s).toLowerCase())+'.':'Cleans every room. Tap Start to begin.'}</div>`
+    <div class="list vpbody">${vp.tab==='full'?(vp.L&&vp.L.length?'<div id="vpLiveSlot"></div>':`<div class="muted vpnote">${vp.L?'Home Assistant isn’t showing a map for this vacuum.':''}${on?' Cleaning the whole '+esc(vacName(s).toLowerCase())+'.':' Cleans every room. Tap Start to begin.'}</div>`)
       :rooms.length?`${vpRoomMap(id,rooms)}<div class="muted vpnote">${vp.sel.size?vp.sel.size+' room'+(vp.sel.size>1?'s':'')+' picked · tap Start to clean them':'Tap the rooms on the map to clean'}</div>`
       :vacRooms[id]===null||vacRooms[id]===undefined?'<div class="muted vpnote">Loading rooms…</div>'
       :`<div class="muted vpnote">No rooms came back from the Roborock app for this vacuum. <a href="#" onclick="event.preventDefault();vpRooms('${id}')">Try again</a></div>`}</div>
     <div class="vpbar"><button class="vpside" onclick="vacMode('${id}')">${I('<path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8a4 4 0 1 0 4 4"/><circle cx="12" cy="12" r="1"/>')}<span>Mode · ${esc(String(a.fan_speed||'').replace(/_/g,' '))||'–'}</span></button>
       <button class="acpw vpgo vss ${on?'on':''}" aria-label="${on?'Stop (pause)':s.state==='paused'?'Resume':'Start'}" onclick="vacGo('${id}');setTimeout(paintVP,400)">${SS_FACE}</button>
-      <button class="vpside" onclick="call('vacuum','return_to_base',{},'${id}')">${I('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>')}<span>Dock</span></button></div></div>`}
+      <button class="vpside" onclick="call('vacuum','return_to_base',{},'${id}')">${I('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>')}<span>Dock</span></button></div></div>`;
+  vpLive(keep)}
 
 // live map: the Roborock integration draws the same map as the app (rooms, where it has cleaned, its path) as an image entity per floor
 let VACIMG=null,vmT=null;
@@ -2752,7 +2764,7 @@ function vmGestures(box){const pts=new Map();let st=null,lastTap=0;
   const up=e=>{pts.delete(e.pointerId);st=pts.size?{s:vmZ.s,x:vmZ.x,y:vmZ.y,p:[...pts.values()].map(q=>q.slice())}:null};
   box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
 // draw Roborock's picture onto the plan: find its drawn area (non-transparent pixels), turn and stretch it by VM_FIT, clip to our walls
-function vmDraw(id){const cv=$('vmCv'),i=$('vmImg');if(!cv||!i)return;const F=vmFitFor(id),s=S[i.dataset.k];if(!F||!s||!s.attributes.entity_picture)return;
+function vmDraw(id,o){o=o||{cv:'vmCv',img:'vmImg',note:'vmNote'};const cv=$(o.cv),i=$(o.img);if(!cv||!i)return;const F=vmFitFor(id),s=S[i.dataset.k];if(!F||!s||!s.attributes.entity_picture)return;
   const src=(location.protocol.startsWith('http')&&location.host===HA_HOST?'':haBase())+s.attributes.entity_picture+(s.attributes.entity_picture.includes('?')?'&':'?')+'t='+Date.now();
   const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let x0=0,y0=0,x1=W-1,y1=H-1,base=im,trk=null;
     try{const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data;
@@ -2774,7 +2786,7 @@ function vmDraw(id){const cv=$('vmCv'),i=$('vmImg');if(!cv||!i)return;const F=vm
     c.save();c.scale(k,k);c.beginPath();F.walls.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
     c.globalAlpha=.7;c.imageSmoothingEnabled=false;c.transform(0,F.C/bw,F.A/bh,0,F.B-F.A*y0/bh,F.D-F.C*x0/bw);c.drawImage(base,0,0);
     if(trk){c.globalAlpha=1;c.imageSmoothingEnabled=true;c.drawImage(trk,0,0)}c.restore();
-    const t=Date.parse(s.state);$('vmNote').textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+    const t=Date.parse(s.state),nt=$(o.note);if(nt)nt.textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
   im.src=src}
 async function vacMap(id){const L=await vacMapIds(id),F=vmFitFor(id);
   if(F&&L.length){vmZ={s:1,x:0,y:0};const pu=PLAN_URL+'house';
