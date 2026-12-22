@@ -1131,7 +1131,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 4:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 4:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2878,7 +2878,16 @@ function csFan(i){cs.fan=cs.fans[+i];document.querySelectorAll('#csTicks span').
 // HA reports LG's own names: one means "swinging" (on/swing/auto/all), one "off", the rest are fixed levels.
 const swIsSw=v=>/^(on|swing|auto|all|full)/i.test(String(v)),swIsOff=v=>/^(off|stop|fixed|none)$/i.test(String(v));
 const swLevels=list=>list.filter(v=>!swIsSw(v)&&!swIsOff(v));
-function csSwSet(h,v){cs[h?'hswing':'swing']=v;cs[h?'hlast':'vlast']=swLevels(cs[h?'hswings':'swings']).includes(v)?v:cs[h?'hlast':'vlast'];paintSw(h)}
+// sent right away to the unit(s) that are running (a garage program keeps going: no Apply, no change to temp/schedule).
+// Arrow taps are bunched: only the last level within 0.7 s goes out. Units that are off get it with Apply.
+let swT={};
+function csSwSet(h,v){cs[h?'hswing':'swing']=v;cs[h?'hlast':'vlast']=swLevels(cs[h?'hswings':'swings']).includes(v)?v:cs[h?'hlast':'vlast'];paintSw(h);
+  const run=[...(cs.on&&cs.on.size?cs.on:cs.ids)].filter(id=>S[id]&&S[id].state!=='off'&&ok(S[id]));if(!run.length)return;
+  clearTimeout(swT[h]);swT[h]=setTimeout(()=>{run.forEach(id=>{const a=S[id].attributes;
+      if(h){if((a.swing_horizontal_modes||[]).includes(v))call('climate','set_swing_horizontal_mode',{swing_horizontal_mode:v},id)}
+      else if((a.swing_modes||[]).includes(v))call('climate','set_swing_mode',{swing_mode:v},id)});
+    if(cs)cs[h?'hswing0':'swing0']=v;
+    const el=$('swc'+(h?'h':'v'));if(el){let n=el.querySelector('.swsent');if(!n){n=document.createElement('div');n.className='muted swnote swsent';el.appendChild(n)}n.textContent='Sent to '+run.map(id=>csName(id)).join(' + ')}},700)}
 function csSwToggle(h){const L=cs[h?'hswings':'swings'],cur=cs[h?'hswing':'swing'],lv=swLevels(L);
   if(swIsSw(cur)){const back=cs[h?'hlast':'vlast']||lv[Math.floor(lv.length/2)]||L.find(swIsOff);if(back!=null)csSwSet(h,back)}
   else{const on=L.find(swIsSw);if(on!=null)csSwSet(h,on)}}
