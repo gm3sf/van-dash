@@ -760,6 +760,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .scs{font-weight:600;white-space:nowrap;flex:none}.scs.w{color:var(--olive,#5f6b3a)}.scs.hid{font-weight:400;color:var(--soft);cursor:pointer;text-decoration:underline dotted}
   .live{color:var(--accent);font-weight:600}
   .vmap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:var(--panel)}
+  .vmz{position:relative;overflow:hidden;border-radius:12px;touch-action:none}.vmz>.vmap{transform-origin:0 0;border-radius:0;border:0}.vmz canvas{position:absolute;inset:0;width:100%;height:100%}
+  .vmzb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}.vmzb button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
   .vmap img{display:block;width:100%;height:auto;visibility:hidden}
   /* the floor plan as ink lines in the theme's text colour: light lines on dark themes, dark on light */
   .vink{position:absolute;inset:0;background:var(--ink);opacity:.85;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}.vmap svg{position:absolute;inset:0;width:100%;height:100%}
@@ -1148,7 +1150,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 10:20a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 10:50a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2679,7 +2681,54 @@ async function vacMapIds(id){
   let L=(VACIMG[id]||[]).filter(k=>S[k]);
   if(!L.length){const base=id.replace('vacuum.','');L=Object.keys(S).filter(k=>k.startsWith('image.'+base))}
   return L}
-async function vacMap(id){const L=await vacMapIds(id);
+/* House: Roborock's map laid onto our floor plan, turned landscape (front door at the bottom), clipped to our walls.
+   Lined up Dec 22 on walls with nothing in front of them: left wall, TV/closet wall, bedroom side wall, den/laundry wall, front wall, den & bath front wall.
+   u,v = position across / down the Roborock picture's drawn area (0..1).  plan x = 1302.9 − 1417.9·v,  plan y = −193.2 + 860.6·u  (plan pixels, 1104×594) */
+const VM_FIT={house:{A:-1417.90,B:1302.86,C:860.57,D:-193.22,W:1104,H:594,
+  walls:[[62,72],[280,72],[280,20],[750,20],[750,72],[1072,72],[1072,553],[750,553],[750,457],[285,457],[285,553],[62,553]]}};
+const vmFitFor=id=>/house/i.test(vacName(S[id])||'')?VM_FIT.house:null;
+let vmZ={s:1,x:0,y:0};
+function vmZoomSet(s,cx,cy){const box=$('vmZ');if(!box)return;const w=box.clientWidth,h=box.clientHeight;s=Math.max(1,Math.min(5,s));
+  if(cx==null){cx=w/2;cy=h/2}const k=s/vmZ.s;vmZ.x=cx-(cx-vmZ.x)*k;vmZ.y=cy-(cy-vmZ.y)*k;vmZ.s=s;
+  vmZ.x=Math.min(0,Math.max(w-w*s,vmZ.x));vmZ.y=Math.min(0,Math.max(h-h*s,vmZ.y));
+  const m=box.querySelector('.vmap');if(m)m.style.transform=`translate(${vmZ.x}px,${vmZ.y}px) scale(${vmZ.s})`}
+function vmGestures(box){const pts=new Map();let st=null,lastTap=0;
+  const rel=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  box.addEventListener('pointerdown',e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));
+    if(pts.size===1){const n=Date.now();if(n-lastTap<300){const [x,y]=rel(e);vmZoomSet(vmZ.s>1.5?1:2.5,x,y);lastTap=0}else lastTap=n}
+    st={s:vmZ.s,x:vmZ.x,y:vmZ.y,p:[...pts.values()].map(q=>q.slice())}});
+  box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,rel(e));const P=[...pts.values()];
+    if(P.length>=2&&st.p.length>=2){const d0=Math.hypot(st.p[0][0]-st.p[1][0],st.p[0][1]-st.p[1][1]),d1=Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]);
+      const cx=(P[0][0]+P[1][0])/2,cy=(P[0][1]+P[1][1])/2;vmZ.s=st.s;vmZ.x=st.x;vmZ.y=st.y;vmZoomSet(st.s*d1/Math.max(1,d0),cx,cy)}
+    else if(P.length===1&&vmZ.s>1){vmZ.x=st.x+P[0][0]-st.p[0][0];vmZ.y=st.y+P[0][1]-st.p[0][1];vmZoomSet(vmZ.s)}});
+  const up=e=>{pts.delete(e.pointerId);st=pts.size?{s:vmZ.s,x:vmZ.x,y:vmZ.y,p:[...pts.values()].map(q=>q.slice())}:null};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
+// draw Roborock's picture onto the plan: find its drawn area (non-transparent pixels), turn and stretch it by VM_FIT, clip to our walls
+function vmDraw(id){const cv=$('vmCv'),i=$('vmImg');if(!cv||!i)return;const F=vmFitFor(id),s=S[i.dataset.k];if(!F||!s||!s.attributes.entity_picture)return;
+  const src=(location.protocol.startsWith('http')&&location.host===HA_HOST?'':haBase())+s.attributes.entity_picture+(s.attributes.entity_picture.includes('?')?'&':'?')+'t='+Date.now();
+  const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let x0=0,y0=0,x1=W-1,y1=H-1;
+    try{const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data;
+      const bgc=[d[0],d[1],d[2],d[3]],isBg=k=>d[k+3]<20||(bgc[3]>200&&Math.abs(d[k]-bgc[0])<8&&Math.abs(d[k+1]-bgc[1])<8&&Math.abs(d[k+2]-bgc[2])<8);
+      x0=W;y0=H;x1=-1;y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!isBg((y*W+x)*4)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+      if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}}catch(e){}
+    const bw=x1-x0+1,bh=y1-y0+1,k=cv.width/F.W,c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+    c.save();c.scale(k,k);c.beginPath();F.walls.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+    c.globalAlpha=.7;c.imageSmoothingEnabled=false;c.transform(0,F.C/bw,F.A/bh,0,F.B-F.A*y0/bh,F.D-F.C*x0/bw);c.drawImage(im,0,0);c.restore();
+    const t=Date.parse(s.state);$('vmNote').textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+  im.src=src}
+async function vacMap(id){const L=await vacMapIds(id),F=vmFitFor(id);
+  if(F&&L.length){vmZ={s:1,x:0,y:0};const pu=PLAN_URL+'house';
+    const el=document.createElement('div');el.id='vmsheet';el.className='sheet';const close=()=>{clearInterval(vmT);el.remove()};el.onclick=e=>{if(e.target===el)close()};
+    el.innerHTML=`<div class="win" style="max-width:980px;width:96vw"><div class="hd"><b>${esc(vacName(S[id]))} · map</b></div>
+      <div class="list" style="padding:12px"><div class="vmz" id="vmZ"><div class="vmap"><img src="${pu}.png" alt=""><canvas id="vmCv" width="${F.W*2}" height="${F.H*2}"></canvas><div class="vink" style="-webkit-mask-image:url('${pu}-a.png');mask-image:url('${pu}-a.png')"></div></div>
+        <div class="vmzb"><button aria-label="Zoom in" onclick="vmZoomSet(vmZ.s*1.5)">+</button><button aria-label="Zoom out" onclick="vmZoomSet(vmZ.s/1.5)">−</button></div></div>
+        <img id="vmImg" data-k="${L[0]}" hidden alt=""><div class="muted" id="vmNote" style="font-size:12px;margin-top:8px;text-align:center"></div>
+        <div style="text-align:center;margin-top:6px"><button class="xback" onclick="clearInterval(vmT);$('vmsheet').remove();vacMapRaw('${id}')">Roborock’s own view</button></div></div>
+      <div class="ft"><button class="btn on" id="vmDone">Done</button></div></div>`;
+    document.body.appendChild(el);$('vmDone').onclick=close;vmGestures($('vmZ'));vmDraw(id);
+    clearInterval(vmT);vmT=setInterval(()=>{if(!$('vmCv')){clearInterval(vmT);return}vmDraw(id)},S[id].state==='cleaning'?5000:20000);return}
+  return vacMapRaw(id)}
+async function vacMapRaw(id){const L=await vacMapIds(id);
   const el=document.createElement('div');el.id='vmsheet';el.className='sheet';const close=()=>{clearInterval(vmT);el.remove()};el.onclick=e=>{if(e.target===el)close()};
   el.innerHTML=`<div class="win" style="max-width:640px"><div class="hd"><b>${esc(vacName(S[id]))} · map</b></div>
     <div class="list" style="padding:12px;text-align:center">${L.length?`${L.length>1?`<div class="xchips" style="justify-content:center">${L.map((k,i)=>`<button class="btn pill ${i?'':'on'}" data-k="${k}" onclick="vacMapPick(this)">${esc(nm(S[k]).replace(new RegExp('^'+vacName(S[id])+'\\s*','i'),'')||'Map')}</button>`).join('')}</div>`:''}
