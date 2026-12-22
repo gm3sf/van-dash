@@ -392,7 +392,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .wxalert{position:absolute;left:0;right:0;top:-6px;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;border:0;font:inherit;text-align:left;color:#fff;background:#b8862f;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
 .wxalert[hidden]{display:none}.wxalert.msg{background:rgba(156,186,209,.82);color:#17324a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(40,70,100,.22)}.wxalert.msg svg{stroke:#17324a}.wxalert.warn{background:#b8452f}.wxalert.watch{background:#c7742a}
 .wxalert svg{width:26px;height:26px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#alStack{position:fixed;z-index:39;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;pointer-events:none}#alStack .wxalert{position:static;width:100%;box-sizing:border-box;margin:0;gap:10px;padding:12px;pointer-events:auto}#alStack .wxalert[hidden]{display:none}#lgAlert{background:#b8452f}#vacAlert{background:#c7742a}#alStack b{font-size:15px;line-height:1.3}#lgAlert .btn{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+#alStack{position:fixed;z-index:39;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;pointer-events:none}#alStack .wxalert{position:static;width:100%;box-sizing:border-box;margin:0;gap:10px;padding:12px;pointer-events:auto}#alStack .wxalert[hidden]{display:none}#lgAlert{background:#b8452f}#vacAlert{background:#c7742a}#vacErr{background:#b8452f;cursor:pointer}#alStack b{font-size:15px;line-height:1.3}#lgAlert .btn{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 .wxalert span{flex:1;min-width:0;display:flex;flex-direction:column}.wxalert b{font-size:17px;font-weight:600}.wxalert small{font-size:13px;opacity:.9;margin-top:2px}
 .wxalert i{font-style:normal;font-size:16px;padding:6px 8px;opacity:.85}
 @media (min-width:561px){.wxalert{left:auto;width:min(460px,100%);top:auto;bottom:-14px;right:0}}
@@ -1116,6 +1116,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 
 <div id="alStack">
 <div class="wxalert" id="lgAlert" role="alert" hidden onclick="openDetail('climate')"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span><b id="lgaT"></b></span><button class="btn" onclick="event.stopPropagation();lgRetry()">Try again</button><i onclick="event.stopPropagation();lgHid=$('lgAlert').dataset.k;try{localStorage.setItem('lgHid',lgHid)}catch(e){}paintLG()" title="Hide">✕</i></div>
+<div class="wxalert" id="vacErr" role="alert" hidden onclick="vacErrTap()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg><span><b id="vacErrT"></b><small id="vacErrS"></small></span><i onclick="event.stopPropagation();vacErrHide()" title="Hide">✕</i></div>
 <div class="wxalert" id="vacAlert" role="alert" hidden onclick="openDetail('outside')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.6"/><path d="M6 17.5h12"/></svg><span><b id="vacT"></b><small id="vacS"></small></span><i onclick="event.stopPropagation();vacHide()" title="Hide">✕</i></div>
 </div>
 <main id="tiles">
@@ -1180,7 +1181,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1917,7 +1918,7 @@ function render(){
   try{todoBadge()}catch(e){}
   renderWeather();try{renderTV()}catch(e){}
   try{paintLG()}catch(e){}
-  try{paintVac()}catch(e){}
+  try{paintVac()}catch(e){}try{paintVacErr()}catch(e){}
   // climate
   // Exactly four readings, in this order: Kitchen & Bedroom (ecobee), Garage & Shop (Govee only)
   const eco=re=>all('climate').filter(s=>ok(s)&&!isLG(s)).find(s=>re.test(nm(s)+s.entity_id));
@@ -2729,6 +2730,25 @@ function paintVac(){const b=$('vacAlert');if(!b)return;if(GUEST||!ws||ws.readySt
   $('vacS').textContent='Since '+new Date(t0).toLocaleString([],{...(old?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'});b.hidden=false}
 function vacHide(){const h=new Set([...vacHid(),...vacGone().map(s=>s.entity_id)]);try{localStorage.setItem('vacHide',JSON.stringify([...h]))}catch(e){}$('vacAlert').hidden=true}
 setInterval(()=>{try{paintVac()}catch(e){}},30000);
+/* Roborock warnings (the ones the Roborock app reads out: brush tangled, stuck, bin full…): red banner on the main screen.
+   Comes from each vacuum's error sensors (vacuum and dock) in Home Assistant. Tap = open that vacuum; ✕ = hide until the warning changes. */
+const VAC_ERR_TXT={main_brush_jammed:'Main brush is tangled',side_brush_jammed:'Side brush is tangled',wheel_jammed:'A wheel is stuck',robot_trapped:'Vacuum is stuck',robot_tilted:'Vacuum is tilted',
+  laser_sensor_fault:'Laser sensor is blocked',bumper_stuck:'Bumper is stuck',dustbin_missing:'Dust bin is missing',dust_bin_missing:'Dust bin is missing',bin_full:'Dust bin is full',filter_blocked:'Filter is clogged',
+  cliff_sensor_error:'Cliff sensor needs cleaning',low_battery:'Battery is low',charging_error:'Charging problem',no_go_zone_detected:'In a no-go zone',water_box_missing:'Water tank is missing',
+  water_empty:'Clean water tank is empty',clean_water_tank_empty:'Clean water tank is empty',dirty_water_tank_full:'Dirty water tank is full',waste_water_tank_full:'Dirty water tank is full',mop_attached:'Mop is attached',
+  vibrarise_jammed:'Mop lift is stuck',strainer_error:'Dock filter needs cleaning',duct_blockage:'Dock air duct is blocked',dock:'Dock problem',fan_error:'Fan problem',low_battery_cleaning_paused:'Battery low, cleaning paused'};
+const vacErrTxt=v=>VAC_ERR_TXT[v]||String(v).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+function vacErrs(){const L=[];vacs().forEach(s=>{if(!ok(s))return;const base=s.entity_id.split('.')[1];
+  Object.values(S).filter(x=>x.entity_id.startsWith('sensor.'+base)&&/(vacuum_error|dock_error|_error)$/.test(x.entity_id)&&ok(x)&&!/^(none|ok|no_?error|0|unknown|unavailable|)$/i.test(String(x.state)))
+    .forEach(x=>L.push({id:s.entity_id,k:x.entity_id+'='+x.state,name:vacName(s),msg:vacErrTxt(x.state),dock:/dock_error$/.test(x.entity_id)}));
+  if(s.state==='error'&&!L.some(e=>e.id===s.entity_id))L.push({id:s.entity_id,k:s.entity_id+'=error',name:vacName(s),msg:'Needs attention'})});return L}
+const vacErrHid=()=>{try{return JSON.parse(localStorage.getItem('vacErrHide')||'[]')}catch(e){return[]}};
+function paintVacErr(){const b=$('vacErr');if(!b)return;if(GUEST){b.hidden=true;return}const h=vacErrHid(),L=vacErrs().filter(e=>!h.includes(e.k));
+  if(!L.length){b.hidden=true;return}const e=L[0];b.dataset.id=e.id;b.dataset.k=L.map(x=>x.k).join('|');
+  $('vacErrT').textContent=e.name+(e.dock?' dock':' vacuum')+': '+e.msg;$('vacErrS').textContent=L.length>1?' +'+(L.length-1)+' more':'';b.hidden=false}
+function vacErrTap(){const b=$('vacErr');if(b&&b.dataset.id)vacPanel(b.dataset.id)}
+function vacErrHide(){const b=$('vacErr');if(!b)return;const h=vacErrHid(),cur=vacErrs().map(e=>e.k),keep=h.filter(k=>cur.includes(k)).concat((b.dataset.k||'').split('|').filter(Boolean));
+  try{localStorage.setItem('vacErrHide',JSON.stringify([...new Set(keep)]))}catch(e){}b.hidden=true}
 function vacCards(list){   // slim card: name, status, battery and a round power button; tap the card for everything else (vacPanel)
   return '<div class="cards">'+list.map(s=>{const id=s.entity_id,bat=vacBattery(s),st=vacExtra(s,/_status$/),er=vacExtra(s,/vacuum_error|_error$/);
     const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
