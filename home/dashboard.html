@@ -607,6 +607,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .cs .swtg i:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .cs .swtg.on i{background:var(--accent)}.cs .swtg.on i:after{left:23px}
   .cs .swnote{font-size:12px;margin-top:6px}
+  .afhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px}.afhd b{font-size:17px;font-weight:500;white-space:nowrap}.afhd .muted{text-align:right}
+  .afunit+.afunit{border-top:2px solid var(--line)}.afgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.afgrid .swc{flex-wrap:wrap;gap:8px}.afgrid .swc svg.fanv{width:100%;max-width:130px;height:auto}.afoff .swcard{opacity:.35;pointer-events:none}
   .csunits{display:flex;flex-wrap:wrap;gap:2px 22px}.cs .csunits label,.cs .csrt label{padding:4px 0}.csunits #csBoth{flex-basis:100%;margin:2px 0 0;font-size:12px}.csunits #csBoth:empty{display:none}
   .csrt{position:relative;display:flex;align-items:center;gap:10px}.csi{flex:none;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--soft);background:none;color:var(--soft);font:italic 14px/1 Georgia,serif;cursor:pointer;position:relative}.csi::after{content:"";position:absolute;inset:-10px}
   #csInfoBox,#csBaseInfo{position:absolute;z-index:3;left:16px;right:16px;top:calc(100% - 4px);padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--hair);box-shadow:0 12px 34px rgba(0,0,0,.28);font-size:14px;line-height:1.45}#csBaseInfo{top:auto;bottom:calc(100% - 4px)}#csInfoBox[hidden],#csBaseInfo[hidden],#csAsk[hidden]{display:none}
@@ -619,6 +621,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   /* a unit that's off is grayed out (the power button stays clear so it can be turned on) */
   .card.acoff>.name,.card.acoff>.cur,.card.acoff>.muted,.card.acoff>.gsrow{opacity:.4}.card.acoff{border-color:color-mix(in srgb,var(--line) 60%,transparent)!important}
   .gsbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .gsbtns.g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px}.gsbtns.g4 .btn{width:100%;margin:0;padding-left:6px;padding-right:6px;white-space:nowrap;text-align:center;justify-content:center}
   .grp .np.gshead{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}.gshead .tt{flex:1 1 auto;min-width:0}.gshead .tt b,.gshead .tt span{white-space:normal}
   .clwrap{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:max-content;max-width:100%}.clwrap>.grp{flex:0 0 auto;margin:0;max-width:100%}.clwrap .cards{grid-template-columns:repeat(var(--n),164px);gap:10px}.clwrap .card{padding:12px 12px 12px 14px}.clwrap .acpw{top:8px;right:8px;width:38px;height:38px}.clwrap .card .name{padding-right:40px!important;white-space:nowrap}
 @media (max-width:600px){.clwrap{width:auto}.clwrap .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1134,7 +1137,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 4:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 4:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2522,7 +2525,7 @@ function renderDetail(){
       const sen=g.sensor&&temps().find(t=>g.sensor.test(t.entity_id+nm(t)));
       const hum=g.sensor&&Object.values(S).find(t=>t.entity_id.startsWith('sensor.')&&t.attributes.device_class==='humidity'&&ok(t)&&g.sensor.test(t.entity_id+nm(t)));
       return `<div class="grp" style="border-color:var(--line);--n:${list.length}"><div class="np gshead">
-          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature,bt=g.name==='Garage'?gsbText():'';return `<b style="color:var(--wood);font-weight:500">${bt||`Real-time ${m?m.state:''} to ${t?deg(+t.state):''}`}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`${g.name==='Garage'?`<div class="muted" style="margin:6px 0 0;font-size:12px">${gsSummary()}${gsbCfg().on&&gsReady('Garage')?`<br>${/^safe/.test(gsbPhase())&&gsbNow()?gsbText():`Off hours: kept between ${deg(gsbCfg().lo)} and ${deg(gsbCfg().hi)}`}`:''}</div>`:''}<div class="gsbtns"><button class="btn go" onclick="${adj(g,list)}">Adjust temp</button>${g.name==='Garage'?'<button class="btn go" onclick="gsOpen()">Schedule</button>':''}${list.some(s=>ok(s)&&s.state!=='off')?`<button class="btn" onclick="acOff('${g.name}',${esc(JSON.stringify(list.map(x=>x.entity_id)))})">${list.length>2?'All off':'Both off'}</button>`:''}</div>`:''}</div>
+          <div class="tt"><b>${g.name}</b><span>${list.length} unit${list.length>1?'s':''}${g.sensor&&rtOn(g.name)?(()=>{const k=rtKey(g.name),t=S['input_number.rt_'+k+'_target'],m=S['input_select.rt_'+k+'_mode'],boost=m&&RT_BOOST[m.state],cur=list[0]&&list[0].attributes.temperature,bt=g.name==='Garage'?gsbText():'';return `<b style="color:var(--wood);font-weight:500">${bt||`Real-time ${m?m.state:''} to ${t?deg(+t.state):''}`}${g.name==='Garage'&&(S['input_boolean.garage_sched_boost']||{}).state==='on'||g.name==='Garage'&&gsHold()>0?`<span style="display:block;font-size:13px;font-weight:400;white-space:normal">${[gsHold()>0?(gsForever(gsHold())?'On hold':'Holding until '+gsT(gsHold()*1000)):'',(S['input_boolean.garage_sched_boost']||{}).state==='on'?'both units running':''].filter(Boolean).join(' · ')}</span>`:''}</b>`})():''}</span>${g.sensor&&list.length?`${g.name==='Garage'?`<div class="muted" style="margin:6px 0 0;font-size:12px">${gsSummary()}${gsbCfg().on&&gsReady('Garage')?`<br>${/^safe/.test(gsbPhase())&&gsbNow()?gsbText():`Off hours: kept between ${deg(gsbCfg().lo)} and ${deg(gsbCfg().hi)}`}`:''}</div>`:''}<div class="gsbtns${g.name==='Garage'?' g4':''}"><button class="btn go" onclick="${adj(g,list)}">${g.name==='Garage'?'Adj temp':'Adjust temp'}</button>${g.name==='Garage'?`<button class="btn go" onclick="gsOpen()">Schedule</button><button class="btn" onclick="afOpen(${esc(JSON.stringify(list.map(x=>x.entity_id)))})">Airflow</button>`:''}${list.some(s=>ok(s)&&s.state!=='off')?`<button class="btn" onclick="acOff('${g.name}',${esc(JSON.stringify(list.map(x=>x.entity_id)))})">${list.length>2?'All off':'Both off'}</button>`:''}</div>`:''}</div>
           ${sen?`<div class="gsroom" role="button" aria-label="Adjust ${g.name} temperature" onclick="${adj(g,list)}"><div style="font-size:40px;font-weight:100;line-height:1">${deg(parseFloat(sen.state))}</div><div class="muted" style="margin:2px 0 0">Room${hum?' · '+Math.round(parseFloat(hum.state))+'% RH':''}</div><div class="muted" style="margin:1px 0 0;font-size:11px">${senAge(sen)}</div></div>`:''}
         </div><div class="cards" style="margin-top:14px">${list.map(s=>card(g,s)).join('')}</div></div>`}).join('')+'</div>';
   }
@@ -2907,6 +2910,32 @@ function swCard(h){const L=cs[h?'hswings':'swings'];if(!L.length)return'';const 
     <div class="swc">${swFan(h,L,cur)}${lv.length?`<div class="swar ${h?'':'ud'}"><button aria-label="${h?'Left':'Up'}" onclick="csSwStep(${h?1:0},-1)" ${i===0?'disabled':''}><svg viewBox="0 0 24 24">${h?ARW.l:ARW.u}</svg></button><button aria-label="${h?'Right':'Down'}" onclick="csSwStep(${h?1:0},1)" ${i===lv.length-1?'disabled':''}><svg viewBox="0 0 24 24">${h?ARW.r:ARW.d}</svg></button></div>`:''}</div>
     ${sw?`<div class="swtg ${swIsSw(cur)?'on':''}" onclick="csSwToggle(${h?1:0})" role="switch" aria-checked="${swIsSw(cur)}"><span>${h?'Left / right swing':'Up / down swing'}</span><i></i></div>`:''}
     ${!lv.length?`<div class="muted swnote">Levels: LG only gives Home Assistant swing on/off for this direction.</div>`:''}</div>`}
+/* ---- Airflow pop-up (Garage card): one section per unit, every tap goes to the unit right away. A unit that's off is grayed out. ---- */
+let af=null,afT={},AFP={},afPoll=null;   // AFP: what was just sent, shown until the unit reports it (or 20 s)
+function afOpen(ids){af={ids};renderAF();clearInterval(afPoll);afPoll=setInterval(()=>{if(!af){clearInterval(afPoll);return}renderAF()},3000)}
+function afClose(){af=null;clearInterval(afPoll);const el=$('afsheet');if(el)el.remove()}
+function afCur(id,h){const a=S[id].attributes,real=h?a.swing_horizontal_mode:a.swing_mode,p=AFP[id+h];
+  if(p&&(p.v===real||Date.now()-p.t>20000)){delete AFP[id+h];return real}return p?p.v:real}
+function afSend(id,h,v){AFP[id+h]={v,t:Date.now()};renderAF();clearTimeout(afT[id+h]);afT[id+h]=setTimeout(()=>{
+    if(h)call('climate','set_swing_horizontal_mode',{swing_horizontal_mode:v},id);else call('climate','set_swing_mode',{swing_mode:v},id)},600)}
+function afToggle(id,h){const a=S[id].attributes,L=(h?a.swing_horizontal_modes:a.swing_modes)||[],cur=afCur(id,h),lv=swLevels(L);
+  if(swIsSw(cur)){const back=AFP['last'+id+h]||lv[Math.floor(lv.length/2)]||L.find(swIsOff);if(back!=null)afSend(id,h,back)}else{const on=L.find(swIsSw);if(on!=null)afSend(id,h,on)}}
+function afStep(id,h,d){const a=S[id].attributes,lv=swLevels((h?a.swing_horizontal_modes:a.swing_modes)||[]);if(!lv.length)return;let i=lv.indexOf(afCur(id,h));
+  if(i<0)i=lv.indexOf(AFP['last'+id+h]);i=i<0?Math.floor(lv.length/2):Math.max(0,Math.min(lv.length-1,i+d));AFP['last'+id+h]=lv[i];afSend(id,h,lv[i])}
+function afCard(id,h,live){const a=S[id].attributes,L=(h?a.swing_horizontal_modes:a.swing_modes)||[];if(!L.length)return'';const cur=afCur(id,h),lv=swLevels(L),i=lv.indexOf(cur),q=`'${id}',${h?1:0}`;
+  return `<div class="swcard"><div class="lbl" style="margin:0 0 6px">${h?'Left / right':'Up / down'}</div>
+    <div class="swc">${swFan(h,L,cur)}${lv.length?`<div class="swar ${h?'':'ud'}"><button aria-label="${h?'Left':'Up'}" onclick="afStep(${q},-1)" ${!live||i===0?'disabled':''}><svg viewBox="0 0 24 24">${h?ARW.l:ARW.u}</svg></button><button aria-label="${h?'Right':'Down'}" onclick="afStep(${q},1)" ${!live||i===lv.length-1?'disabled':''}><svg viewBox="0 0 24 24">${h?ARW.r:ARW.d}</svg></button></div>`:''}</div>
+    ${L.some(swIsSw)?`<div class="swtg ${swIsSw(cur)?'on':''}" ${live?`onclick="afToggle(${q})"`:''} role="switch" aria-checked="${swIsSw(cur)}"><span>Swing</span><i></i></div>`:''}</div>`}
+function renderAF(){if(!af)return;let el=$('afsheet');
+  if(!el){el=document.createElement('div');el.id='afsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)afClose()};document.body.appendChild(el)}
+  const sc=el.querySelector('.list')?el.querySelector('.list').scrollTop:0;
+  const body=af.ids.filter(id=>S[id]).map(id=>{const s=S[id],live=ok(s)&&s.state!=='off',a=s.attributes,any=(a.swing_modes||[]).length||(a.swing_horizontal_modes||[]).length;
+    return `<div class="sec afunit ${live?'':'afoff'}"><div class="afhd"><b>${esc(csName(id))}</b><span class="muted">${live?esc(s.state.replace('_','/')):!ok(s)?'Offline':'Off · turn it on to change airflow'}</span></div>
+      ${any?`<div class="afgrid">${afCard(id,0,live)+afCard(id,1,live)}</div>`:'<div class="muted swnote">This unit doesn\'t report airflow settings.</div>'}
+      ${any&&live&&!swLevels(a.swing_modes||[]).length&&!swLevels(a.swing_horizontal_modes||[]).length?'<div class="muted swnote">Levels: LG only gives Home Assistant swing on/off for these units.</div>':''}</div>`}).join('');
+  el.innerHTML=`<div class="win cs"><div class="hd"><b>Airflow</b><div class="muted" style="margin:4px 0 0;font-size:13px">Changes go to the unit as you tap.</div></div><div class="list" style="padding:0">${body}</div>
+    <div class="ft"><button class="btn on" onclick="afClose()">Done</button></div></div>`;
+  const l=el.querySelector('.list');if(l)l.scrollTop=sc}
 function paintSw(h){const el=$('swc'+(h?'h':'v'));if(el)el.outerHTML=swCard(h)}
 function csSwWant(c){const w={};if(c.swing&&c.swing!==c.swing0)w.swing=c.swing;if(c.hswing&&c.hswing!==c.hswing0)w.hswing=c.hswing;return w}
 function csMode(m){cs.mode=m;document.querySelectorAll('.cs .modes .btn').forEach(e=>e.classList.toggle('on',e.dataset.m===m));csAuto()}
@@ -3118,7 +3147,7 @@ const csDrop=()=>!cs||cs.group!=='Garage'||cs.mode==='off'&&!cs.rt?[]:[...(cs.on
 function csPick(id,v){cs.un=cs.un||new Set();v?cs.on.add(id):cs.on.delete(id);v?cs.un.delete(id):cs.un.add(id);cs.touched=true;
   const n=$('csBoth'),d=csDrop();if(n)n.textContent=d.length?andList(d.map(csName))+' will turn off':''}
 function csInfo(id='csInfoBox'){['csInfoBox','csBaseInfo'].forEach(x=>{const e=$(x);if(e)e.hidden=x===id?!e.hidden:true})}
-const csName=id=>{const n=nm(S[id]).replace(new RegExp('^\\s*'+cs.group+'\\s*[-–:]?\\s*','i'),'');return n.charAt(0).toUpperCase()+n.slice(1)||nm(S[id])};
+const csName=id=>{const n=nm(S[id]).replace(new RegExp('^\\s*'+(cs?cs.group:'(Garage|Shop)')+'\\s*[-–:]?\\s*','i'),'');return n.charAt(0).toUpperCase()+n.slice(1)||nm(S[id])};
 // Apply: with the schedule on, first ask how long to keep the new temperature
 function csApplyTap(){if(!cs.on.size){const d=csDrop();if(d.length){const g=cs.group;closeCS();acOff(g,d);return}alert('Tick at least one unit.');return}
   if(cs.mode==='off'&&!cs.rt){const g=cs.group,ids=[...cs.on];closeCS();acOff(g,ids);return}
@@ -3379,7 +3408,7 @@ function renderCS(){let el=$('csheet');
       ${cs.fans.length?`<div class="sec"><div class="lbl" style="margin:0 0 6px">Fan · <span id="csFanLbl" style="color:var(--ink)">${esc(fanName(cs.fan||cs.fans[0]))}</span></div>
         <input type="range" min="0" max="${cs.fans.length-1}" step="1" value="${fi}" oninput="csFan(this.value)">
         <div class="ticks" id="csTicks">${cs.fans.map((f,k)=>`<span class="${k===fi?'on':''}">${esc(fanName(f))}</span>`).join('')}</div></div>`:''}
-      ${cs.swings.length?`<div class="sec">${swCard(0)}</div>`:''}${cs.hswings.length?`<div class="sec">${swCard(1)}</div>`:''}
+
     </div>
     <div class="ft csft"><div id="csAsk" hidden></div><button class="btn" onclick="closeCS()">Cancel</button><button class="btn on" id="csApply" onclick="csApplyTap()">Apply</button></div></div>`;csAuto()}
 function renderSheet(){let el=$('sheet');
