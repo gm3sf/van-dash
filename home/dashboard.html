@@ -982,7 +982,11 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   @media (max-width:700px){.rmhd{display:flex;flex-direction:column;gap:14px}}
   @media (max-width:700px){.wxp .pane.wxc{aspect-ratio:auto}.wd,.sd{flex:none;min-height:42px}.wxp .pane.wxc{padding-left:14px;padding-right:14px}
     .sd{grid-template-columns:42px repeat(3,minmax(0,1fr)) auto;font-size:14px}.sd .mo span{display:none}.sunpg .sd .mo span{display:none}.sd.h .w{display:none}}
-  .wxtop{display:flex;align-items:center;gap:22px;padding:12px 20px!important}
+  .wxtop{display:flex;align-items:center;gap:22px;padding:12px 110px 12px 20px!important;position:relative;overflow:visible!important}@media (max-width:700px){.wxtop{padding-right:20px!important}.wxtop #wxX{margin-right:92px}}
+  .wxtools{position:absolute;top:10px;right:12px;display:flex;gap:8px;z-index:2}.wxtools button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+  .wxtools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wxtools button.on{color:var(--accent);border-color:var(--accent)}
+  .wxsrch{position:absolute;top:0;left:0;right:0;min-height:100%;box-sizing:border-box;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:30;background:var(--panel);border-radius:inherit;padding:12px 16px;display:flex;flex-direction:column}.wxsrch[hidden]{display:none}.wxsrch .xback{align-self:flex-end;margin-top:6px}
+  .wxsug{overflow-y:auto;max-height:260px;position:relative;z-index:4;background:var(--panel)}.wxsug button{display:flex;align-items:baseline;gap:10px;width:100%;border:none;border-bottom:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 6px;cursor:pointer}.wxsug b{font-weight:500}.wxsug span{color:var(--soft);font-size:13px}
   .wxtop .wxnow{flex:none;flex-wrap:nowrap;gap:12px}.wxtop .wxnow .t{font-size:56px}.wxtop #wxIco{width:52px;height:52px;flex:none}
   .wxtop #wxD{margin:4px 0 0!important;font-size:14px;white-space:nowrap}
   .wxtop #wxX{margin:0;flex:none;font-size:13px;line-height:1.75;white-space:nowrap;padding:0 22px;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
@@ -1183,7 +1187,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 12:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1213,7 +1217,8 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 /* ============ SETTINGS — edit these if needed ============ */
 const HA_HOST  = location.protocol.startsWith('http') ? location.host : '192.168.68.124';
 const GO2RTC   = 'http://192.168.68.124:1984';
-const LAT = 38.3488, LON = -120.7741;          // Jackson, CA
+let LAT = 38.3488, LON = -120.7741;            // Jackson, CA (the weather page swaps these while it shows another city)
+const HOME_LL=[38.3488,-120.7741];
 const CAMERAS = [                               // go2rtc stream names → labels
   ['gate','Front gate'],['front_porch','Front porch'],['driveway','Driveway'],['pool_patio','Pool & patio'],
   ['shop_guest_porch','Shop guest porch'],['shop_facing_house','Shop → house'],['shed_pad','Shed pad'],
@@ -1362,9 +1367,9 @@ function addRadar(m){if(!RVF)return;RVF.fr.forEach((f,k)=>{const id='rv'+k;if(m.
 async function mountRadar(el,big){if(!el)return;
   try{const gl=await loadML();if(el._map){el._map.remove();el._map=null}el.innerHTML='';
     const sty=(()=>{try{return localStorage.getItem('radarSty')||'map'}catch(e){return 'map'}})();
-    const m=new gl.Map({container:el,style:sty==='sat'?SAT_STYLE:LIB_STYLE,center:[LON,LAT],zoom:big?7:6,interactive:big,attributionControl:big?{compact:true}:false});
+    const m=new gl.Map({container:el,style:sty==='sat'?SAT_STYLE:LIB_STYLE,center:WXC?[WXC.lon,WXC.lat]:[LON,LAT],zoom:big?7:6,interactive:big,attributionControl:big?{compact:true}:false});
     if(big)m.addControl(new gl.NavigationControl({showCompass:false}),'top-right');
-    const dot=document.createElement('div');dot.className='rdot';new gl.Marker({element:dot}).setLngLat([LON,LAT]).addTo(m);
+    const dot=document.createElement('div');dot.className='rdot';new gl.Marker({element:dot}).setLngLat(WXC?[WXC.lon,WXC.lat]:[LON,LAT]).addTo(m);
     el._map=m;el._big=big;if(big){const ro=new ResizeObserver(()=>m.resize());ro.observe(el);m.on('remove',()=>ro.disconnect())}
     document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===sty));
     await rvFrames().catch(()=>null);
@@ -1806,24 +1811,54 @@ function renderWind(b){
   const dy=$('wDays'),dh=windRows(10);if(dy.dataset.h!==dh){dy.dataset.h=dh;dy.innerHTML=dh}
 }
 function radarURL(){return `https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&type=map&location=coordinates&metricTemp=%C2%B0F&metricWind=mph`}
-function renderWxPage(b){let fresh=false;
+/* ---- other cities on the weather page (like Macan Dash): magnifying glass = search with suggestions as you type,
+   location arrow = back to Jackson. The page's cards draw from the city's forecast; the main screen always stays on Jackson. ---- */
+let WXC=null,wxsT=null;
+function wxSwap(fn){if(!WXC||!WXC.om)return fn();const sv=[OM,LAT,LON,forecast,RAIN];OM=WXC.om;LAT=WXC.lat;LON=WXC.lon;forecast=[];RAIN={radar:null,radarNear:null,min:null,at:0};
+  try{return fn()}finally{[OM,LAT,LON,forecast,RAIN]=sv}}
+const wxPlace=()=>WXC?WXC.name:'Jackson';
+function wxSearchOpen(){const box=$('wxSrch');if(!box)return;box.hidden=false;const i=$('wxQ');i.value='';$('wxSug').innerHTML='';i.focus()}
+function wxSearchClose(){const box=$('wxSrch');if(box)box.hidden=true}
+function wxSearchType(q){clearTimeout(wxsT);q=q.trim();if(q.length<2){$('wxSug').innerHTML='';return}
+  wxsT=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name='+encodeURIComponent(q.replace(/,.*$/,'')));const j=await r.json();
+    const st=(q.split(',')[1]||'').trim().toLowerCase(),L=(j.results||[]).filter(x=>!st||[x.admin1,x.country,x.country_code].some(v=>String(v||'').toLowerCase().startsWith(st)));
+    if(($('wxQ')||{}).value.trim()!==q)return;
+    $('wxSug').innerHTML=L.length?L.map(x=>{const sub=[x.admin1,x.country_code==='US'?'':x.country].filter(Boolean).join(', ');return `<button onclick='wxPick(${JSON.stringify({n:x.name,lat:x.latitude,lon:x.longitude,sub}).replace(/'/g,"&#39;")})'><b>${esc(x.name)}</b><span>${esc(sub)}</span></button>`}).join('')
+      :'<div class="muted" style="padding:10px 12px">No places found</div>'}catch(e){}},220)}
+async function wxPick(c){wxSearchClose();flash('Getting the weather for '+c.n+'…',2500);
+  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}`
+      +'&current=temperature_2m,weather_code,cloud_cover,is_day,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&models='+WX_MODELS.join(',')
+      +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m'
+      +'&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,uv_index_max&forecast_days=14&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles';
+    const r=await fetch(u);if(!r.ok)throw 0;const om=omBlend(await r.json());
+    try{const z=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&daily=sunrise,sunset&forecast_days=14&timezone=auto`)).json();  // sun times in the city's own clock
+      if(z.daily&&z.daily.sunrise&&z.daily.sunrise.length===om.daily.time.length){om.daily.sunrise=z.daily.sunrise;om.daily.sunset=z.daily.sunset}}catch(e){}
+    WXC={name:c.n+(c.sub?', '+c.sub.split(',')[0]:''),lat:c.lat,lon:c.lon,om,at:Date.now()};
+    wxRebuild()}catch(e){flash('Couldn’t get the weather for '+c.n,4000)}}
+function wxHome(){if(!WXC)return;WXC=null;wxRebuild()}
+function wxRebuild(){const p=$('wxPage');if(p){const m=$('wxRadar');if(m&&m._map){try{m._map.remove()}catch(e){}}p.remove()}if(detailOpen==='weather')renderDetail()}
+function renderWxPage(b){return wxSwap(()=>renderWxPage0(b))}
+function renderWxPage0(b){let fresh=false;
   const w=wx(),a=w?w.attributes:{};
   if(!$('wxPage')){
     b.innerHTML=`<div id="wxPage"><div class="card wxtop">
       <div class="wxnow"><svg id="wxIco"></svg><div><div class="t" id="wxT"></div><div class="muted" id="wxD"></div></div></div>
-      <div class="muted" id="wxX"></div><div class="hr" id="wxHours" style="display:flex"></div></div>
+      <div class="muted" id="wxX"></div><div class="hr" id="wxHours" style="display:flex"></div>
+      <div class="wxtools"><button aria-label="Search another city" title="Search another city" onclick="event.stopPropagation();wxSearchOpen()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="${WXC?'on':''}" aria-label="Back to Jackson" title="Back to Jackson" onclick="event.stopPropagation();wxHome()"><svg viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.5L12.5 21z"/></svg></button></div>
+      <div class="wxsrch" id="wxSrch" hidden onclick="event.stopPropagation()"><div class="xqw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="wxQ" class="xq" placeholder="City, e.g. Miami or Austin, TX" autocomplete="off" enterkeyhint="search" oninput="wxSearchType(this.value)" onkeydown="if(event.key==='Escape')wxSearchClose();if(event.key==='Enter'){const b=$('wxSug').querySelector('button');if(b)b.click()}"></div><div class="wxsug" id="wxSug"></div><button class="xback" onclick="wxSearchClose()">Cancel</button></div></div>
       <div class="wxp">
         <div class="pane wxc"><span class="lab">Next 7 days · tap a day for hours</span><div class="wxl" id="wxDays"></div></div>
-        <div class="pane" onclick="openDetail('wind')"><span class="lab">Wind · tap to enlarge</span><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div></div>
+        ${WXC?`<div class="pane wxc"><span class="lab">Wind · ${esc(WXC.name)}</span><div class="wxl" id="wxCityWind"></div></div>`:`<div class="pane" onclick="openDetail('wind')"><span class="lab">Wind · tap to enlarge</span><div class="plan"><img id="planImg" alt=""><canvas id="windCanvas"></canvas></div></div>`}
         <div class="pane" onclick="openRadar()"><span class="lab">Radar · tap to enlarge</span><div id="wxRadar" class="rmap"></div></div>
         <div class="pane wxc tap" onclick="openDetail('sun')"><span class="lab">Sun and moon · tap for more</span><div class="wxl" id="wxSun"></div></div>
       </div></div>`;
     fresh=true}
   {const hb=$('wxHours'),h=OM?hourCells(upcoming(null).slice(0,24)):'';if(hb.dataset.h!==h){hb.dataset.h=h;hb.innerHTML=h}}  // from now on, the next 24 hours
-  const nw=nowWx();if(w||nw){if(nw){$('wxT').textContent=deg(nw.t);$('wxD').innerHTML=esc('Jackson · '+nw.tx)+soonLine(nw);$('wxIco').innerHTML=`<use href="#${nw.ic}"/>`}
-    else{$('wxT').textContent=deg(a.temperature);$('wxD').textContent='Jackson · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`}
+  const nw=nowWx();if(w||nw){if(nw){$('wxT').textContent=deg(nw.t);$('wxD').innerHTML=esc(wxPlace()+' · '+nw.tx)+soonLine(nw);$('wxIco').innerHTML=`<use href="#${nw.ic}"/>`}
+    else{$('wxT').textContent=deg(a.temperature);$('wxD').textContent=wxPlace()+' · '+(COND[w.state]||w.state.replace(/^\w/,c=>c.toUpperCase()));$('wxIco').innerHTML=`<use href="#${ICON[w.state]||'cloud'}"/>`}
     const wn=windNow();$('wxX').innerHTML=[(nw&&nw.hum!=null)?'Humidity '+Math.round(nw.hum)+'%':a.humidity!=null?'Humidity '+Math.round(a.humidity)+'%':'',wn?'Wind '+(wn.s<1?'calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'):'',a.pressure!=null?'Pressure '+a.pressure+' '+(a.pressure_unit||''):''].filter(Boolean).join('<br>')}
-  wxFit();if(fresh){mountRadar($('wxRadar'),false);planKey='';paintPlan();startWind();
+  {const cw=$('wxCityWind');if(cw){const wn=windNow(),wk=week(5);cw.innerHTML=(wn?`<div class="wd"><span>Now</span><span></span><span class="lo"></span><span class="rg" style="background:none;text-align:left">${wn.s<1?'Calm':compass(wn.d)+' '+Math.round(wn.s)+' mph'}${wn.g?' · gusts '+Math.round(wn.g):''}</span></div>`:'')+wk.map((x,i)=>`<div class="wd"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span></span><span class="lo"></span><span class="rg" style="background:none;text-align:left">${x.gust!=null?'Gusts '+Math.round(x.gust)+' mph':''}</span></div>`).join('')}}
+  wxFit();if(fresh){mountRadar($('wxRadar'),false);if(!WXC){planKey='';paintPlan();startWind()}
     // the page is still sliding in on the first draw, so it measured itself too short and waited for the next refresh (~10 s):
     // measure again as soon as it has settled
     requestAnimationFrame(()=>requestAnimationFrame(wxFit));[150,350,700,1200].forEach(t=>setTimeout(wxFit,t));
@@ -2641,7 +2676,7 @@ function renderDetail(){
   const k=detailOpen, b=$('dBody');
   $('dTitle').textContent=k==='outside'?'Vacuums':k;
   if(k==='remote'){renderRemotePage(b);return}
-  if(k==='sun'){renderSunPage(b);return}
+  if(k==='sun'){wxSwap(()=>renderSunPage(b));return}
   if(LEAGUES.some(l=>l.k===k)){renderLeague(b,k);return}
   if(k==='pool'){renderPoolPage(b);return}
   if(k==='climate'){
