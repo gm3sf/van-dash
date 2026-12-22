@@ -760,14 +760,21 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .scs{font-weight:600;white-space:nowrap;flex:none}.scs.w{color:var(--olive,#5f6b3a)}.scs.hid{font-weight:400;color:var(--soft);cursor:pointer;text-decoration:underline dotted}
   .live{color:var(--accent);font-weight:600}
   .vmap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:var(--panel)}
-  .vcard .acpw{width:46px;height:46px}.vcard .acpw svg{width:22px;height:22px}
+  .vcard .acpw{width:58px;height:58px}
+  .vss .ssf{display:flex;flex-direction:column;align-items:center;line-height:1.05}.vss .ssf svg{width:15px!important;height:15px!important;margin-bottom:2px}.vss .ssf b{font-weight:500;font-size:8.5px;letter-spacing:.12em}
+  .acpw.vpgo .ssf svg{width:22px!important;height:22px!important;margin-bottom:4px}.acpw.vpgo .ssf b{font-size:12px}
+  .vmapb{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer;padding:0}.vmapb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .vmapb.big{width:46px;height:46px}.vmapb.big svg{width:22px;height:22px}
+  .vmapb.on{border-color:var(--glow);color:var(--glow);border-width:1.5px;box-shadow:0 0 14px 3px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 30%,transparent)}
+  body.chalk .vmapb.on{box-shadow:0 0 10px 1px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 20%,transparent)}
+  .vpname{display:flex;align-items:center;gap:14px}
   .vpw2{width:min(620px,100%)}.vphd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.vphd .muted{font-size:13px;margin-top:3px}
   .vpic{display:flex;gap:6px}.vpic button{width:38px;height:38px;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.vpic svg,.vpside svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .vpstats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:14px 10px 10px}.vpstats b{display:block;font-size:34px;font-weight:200;line-height:1.1}.vpstats small{font-size:13px;margin-left:2px;color:var(--soft)}.vpstats span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
   .vpnote a{color:inherit}.vptabs{margin:6px 16px 0}.vpbody{padding:12px 16px;min-height:120px}.vpnote{font-size:13px;text-align:center;padding:10px 4px;line-height:1.45}.rpb.sel{border:2.5px solid var(--wood);background:color-mix(in srgb,var(--wood) 10%,var(--panel))}
   .vpbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 16px 16px;border-top:1px solid var(--hair)}
   .vpside{display:flex;flex-direction:column;align-items:center;gap:5px;border:none;background:none;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;text-transform:capitalize}
-  .acpw.vpgo{position:static;width:72px;height:72px;justify-self:center}.acpw.vpgo svg{width:30px;height:30px}
+  .acpw.vpgo{position:static;width:84px;height:84px;justify-self:center}.acpw.vpgo svg{width:30px;height:30px}
   .vmz{position:relative;overflow:hidden;border-radius:12px;touch-action:none}.vmz>.vmap{transform-origin:0 0;border-radius:0;border:0}.vmz canvas{position:absolute;inset:0;width:100%;height:100%}
   .vmzb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}.vmzb button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
   .vmap img{display:block;width:100%;height:auto;visibility:hidden}
@@ -1158,7 +1165,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 11:05a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 11:12a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1919,7 +1926,7 @@ function render(){
   try{renderPool();renderPoolPop()}catch(e){console.warn('pool',e)}
   // outside
   const out=outside();
-  $('oRows').innerHTML=out.length?out.slice(0,5).map(([n,v,raw])=>`<div class="row"><span style="display:flex;align-items:center;gap:10px">${raw?n:esc(n)}</span><b>${esc(v)}</b></div>`).join('')
+  $('oRows').innerHTML=out.length?out.slice(0,5).map(([n,v,raw,id])=>`<div class="row"${id?` style="cursor:pointer" onclick="event.stopPropagation();vacPanel('${id}')"`:''}><span style="display:flex;align-items:center;gap:10px">${raw?n:esc(n)}</span><b>${esc(v)}</b></div>`).join('')
     :`<div class="muted">Vacuums will show here once they're connected.</div>`;
   if(detailOpen) renderDetail();
   if(GUEST)renderGuest();
@@ -1931,7 +1938,7 @@ function vacs(){const rank=s=>{const n=(vacName(s)+' '+s.entity_id).toLowerCase(
 const vacName=s=>nm(s).replace(/^\s*roborock\s*[-–:]?\s*/i,'')||nm(s);
 function outside(){
   const r=[];
-  vacs().forEach(s=>{const b=vacBattery(s);r.push([VAC_ICON+esc(vacName(s)),vacState(s)+(b!=null?' · '+b+'%':''),1])});
+  vacs().forEach(s=>{const b=vacBattery(s);r.push([VAC_ICON+esc(vacName(s)),vacState(s)+(b!=null?' · '+b+'%':''),1,s.entity_id])});
   Object.values(S).filter(s=>/bhyve|b_hyve/i.test(s.entity_id)&&ok(s)&&!s.entity_id.startsWith('update.'))
     .forEach(s=>r.push([nm(s),s.state+(s.attributes.unit_of_measurement?' '+s.attributes.unit_of_measurement:'')]));
   return r;
@@ -2666,11 +2673,15 @@ function vacCards(list){   // slim card: name, status, battery and a round power
   return '<div class="cards">'+list.map(s=>{const id=s.entity_id,bat=vacBattery(s),st=vacExtra(s,/_status$/),er=vacExtra(s,/vacuum_error|_error$/);
     const detail=s.state==='error'&&er&&er.state!=='none'?er.state.replace(/_/g,' '):(st?st.state.replace(/_/g,' '):'');
     const rooms=vacRooms[id];if(rooms===undefined)loadVacRooms(id);const on=s.state==='cleaning';
-    return `<div class="card tapcard vcard" style="position:relative" onclick="vacPanel('${id}')"><div class="name" style="display:flex;align-items:center;gap:10px;padding-right:52px">${VAC_ICON}${esc(vacName(s))}</div>
-      <button class="acpw ${on?'on':''}" aria-label="${on?'Pause':s.state==='paused'?'Resume':'Start'} ${esc(vacName(s))}" onclick="event.stopPropagation();vacGo('${id}')">${PW_SVG}</button>
+    return `<div class="card tapcard vcard" style="position:relative" onclick="vacPanel('${id}')"><div class="name" style="display:flex;align-items:center;gap:10px;padding-right:66px">${VAC_ICON}${esc(vacName(s))}${vacBusy(s)?`<button class="vmapb ${on?'on':''}" aria-label="Map" title="Map" onclick="event.stopPropagation();vacMap('${id}')">${MAP_SVG}</button>`:''}</div>
+      <button class="acpw vss ${on?'on':''}" aria-label="${on?'Stop (pause)':s.state==='paused'?'Resume':'Start'} ${esc(vacName(s))}" onclick="event.stopPropagation();vacGo('${id}')">${SS_FACE}</button>
       <div class="cur" style="font-size:24px">${esc(vacState(s))}</div>
       <div class="muted ${s.state==='error'?'warn':''}">${bat!=null?'Battery '+bat+'%':''}${detail&&detail.toLowerCase()!==s.state?(bat!=null?' · ':'')+esc(detail):''}</div></div>`}).join('')+'</div>'}
 const PW_SVG='<svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.6a8 8 0 1 0 10.4 0"/></svg>';
+// like a car's push-to-start button: small power mark over START / STOP
+const SS_FACE='<span class="ssf"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.6a8 8 0 1 0 10.4 0"/></svg><b>START</b><b>STOP</b></span>';
+const MAP_SVG='<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+const vacBusy=s=>['cleaning','paused','returning'].includes(s.state);
 // the power button: cleaning → pause; paused → resume; otherwise start (rooms picked in the panel → just those rooms)
 function vacGo(id){const s=S[id];if(!s)return;if(s.state==='cleaning')return call('vacuum','pause',{},id);
   if(vp&&vp.id===id&&vp.tab==='rooms'&&vp.sel.size&&s.state!=='paused'){call('vacuum','send_command',{command:'app_segment_clean',params:[{segments:[...vp.sel],repeat:1}]},id);vp.sel.clear();return}
@@ -2693,17 +2704,16 @@ function paintVP(){const el=$('vpsheet');if(!el||!vp)return;const s=S[vp.id];if(
   const area=vpStat(s,/cleaning_area$|clean_area$/,(v,u)=>/m/.test(u)?Math.round(v*10.764)+'<small>ft²</small>':Math.round(v)+'<small>'+esc(u||'ft²')+'</small>');
   const time=vpStat(s,/cleaning_time$|clean_time$/,(v,u)=>(/^s/.test(u)?Math.round(v/60):/^h/.test(u)?Math.round(v*60):Math.round(v))+'<small>min</small>');
   const rooms=vacRooms[id]||[],I=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
-  el.innerHTML=`<div class="win vpw2"><div class="hd vphd"><div><b>${esc(vacName(s))}</b><div class="muted">${esc(vacState(s))}</div></div>
+  el.innerHTML=`<div class="win vpw2"><div class="hd vphd"><div class="vpname"><div><b>${esc(vacName(s))}</b><div class="muted">${esc(vacState(s))}</div></div><button class="vmapb big ${on?'on':''}" aria-label="Map" title="Map" onclick="vacMap('${id}')">${MAP_SVG}</button></div>
       <div class="vpic"><button aria-label="Find me" title="Find me" onclick="call('vacuum','locate',{},'${id}')">${I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}</button>
-      <button aria-label="Map" title="Map" onclick="vacMap('${id}')">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}</button>
       <button aria-label="Close" title="Close" onclick="vacPanelClose()">${I('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div></div>
     <div class="vpstats"><div><b>${area}</b><span>Cleaned</span></div><div><b>${bat!=null?bat+'<small>%</small>':'–'}</b><span>Battery</span></div><div><b>${time}</b><span>Time</span></div></div>
     <div class="seg vptabs"><button class="${vp.tab==='full'?'on':''}" onclick="vp.tab='full';paintVP()">Full</button><button class="${vp.tab==='rooms'?'on':''}" onclick="vp.tab='rooms';paintVP()">Rooms</button></div>
-    <div class="list vpbody">${vp.tab==='full'?`<div class="muted vpnote">${on?'Cleaning the whole '+esc(vacName(s).toLowerCase())+'.':'Cleans every room. Tap the power button to start.'}</div>`
-      :rooms.length?`${vpRoomMap(id,rooms)}<div class="muted vpnote">${vp.sel.size?vp.sel.size+' room'+(vp.sel.size>1?'s':'')+' picked · tap the power button to start':'Tap the rooms on the map to clean'}</div>`
+    <div class="list vpbody">${vp.tab==='full'?`<div class="muted vpnote">${on?'Cleaning the whole '+esc(vacName(s).toLowerCase())+'.':'Cleans every room. Tap Start to begin.'}</div>`
+      :rooms.length?`${vpRoomMap(id,rooms)}<div class="muted vpnote">${vp.sel.size?vp.sel.size+' room'+(vp.sel.size>1?'s':'')+' picked · tap Start to clean them':'Tap the rooms on the map to clean'}</div>`
       :'<div class="muted vpnote">No rooms saved in the Roborock app for this vacuum.</div>'}</div>
     <div class="vpbar"><button class="vpside" onclick="vacMode('${id}')">${I('<path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8a4 4 0 1 0 4 4"/><circle cx="12" cy="12" r="1"/>')}<span>Mode · ${esc(String(a.fan_speed||'').replace(/_/g,' '))||'–'}</span></button>
-      <button class="acpw vpgo ${on?'on':''}" aria-label="${on?'Pause':s.state==='paused'?'Resume':'Start'}" onclick="vacGo('${id}');setTimeout(paintVP,400)">${PW_SVG}</button>
+      <button class="acpw vpgo vss ${on?'on':''}" aria-label="${on?'Stop (pause)':s.state==='paused'?'Resume':'Start'}" onclick="vacGo('${id}');setTimeout(paintVP,400)">${SS_FACE}</button>
       <button class="vpside" onclick="call('vacuum','return_to_base',{},'${id}')">${I('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>')}<span>Dock</span></button></div></div>`}
 
 // live map: the Roborock integration draws the same map as the app (rooms, where it has cleaned, its path) as an image entity per floor
@@ -2740,14 +2750,26 @@ function vmGestures(box){const pts=new Map();let st=null,lastTap=0;
 // draw Roborock's picture onto the plan: find its drawn area (non-transparent pixels), turn and stretch it by VM_FIT, clip to our walls
 function vmDraw(id){const cv=$('vmCv'),i=$('vmImg');if(!cv||!i)return;const F=vmFitFor(id),s=S[i.dataset.k];if(!F||!s||!s.attributes.entity_picture)return;
   const src=(location.protocol.startsWith('http')&&location.host===HA_HOST?'':haBase())+s.attributes.entity_picture+(s.attributes.entity_picture.includes('?')?'&':'?')+'t='+Date.now();
-  const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let x0=0,y0=0,x1=W-1,y1=H-1;
+  const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let x0=0,y0=0,x1=W-1,y1=H-1,base=im,trk=null;
     try{const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data;
       const bgc=[d[0],d[1],d[2],d[3]],isBg=k=>d[k+3]<20||(bgc[3]>200&&Math.abs(d[k]-bgc[0])<8&&Math.abs(d[k+1]-bgc[1])<8&&Math.abs(d[k+2]-bgc[2])<8);
       x0=W;y0=H;x1=-1;y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!isBg((y*W+x)*4)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
-      if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}}catch(e){}
+      if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}
+      // track lines: Roborock draws them as a lighter tint of the room colour, 1–2 pixels wide. A pixel clearly brighter than
+      // the middle brightness around it is track: it goes white on its own layer (drawn thin and smooth on top), and the room
+      // colour fills back in underneath.
+      const L=new Float32Array(W*H);for(let n=0;n<W*H;n++){const k=n*4;L[n]=d[k+3]<20?-1:.3*d[k]+.59*d[k+1]+.11*d[k+2]}
+      const td=new Uint8ClampedArray(d.length),bd=new Uint8ClampedArray(d),win=new Float32Array(25),idx=new Int32Array(25);let hits=0;
+      for(let y=Math.max(2,y0);y<=Math.min(H-3,y1);y++)for(let x=Math.max(2,x0);x<=Math.min(W-3,x1);x++){const n=y*W+x;if(L[n]<0)continue;
+        let m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const q=n+dy*W+dx;if(L[q]>=0){win[m]=L[q];idx[m]=q;m++}}
+        if(m<9)continue;const ord=[...Array(m).keys()].sort((a,b)=>win[a]-win[b]),mid=ord[m>>1];
+        if(L[n]-win[mid]>18){const k=n*4,q=idx[mid]*4;td[k]=td[k+1]=td[k+2]=255;td[k+3]=255;bd[k]=d[q];bd[k+1]=d[q+1];bd[k+2]=d[q+2];bd[k+3]=d[q+3];hits++}}
+      if(hits>30){const bc=document.createElement('canvas');bc.width=W;bc.height=H;bc.getContext('2d').putImageData(new ImageData(bd,W,H),0,0);base=bc;
+        const tc=document.createElement('canvas');tc.width=W;tc.height=H;tc.getContext('2d').putImageData(new ImageData(td,W,H),0,0);trk=tc}}catch(e){}
     const bw=x1-x0+1,bh=y1-y0+1,k=cv.width/F.W,c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
     c.save();c.scale(k,k);c.beginPath();F.walls.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
-    c.globalAlpha=.7;c.imageSmoothingEnabled=false;c.transform(0,F.C/bw,F.A/bh,0,F.B-F.A*y0/bh,F.D-F.C*x0/bw);c.drawImage(im,0,0);c.restore();
+    c.globalAlpha=.7;c.imageSmoothingEnabled=false;c.transform(0,F.C/bw,F.A/bh,0,F.B-F.A*y0/bh,F.D-F.C*x0/bw);c.drawImage(base,0,0);
+    if(trk){c.globalAlpha=1;c.imageSmoothingEnabled=true;c.drawImage(trk,0,0)}c.restore();
     const t=Date.parse(s.state);$('vmNote').textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
   im.src=src}
 async function vacMap(id){const L=await vacMapIds(id),F=vmFitFor(id);
