@@ -614,7 +614,10 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .csft{position:relative}#csAsk{position:absolute;z-index:4;right:18px;bottom:calc(100% - 6px);width:230px;padding:12px 6px 6px;border-radius:16px;background:var(--panel);border:1px solid var(--hair);box-shadow:0 12px 40px rgba(0,0,0,.35)}#csAsk .lbl{margin:0 12px 6px}
   #csAsk button{display:flex;justify-content:space-between;align-items:baseline;width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-top:1px solid var(--hair);padding:12px;text-align:left;cursor:pointer}#csAsk button:active{background:var(--hair)}#csAsk small{color:var(--soft);font-size:12px}
   .gsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}.gsrow .muted{margin:0;font-size:12px;line-height:1.45}.gsrow .btn{flex:none}
-  .acpw{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}.acpw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.acpw.on{border-color:var(--wood);color:var(--wood)}
+  .acpw{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}.acpw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.acpw.on{border-color:var(--glow);color:var(--glow);border-width:1.5px;box-shadow:0 0 14px 3px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 30%,transparent)}
+  body.chalk .acpw.on{box-shadow:0 0 10px 1px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 20%,transparent)}
+  /* a unit that's off is grayed out (the power button stays clear so it can be turned on) */
+  .card.acoff>.name,.card.acoff>.cur,.card.acoff>.muted,.card.acoff>.gsrow{opacity:.4}.card.acoff{border-color:color-mix(in srgb,var(--line) 60%,transparent)!important}
   .gsbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .grp .np.gshead{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}.gshead .tt{flex:1 1 auto;min-width:0}.gshead .tt b,.gshead .tt span{white-space:normal}
   .clwrap{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:max-content;max-width:100%}.clwrap>.grp{flex:0 0 auto;margin:0;max-width:100%}.clwrap .cards{grid-template-columns:repeat(var(--n),164px);gap:10px}.clwrap .card{padding:12px 12px 12px 14px}.clwrap .acpw{top:8px;right:8px;width:38px;height:38px}.clwrap .card .name{padding-right:40px!important;white-space:nowrap}
@@ -1131,7 +1134,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 4:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 4:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2510,7 +2513,7 @@ function renderDetail(){
     const rank=(g,s)=>{const i=g.order.findIndex(r=>r.test(txt(s)));return i<0?99:i};
     const short=(g,s)=>{let n=nm(s).replace(new RegExp('^\\s*'+g.name+'\\s*[-–:]?\\s*','i'),'').replace(/\s*(mini ?split|ac|thermostat)$/i,'');return n?n.charAt(0).toUpperCase()+n.slice(1):nm(s)};
     const card=(g,s)=>{const a=s.attributes,id=s.entity_id;
-      if(isLG(s)) return `<div class="card tapcard" style="position:relative" onclick="openCS(['${id}'],'${g.name}')"><div class="name" style="padding-right:48px">${esc(short(g,s))}</div>${ok(s)?`<button class="acpw ${s.state==='off'?'':'on'}" aria-label="Turn ${esc(short(g,s))} ${s.state==='off'?'on':'off'}" onclick="event.stopPropagation();acPower('${g.name}','${id}')"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.6a8 8 0 1 0 10.4 0"/></svg></button>`:''}
+      if(isLG(s)) return `<div class="card tapcard ${s.state==='off'||!ok(s)?'acoff':''}" style="position:relative" onclick="openCS(['${id}'],'${g.name}')"><div class="name" style="padding-right:48px">${esc(short(g,s))}</div>${ok(s)?`<button class="acpw ${s.state==='off'?'':'on'}" aria-label="Turn ${esc(short(g,s))} ${s.state==='off'?'on':'off'}" onclick="event.stopPropagation();acPower('${g.name}','${id}')"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.6a8 8 0 1 0 10.4 0"/></svg></button>`:''}
         <div class="cur" style="font-size:30px">${s.state==='off'?'Off':(a.temperature!=null?deg(a.temperature):'—')}</div>
         <div class="muted">${s.state==='off'?'Tap to adjust':esc(s.state.replace('_','/'))+(a.fan_mode?' · fan '+esc(fanName(a.fan_mode)):'')}</div>${g.name==='Garage'?`${gsLine(s)?`<div class="gsrow"><span class="muted">${gsLine(s)}</span></div>`:''}`:''}</div>`;
       return ecoRow(short(g,s),s)};
