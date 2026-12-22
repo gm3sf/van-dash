@@ -478,6 +478,52 @@ def logo_worker():
 threading.Thread(target=logo_worker, daemon=True).start()
 
 
+# ---------- SiriusXM channel guide for the dashboard's channel search: number, name, music type, description ----------
+# Published once a day to Home Assistant as sensor.sxm_stations (list in the "stations" attribute).
+def pick(d, *names):
+    for n in names:
+        v = d.get(n)
+        if isinstance(v, dict):
+            v = v.get("name") or v.get("title")
+        if isinstance(v, list):
+            v = ", ".join(str(x.get("name", x)) if isinstance(x, dict) else str(x) for x in v)
+        if v not in (None, ""):
+            return str(v)
+    return ""
+
+
+def stations_worker():
+    while True:
+        wait = 86400
+        try:
+            d = call("https://xmplaylist.com/api/station")
+            lst = d if isinstance(d, list) else (d.get("results") or d.get("stations") or [])
+            out = []
+            for st in lst:
+                num = pick(st, "number", "channelNumber", "channel")
+                name = re.sub(r"^The\s+", "", pick(st, "name", "title"))
+                if not num or not name:
+                    continue
+                desc = pick(st, "shortDescription", "description", "longDescription", "summary")
+                out.append({"n": num, "name": name, "genre": pick(st, "genre", "category", "genres", "type"),
+                            "desc": desc[:160], "id": pick(st, "deeplink", "id", "channelId")})
+            if out:
+                out.sort(key=lambda x: int(re.sub(r"\D", "", x["n"]) or 9999))
+                keys = sorted(lst[0].keys()) if lst and isinstance(lst[0], dict) else []
+                ha("states/sensor.sxm_stations", {"state": str(len(out)),
+                   "attributes": {"stations": out, "fields": keys, "friendly_name": "SiriusXM channel guide"}})
+                log("channel guide:", len(out), "channels; fields", keys)
+            else:
+                wait = 1800
+        except Exception as x:
+            log("channel guide error:", x)
+            wait = 1800
+        time.sleep(wait)
+
+
+threading.Thread(target=stations_worker, daemon=True).start()
+
+
 def all_speakers():
     out = {}
     for e in ha("states") or []:

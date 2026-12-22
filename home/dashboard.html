@@ -770,6 +770,12 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .ibtn .hi{width:18px;height:18px}
   .frow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
   .frow:active,.frow.on{background:var(--hair)}
+  .xfind{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:none;border-radius:12px;padding:10px 12px;margin:2px 0 8px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}.xfind svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .xq{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:2px 0 8px;outline:none}
+  .xchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.xchips::-webkit-scrollbar{display:none}.xchips button{flex:none;white-space:nowrap}
+  .xrow{display:block;width:100%;border:none;background:none;text-align:left;padding:10px 8px;border-bottom:1px solid var(--hair);font:inherit;color:var(--ink);cursor:pointer}
+  .xrow b{font-weight:500;font-size:15px}.xrow .xn{color:var(--soft);font-size:13px;margin-right:6px}.xrow .xg{float:right;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+  .xrow p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--soft)}.xrow .xadd{font-size:12px;color:var(--soft);opacity:.8;margin-top:4px}.xrow.fav b:after{content:' ★';color:var(--accent);font-size:12px}
   .frow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .frow.fdrag{position:relative;z-index:2;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:none}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -1139,7 +1145,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 8:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 8:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2338,7 +2344,7 @@ async function favMenu(){if($('fsheet')){closeFav();return}if(!myRoom){roomMenu(
     <div class="list" id="favRows" style="padding:6px 12px 10px"><div class="muted" style="padding:14px">Loading favorites…</div></div>
     <div class="ft"><button class="btn" onclick="closeFav()">Close</button></div></div>`;
   document.body.appendChild(el);renderFav();const was=JSON.stringify(favList);await loadFavs();if(JSON.stringify(favList)!==was||!was)renderFav()}
-function closeFav(){const el=$('fsheet');if(el)el.remove()}
+function closeFav(){xmF=null;const el=$('fsheet');if(el)el.remove()}
 function renderFav(){const el=$('fsheet');if(!el)return;
   el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===favTab));
   el.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===favWho));
@@ -2346,12 +2352,31 @@ function renderFav(){const el=$('fsheet');if(!el)return;
   if(!favList)return;
   const cur=S[lead(myRoom)]&&S[lead(myRoom)].attributes,now=cur&&(cur.media_title||cur.source||'');
   const L=favList.filter(f=>favTab==='sirius'?isRadio(f.t,f.cls):!isRadio(f.t,f.cls)&&whoOf(f.t)===favWho);
+  if(favTab==='sirius'&&xmF){xmFindPaint();return}
   if(favTab==='sirius')L.sort((x,y)=>xmRank(x.t)-xmRank(y.t));else L.sort((x,y)=>spRank(x.t)-spRank(y.t));
-  $('favRows').innerHTML=L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" data-n="${esc(favTab==='sirius'?chName(f.t):f.t)}" onclick="playPick(${favList.indexOf(f)})">
+  $('favRows').innerHTML=(favTab==='sirius'?`<button class="xfind" onclick="xmF={g:'',q:''};renderFav()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Find channels by music type</button>`:'')+(L.length?L.map((f,i)=>{const th=f.th&&artURL(f.th);return `<button class="frow ${now&&now.indexOf(f.t)===0?'on':''}" data-n="${esc(favTab==='sirius'?chName(f.t):f.t)}" onclick="playPick(${favList.indexOf(f)})">
       <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span>${esc(favTab==='sirius'?chName(f.t):f.t)}</span></button>`}).join('')
       +(L.length>1?`<div class="muted" style="padding:10px 8px 2px;font-size:12px;opacity:.7">Press and hold a ${favTab==='sirius'?'channel':'playlist'}, then drag it to move it.</div>`:'')
-    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`;
+    :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`);
   favDragSetup()}
+/* ---- SiriusXM channel finder: pick a music type (or type a word), see each channel's number, name and description.
+   The list comes from the hub (sensor.sxm_stations, refreshed daily). Channels already in Sonos favorites play with a tap. ---- */
+let xmF=null;
+const xmNorm=t=>String(t||'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+function xmStations(){const s=S['sensor.sxm_stations'];return (s&&s.attributes&&s.attributes.stations)||[]}
+function xmFavFor(st){if(!favList)return -1;return favList.findIndex(f=>{if(!isRadio(f.t,f.cls))return false;const m=String(f.t).match(/^\s*ch\s*(\d+)/i);return (m&&m[1]===String(st.n))||xmNorm(chName(f.t))===xmNorm(st.name)})}
+function xmFindPaint(){const all=xmStations(),box=$('favRows');
+  if(!all.length){box.innerHTML=`<button class="xfind" onclick="xmF=null;renderFav()">‹ Back to favorites</button><div class="muted" style="padding:14px;line-height:1.5">The channel guide isn’t in Home Assistant yet. It comes from the hub’s now-playing script once it has been updated.</div>`;return}
+  const gs=[...new Set(all.map(x=>x.genre).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const q=xmF.q.trim().toLowerCase(),L=all.filter(x=>(!xmF.g||x.genre===xmF.g)&&(!q||(x.name+' '+x.genre+' '+x.desc+' '+x.n).toLowerCase().includes(q)));
+  const keep=document.activeElement&&document.activeElement.id==='xQ',pos=keep?document.activeElement.selectionStart:0;
+  box.innerHTML=`<button class="xfind" onclick="xmF=null;renderFav()">‹ Back to favorites</button>
+    <input id="xQ" class="xq" placeholder="Search: 80s, jazz, comedy, Hair Nation…" value="${esc(xmF.q)}" oninput="xmF.q=this.value;xmFindPaint()" autocomplete="off" enterkeyhint="search">
+    ${gs.length?`<div class="xchips"><button class="btn pill ${!xmF.g?'on':''}" onclick="xmF.g='';xmFindPaint()">All</button>${gs.map(g=>`<button class="btn pill ${xmF.g===g?'on':''}" data-g="${esc(g)}" onclick="xmF.g=this.dataset.g;xmFindPaint()">${esc(g)}</button>`).join('')}</div>`:''}
+    <div class="muted" style="font-size:12px;padding:0 8px 4px">${L.length} channel${L.length===1?'':'s'}</div>
+    ${L.slice(0,150).map(x=>{const fi=xmFavFor(x);return `<button class="xrow ${fi>=0?'fav':''}" onclick="${fi>=0?`playPick(${fi})`:`flash('Ch ${esc(x.n)} isn’t in your Sonos favorites yet: add it in the Sonos app, then it plays from here',5000)`}">
+      ${x.genre?`<span class="xg">${esc(x.genre)}</span>`:''}<span class="xn">Ch ${esc(x.n)}</span><b>${esc(x.name)}</b>${x.desc?`<p>${esc(x.desc)}</p>`:''}${fi>=0?'':'<div class="xadd">Not in Sonos favorites</div>'}</button>`}).join('')}`;
+  if(keep){const i=$('xQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}
 function playPick(i){if(Date.now()-fdEnd<500)return;const f=favList[i];if(!f)return;const L=lead(myRoom);
   if(f.src)call('media_player','select_source',{source:f.t},L);
   else call('media_player','play_media',{media_content_type:f.ty,media_content_id:f.id},L);
