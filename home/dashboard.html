@@ -36,6 +36,8 @@ body.pstyle .btn.go{border:2px solid var(--accent)}
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
 body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[class=""]{--glow:#f08a3c}   /* Gallery: a lit-looking warm orange instead of a dark brown halo */
 .btn.go.pulse,.rmplay.pulse{border-color:var(--glow)!important;box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 35%,transparent)}
+/* Macan White: a tighter, fainter glow — on white the full halo shows, so it looked twice as big as on the dark themes */
+body.chalk .btn.go.pulse,body.chalk .rmplay.pulse{box-shadow:0 0 12px 2px color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 22%,transparent)}
 body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
@@ -1118,7 +1120,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 10:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 4:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
