@@ -693,6 +693,12 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   #mPP .tic path[d^="M8 5"]{fill:none;stroke-width:3}
   .mctl .btn{padding:10px 4px}
   .mmode{position:relative;height:36px;margin:-6px 0 2px}.mmode:empty{display:none}
+  .mnext{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:8px 12px;border:1px solid var(--hair);border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
+  .mnext svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--soft);stroke-width:1.8;stroke-linecap:round}.mnext .ql{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);flex:none}
+  .mnext .qt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.mnext .qt i{font-style:normal;color:var(--soft)}.mnext b{font-weight:400;color:var(--soft)}
+  .qwin{width:min(460px,94vw)}.qrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;border:none;border-bottom:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .qrow .qn{width:22px;text-align:right;color:var(--soft);font-size:12px;flex:none}.qrow .qx{flex:1;min-width:0}.qrow .qx b{display:block;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qrow .qx span{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qrow.done{opacity:.4}.qrow.now{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px}.qrow.now .qn{color:var(--accent)}.qsec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:14px 6px 4px}
   .mmode button{position:absolute;top:0;left:calc((100% - 16px)/3.6 + 5.7px);margin-left:-26px;width:52px;height:36px;padding:0;border:none;background:none;color:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
   .mmode svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .mmode button.on{color:var(--accent)}.mmode button.on::after{content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
@@ -808,6 +814,14 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .cvwin{width:min(560px,100%,calc(90vh - 150px))!important;max-height:none!important;overflow:hidden}
   .cvbox{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px 20px 0 0}.cvbox::-webkit-scrollbar{display:none}
   .cvpg{flex:0 0 100%;aspect-ratio:1;scroll-snap-align:center;background:var(--hair);cursor:pointer}.cvpg img{width:100%;height:100%;object-fit:cover;display:block}.cvpg.na img{visibility:hidden}
+  /* lyric page: like the printed lyric sheet inside an LP sleeve, cream paper, serif type, set centered */
+  .lyrpg{cursor:default;background:#efe7d6;position:relative;overflow:hidden}
+  .lyrsheet{position:absolute;inset:0;overflow-y:auto;padding:30px 28px 34px;color:#2b2621;text-align:center;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.35),transparent 60%),repeating-linear-gradient(0deg,rgba(80,60,30,.018) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 40px rgba(90,70,40,.18);-webkit-overflow-scrolling:touch}
+  .lyrsheet,.lyrsheet *{text-transform:none!important;letter-spacing:normal}.lyrhd b{letter-spacing:.22em!important;text-transform:uppercase!important}
+  .lyrhd{margin:0 0 18px}.lyrhd b{display:block;font-weight:600;font-size:15px;letter-spacing:.22em;text-transform:uppercase}.lyrhd i{display:block;font-size:13px;margin-top:5px;color:#6b5f50}
+  .lyrhd:after{content:'';display:block;width:42px;height:1px;background:#8a7b66;margin:14px auto 0}
+  .lyrtx{font-size:13.5px;line-height:1.62}.lyrtx p{margin:0 0 1.1em}.lyrtx.none{font-style:italic;color:#7a6d5c;margin-top:30%}
   .cvdots{display:flex;justify-content:center;gap:7px;height:8px;margin:10px 0 0}.cvdots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.22;transition:opacity .2s}.cvdots i.on{opacity:.8}
   .cvtt{padding:6px 18px 12px;text-align:center}.cvtt b{display:block;font-size:18px;font-weight:500}.cvtt span{display:block;margin-top:2px}
   .mprog{display:flex;align-items:center;gap:9px;margin:-6px 0 12px;font-size:11px;font-variant-numeric:tabular-nums;opacity:.75}.mprog[hidden]{display:none}
@@ -1114,6 +1128,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div class="mprog" id="mProg" hidden><span id="mPos"></span><div class="mbar"><i id="mFill"></i></div><span id="mDur"></span></div>
     <div class="mctl"><button class="btn" title="Back" onclick="mCmd('media_previous_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M6 5v14M18 5 8.5 12 18 19Z"/></svg></button><button class="btn go" id="mPP" onclick="mCmd('media_play_pause')"></button><button class="btn" title="Forward" onclick="mCmd('media_next_track')"><svg class="tic" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9.5 7L6 19Z"/></svg></button></div>
     <div class="mmode" id="mMode"></div>
+    <button class="mnext" id="mNext" hidden onclick="queuePop()"></button>
     <div class="muted" id="mTileHint" style="margin:-2px 0 4px;min-height:16px;font-size:13px;opacity:0;transition:opacity .3s;color:var(--accent);text-align:center"></div>
     <div class="mtop">
       <div class="mcaps">
@@ -1167,7 +1182,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-22 11:45a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-22 12:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -2472,18 +2487,34 @@ setInterval(paintProg,1000);
 // Big album cover: tap the art on the Music card. Swipe (or tap) to flip to the back when there is one.
 let mBig=null,cvKey='';
 const bigArt=u=>!u?'':String(u).replace(/\/\d+x\d+bb\./,'/1200x1200bb.').replace(/ab67616d00001e02|ab67616d00004851/,'ab67616d0000b273');
-function coverPop(){if(!mBig||!mBig.pics.length){favMenu();return}
+function coverPop(){if(!mBig||(!mBig.pics.length&&!mBig.t)){favMenu();return}
   const el=document.createElement('div');el.id='cvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)coverClose()};
   el.innerHTML='<div class="win cvwin"><div class="cvbox" id="cvBox"></div><div class="cvdots" id="cvDots"></div><div class="cvtt"><b id="cvT"></b><span class="muted" id="cvA"></span></div><div class="ft"><button class="btn" onclick="coverClose()">Done</button></div></div>';
   document.body.appendChild(el);cvKey='';coverPaint()}
 function coverClose(){const el=$('cvsheet');if(el)el.remove()}
-function coverPaint(){if(!$('cvsheet'))return;if(!mBig||!mBig.pics.length){coverClose();return}
-  const k=mBig.pics.join('|');$('cvT').textContent=mBig.t;$('cvA').textContent=mBig.ar+(mBig.yr?' ('+mBig.yr+')':'');
+function coverPaint(){if(!$('cvsheet'))return;if(!mBig||(!mBig.pics.length&&!mBig.t)){coverClose();return}
+  const k=mBig.pics.join('|')+'|'+mBig.t+'|'+mBig.ar;$('cvT').textContent=mBig.t;$('cvA').textContent=mBig.ar+(mBig.yr?' ('+mBig.yr+')':'');
   if(k===cvKey)return;cvKey=k;const box=$('cvBox');
-  box.innerHTML=mBig.pics.map((u,i)=>`<div class="cvpg" onclick="coverFlip()"><img src="${esc(artURL(u))}" alt="${i?'Back cover':'Front cover'}" onerror="this.parentNode.classList.add('na')"></div>`).join('');
-  $('cvDots').innerHTML=mBig.pics.length>1?mBig.pics.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+  const lyr=!!mBig.t,n=mBig.pics.length+(lyr?1:0);
+  box.innerHTML=mBig.pics.map((u,i)=>`<div class="cvpg" onclick="coverFlip()"><img src="${esc(artURL(u))}" alt="${i?'Back cover':'Front cover'}" onerror="this.parentNode.classList.add('na')"></div>`).join('')
+    +(lyr?`<div class="cvpg lyrpg"><div class="lyrsheet" id="lyrSheet"><div class="lyrhd"><b>${esc(mBig.t)}</b><i>${esc(mBig.ar)}</i></div><div class="lyrtx" id="lyrTx">Finding the lyrics…</div></div></div>`:'');
+  $('cvDots').innerHTML=n>1?Array.from({length:n},(u,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+  if(lyr)lyrLoad(mBig);
   box.scrollLeft=0;box.onscroll=()=>{const i=Math.round(box.scrollLeft/box.clientWidth);$('cvDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))}}
-function coverFlip(){const box=$('cvBox');if(!box||box.children.length<2)return;const i=Math.round(box.scrollLeft/box.clientWidth);box.scrollTo({left:(i?0:1)*box.clientWidth,behavior:'smooth'})}
+function coverFlip(){const box=$('cvBox');if(!box||box.children.length<2)return;const i=Math.round(box.scrollLeft/box.clientWidth),n=box.children.length;box.scrollTo({left:((i+1)%n)*box.clientWidth,behavior:'smooth'})}
+/* lyrics, the last page after the covers: from LRCLIB (free lyrics database), looked up by title + artist (album and length help it
+   pick the right version). Shown like the printed lyric sheet in an LP sleeve. */
+const LYR={};
+async function lyrLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=(html,cls)=>{const x=$('lyrTx');if(x&&mBig&&(mBig.ar+'|'+mBig.t).toLowerCase()===key){x.innerHTML=html;x.className='lyrtx'+(cls?' '+cls:'')}};
+  if(LYR[key]!==undefined){put(LYR[key].h,LYR[key].c);return}LYR[key]={h:'Finding the lyrics…',c:''};
+  const clean=t=>String(t||'').replace(/\s*[\(\[][^)\]]*(remaster|live|version|edit|mono|stereo|feat\.?|ft\.)[^)\]]*[\)\]]/ig,'').replace(/\s+-\s+(remaster|live|single|radio).*$/i,'').trim();
+  const t=clean(m.t),ar=clean(m.ar).split(/\s*(,|&|feat\.?|ft\.)\s*/i)[0];let txt='',inst=false;
+  try{const q=new URLSearchParams({track_name:t,artist_name:ar});if(m.al)q.set('album_name',clean(m.al));if(m.dur)q.set('duration',Math.round(m.dur));
+    let r=await fetch('https://lrclib.net/api/get?'+q);let j=r.ok?await r.json():null;
+    if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:t,artist_name:ar}));const L=r.ok?await r.json():[];j=(L||[]).find(x=>x.plainLyrics)||(L||[]).find(x=>x.instrumental)||null}
+    if(j){inst=!!j.instrumental;txt=j.plainLyrics||''}}catch(e){}
+  const v=inst?{h:'Instrumental',c:'none'}:txt?{h:txt.split(/\n\s*\n/).map(st=>'<p>'+esc(st).replace(/\n/g,'<br>')+'</p>').join(''),c:''}:{h:'No lyrics found for this song.',c:'none'};
+  LYR[key]=v;put(v.h,v.c)}
 function renderMusicTile(){
   const s=myRoom&&S[myRoom];
   if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mMode').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
@@ -2496,7 +2527,7 @@ function renderMusicTile(){
   $('mSub').textContent=on?(xm?xm.artist+yr:(a.media_artist?a.media_artist+yr:(a.source||''))):'';
   $('mStn').textContent=on&&isLive(L)&&/^\s*ch\s*\d/i.test(a.media_channel||a.media_title||'')?stn:'';   // SiriusXM station on its own line   // rooms playing along show as "Kitchen + 1" on the room picker instead
   $('mPP').classList.toggle('pulse',!!pl);$('mPP').innerHTML=pl?'<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
-  renderMode(L);paintProg();
+  renderMode(L);paintProg();paintNext();if($('qsheet'))paintQueue();
   // Spotify: Sonos sends the new cover 10-20 s after the new title; the now-playing script looks it up straight away
   const np=S['sensor.kitchen_now_playing'],fast=on&&!xm&&np&&np.attributes.cover&&np.attributes.title===a.media_title&&lead(NP_SPK)===L.entity_id?np.attributes.cover:'';
   const xmArt=xm&&xm.entity_picture||'';
@@ -2504,7 +2535,7 @@ function renderMusicTile(){
   // what the big cover window shows: the original album's front and back (Cover Art Archive) when the script found them,
   // otherwise a large copy of the cover (for SiriusXM the song's album, not the channel logo)
   const mine=yA&&(xm||lead(NP_SPK)===L.entity_id&&yA.title===a.media_title);
-  mBig=on?{t:xm?xm.title:chName(a.media_title||''),ar:(xm?xm.artist:a.media_artist)||'',yr:mine&&yA.year||'',
+  mBig=on?{t:xm?xm.title:chName(a.media_title||''),ar:(xm?xm.artist:a.media_artist)||'',yr:mine&&yA.year||'',al:xm?'':(a.media_album_name||''),dur:xm?0:(a.media_duration||0),
     pics:mine&&yA.front_hi?[yA.front_hi,yA.back_hi].filter(Boolean):[bigArt(xm?(mine&&yA.entity_picture)||art:art)].filter(Boolean)}:null;
   if($('cvsheet'))coverPaint();
   // one slider per room playing together, your room first; leave them alone while a finger is on one
@@ -2521,6 +2552,35 @@ function renderMode(L){const m=modeNow(L),el=$('mMode');el.classList.toggle('na'
   const h=`<button class="${m.shuffle?'on':''}" title="Shuffle" aria-label="Shuffle" aria-pressed="${m.shuffle}" onclick="modeTap('shuffle')"><svg viewBox="0 0 24 24"><path d="M3 7h3.2c2 0 3.3.9 4.4 2.6l2.8 4.8c1.1 1.7 2.4 2.6 4.4 2.600H21M3 17h3.200c1.6 0 2.8-.6 3.8-1.700M14 8.700c1-1.1 2.2-1.7 3.8-1.700H21M18.5 4.5 21 7l-2.5 2.500M18.5 14.5 21 17l-2.5 2.5"/></svg></button>`
    +`<button class="${m.repeat!=='off'?'on':''}" title="Repeat" aria-label="Repeat ${m.repeat}" onclick="modeTap('repeat')"><svg viewBox="0 0 24 24"><path d="M4 12V10a3.5 3.5 0 0 1 3.5-3.500H20M17.5 4 20 6.5 17.5 9M20 12v2a3.5 3.5 0 0 1-3.5 3.500H4M6.5 20 4 17.5 6.5 15"/>${m.repeat==='one'?'<path d="M11 10.700l1.4-.9v4.6" stroke-width="1.5"/>':''}</svg></button>`;
   if(el._h!==h||!el.firstChild){el.innerHTML=h;el._h=h}}
+/* queue: what's playing and what's coming up (Sonos queue, read through Home Assistant). With shuffle on, Sonos jumps around inside
+   the list and nobody outside it can see the real next song, so the list marks what has played (seen here) and calls the rest "coming up". */
+const QC={},QPLAYED={};
+async function qLoad(L,force){const id=L.entity_id,a=L.attributes,sig=(a.media_content_id||'')+'|'+(a.queue_size||'');const c=QC[id];
+  if(c&&!force&&c.sig===sig&&Date.now()-c.t<90000)return c;if(c&&c.busy)return c;QC[id]=Object.assign(c||{},{busy:true});
+  try{const r=await wsReq({type:'call_service',domain:'sonos',service:'get_queue',target:{entity_id:id},return_response:true});
+    const resp=r&&r.response&&(r.response[id]||Object.values(r.response)[0]);const items=(Array.isArray(resp)?resp:(resp&&(resp.queue||resp.items))||[]).map(x=>({t:x.media_title||x.title||'',ar:x.media_artist||x.artist||x.creator||'',al:x.media_album_name||x.album||''}));
+    QC[id]={items,sig,t:Date.now(),busy:false}}catch(e){QC[id]={items:(c&&c.items)||[],sig,t:Date.now(),busy:false}}
+  if($('mNext'))paintNext();if($('qsheet'))paintQueue();return QC[id]}
+function qNow(L,items){const a=L.attributes,qp=+a.queue_position,t=(a.media_title||'').toLowerCase();
+  for(const i of [qp,qp-1])if(items[i]&&items[i].t.toLowerCase()===t)return i;const j=items.findIndex(x=>x.t.toLowerCase()===t);return j>=0?j:(isNaN(qp)?-1:Math.max(0,qp-1))}
+function paintNext(){const el=$('mNext'),L=myRoom&&S[lead(myRoom)];if(!el)return;
+  if(!L||isLive(L)||!/playing|paused/.test(L.state)){el.hidden=true;return}
+  const c=QC[L.entity_id];qLoad(L);const items=c&&c.items||[];if(items.length<2){el.hidden=true;return}
+  const k=L.entity_id,np=(L.attributes.media_title||'');(QPLAYED[k]=QPLAYED[k]||new Set()).add(np.toLowerCase());
+  const sh=modeNow(L).shuffle,i=qNow(L,items),nx=!sh&&items[i+1],ic='<svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/></svg>';
+  el.innerHTML=sh?`${ic}<span class="ql">Shuffle</span><span class="qt">${items.length} songs in the queue</span><b>›</b>`
+    :nx?`${ic}<span class="ql">Up next</span><span class="qt">${esc(nx.t)}${nx.ar?` <i>· ${esc(nx.ar)}</i>`:''}</span><b>›</b>`:`${ic}<span class="ql">Queue</span><span class="qt">Last song in the queue</span><b>›</b>`;
+  el.hidden=false}
+function queuePop(){const L=myRoom&&S[lead(myRoom)];if(!L)return;const el=document.createElement('div');el.id='qsheet';el.className='sheet';const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
+  el.innerHTML=`<div class="win qwin"><div class="hd vphd"><div><b>Queue</b><div class="muted" id="qSub" style="font-size:13px;margin-top:3px"></div></div><div class="vpic"><button aria-label="Close" onclick="$('qsheet').remove()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="list" id="qList" style="padding:4px 12px 14px"></div></div>`;
+  document.body.appendChild(el);paintQueue();qLoad(L,true)}
+function paintQueue(){const box=$('qList'),L=myRoom&&S[lead(myRoom)];if(!box||!L)return;const c=QC[L.entity_id],items=c&&c.items||[];
+  if(!items.length){box.innerHTML=`<div class="muted vpnote">${c?'The queue is empty.':'Loading the queue…'}</div>`;return}
+  const sh=modeNow(L).shuffle,i=qNow(L,items),played=QPLAYED[L.entity_id]||new Set(),row=(x,n,cls)=>`<button class="qrow ${cls}" onclick="call('sonos','play_queue',{queue_position:${n}},'${L.entity_id}');setTimeout(()=>{qLoad(S['${L.entity_id}'],true)},1500)"><span class="qn">${cls==='now'?'▶':n+1}</span><span class="qx"><b>${esc(x.t)}</b><span>${esc([x.ar,x.al].filter(Boolean).join(' · '))}</span></span></button>`;
+  $('qSub').textContent=items.length+' songs'+(sh?' · shuffle on':'');
+  if(!sh){box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+(items[i+1]?`<div class="qsec">Up next</div>`+items.slice(i+1).map((x,j)=>row(x,i+1+j,'')).join(''):'')+(i>0?`<div class="qsec">Played</div>`+items.slice(0,i).map((x,j)=>row(x,j,'done')).join(''):'');}
+  else{const done=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&played.has(o.x.t.toLowerCase())),rest=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&!played.has(o.x.t.toLowerCase()));
+    box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+`<div class="qsec">Coming up · shuffled, so in any order</div>`+rest.map(o=>row(o.x,o.n,'')).join('')+(done.length?`<div class="qsec">Played</div>`+done.map(o=>row(o.x,o.n,'done')).join(''):'')}}
 function modeTap(k){const L=myRoom&&S[lead(myRoom)];if(!L)return;
   if($('mMode').classList.contains('na')){flash(isLive(L)?'Shuffle and repeat work with playlists, not live stations':'Start a playlist first',3000);return}
   const id=L.entity_id,m=modeNow(L),v=k==='shuffle'?!m.shuffle:{off:'all',all:'one',one:'off'}[m.repeat]||'all';
