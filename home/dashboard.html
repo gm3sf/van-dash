@@ -1137,7 +1137,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-21 4:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-21 6:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1383,7 +1383,7 @@ function connect(){
     if(m.type==='result'&&waiters[m.id]){waiters[m.id](m);delete waiters[m.id];return}
     if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:token()}));
     else if(m.type==='auth_invalid'){try{localStorage.removeItem('ha_token')}catch(x){}setConn('Token rejected',1);$('login').style.display='flex'}
-    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;setTimeout(GUEST?guestLoad:guestWatch,800);
+    else if(m.type==='auth_ok'){setConn('Live');pongWait=false;setTimeout(ordPull,600);setTimeout(GUEST?guestLoad:guestWatch,800);
       pending[send({type:'get_states'})]='states';
       send({type:'subscribe_events',event_type:'state_changed'});setTimeout(loadScenes,300);setTimeout(loadPlat,500);}
     else if(m.type==='result' && pending[m.id]==='states'){m.result.forEach(s=>S[s.entity_id]=s);subWeather();render();setTimeout(ensureSonosWatch,3000);setTimeout(upgradeRT,4000)}
@@ -2273,6 +2273,15 @@ function xmNow(L){const a=L.attributes,ch=a.media_channel||a.media_title||'',n=(
 // SiriusXM channel order: his favorites first; hold and drag a channel to move it (remembered on this device)
 const XM_TOP=[/chill/i,/coffee/i,/spectrum/i,/yacht/i,/watercolou?r/i,/\b80s\b/i,/first wave|1st wave/i];
 const favKey=()=>favTab==='sirius'?'xmOrder':'spOrder_'+favWho;   // SiriusXM, and each person's Spotify list, keep their own order
+// The orders are also kept in Home Assistant (with the HA user), so they hold after the app is closed or the phone clears its storage,
+// and the iPad and phone share them. Loaded from HA each time the dashboard connects; HA's copy wins.
+const ORD_KEYS=()=>['xmOrder',...PEOPLE.map(p=>'spOrder_'+p)];
+function ordPush(){if(GUEST)return;const v={};ORD_KEYS().forEach(k=>{const o=xmOrder(k);if(o)v[k]=o});
+  wsReq({type:'frontend/set_user_data',key:'dash_orders',value:v}).catch(()=>{})}
+function ordPull(){if(GUEST)return;wsReq({type:'frontend/get_user_data',key:'dash_orders'}).then(r=>{const v=r&&r.value;
+    if(!v||!Object.keys(v).length){ordPush();return}   // nothing in HA yet: save this device's order there
+    ORD_KEYS().forEach(k=>{if(Array.isArray(v[k]))try{localStorage.setItem(k,JSON.stringify(v[k]))}catch(e){}});
+    if($('fsheet')&&!fd)try{renderFav()}catch(e){}}).catch(()=>{})}
 function xmOrder(k){try{return JSON.parse(localStorage.getItem(k||'xmOrder')||'null')}catch(e){return null}}
 function spRank(t){const o=xmOrder(favKey());if(o){const i=o.indexOf(t);if(i>=0)return i}return 1e4}
 function xmRank(t){const o=xmOrder(),n=chName(t);if(o){const i=o.indexOf(n);if(i>=0)return i}const j=XM_TOP.findIndex(r=>r.test(n));return (o?o.length:0)+(j>=0?j:100)}
@@ -2288,7 +2297,7 @@ function favDragMove(x,y){if(!fd)return;if(!fd.on){if(Math.hypot(x-fd.x0,y-fd.y0
 function favDragEnd(){if(!fd)return;clearTimeout(fd.timer);const st=fd;fd=null;if(!st.on)return;
   st.r.classList.remove('fdrag');st.r.style.transform='';fdEnd=Date.now();
   const names=[...$('favRows').querySelectorAll('.frow')].map(o=>o.dataset.n);
-  try{localStorage.setItem(favKey(),JSON.stringify(names))}catch(e){}}
+  try{localStorage.setItem(favKey(),JSON.stringify(names))}catch(e){}ordPush()}
 document.addEventListener('pointermove',e=>{if(fd)favDragMove(e.clientX,e.clientY)});
 document.addEventListener('pointerup',favDragEnd);
 document.addEventListener('pointercancel',()=>{if(fd&&!fd.on){clearTimeout(fd.timer);fd=null}});
