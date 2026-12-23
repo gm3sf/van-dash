@@ -1170,7 +1170,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div id="pBody"></div>
   </section>
   <div class="tile stack vstack">
-    <section class="sub" onclick="vacList()">
+    <section class="sub vacsub" onclick="vacList()">
     <h2><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.4"/><path d="M6.5 15.5h11"/></svg><span id="oHead">Vacuums</span></h2>
     <div id="oRows"></div>
     </section>
@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 7:47p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 7:52p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -5153,5 +5153,11 @@ let lastAt=0;setInterval(()=>{const e=typeof S!=='undefined'&&S['sensor.overhead
 })();
 </script>
 
+<script>
+/* iPad: Overhead sits in the right column and Vacuums under Climate; phone keeps its order */
+(function(){const mq=matchMedia('(min-width:561px)');function place(){const ov=document.querySelector('.ovsub'),vc=document.querySelector('.vacsub'),cs=document.querySelector('.cstack'),vs=document.querySelector('.vstack');if(!ov||!vc||!cs||!vs)return;
+  if(mq.matches){if(ov.parentNode!==vs){cs.appendChild(vc);vs.insertBefore(ov,vs.firstChild)}}else if(ov.parentNode!==cs){vs.insertBefore(vc,vs.firstChild);cs.appendChild(ov)}}
+  place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
+</script>
 </body>
 </html>
