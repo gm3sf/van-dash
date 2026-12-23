@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 6:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 6:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4752,7 +4752,7 @@ setInterval(liveTick,15000);
   #ovMap .maplibregl-ctrl-attrib{font-size:9px;opacity:.7}
   .ovlive{position:absolute;right:14px;top:14px;z-index:3;font-size:11px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.88);padding:6px 11px;border-radius:14px;border:1px solid rgba(0,0,0,.08);pointer-events:none}
   .ovlive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45d164;margin-right:6px;vertical-align:1px}.ovlive.stale i{background:#d9a35b}
-  .ovleg{position:absolute;left:14px;right:60px;bottom:12px;line-height:1.9;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
+  .ovleg{position:absolute;left:14px;right:52px;bottom:12px;z-index:2;line-height:1.9;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
   .ovpl{width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .ovpl svg{width:30px;height:30px;transition:transform .9s linear;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.25))}
   .ovpl.sel svg{width:42px;height:42px}.ovpl.heli svg{width:36px;height:36px}.ovpl.heli.sel svg{width:46px;height:46px}
@@ -4804,8 +4804,8 @@ setInterval(liveTick,15000);
   /* aircraft details pop-up */
   #ovPop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
   #ovPop .ovpc{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-  #ovPop .ovpx{position:sticky;top:12px;z-index:5;display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:12px 0 -50px 12px;border-radius:50%;border:0;background:rgba(20,20,20,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:17px;cursor:pointer;padding:0}
-  #ovPop .ph{position:relative;aspect-ratio:16/9;background:#e9e4dc;border-radius:28px 28px 0 0;overflow:hidden}
+  #ovPop .ovpxw{position:sticky;top:0;height:0;z-index:5}#ovPop .ovpx{position:absolute;top:12px;left:12px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:0;background:rgba(20,20,20,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:17px;cursor:pointer;padding:0}
+  #ovPop .ph{margin:0;font-size:inherit;letter-spacing:normal;text-transform:none;position:relative;aspect-ratio:16/9;background:#e9e4dc;border-radius:28px 28px 0 0;overflow:hidden}
   #ovPop .ph img{width:100%;height:100%;object-fit:cover;display:block}
   #ovPop .ph .cr{position:absolute;right:10px;bottom:8px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:9px}
   #ovPop .ph .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a99a86}
@@ -5044,7 +5044,7 @@ async function mountMap(){const el=document.getElementById('ovMap');if(map)retur
     const ro=new ResizeObserver(()=>map&&map.resize());ro.observe(el);map.on('remove',()=>ro.disconnect());
     const home=document.createElement('div');home.className='ovhome';home.innerHTML='<svg viewBox="-12 -12 24 24"><path d="M-9 3 V-3 L0 -10 L9 -3 V7 H-9z M-3 7 V1 H3 V7"/></svg>';
     new gl.Marker({element:home}).setLngLat([HOME.lon,HOME.lat]).addTo(map);
-    map.on('load',()=>{addHills();
+    map.on('load',()=>{addHills();const at=el.querySelector('.maplibregl-ctrl-attrib');if(at)at.classList.remove('maplibregl-compact-show');
       map.addSource('rings',{type:'geojson',data:{type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))}});
       map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#7b6a55','line-opacity':['case',['>',['get','m'],15],.25,.5],'line-width':1,'line-dasharray':[1.5,3]}});
       map.addSource('trails',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -5094,7 +5094,7 @@ function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if
 /* ---- aircraft details pop-up ---- */
 window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const ti=typeInfo(a.t),r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0,c=document.getElementById('ovPopC');
   const yr=a.year&&+a.year>1900?+a.year:null;let W=null;
-  const draw=ph=>{c.innerHTML=`<button class="ovpx" onclick="ovPopClose()" aria-label="Close">✕</button><div class="ph">${ph?`<img src="${esc(ph.src)}" alt="" onerror="if(this.dataset.fb!=='1'&&'${esc(ph.fb||'')}'){this.dataset.fb='1';this.src='${esc(ph.fb||'')}'}"><span class="cr">${ph.exact?'© '+esc(ph.by||'')+' · planespotters.net':'Type photo · Wikipedia'}</span>`:`<div class="none"><svg viewBox="-14 -14 28 28"><path d="${sym(a)}"/>${isHeli(a)?`<path d="${ROTOR}"/>`:''}</svg></div>`}</div>
+  const draw=ph=>{c.innerHTML=`<div class="ovpxw"><button class="ovpx" onclick="ovPopClose()" aria-label="Close">✕</button></div><div class="ph">${ph?`<img src="${esc(ph.src)}" alt="" onerror="if(this.dataset.fb!=='1'&&'${esc(ph.fb||'')}'){this.dataset.fb='1';this.src='${esc(ph.fb||'')}'}"><span class="cr">${ph.exact?'© '+esc(ph.by||'')+' · planespotters.net':'Type photo · Wikipedia'}</span>`:`<div class="none"><svg viewBox="-14 -14 28 28"><path d="${sym(a)}"/>${isHeli(a)?`<path d="${ROTOR}"/>`:''}</svg></div>`}</div>
     <div class="pb"><div class="pk">${a.mil?'★ Military':''}${a.mil&&op&&op!=='Military'?' · ':''}${op&&!(a.mil&&op==='Military')?esc(op):(a.mil?'':'Aircraft')}</div><h3>${esc(ti?ti.n:typeName(a))}</h3><div class="role">${esc(ti?ti.role+' · '+ti.mk:(W&&W.desc?W.desc.replace(/^./,c=>c.toUpperCase())+' · ':'')+(a.t||''))}</div>
       ${ti?`<p class="about">${esc(ti.about)}</p>
       <div class="fg"><div><small>Top speed</small><b>${esc(ti.spd)}</b></div><div><small>Range</small><b>${esc(ti.rng)}</b></div><div><small>Wingspan</small><b>${esc(ti.span)}</b></div>
