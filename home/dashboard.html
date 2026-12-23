@@ -1153,12 +1153,11 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
   <section class="sub csub" onclick="openDetail('climate')">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0 1 1-4 0Z"/><path d="M11 9v7.5"/><path d="M18 3v8M14.5 5l7 4M21.5 5l-7 4"/></svg>Climate</h2>
     <div id="cRows"></div>
+    <div class="ltrow" onclick="event.stopPropagation();openDetail('lights')"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg><span>Lights</span><small><b id="lBig">0</b> on · All off ›</small><div id="lRows" hidden></div></div>
   </section>
-  <section class="sub lsub" onclick="openDetail('lights')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Lights</h2>
-    <div class="big" id="lBig">0</div>
-    <div class="muted">lights on</div>
-    <div id="lRows" style="margin-top:16px"></div>
+  <section class="sub lsub ovsub" onclick="ovOpen()">
+    <h2><svg class="hi" viewBox="0 0 24 24"><path d="M2 13l20-6-6 7 1 6-3-4-4 2 1-4z" stroke-linejoin="round"/></svg>Overhead</h2>
+    <div id="ovCard"><div class="muted" style="margin:4px 0">Looking for planes…</div></div>
   </section>
   </div>
   <section class="tile ptile" id="pTile" onclick="openDetail('pool')">
@@ -1187,7 +1186,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 11:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 1:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4709,5 +4708,329 @@ async function liveTick(){if(document.hidden)return;
   renderSports();renderPrime()}
 setInterval(liveTick,15000);
 </script>
+<!-- ===== Overhead: planes over the house (free ADS-B feeds: adsb.lol, airplanes.live) ===== -->
+<style>
+  .ltrow{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+  .ltrow svg{width:17px;height:17px;fill:none;stroke:var(--wood);stroke-width:1.6}
+  .ltrow small{margin-left:auto;color:var(--soft);font-size:13px}.ltrow small b{font-weight:400;color:var(--ink)}
+  .ovc{display:flex;gap:14px;align-items:center}
+  .ovdial{flex:none;width:84px;height:84px}
+  .ovf{font-size:24px;font-weight:200;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovr{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovm{font-size:12.5px;color:var(--soft);margin-top:5px;line-height:1.35}
+  .ovchips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.ovchip{font-size:11.5px;border:1px solid var(--hair);border-radius:14px;padding:4px 10px;color:var(--soft)}
+  .ovmil{margin-top:12px;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(95,107,46,.12);border:1px solid rgba(95,107,46,.35)}
+  .ovmil b{font-size:12px;font-weight:600;color:#55612a;letter-spacing:1.5px}.ovmil span{font-size:12.5px;color:var(--ink);opacity:.8;display:block;margin-top:1px}
+  body.walnut .ovmil b,body.blueprint .ovmil b,body.slate .ovmil b,body.vice .ovmil b,body.macan .ovmil b,body.motorsport .ovmil b{color:#b9c77e}
+  .ovf.mil{color:#4f5b24}body.walnut .ovf.mil,body.blueprint .ovf.mil,body.slate .ovf.mil,body.vice .ovf.mil,body.macan .ovf.mil,body.motorsport .ovf.mil{color:#b9c77e}
+
+  #ovFull{background:var(--bg);color:var(--ink)}
+  #ovFull .ovtop{flex:none;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 10px calc(22px + env(safe-area-inset-left))}
+  #ovFull .ovtl{font-size:13px;letter-spacing:4px;font-weight:600;color:var(--wood);display:flex;gap:10px;align-items:center;text-transform:uppercase}
+  #ovFull .ovtl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+  #ovFull .ovtools{display:flex;gap:8px;align-items:center}
+  .ovbtn{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:18px;padding:7px 14px;cursor:pointer}
+  .ovbtn.on{border-color:#5f6b2e;color:#4f5b24;background:rgba(95,107,46,.12)}
+  .ovbtn.done{border-color:var(--wood);color:var(--wood)}
+  #ovFull .ovbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;padding:0 calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+  #ovMap{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--hair);background:#efeae2;min-height:300px}
+  #ovMap .maplibregl-ctrl-attrib{font-size:9px;opacity:.7}
+  .ovlive{position:absolute;right:14px;top:14px;z-index:3;font-size:11px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.88);padding:6px 11px;border-radius:14px;border:1px solid rgba(0,0,0,.08);pointer-events:none}
+  .ovlive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45d164;margin-right:6px;vertical-align:1px}.ovlive.stale i{background:#d9a35b}
+  .ovleg{position:absolute;left:14px;bottom:12px;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
+  .ovpl{width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .ovpl svg{width:22px;height:22px;transition:transform .9s linear;filter:drop-shadow(0 1px 1.5px rgba(255,255,255,.9))}
+  .ovpl.sel svg{width:34px;height:34px}
+  .ovpl .ovtag{position:absolute;left:30px;top:-2px;white-space:nowrap;font-size:11px;letter-spacing:.5px;color:#3e3a35;text-shadow:0 0 3px #f6f3ee,0 0 3px #f6f3ee,0 0 3px #f6f3ee;pointer-events:none}
+  .ovpl.sel .ovtag{left:38px;top:-10px;background:#1b1a18;color:#fff;text-shadow:none;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:500;letter-spacing:1px;line-height:1.3}
+  .ovpl.sel .ovtag small{display:block;font-weight:300;font-size:11px;color:#cfc8bf}
+  .ovpl.milp .ovtag{color:#4a5526}.ovpl.sel.milp .ovtag{background:#3f4a1f;color:#fff}
+  .ovhome{width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .ovhome svg{width:20px;height:20px;fill:none;stroke:#6b4a30;stroke-width:1.7;stroke-linejoin:round}
+  #ovSide{display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .ovair{font-size:12px;letter-spacing:3px;color:var(--soft);text-transform:uppercase}
+  .ovfl{font-size:50px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:6px}.ovfl.mil{color:#4f5b24}
+  .ovtyp{font-size:15px;color:var(--soft);margin-top:8px;cursor:pointer}.ovtyp u{text-decoration:none;border-bottom:1px solid var(--hair)}
+  .ovroute{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px}
+  .ovroute b{display:block;font-size:32px;font-weight:200}.ovroute small{font-size:11px;color:var(--soft);letter-spacing:1px;text-transform:uppercase;display:block;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovprog{position:relative;height:2px;background:var(--hair);margin:14px 0 4px}.ovprog span{position:absolute;left:0;top:0;bottom:0;background:var(--wood)}
+  .ovstats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:22px}
+  .ovst{padding:13px 0;border-bottom:1px solid var(--hair)}.ovst:nth-child(odd){padding-right:14px}.ovst:nth-child(even){padding-left:14px;border-left:1px solid var(--hair)}
+  .ovst div{font-size:11px;letter-spacing:2.5px;color:var(--soft)}.ovst b{font-size:25px;font-weight:200;display:block;margin-top:4px}.ovst b small{font-size:13px;color:var(--soft);margin-left:3px}
+  .ovpass{margin-top:16px;padding:13px 15px;border-radius:14px;background:var(--hair);font-size:14px;line-height:1.4}
+  .ovpass b{font-weight:500}
+  .ovacts{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+  .ovacts button{font:inherit;font-size:14px;letter-spacing:.5px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:22px;padding:12px;cursor:pointer}
+  .ovacts button.pri{border-color:var(--wood);color:var(--wood)}
+  .ovempty{color:var(--soft);font-size:15px;line-height:1.5;margin-top:30px}
+  /* aircraft details pop-up */
+  #ovPop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:20px}
+  #ovPop .ovpc{width:min(560px,100%);max-height:calc(100vh - 40px);overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  #ovPop .ph{position:relative;aspect-ratio:16/9;background:#e9e4dc;border-radius:28px 28px 0 0;overflow:hidden}
+  #ovPop .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  #ovPop .ph .cr{position:absolute;right:10px;bottom:8px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:9px}
+  #ovPop .ph .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a99a86}
+  #ovPop .ph .none svg{width:90px;height:90px;fill:#cfc4b4}
+  #ovPop .pb{padding:20px 24px 24px}
+  #ovPop .pk{font-size:11px;letter-spacing:3px;color:var(--soft);text-transform:uppercase}
+  #ovPop h3{font-size:30px;font-weight:200;margin:4px 0 2px;line-height:1.15}
+  #ovPop .role{color:var(--soft);font-size:14px}
+  #ovPop .about{font-size:14.5px;line-height:1.55;margin:14px 0 0}
+  #ovPop .fg{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);margin-top:16px}
+  #ovPop .fg div{padding:11px 0;border-bottom:1px solid var(--hair)}
+  #ovPop .fg small{display:block;font-size:10.5px;letter-spacing:2px;color:var(--soft);text-transform:uppercase}
+  #ovPop .fg b{font-weight:300;font-size:17px}
+  #ovPop .fact{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--hair);font-size:14px;line-height:1.45}
+  #ovPop .fact b{font-weight:500}
+  #ovPop .sh{font-size:11px;letter-spacing:3px;color:var(--soft);text-transform:uppercase;margin:20px 0 6px}
+  #ovPop .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14.5px}#ovPop .kv span{color:var(--soft)}
+  #ovPop .pf{display:flex;gap:8px;margin-top:18px}#ovPop .pf button{flex:1;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:22px;padding:12px;cursor:pointer}
+  #ovPop .pf button.pri{border-color:var(--wood);color:var(--wood)}
+  @media (max-width:900px){
+    #ovFull .ovbody{grid-template-columns:1fr;grid-template-rows:minmax(300px,55vh) auto;overflow-y:auto;gap:18px}
+    #ovSide{overflow:visible}.ovfl{font-size:40px}
+  }
+</style>
+
+<div class="full" id="ovFull">
+  <div class="ovtop">
+    <div class="ovtl"><svg viewBox="0 0 24 24"><path d="M2 13l20-6-6 7 1 6-3-4-4 2 1-4z"/></svg>Overhead</div>
+    <div class="ovtools"><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button><button class="ovbtn done" onclick="ovClose()">Done</button></div>
+  </div>
+  <div class="ovbody">
+    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg">· · · FLOWN &nbsp; — — NEXT 3 MIN &nbsp; RINGS 5 MI</div></div>
+    <div id="ovSide"></div>
+  </div>
+</div>
+<div id="ovPop" onclick="if(event.target===this)ovPopClose()"><div class="ovpc" id="ovPopC"></div></div>
+
+<script>
+(()=>{if(typeof GUEST!=='undefined'&&GUEST)return;
+const HOME={lat:38.3488,lon:-120.7741};          // the house (same spot the weather uses)
+const CIV_MI=15, MIL_MI=60, FEED_NM=55;           // airliners within 15 mi, military out to 60 mi
+const JET='M0-11c1 0 1.5 1.2 1.5 2.6V-3l9 5v2.2l-9-2.6V6l3 2.2V10L0 9 -4.5 10V8.2l3-2.2V1.6l-9 2.6V2l9-5v-5.4C-1.5-9.8-1-11 0-11z';
+const PROP='M0-9c.9 0 1.2.9 1.2 2V-3h9.5v2.2H1.2V5l3.2.8V8H-4.4V5.8L-1.2 5v-5.8h-9.5V-3h9.5v-4c0-1.1.3-2 1.2-2z';
+const HELI='M-1.6-4h3.2v9l1.5 4h-6.2l1.5-4zM-11-1.2h22v1.4h-22zM-.7-10h1.4v20h-1.4z';
+const STAR='M0-9l2.6 6 6.4.5-4.9 4.2 1.5 6.3L0 4.6-5.6 8l1.5-6.3L-9-2.5l6.4-.5z';
+const MIL_C='#4a5526';
+let ac=[],trails={},sel=null,milOnly=false,lastOK=0,routes={},photos={},map=null,mk={},full=false,tmr=null,busy=false;
+
+/* ---- aircraft types: what the details pop-up says about each type ---- */
+const T=(n,role,mk,first,spd,rng,span,crew,about,fact)=>({n,role,mk,first,spd,rng,span,crew,about,fact});
+const TYPES={
+ C17:T('C-17 Globemaster III','Strategic airlifter','Boeing','1991','515 mph','2,800 mi','170 ft','3','The Air Force\'s workhorse heavy lifter. It carries tanks, helicopters or about 100 paratroopers across oceans, then lands on short, rough runways near the front.','It can back up under its own power using thrust reversers, and stop in about 3,000 ft. Travis AFB, about 60 miles southwest of you, flies a big C-17 fleet.'),
+ C5M:T('C-5M Super Galaxy','Strategic airlifter','Lockheed Martin','1968 (C-5A)','518 mph','5,500 mi','223 ft','7','The largest aircraft in the US military. Its nose swings up and its tail opens so cargo can roll straight through.','It can carry two M1 Abrams tanks at once. Travis AFB is one of its two main West Coast homes.'),
+ KC46:T('KC-46A Pegasus','Aerial refueling tanker','Boeing','2015','570 mph','7,300 mi','157 ft','3 + boom','A 767-based tanker that refuels other aircraft in flight through a boom or a hose-and-drogue, and can carry cargo and patients too.','The boom operator flies the boom from a seat up front using 3D video screens instead of looking out a rear window. Travis AFB flies KC-46s.'),
+ K35R:T('KC-135R Stratotanker','Aerial refueling tanker','Boeing','1956','530 mph','1,500 mi','131 ft','3','The Air Force\'s long-serving tanker, a cousin of the Boeing 707. Most of the fleet is over 60 years old and still flying daily.','The boom operator lies on their stomach in the tail, looking out a window to steer the boom into the receiving jet.'),
+ KC10:T('KC-10 Extender','Tanker and cargo','McDonnell Douglas','1980','619 mph','4,400 mi','165 ft','4','A DC-10-based tanker that could also haul big loads of cargo. Retired by the Air Force in 2024.','If you see one now, it\'s almost certainly a contractor or museum flight.'),
+ C130:T('C-130 Hercules','Tactical airlifter','Lockheed','1954','366 mph','2,400 mi','133 ft','5','The four-turboprop transport that can land on dirt strips almost anywhere. Used for cargo, firefighting, search and rescue and more.','It has been in continuous production longer than any other military aircraft, since the 1950s.'),
+ C30J:T('C-130J Super Hercules','Tactical airlifter','Lockheed Martin','1996','410 mph','2,000 mi','133 ft','3','The modern Hercules, with six-blade propellers and a glass cockpit. Cal Fire and the Coast Guard fly versions of it too.','The California Air National Guard flies C-130Js with modular firefighting systems that drop 3,000 gallons of retardant.'),
+ U2:T('U-2 Dragon Lady','High-altitude reconnaissance','Lockheed','1955','475 mph','7,000 mi','105 ft','1','A spy plane that cruises above 70,000 ft, so high pilots wear pressure suits like astronauts. Based at Beale AFB, about 50 miles north of you.','On landing, a chase car races behind it at over 100 mph while a second pilot radios altitude calls, because the view from the cockpit is so poor.'),
+ Q4:T('RQ-4 Global Hawk','High-altitude surveillance drone','Northrop Grumman','1998','390 mph','14,000 mi','131 ft','Flown remotely','An unmanned spy plane that can stay up more than 30 hours at around 60,000 ft. Beale AFB operates them.','Its wingspan is about as wide as a Boeing 737\'s.'),
+ F35:T('F-35 Lightning II','Stealth multirole fighter','Lockheed Martin','2006','Mach 1.6','1,350 mi','35 ft','1','The newest US stealth fighter, in Air Force, Marine (short takeoff) and Navy (carrier) versions. Navy F-35Cs fly out of Lemoore, south of you.','The pilot\'s helmet shows a view through the jet itself, using cameras around the airframe.'),
+ F18S:T('F/A-18E/F Super Hornet','Carrier-based strike fighter','Boeing','1995','Mach 1.8','1,450 mi','45 ft','1–2','The Navy\'s main carrier fighter. NAS Lemoore in the Central Valley is its West Coast home.','Its wingtips fold up so more jets fit on a carrier deck.'),
+ F18H:T('F/A-18 Hornet','Strike fighter','McDonnell Douglas','1978','Mach 1.8','1,250 mi','40 ft','1','The original Hornet, still flown by the Marines and the Blue Angels until 2020.','It was the first jet designed from the start to switch between fighter and attack roles.'),
+ E18G:T('EA-18G Growler','Electronic warfare','Boeing','2006','Mach 1.8','1,400 mi','45 ft','2','A Super Hornet built to jam enemy radar and communications.','It replaced the EA-6B Prowler and carries pods instead of the cannon.'),
+ P8:T('P-8A Poseidon','Maritime patrol','Boeing','2009','564 mph','4,000 mi','124 ft','9','A 737 converted to hunt submarines and patrol oceans, dropping sonobuoys from its belly.','It has a bomb bay for torpedoes, unusual for an airliner-based plane.'),
+ E2:T('E-2 Hawkeye','Carrier airborne early warning','Northrop Grumman','1960','400 mph','1,700 mi','81 ft','5','A carrier plane with a 24-ft rotating radar dish on its back, acting as an eye in the sky for the fleet.','Its wings fold back along the fuselage to fit on the carrier.'),
+ C2:T('C-2 Greyhound','Carrier onboard delivery','Grumman','1964','350 mph','1,300 mi','81 ft','4','Delivers mail, parts and people to aircraft carriers at sea.','It lands on carriers with a tailhook, stopping in about 300 ft.'),
+ V22:T('V-22 Osprey','Tiltrotor transport','Bell Boeing','1989','316 mph','1,000 mi','84 ft','4','Takes off like a helicopter, then tilts its rotors forward to fly like a plane.','It flies about twice as fast as the helicopters it replaced.'),
+ H60:T('H-60 Black Hawk / Seahawk','Utility helicopter','Sikorsky','1974','180 mph','370 mi','54 ft','2–4','The military\'s standard utility helicopter, used for troops, medevac and rescue. Cal Fire flies Firehawks.','There are more than 4,000 of them in service worldwide.'),
+ H47:T('CH-47 Chinook','Heavy-lift helicopter','Boeing','1961','196 mph','400 mi','60 ft','3','The twin-rotor heavy lifter, easy to spot by its two big rotors. The California Army National Guard flies them out of Stockton.','It can lift more than 26,000 lb, enough for a light howitzer.'),
+ B52:T('B-52 Stratofortress','Strategic bomber','Boeing','1952','650 mph','8,800 mi','185 ft','5','The eight-engine bomber that has flown since the Eisenhower era and is planned to keep flying into the 2050s.','Some B-52 crews are the grandchildren of the plane\'s first pilots.'),
+ B1:T('B-1B Lancer','Supersonic bomber','Rockwell','1974','900+ mph','5,900 mi','137 ft','4','A swing-wing bomber that sweeps its wings back for high-speed runs.','It carries the largest internal payload of any US bomber.'),
+ B2:T('B-2 Spirit','Stealth bomber','Northrop Grumman','1989','630 mph','6,900 mi','172 ft','2','The flying-wing stealth bomber. Only 20 were built, and 19 remain.','It often flies round trips of more than 30 hours from Missouri.'),
+ T38:T('T-38 Talon','Supersonic jet trainer','Northrop','1959','858 mph','1,140 mi','25 ft','2','The trainer nearly every Air Force pilot has flown. NASA astronauts fly them too.','It was the world\'s first supersonic trainer.'),
+ B738:T('Boeing 737-800','Narrow-body airliner','Boeing','1997','520 mph','3,500 mi','117 ft','2','The most common airliner over the US, flown by Southwest, United, American, Alaska and more.','At any moment there are about 1,250 737s in the air worldwide.'),
+ B739:T('Boeing 737-900','Narrow-body airliner','Boeing','2000','520 mph','3,200 mi','117 ft','2','The stretched 737, popular with United, Delta and Alaska on coast-to-coast routes.','Seats about 180 people.'),
+ B38M:T('Boeing 737 MAX 8','Narrow-body airliner','Boeing','2016','520 mph','4,000 mi','118 ft','2','The newest 737, with bigger, quieter engines and split-tip winglets.','Its engines are so large the nose gear was lengthened to fit them.'),
+ B39M:T('Boeing 737 MAX 9','Narrow-body airliner','Boeing','2017','520 mph','3,800 mi','118 ft','2','The stretched MAX, flown by United and Alaska.','Seats up to about 220.'),
+ B737:T('Boeing 737-700','Narrow-body airliner','Boeing','1997','520 mph','3,800 mi','117 ft','2','The shorter 737, the backbone of Southwest\'s fleet for years.','Southwest is the world\'s largest 737 operator.'),
+ A320:T('Airbus A320','Narrow-body airliner','Airbus','1987','515 mph','3,800 mi','118 ft','2','Europe\'s answer to the 737, flown by United, American, Delta, JetBlue and more.','It was the first airliner with fly-by-wire controls and side-stick controllers.'),
+ A321:T('Airbus A321','Narrow-body airliner','Airbus','1993','515 mph','3,500 mi','118 ft','2','The stretched A320, common on transcontinental routes.','Seats about 190–220.'),
+ A20N:T('Airbus A320neo','Narrow-body airliner','Airbus','2014','515 mph','3,900 mi','118 ft','2','The new-engine A320, about 15–20% more fuel efficient.','"neo" stands for New Engine Option.'),
+ A21N:T('Airbus A321neo','Narrow-body airliner','Airbus','2016','515 mph','4,600 mi','118 ft','2','The best-selling version of the A320 family, now flying routes once flown by wide-bodies.','Long-range versions can fly the US East Coast to Europe.'),
+ A319:T('Airbus A319','Narrow-body airliner','Airbus','1995','515 mph','4,200 mi','111 ft','2','The shortened A320.','The US government flies some as VIP transports.'),
+ B752:T('Boeing 757-200','Narrow-body airliner','Boeing','1982','530 mph','4,500 mi','125 ft','2','A tall, powerful narrow-body known for steep, quick climbs.','Pilots call it a "rocket" for its climb performance. The C-32 (Air Force Two) is a 757.'),
+ B763:T('Boeing 767-300','Wide-body airliner','Boeing','1986','530 mph','6,800 mi','156 ft','2','A twin-aisle jet used for long routes and lots of cargo (FedEx, UPS, Amazon).','The KC-46 tanker is built on the 767.'),
+ B772:T('Boeing 777-200','Wide-body airliner','Boeing','1994','560 mph','8,500 mi','200 ft','2','A big twin-engine long-hauler.','Its engines are about as wide as a 737\'s body.'),
+ B77W:T('Boeing 777-300ER','Wide-body airliner','Boeing','2003','560 mph','8,500 mi','213 ft','2','The long-range stretched 777, flagship of many international airlines.','Its GE90 engines were the most powerful jet engines ever built when it entered service.'),
+ B788:T('Boeing 787-8 Dreamliner','Wide-body airliner','Boeing','2009','560 mph','8,400 mi','197 ft','2','A carbon-composite long-hauler with bigger windows and higher cabin humidity.','Its windows dim electronically instead of using shades.'),
+ B789:T('Boeing 787-9 Dreamliner','Wide-body airliner','Boeing','2013','560 mph','8,800 mi','197 ft','2','The stretched 787, common on United\'s Pacific routes out of SFO.','Its wings flex up to about 25 ft at the tips in flight.'),
+ E75L:T('Embraer E175','Regional jet','Embraer','2003','515 mph','2,500 mi','85 ft','2','The regional jet behind most "United Express", "Alaska Horizon" and "Delta Connection" flights.','Made in Brazil, it has no middle seats.'),
+ CRJ9:T('Bombardier CRJ-900','Regional jet','Bombardier','2001','515 mph','1,800 mi','81 ft','2','A stretched regional jet common on short hops.','The CRJ program is now owned by Mitsubishi.'),
+ C172:T('Cessna 172 Skyhawk','Light trainer and touring plane','Cessna','1955','140 mph','800 mi','36 ft','1','The most-produced aircraft in history, the plane most pilots learn on.','More than 45,000 have been built.'),
+ PC12:T('Pilatus PC-12','Single-engine turboprop','Pilatus','1991','330 mph','2,000 mi','53 ft','1–2','A Swiss single turboprop used as a business plane and air ambulance. The Air Force flies them as the U-28.','It can land on gravel and grass strips.'),
+};
+const ALIAS={C5:'C5M',K46:'KC46',KC46A:'KC46',KC135:'K35R',K35E:'K35R',C30:'C130',C17A:'C17',U2S:'U2',RQ4:'Q4',GLHK:'Q4',F35A:'F35',F35B:'F35',F35C:'F35',F18:'F18S',FA18:'F18S',H60G:'H60',UH60:'H60',S70:'H60',CH47:'H47',T38C:'T38',B38:'B38M',BCS3:'A321'};
+function typeInfo(t){if(!t)return null;t=String(t).toUpperCase();return TYPES[t]||TYPES[ALIAS[t]]||null}
+
+/* ---- maths ---- */
+const R2=Math.PI/180;
+function dist(a,b,c,d){const x=Math.sin((c-a)*R2/2)**2+Math.cos(a*R2)*Math.cos(c*R2)*Math.sin((d-b)*R2/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))}
+function brg(a,b,c,d){const y=Math.sin((d-b)*R2)*Math.cos(c*R2),x=Math.cos(a*R2)*Math.sin(c*R2)-Math.sin(a*R2)*Math.cos(c*R2)*Math.cos((d-b)*R2);return (Math.atan2(y,x)/R2+360)%360}
+const CMP=['N','NE','E','SE','S','SW','W','NW'],cmp=d=>CMP[Math.round(((d%360)+360)%360/45)%8];
+function dest(lat,lon,brgDeg,mi){const d=mi/3958.8,b=brgDeg*R2,p=lat*R2,l=lon*R2,p2=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(b));return [(l+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(p2)))/R2,p2/R2]}
+const n0=v=>Math.round(v).toLocaleString();
+const isMil=a=>!!a.mil;
+function altFt(a){return a.alt_baro==='ground'?0:(+a.alt_baro||+a.alt_geom||0)}
+function mph(a){return a.gs!=null?a.gs*1.15078:null}
+function callsign(a){return (a.flight||'').trim()}
+function label(a){const c=callsign(a);if(/^RCH\d/.test(c))return 'REACH '+c.slice(3);if(c){const m=c.match(/^([A-Z]{3})(\d+[A-Z]?)$/);const IATA={UAL:'UA',SWA:'WN',AAL:'AA',DAL:'DL',ASA:'AS',JBU:'B6',SKW:'OO',FDX:'FX',UPS:'5X',NKS:'NK',FFT:'F9',HAL:'HA',AAY:'G4',QXE:'QX',ENY:'MQ',RPA:'YX',ACA:'AC',WJA:'WS',AMX:'AM',VOI:'Y4',VIV:'VB',CPZ:'CP'};
+  if(m&&IATA[m[1]])return IATA[m[1]]+' '+m[2];return c.replace(/^([A-Z]+)(\d+)$/,'$1 $2')}return a.r||a.hex.toUpperCase()}
+const AIRLINE={UAL:'United Airlines',SWA:'Southwest Airlines',AAL:'American Airlines',DAL:'Delta Air Lines',ASA:'Alaska Airlines',JBU:'JetBlue',SKW:'SkyWest',FDX:'FedEx',UPS:'UPS Airlines',NKS:'Spirit',FFT:'Frontier',HAL:'Hawaiian Airlines',AAY:'Allegiant',QXE:'Horizon Air',ENY:'Envoy',RPA:'Republic Airways',ACA:'Air Canada',WJA:'WestJet',AMX:'Aeroméxico',VOI:'Volaris',GTI:'Atlas Air',ABX:'ABX Air',KAP:'Cape Air',EJA:'NetJets',LXJ:'Flexjet',RCH:'US Air Force · Air Mobility Command',CNV:'US Navy',PAT:'US Army',SAM:'US Air Force · Special Air Mission',CFR:'Cal Fire',CHP:'California Highway Patrol'};
+function operator(a){const c=callsign(a),p=c.slice(0,3);if(AIRLINE[p])return AIRLINE[p];if(/^RCH|^REACH/.test(c))return AIRLINE.RCH;if(a.ownOp)return a.ownOp.replace(/\b(\w)(\w*)/g,(m,f,r)=>f+r.toLowerCase()).replace(/\bUs\b/,'US');return isMil(a)?'Military':''}
+function typeName(a){const ti=typeInfo(a.t);if(ti)return ti.n;if(a.desc)return a.desc.replace(/\b(\w)(\w*)/g,(m,f,r)=>f+r.toLowerCase());return a.t||'Unknown type'}
+function shortType(a){const ti=typeInfo(a.t);return ti?ti.n.replace(/^(Boeing|Airbus|Embraer|Bombardier|Cessna|Pilatus) /,''):(a.t||'')}
+function sym(a){const c=a.category||'';if(c==='A7')return HELI;if(c==='A1'||/^(C1[5-8]\d|C2\d\d|PA\d|SR2|BE\d|M20|PC12|C208)/.test(a.t||''))return PROP;return JET}
+
+/* ---- data ---- */
+async function feed(){const urls=[`https://api.adsb.lol/v2/point/${HOME.lat}/${HOME.lon}/${FEED_NM}`,`https://api.airplanes.live/v2/point/${HOME.lat}/${HOME.lon}/${FEED_NM}`];
+  for(const u of urls){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.ac))return j.ac}catch(e){}}
+  return null}
+async function tick(){if(busy)return;busy=true;try{
+  const raw=await feed();if(!raw){ovLive(true);return}
+  const now=Date.now();lastOK=now;
+  const list=raw.filter(a=>a.lat!=null&&a.lon!=null&&a.hex).map(a=>{a.mil=!!((a.dbFlags||0)&1)||/^(RCH|REACH|CNV|PAT|SAM|EVAC|TOPCAT|NAVY|ARMY|USAF)/.test(callsign(a));a.d=dist(HOME.lat,HOME.lon,a.lat,a.lon);a.b=brg(HOME.lat,HOME.lon,a.lat,a.lon);return a})
+    .filter(a=>a.d<=(a.mil?MIL_MI:CIV_MI)&&altFt(a)>0);
+  list.forEach(a=>{const t=trails[a.hex]||(trails[a.hex]=[]);const l=t[t.length-1];if(!l||l[0]!==a.lon||l[1]!==a.lat)t.push([a.lon,a.lat,now]);while(t.length>240)t.shift()});
+  const keep=new Set(list.map(a=>a.hex));Object.keys(trails).forEach(h=>{if(!keep.has(h)){const t=trails[h];if(!t.length||now-t[t.length-1][2]>5*60000)delete trails[h]}});
+  ac=list;await fetchRoutes(list);
+  if(sel&&!keep.has(sel))sel=null;
+  drawCard();if(full){drawMap();drawSide()}ovLive(false);const lv=document.getElementById('ovLive'),sh=milOnly?ac.filter(isMil):ac;if(lv)lv.innerHTML=`<i></i>LIVE · ${sh.length} AIRCRAFT${milOnly?' · MILITARY':''}`}finally{busy=false}}
+async function fetchRoutes(list){const need=list.filter(a=>callsign(a)&&!(callsign(a) in routes)&&!isMil(a)).slice(0,20);if(!need.length)return;
+  try{const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:need.map(a=>({callsign:callsign(a),lat:a.lat,lng:a.lon}))})});
+    const j=r.ok?await r.json():[];need.forEach(a=>routes[callsign(a)]=null);(j||[]).forEach(x=>{if(!x||!x.callsign)return;const ap=x._airports||[];
+      routes[x.callsign]=ap.length>=2&&x.plausible!==0?{codes:ap.map(p=>p.iata||p.icao),names:ap.map(p=>p.location||p.name),lat:ap.map(p=>+p.lat),lon:ap.map(p=>+p.lon)}:null})}catch(e){need.forEach(a=>routes[callsign(a)]=null)}}
+function route(a){return routes[callsign(a)]||null}
+async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=null;
+  try{const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+a.hex);const j=await r.json();const p=j&&j.photos&&j.photos[0];photos[a.hex]=p?{src:(p.thumbnail_large||p.thumbnail).src,by:p.photographer,link:p.link}:null}catch(e){}
+  return photos[a.hex]}
+function pick(){if(!ac.length)return null;const pool=milOnly?ac.filter(isMil):ac;if(!pool.length)return null;
+  const mil=pool.filter(isMil).sort((x,y)=>x.d-y.d);if(mil.length)return mil[0];return pool.slice().sort((x,y)=>x.d-y.d)[0]}
+// closest approach: where the plane will pass the house if it holds its heading and speed
+function cpa(a){if(a.gs==null||a.track==null)return null;const v=mph(a)/3600,th=a.track*R2,b=a.b*R2,x=a.d*Math.sin(b),y=a.d*Math.cos(b),vx=v*Math.sin(th),vy=v*Math.cos(th);
+  const t=-(x*vx+y*vy)/(vx*vx+vy*vy);if(!(t>0))return {t:0,d:a.d,away:true};const cx=x+vx*t,cy=y+vy*t;return {t,d:Math.hypot(cx,cy),dir:cmp(Math.atan2(cx,cy)/R2),away:false}}
+function passLine(a){const c=cpa(a);if(!c)return '';const t=trails[a.hex]||[];
+  if(c.away){let best=null;t.forEach(p=>{const d=dist(HOME.lat,HOME.lon,p[1],p[0]);if(!best||d<best.d)best={d,t:p[2]}});
+    if(best&&best.d<a.d-.3){const m=Math.round((Date.now()-best.t)/60000),dd=best.d<.6?'<b>right over the house</b>':`<b>${best.d.toFixed(1)} mi</b> from the house`;return `Passed ${dd} ${m<1?'just now':m+' min ago'}, now heading ${cmp(a.track)}.`}
+    return `Heading away from the house, ${cmp(a.track)}.`}
+  const m=c.t/60;return `Will pass ${c.d<.6?'<b>right over the house</b>':`<b>${c.d.toFixed(1)} mi ${c.dir}</b> of the house`} ${m<1?'in under a minute':'in about '+Math.round(m)+' min'}.`}
+
+/* ---- main-screen card ---- */
+function dial(a){const R=38,sc=R/Math.max(5,Math.min(a.mil?MIL_MI:CIV_MI,a.d*1.3)),pt=(lat,lon)=>{const d=dist(HOME.lat,HOME.lon,lat,lon),b=brg(HOME.lat,HOME.lon,lat,lon)*R2,r=Math.min(d*sc,R+4);return [46+r*Math.sin(b),46-r*Math.cos(b)]};
+  const t=(trails[a.hex]||[]).slice(-40),p=pt(a.lat,a.lon),c=a.mil?MIL_C:'var(--ink)';
+  return `<svg class="ovdial" viewBox="0 0 92 92"><circle cx="46" cy="46" r="45" fill="var(--hair)"/><circle cx="46" cy="46" r="30" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/><circle cx="46" cy="46" r="15" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/>
+    ${t.length>1?`<path d="M${t.map(q=>pt(q[1],q[0]).map(v=>v.toFixed(1)).join(' ')).join(' L')}" fill="none" stroke="${a.mil?MIL_C:'var(--wood)'}" stroke-width="2" stroke-dasharray=".1 5" stroke-linecap="round"/>`:''}
+    <g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${a.track||0})"><path d="${sym(a)}" fill="${c}" transform="scale(.85)"/></g>${a.mil?`<path d="${STAR}" fill="${MIL_C}" transform="translate(${(p[0]+10).toFixed(1)} ${(p[1]-9).toFixed(1)}) scale(.45)"/>`:''}
+    <circle cx="46" cy="46" r="4" fill="var(--wood)"/></svg>`}
+function drawCard(){const el=document.getElementById('ovCard');if(!el)return;
+  if(!lastOK){el.innerHTML='<div class="muted" style="margin:4px 0">Looking for planes…</div>';return}
+  const a=pick(),n=ac.length;
+  if(!a){el.innerHTML=`<div class="muted" style="margin:4px 0;line-height:1.5">${milOnly?'No military aircraft within 60 mi right now.':'Clear skies, no planes within 15 mi right now.'}</div>`;return}
+  const r=route(a),low=ac.slice().sort((x,y)=>altFt(x)-altFt(y))[0];
+  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf${a.mil?' mil':''}">${esc(label(a))}</div><div class="ovr">${a.mil?esc(typeName(a)):r?esc(r.codes[0]+' → '+r.codes[r.codes.length-1]):esc(operator(a)||typeName(a))}</div>
+    <div class="ovm">${esc([a.mil?operator(a).split(' · ')[0]:shortType(a),altFt(a)?n0(altFt(a))+' ft':'',a.d.toFixed(a.d<10?1:0)+' mi '+cmp(a.b)].filter(Boolean).join(' · '))}</div></div></div>`;
+  if(a.mil){const c=cpa(a);h+=`<div class="ovmil"><svg width="18" height="18" viewBox="-10 -10 20 20"><path d="${STAR}" fill="${MIL_C}"/></svg><div><b>MILITARY</b><span>${c&&!c.away&&c.d<15?'Heading toward the house':'Within '+Math.ceil(a.d)+' mi'}${ac.filter(isMil).length>1?' · '+ac.filter(isMil).length+' military nearby':''}</span></div></div>`}
+  else h+=`<div class="ovchips">${n>1?`<span class="ovchip">+${n-1} nearby</span>`:''}${low&&low!==a&&altFt(low)<10000?`<span class="ovchip">Lowest ${n0(altFt(low))} ft</span>`:''}</div>`;
+  el.innerHTML=h}
+
+/* ---- full map ---- */
+function circle(mi){const c=[];for(let i=0;i<=72;i++)c.push(dest(HOME.lat,HOME.lon,i*5,mi));return c}
+function mapStyle(){const dark=/walnut|blueprint|slate|vice|macan|motorsport/.test(document.body.className),v=dark?'dark':'light';
+  return {version:8,sources:{
+    base:{type:'raster',tiles:['a','b','c'].map(s=>`https://${s}.basemaps.cartocdn.com/${dark?'dark_nolabels':'rastertiles/voyager_nolabels'}/{z}/{x}/{y}.png`),tileSize:256,attribution:'© OpenStreetMap © CARTO'},
+    hs:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:13,attribution:'Hillshade © Esri'},
+    lab:{type:'raster',tiles:['a','b','c'].map(s=>`https://${s}.basemaps.cartocdn.com/${dark?'dark_only_labels':'rastertiles/voyager_only_labels'}/{z}/{x}/{y}.png`),tileSize:256}},
+   layers:[{id:'base',type:'raster',source:'base',paint:{'raster-saturation':dark?-.3:-.45,'raster-brightness-min':dark?0:.04}},
+     {id:'hs',type:'raster',source:'hs',paint:{'raster-opacity':dark?.18:.32}},
+     {id:'lab',type:'raster',source:'lab',paint:{'raster-opacity':.9}}]}}
+async function mountMap(){const el=document.getElementById('ovMap');if(map)return;
+  try{const gl=await loadML();
+    map=new gl.Map({container:el,style:mapStyle(),center:[HOME.lon,HOME.lat],zoom:8.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+    map.touchZoomRotate.disableRotation();
+    map.addControl(new gl.NavigationControl({showCompass:false}),'top-left');
+    const ro=new ResizeObserver(()=>map&&map.resize());ro.observe(el);map.on('remove',()=>ro.disconnect());
+    const home=document.createElement('div');home.className='ovhome';home.innerHTML='<svg viewBox="-12 -12 24 24"><path d="M-9 3 V-3 L0 -10 L9 -3 V7 H-9z M-3 7 V1 H3 V7"/></svg>';
+    new gl.Marker({element:home}).setLngLat([HOME.lon,HOME.lat]).addTo(map);
+    map.on('load',()=>{
+      map.addSource('rings',{type:'geojson',data:{type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))}});
+      map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#7b6a55','line-opacity':['case',['>',['get','m'],15],.25,.5],'line-width':1,'line-dasharray':[1.5,3]}});
+      map.addSource('trails',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+      map.addLayer({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round'},paint:{'line-color':['case',['get','sel'],'#6b4a30',['get','mil'],MIL_C,'#7d7266'],'line-width':['case',['get','sel'],3,1.6],'line-opacity':['case',['get','sel'],.9,.55],'line-dasharray':[.1,2.6]}});
+      map.addSource('proj',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+      map.addLayer({id:'proj',type:'line',source:'proj',paint:{'line-color':'#6b4a30','line-opacity':.5,'line-width':1.3,'line-dasharray':[4,4]}});
+      drawMap()});
+    map.on('click',e=>{if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&e.originalEvent.target.closest('.ovpl'))return})
+  }catch(e){el.insertAdjacentHTML('beforeend','<div class="ovempty" style="padding:20px">The map couldn\'t load. Check the connection and try again.</div>')}}
+function plEl(a){const d=document.createElement('div');d.className='ovpl';d.innerHTML=`<svg viewBox="-12 -12 24 24"><path/><path class="st"/></svg><span class="ovtag"></span>`;
+  d.onclick=e=>{e.stopPropagation();if(sel===a.hex){ovPopOpen(a.hex)}else{sel=a.hex;drawMap();drawSide()}};return d}
+function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))return;const gl=window.maplibregl,show=milOnly?ac.filter(isMil):ac,keep=new Set();
+  if(!sel){const p=pick();if(p)sel=p.hex}
+  show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map)}
+    m.setLngLat([a.lon,a.lat]);const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide()}};
+    el.classList.toggle('sel',s);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
+    const svg=el.querySelector('svg'),ps=svg.querySelectorAll('path');svg.style.transform=`rotate(${a.track||0}deg)`;ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?(a.mil?'#3f4a1f':'#1b1a18'):a.mil?MIL_C:'#7a7067');
+    ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
+    el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
+  Object.keys(mk).forEach(h=>{if(!keep.has(h)){mk[h].remove();delete mk[h]}});
+  map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
+  const s=show.find(a=>a.hex===sel);map.getSource('proj').setData({type:'FeatureCollection',features:s&&s.gs&&s.track!=null?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[s.lon,s.lat],dest(s.lat,s.lon,s.track,mph(s)*3/60)]}}]:[]});
+  const lv=document.getElementById('ovLive');if(lv&&lastOK)lv.innerHTML=`<i></i>LIVE · ${show.length} AIRCRAFT${milOnly?' · MILITARY':''}`}
+function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=ac.find(x=>x.hex===sel);
+  if(!a){el.innerHTML=`<div class="ovempty">${lastOK?(milOnly?'No military aircraft within 60 miles right now. Tankers and cargo planes from Travis and spy planes from Beale come through often, so check back.':'No planes within 15 miles right now.'):'Looking for planes…'}</div>`;return}
+  const r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0;
+  let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
+    prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(r.names[0]||'')}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(r.names[r.names.length-1]||'')}</small></div></div>
+      <div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}
+  el.innerHTML=`<div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
+    <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r?' · '+esc(a.r):''} ›</div>${prog}
+    <div class="ovstats"><div class="ovst"><div>ALTITUDE</div><b>${alt?n0(alt):'—'}<small>ft</small></b></div><div class="ovst"><div>SPEED</div><b>${sp!=null?Math.round(sp):'—'}<small>mph</small></b></div>
+      <div class="ovst"><div>HEADING</div><b>${a.track!=null?cmp(a.track):'—'}<small>${a.track!=null?Math.round(a.track)+'°':''}</small></b></div><div class="ovst"><div>DISTANCE</div><b>${a.d.toFixed(a.d<10?1:0)}<small>mi ${cmp(a.b)}</small></b></div>
+      <div class="ovst"><div>VERTICAL</div><b>${Math.abs(vr)<200?'Level':vr>0?'Climbing':'Descending'}<small>${Math.abs(vr)<200?'':n0(Math.abs(vr))+' ft/min'}</small></b></div><div class="ovst"><div>SQUAWK</div><b>${esc(a.squawk||'—')}<small>${a.squawk==='7700'?'emergency':a.squawk==='1200'?'VFR':''}</small></b></div></div>
+    <div class="ovpass">${passLine(a)}</div>
+    <div class="ovacts"><button class="pri" onclick="ovPopOpen('${a.hex}')">About this aircraft</button><button onclick="ovFR24('${a.hex}')">Open in Flightradar24 ›</button></div>`}
+function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if(bad&&lastOK){lv.classList.add('stale');lv.innerHTML='<i></i>RECONNECTING'}else if(bad){lv.classList.add('stale');lv.innerHTML='<i></i>NO FLIGHT DATA'}else lv.classList.remove('stale')}
+
+/* ---- aircraft details pop-up ---- */
+window.ovPopOpen=async hex=>{const a=ac.find(x=>x.hex===hex);if(!a)return;const ti=typeInfo(a.t),r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0,c=document.getElementById('ovPopC');
+  const yr=a.year&&+a.year>1900?+a.year:null;
+  const draw=ph=>{c.innerHTML=`<div class="ph">${ph?`<img src="${esc(ph.src)}" alt=""><span class="cr">© ${esc(ph.by||'')} · planespotters.net</span>`:`<div class="none"><svg viewBox="-12 -12 24 24"><path d="${sym(a)}"/></svg></div>`}</div>
+    <div class="pb"><div class="pk">${a.mil?'★ Military · ':''}${esc(op||'Aircraft')}</div><h3>${esc(ti?ti.n:typeName(a))}</h3><div class="role">${esc(ti?ti.role+' · '+ti.mk:(a.t||''))}</div>
+      ${ti?`<p class="about">${esc(ti.about)}</p>
+      <div class="fg"><div><small>Top speed</small><b>${esc(ti.spd)}</b></div><div><small>Range</small><b>${esc(ti.rng)}</b></div><div><small>Wingspan</small><b>${esc(ti.span)}</b></div>
+        <div><small>Crew</small><b>${esc(ti.crew)}</b></div><div><small>First flew</small><b>${esc(ti.first)}</b></div><div><small>Type code</small><b>${esc(a.t||'—')}</b></div></div>
+      <div class="fact"><b>Did you know?</b> ${esc(ti.fact)}</div>`:`<p class="about">${esc(typeName(a))}${a.t?' (type code '+esc(a.t)+')':''}.</p>`}
+      <div class="sh">This aircraft</div>
+      ${a.r?`<div class="kv"><span>Registration</span><b>${esc(a.r)}</b></div>`:''}
+      ${callsign(a)?`<div class="kv"><span>Callsign</span><b>${esc(callsign(a))}</b></div>`:''}
+      ${op?`<div class="kv"><span>Operator</span><b>${esc(op)}</b></div>`:''}
+      ${yr?`<div class="kv"><span>Built</span><b>${yr} · ${new Date().getFullYear()-yr} years old</b></div>`:''}
+      ${r?`<div class="kv"><span>Route</span><b>${esc(r.codes.join(' → '))}</b></div>`:''}
+      <div class="kv"><span>Transponder</span><b>${esc(a.hex.toUpperCase())}</b></div>
+      <div class="sh">Right now</div>
+      <div class="kv"><span>Altitude</span><b>${alt?n0(alt)+' ft':'—'}</b></div>
+      <div class="kv"><span>Speed</span><b>${sp!=null?Math.round(sp)+' mph':'—'}</b></div>
+      <div class="kv"><span>Heading</span><b>${a.track!=null?cmp(a.track)+' · '+Math.round(a.track)+'°':'—'}</b></div>
+      <div class="kv"><span>Vertical</span><b>${Math.abs(vr)<200?'Level':(vr>0?'Climbing ':'Descending ')+n0(Math.abs(vr))+' ft/min'}</b></div>
+      <div class="kv"><span>From the house</span><b>${a.d.toFixed(1)} mi ${cmp(a.b)}</b></div>
+      <div class="pf"><button onclick="ovPopClose()">Close</button><button class="pri" onclick="ovFR24('${a.hex}')">Flightradar24 ›</button></div></div>`};
+  draw(photos[a.hex]);document.getElementById('ovPop').style.display='flex';const ph=await photo(a);if(document.getElementById('ovPop').style.display==='flex')draw(ph)};
+window.ovPopClose=()=>{document.getElementById('ovPop').style.display='none'};
+window.ovFR24=hex=>{const a=ac.find(x=>x.hex===hex);const c=a&&callsign(a);window.open(c?'https://www.flightradar24.com/'+encodeURIComponent(c):`https://www.flightradar24.com/${HOME.lat.toFixed(2)},${HOME.lon.toFixed(2)}/9`,'_blank')};
+window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').classList.toggle('on',milOnly);sel=null;drawMap();drawSide();drawCard()};
+window.ovOpen=()=>{full=true;const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide()});drawSide();restart()};
+window.ovClose=()=>{full=false;document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
+// swipe right to go back
+(()=>{let x0=null,y0=0,t0=0;const el=document.getElementById('ovFull');
+  el.addEventListener('touchstart',e=>{if(e.target.closest('#ovMap'))return x0=null;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;if(dx>90&&dy<60&&Date.now()-t0<800)ovClose()},{passive:true})})();
+// polling: every 5 s with the map open, every 30 s for the card, paused while the screen is hidden
+function restart(){clearInterval(tmr);tmr=setInterval(()=>{if(document.visibilityState!=='visible')return;tick()},full?5000:30000);tick()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
+setTimeout(restart,2500);
+})();
+</script>
+
 </body>
 </html>
