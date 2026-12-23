@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 4:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 4:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4828,10 +4828,10 @@ setInterval(liveTick,15000);
 <div class="full" id="ovFull">
   <div class="ovtop">
     <div class="ovtools"><button class="ovbtn done" onclick="ovClose()">‹ Done</button><div class="ovtl" style="margin-left:10px"><svg viewBox="0 0 24 24"><path d="M2 13l20-6-6 7 1 6-3-4-4 2 1-4z"/></svg>Overhead</div></div>
-    <div class="ovtools"><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button></div>
+    <div class="ovtools"><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home view</button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button></div>
   </div>
   <div class="ovbody">
-    <div id="ovMap"><button class="ovctr" title="Back to the house" onclick="ovCenter()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg">· · · FLOWN &nbsp; — — NEXT 3 MIN &nbsp; RINGS 5 MI</div></div>
+    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg">· · · FLOWN &nbsp; — — NEXT 3 MIN &nbsp; RINGS 5 MI</div></div>
     <div id="ovSide"></div>
   </div>
 </div>
@@ -4945,11 +4945,19 @@ async function fetchRoutes(list){if(hubPlanes())return;const need=list.filter(a=
     const j=r.ok?await r.json():[];need.forEach(a=>routes[callsign(a)]=null);(j||[]).forEach(x=>{if(!x||!x.callsign)return;const ap=x._airports||[];
       routes[x.callsign]=ap.length>=2&&x.plausible!==0?{codes:ap.map(p=>p.iata||p.icao),names:ap.map(p=>p.location||p.name),lat:ap.map(p=>+p.lat),lon:ap.map(p=>+p.lon)}:null})}catch(e){need.forEach(a=>routes[callsign(a)]=null)}}
 function route(a){return routes[callsign(a)]||null}
-// a good-quality photo of the aircraft type (Wikipedia's lead photo); a photo of the exact plane only if Wikipedia has none
-async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=null;let ph=null,title=wikiTitle(a);
-  try{if(!title&&(a.desc||a.t)){const q=await fetch('https://en.wikipedia.org/w/api.php?origin=*&action=opensearch&limit=1&format=json&search='+encodeURIComponent((a.desc||a.t)+' aircraft')).then(r=>r.json());title=q&&q[1]&&q[1][0]&&q[1][0].replace(/ /g,'_')}
-    if(title){const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(r=>r.json());const th=w&&w.thumbnail&&w.thumbnail.source,og=w&&w.originalimage&&w.originalimage.source;
-      const src=th&&/\/\d+px-/.test(th)?th.replace(/\/\d+px-/,'/1280px-'):(og||th);if(src)ph={src,fb:og||th,by:'Wikipedia',exact:false}}}catch(e){}
+// Wikipedia article for the type (found by search when it isn't in the list): summary text + a good photo
+const wikiCache={};
+function wikiInfo(a){const key=String(a.t||a.desc||'').toUpperCase();if(!key)return Promise.resolve(null);if(wikiCache[key])return wikiCache[key];
+  return wikiCache[key]=(async()=>{try{let title=wikiTitle(a);
+    if(!title&&(a.desc||a.t)){const q=(a.desc||'').replace(/\b(\w)(\w*)/g,(m,f,r)=>f+r.toLowerCase())||a.t;
+      const j=await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=1&srsearch='+encodeURIComponent(q+' aircraft')).then(r=>r.json());
+      title=j&&j.query&&j.query.search&&j.query.search[0]&&j.query.search[0].title.replace(/ /g,'_')}
+    if(!title)return null;const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(r=>r.json());if(!w||w.type==='disambiguation')return null;
+    const th=w.thumbnail&&w.thumbnail.source,og=w.originalimage&&w.originalimage.source;
+    const sent=(w.extract||'').split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0,3).join(' ');
+    return {title:w.title,desc:w.description||'',about:sent,img:th&&/\/\d+px-/.test(th)?th.replace(/\/\d+px-/,'/1280px-'):(og||th),fb:og||th,url:w.content_urls&&w.content_urls.desktop&&w.content_urls.desktop.page}}catch(e){return null}})()}
+async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=null;let ph=null;const w=await wikiInfo(a);
+  if(w&&w.img)ph={src:w.img,fb:w.fb,by:'Wikipedia',exact:false};
   if(!ph){try{const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+a.hex);const j=await r.json();const p=j&&j.photos&&j.photos[0];if(p)ph={src:(p.thumbnail_large||p.thumbnail).src,by:p.photographer,exact:true}}catch(e){}}
   photos[a.hex]=ph;return ph}
 function pick(){if(!ac.length)return null;const pool=milOnly?ac.filter(isMil):ac;if(!pool.length)return null;
@@ -5045,13 +5053,13 @@ function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if
 
 /* ---- aircraft details pop-up ---- */
 window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const ti=typeInfo(a.t),r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0,c=document.getElementById('ovPopC');
-  const yr=a.year&&+a.year>1900?+a.year:null;
+  const yr=a.year&&+a.year>1900?+a.year:null;let W=null;
   const draw=ph=>{c.innerHTML=`<div class="ph">${ph?`<img src="${esc(ph.src)}" alt="" onerror="if(this.dataset.fb!=='1'&&'${esc(ph.fb||'')}'){this.dataset.fb='1';this.src='${esc(ph.fb||'')}'}"><span class="cr">${ph.exact?'© '+esc(ph.by||'')+' · planespotters.net':'Type photo · Wikipedia'}</span>`:`<div class="none"><svg viewBox="-14 -14 28 28"><path d="${sym(a)}"/>${isHeli(a)?`<path d="${ROTOR}"/>`:''}</svg></div>`}</div>
-    <div class="pb"><div class="pk">${a.mil?'★ Military':''}${a.mil&&op&&op!=='Military'?' · ':''}${op&&!(a.mil&&op==='Military')?esc(op):(a.mil?'':'Aircraft')}</div><h3>${esc(ti?ti.n:typeName(a))}</h3><div class="role">${esc(ti?ti.role+' · '+ti.mk:(a.t||''))}</div>
+    <div class="pb"><div class="pk">${a.mil?'★ Military':''}${a.mil&&op&&op!=='Military'?' · ':''}${op&&!(a.mil&&op==='Military')?esc(op):(a.mil?'':'Aircraft')}</div><h3>${esc(ti?ti.n:typeName(a))}</h3><div class="role">${esc(ti?ti.role+' · '+ti.mk:(W&&W.desc?W.desc.replace(/^./,c=>c.toUpperCase())+' · ':'')+(a.t||''))}</div>
       ${ti?`<p class="about">${esc(ti.about)}</p>
       <div class="fg"><div><small>Top speed</small><b>${esc(ti.spd)}</b></div><div><small>Range</small><b>${esc(ti.rng)}</b></div><div><small>Wingspan</small><b>${esc(ti.span)}</b></div>
         <div><small>Crew</small><b>${esc(ti.crew)}</b></div><div><small>First flew</small><b>${esc(ti.first)}</b></div><div><small>Type code</small><b>${esc(a.t||'—')}</b></div></div>
-      <div class="fact"><b>Did you know?</b> ${esc(ti.fact)}</div>`:`<p class="about">${esc(typeName(a))}${a.t?' (type code '+esc(a.t)+')':''}.</p>`}
+      <div class="fact"><b>Did you know?</b> ${esc(ti.fact)}</div>`:W&&W.about?`<p class="about">${esc(W.about)}</p><div class="fact" style="font-size:12.5px">From Wikipedia: <b>${esc(W.title)}</b></div>`:`<p class="about">${esc(typeName(a))}${a.t?' (type code '+esc(a.t)+')':''}.</p>`}
       <div class="sh">This aircraft</div>
       ${a.r?`<div class="kv"><span>Registration</span><b>${esc(a.r)}</b></div>`:''}
       ${callsign(a)?`<div class="kv"><span>Callsign</span><b>${esc(callsign(a))}</b></div>`:''}
@@ -5066,10 +5074,10 @@ window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const
       <div class="kv"><span>Vertical</span><b>${Math.abs(vr)<200?'Level':(vr>0?'Climbing ':'Descending ')+n0(Math.abs(vr))+' ft/min'}</b></div>
       <div class="kv"><span>From the house</span><b>${a.d.toFixed(1)} mi ${cmp(a.b)}</b></div>
       <div class="pf"><button onclick="ovPopClose()">Close</button><button class="pri" onclick="ovFR24('${a.hex}')">Flightradar24 ›</button></div></div>`};
-  draw(photos[a.hex]);document.getElementById('ovPop').style.display='flex';const ph=await photo(a);if(document.getElementById('ovPop').style.display==='flex')draw(ph)};
+  draw(photos[a.hex]);document.getElementById('ovPop').style.display='flex';if(!ti){W=await wikiInfo(a);if(document.getElementById('ovPop').style.display==='flex')draw(photos[a.hex])}const ph=await photo(a);if(document.getElementById('ovPop').style.display==='flex')draw(ph)};
 window.ovPopClose=()=>{document.getElementById('ovPop').style.display='none'};
 window.ovFR24=hex=>{const a=all.find(x=>x.hex===hex);const c=a&&callsign(a);window.open(c?'https://www.flightradar24.com/'+encodeURIComponent(c):`https://www.flightradar24.com/${HOME.lat.toFixed(2)},${HOME.lon.toFixed(2)}/9`,'_blank')};
-window.ovCenter=()=>{if(map)map.flyTo({center:[HOME.lon,HOME.lat],zoom:8.6,speed:1.4})};
+window.ovCenter=()=>{ovFollow(false);if(map)map.flyTo({center:[HOME.lon,HOME.lat],zoom:8.6,speed:1.4})};
 window.ovSel=hex=>{if(hex){sel=hex;cleared=false;const a=all.find(x=>x.hex===hex);if(a&&map)map.easeTo({center:[a.lon,a.lat],duration:700})}else{sel=null;cleared=true;ovFollow(false)}drawMap();drawSide()};
 window.ovFollow=on=>{follow=on===undefined?!follow:!!on;if(follow&&!sel){const p=pick();if(p){sel=p.hex;cleared=false}}const b=document.getElementById('ovFolBtn');if(b)b.classList.toggle('on',follow);if(follow){keepCentered(true);drawSide()}};
 function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===sel);if(!a){ovFollow(false);return}map.easeTo({center:[a.lon,a.lat],duration:now?700:1800,easing:t=>t})}
