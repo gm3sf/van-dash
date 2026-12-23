@@ -525,6 +525,69 @@ def stations_worker():
 threading.Thread(target=stations_worker, daemon=True).start()
 
 
+# ---------- planes over the house -> sensor.overhead_aircraft (the dashboard's Overhead card and map) ----------
+# Browsers can't read the free flight feeds directly (blocked cross-site), so the hub fetches them and hands them to Home Assistant.
+HOUSE = (38.3488, -120.7741)
+FEED_NM = 55          # about 63 miles around the house
+PLANES_EVERY = 10     # seconds
+routes = {}           # callsign -> route (or None), looked up once
+
+
+def plane_routes(acs):
+    need = [a for a in acs if (a.get("flight") or "").strip() and (a.get("flight") or "").strip() not in routes and not (a.get("dbFlags", 0) & 1)][:20]
+    if not need:
+        return
+    for a in need:
+        routes[a["flight"].strip()] = None
+    try:
+        r = call("https://api.adsb.lol/api/0/routeset", data={"planes": [{"callsign": a["flight"].strip(), "lat": a["lat"], "lng": a["lon"]} for a in need]}, method="POST") or []
+        for x in r:
+            ap = (x or {}).get("_airports") or []
+            if x and x.get("callsign") and len(ap) >= 2 and x.get("plausible") != 0:
+                routes[x["callsign"]] = {"codes": [p.get("iata") or p.get("icao") for p in ap], "names": [p.get("location") or p.get("name") for p in ap],
+                                         "lat": [float(p.get("lat") or 0) for p in ap], "lon": [float(p.get("lon") or 0) for p in ap]}
+    except Exception as x:
+        log("routes error:", x)
+
+
+def planes_worker():
+    keys = ("hex", "flight", "r", "t", "desc", "ownOp", "year", "lat", "lon", "alt_baro", "alt_geom", "gs", "track", "baro_rate", "geom_rate", "squawk", "category", "dbFlags")
+    fails = 0
+    while True:
+        acs, last = None, None
+        for url in ("https://api.adsb.lol/v2/point/%s/%s/%s" % (HOUSE[0], HOUSE[1], FEED_NM), "https://api.airplanes.live/v2/point/%s/%s/%s" % (HOUSE[0], HOUSE[1], FEED_NM)):
+            try:
+                j = call(url)
+                if j and isinstance(j.get("ac"), list):
+                    acs = j["ac"]
+                    break
+            except Exception as x:
+                last = x
+        if acs is None:
+            fails += 1
+            if fails in (1, 30):
+                log("planes feed error:", last)
+        else:
+            fails = 0
+            acs = [a for a in acs if a.get("lat") is not None and a.get("lon") is not None]
+            plane_routes(acs)
+            out = []
+            for a in acs:
+                b = {k: a[k] for k in keys if a.get(k) not in (None, "")}
+                rt = routes.get((a.get("flight") or "").strip())
+                if rt:
+                    b["rt"] = rt
+                out.append(b)
+            try:
+                ha("states/sensor.overhead_aircraft", {"state": str(len(out)), "attributes": {"ac": out, "at": int(time.time()), "friendly_name": "Overhead aircraft"}})
+            except Exception as x:
+                log("planes -> HA error:", x)
+        time.sleep(PLANES_EVERY)
+
+
+threading.Thread(target=planes_worker, daemon=True).start()
+
+
 def all_speakers():
     out = {}
     for e in ha("states") or []:
