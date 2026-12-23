@@ -587,7 +587,7 @@ feed_i = 0
 
 
 def planes_worker():
-    keys = ("hex", "flight", "r", "t", "desc", "ownOp", "year", "lat", "lon", "alt_baro", "alt_geom", "gs", "track", "baro_rate", "geom_rate", "squawk", "category", "dbFlags")
+    keys = ("hex", "flight", "r", "t", "desc", "ownOp", "year", "lat", "lon", "alt_baro", "alt_geom", "gs", "track", "baro_rate", "geom_rate", "squawk", "category", "dbFlags", "seen_pos")
     while True:
         acs, src = fetch_planes()
         if acs is not None:

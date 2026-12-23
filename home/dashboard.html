@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 5:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 6:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4939,7 +4939,7 @@ function altFt(a){return a.alt_baro==='ground'?0:(+a.alt_baro||+a.alt_geom||0)}
 function mph(a){return a.gs!=null?a.gs*1.15078:null}
 function callsign(a){return (a.flight||'').trim()}
 function label(a){const c=callsign(a);if(/^RCH\d/.test(c))return 'REACH '+c.slice(3);if(c){const m=c.match(/^([A-Z]{3})(\d+[A-Z]?)$/);const IATA={UAL:'UA',SWA:'WN',AAL:'AA',DAL:'DL',ASA:'AS',JBU:'B6',SKW:'OO',FDX:'FX',UPS:'5X',NKS:'NK',FFT:'F9',HAL:'HA',AAY:'G4',QXE:'QX',ENY:'MQ',RPA:'YX',ACA:'AC',WJA:'WS',AMX:'AM',VOI:'Y4',VIV:'VB',CPZ:'CP'};
-  if(m&&IATA[m[1]])return IATA[m[1]]+' '+m[2];return c.replace(/^([A-Z]+)(\d+)$/,'$1 $2')}return a.r||a.hex.toUpperCase()}
+  if(m&&IATA[m[1]])return IATA[m[1]]+' '+m[2];return c.replace(/^([A-Z]+)(\d+)$/,'$1 $2')}return a.r||a.hex.replace('~','').toUpperCase()}
 const AIRLINE={UAL:'United Airlines',SWA:'Southwest Airlines',AAL:'American Airlines',DAL:'Delta Air Lines',ASA:'Alaska Airlines',JBU:'JetBlue',SKW:'SkyWest',FDX:'FedEx',UPS:'UPS Airlines',NKS:'Spirit',FFT:'Frontier',HAL:'Hawaiian Airlines',AAY:'Allegiant',QXE:'Horizon Air',ENY:'Envoy',RPA:'Republic Airways',ACA:'Air Canada',WJA:'WestJet',AMX:'Aeroméxico',VOI:'Volaris',GTI:'Atlas Air',ABX:'ABX Air',KAP:'Cape Air',EJA:'NetJets',LXJ:'Flexjet',RCH:'US Air Force · Air Mobility Command',CNV:'US Navy',PAT:'US Army',SAM:'US Air Force · Special Air Mission',CFR:'Cal Fire',CHP:'California Highway Patrol'};
 function operator(a){const c=callsign(a),p=c.slice(0,3);if(AIRLINE[p])return AIRLINE[p];if(/^RCH|^REACH/.test(c))return AIRLINE.RCH;if(a.ownOp)return a.ownOp.replace(/\b(\w)(\w*)/g,(m,f,r)=>f+r.toLowerCase()).replace(/\bUs\b/,'US');return isMil(a)?'Military':''}
 function typeName(a){const ti=typeInfo(a.t);if(ti)return ti.n;if(a.desc)return a.desc.replace(/\b(\w)(\w*)/g,(m,f,r)=>f+r.toLowerCase());return a.t||'Unknown type'}
@@ -5055,7 +5055,7 @@ function vis(){if(!full||!map||!map.getBounds)return ac;const b=map.getBounds(),
 function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))return;const gl=window.maplibregl,V=vis(),show=milOnly?V.filter(isMil):V,keep=new Set(),busyMap=show.length>40||(map.getZoom&&map.getZoom()<8);
   if(!sel&&!cleared){const p=pick();if(p)sel=p.hex}
   show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map);m._disp={lat:a.lat,lon:a.lon}}
-    const sp=mph(a);m._base={lat:a.lat,lon:a.lon,t:Date.now(),v:sp!=null&&a.track!=null?sp:0,trk:a.track||0};if(!m._disp)m._disp={lat:a.lat,lon:a.lon};const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
+    const sp=mph(a),ht=(S['sensor.overhead_aircraft']&&S['sensor.overhead_aircraft'].attributes&&S['sensor.overhead_aircraft'].attributes.at)||0,pt0=ht?Math.min(Date.now(),(ht-(+a.seen_pos||0))*1000):Date.now();if(m._base&&m._base.lat===a.lat&&m._base.lon===a.lon){}else m._base={lat:a.lat,lon:a.lon,t:pt0,v:sp!=null&&a.track!=null?sp:0,trk:a.track||0};if(!m._disp)m._disp={lat:a.lat,lon:a.lon};const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
     const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);el.classList.toggle('spec',!!K.x);el.classList.toggle('emg',isEmg(a));svg.style.filter=K.x?`drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px ${K.c})`:'';ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);const tg=el.querySelector('.ovtag');tg.style.background=s?K.d:'';tg.style.color=s?'#fff':K.d;
     ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
@@ -5118,8 +5118,10 @@ function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===s
 let animT=0,lastF=0;
 function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||document.hidden)return;if(ts-lastF<66)return;const dt=Math.min(.5,(ts-(lastF||ts))/1000);lastF=ts;
   const now=Date.now(),k=Math.min(1,dt/0.9);
-  for(const h in mk){const m=mk[h],b=m._base;if(!b)continue;const el2=Math.min(45,(now-b.t)/1000),tg=b.v>0?dest(b.lat,b.lon,b.trk,b.v*el2/3600):[b.lon,b.lat];
-    const d=m._disp;d.lon+=(tg[0]-d.lon)*k;d.lat+=(tg[1]-d.lat)*k;m.setLngLat([d.lon,d.lat])}
+  for(const h in mk){const m=mk[h],b=m._base;if(!b)continue;const el2=Math.max(0,Math.min(30,(now-b.t)/1000)),tg=b.v>0?dest(b.lat,b.lon,b.trk,b.v*el2/3600):[b.lon,b.lat];
+    const d=m._disp,dx=(tg[0]-d.lon)*Math.cos(d.lat*R2),dy=tg[1]-d.lat,tr=b.trk*R2,along=dx*Math.sin(tr)+dy*Math.cos(tr),gap=Math.hypot(dx,dy);
+    if(b.v>0&&along<0&&gap<0.03)continue;              // estimate is a little behind: wait for it instead of backing up
+    const kk=gap>0.03?Math.min(1,k*2.5):k;d.lon+=(tg[0]-d.lon)*kk;d.lat+=(tg[1]-d.lat)*kk;m.setLngLat([d.lon,d.lat])}
   if(follow&&sel&&mk[sel]&&!map.isMoving()){const d=mk[sel]._disp;map.jumpTo({center:[d.lon,d.lat]})}
   const s0=sel&&mk[sel];if(s0&&s0._base&&s0._base.v>0&&map.getSource('proj')&&ts-(animate.pj||0)>500){animate.pj=ts;const d=s0._disp;map.getSource('proj').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[d.lon,d.lat],dest(d.lat,d.lon,s0._base.trk,s0._base.v*3/60)]}}]})}}
 animT=requestAnimationFrame(animate);
