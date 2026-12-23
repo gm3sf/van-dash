@@ -1186,7 +1186,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 2:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 2:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4917,13 +4917,12 @@ async function fetchRoutes(list){if(hubPlanes())return;const need=list.filter(a=
     const j=r.ok?await r.json():[];need.forEach(a=>routes[callsign(a)]=null);(j||[]).forEach(x=>{if(!x||!x.callsign)return;const ap=x._airports||[];
       routes[x.callsign]=ap.length>=2&&x.plausible!==0?{codes:ap.map(p=>p.iata||p.icao),names:ap.map(p=>p.location||p.name),lat:ap.map(p=>+p.lat),lon:ap.map(p=>+p.lon)}:null})}catch(e){need.forEach(a=>routes[callsign(a)]=null)}}
 function route(a){return routes[callsign(a)]||null}
-async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=null;
-  const ps=async u=>{try{const r=await fetch(u);if(!r.ok)return null;const j=await r.json();const p=j&&j.photos&&j.photos[0];return p?{src:(p.thumbnail_large||p.thumbnail).src,by:p.photographer,from:'planespotters.net',exact:true}:null}catch(e){return null}};
-  let ph=await ps('https://api.planespotters.net/pub/photos/hex/'+a.hex);
-  if(!ph&&a.r)ph=await ps('https://api.planespotters.net/pub/photos/reg/'+encodeURIComponent(a.r));
-  if(!ph){let title=wikiTitle(a);
-    try{if(!title&&(a.desc||a.t)){const q=await fetch('https://en.wikipedia.org/w/api.php?origin=*&action=opensearch&limit=1&format=json&search='+encodeURIComponent((a.desc||a.t)+' aircraft')).then(r=>r.json());title=q&&q[1]&&q[1][0]&&q[1][0].replace(/ /g,'_')}
-      if(title){const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(r=>r.json());const im=w&&(w.originalimage||w.thumbnail);if(im)ph={src:(w.thumbnail&&w.thumbnail.source||im.source).replace(/\/\d+px-/,'/960px-'),by:'Wikipedia',from:'type photo',exact:false}}}catch(e){}}
+// a good-quality photo of the aircraft type (Wikipedia's lead photo); a photo of the exact plane only if Wikipedia has none
+async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=null;let ph=null,title=wikiTitle(a);
+  try{if(!title&&(a.desc||a.t)){const q=await fetch('https://en.wikipedia.org/w/api.php?origin=*&action=opensearch&limit=1&format=json&search='+encodeURIComponent((a.desc||a.t)+' aircraft')).then(r=>r.json());title=q&&q[1]&&q[1][0]&&q[1][0].replace(/ /g,'_')}
+    if(title){const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(r=>r.json());const th=w&&w.thumbnail&&w.thumbnail.source,og=w&&w.originalimage&&w.originalimage.source;
+      const src=th&&/\/\d+px-/.test(th)?th.replace(/\/\d+px-/,'/1280px-'):(og||th);if(src)ph={src,fb:og||th,by:'Wikipedia',exact:false}}}catch(e){}
+  if(!ph){try{const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+a.hex);const j=await r.json();const p=j&&j.photos&&j.photos[0];if(p)ph={src:(p.thumbnail_large||p.thumbnail).src,by:p.photographer,exact:true}}catch(e){}}
   photos[a.hex]=ph;return ph}
 function pick(){if(!ac.length)return null;const pool=milOnly?ac.filter(isMil):ac;if(!pool.length)return null;
   const mil=pool.filter(a=>isMil(a)&&!dismissed.has(a.hex)).sort((x,y)=>x.d-y.d);if(mil.length)return mil[0];const rest=pool.filter(a=>!dismissed.has(a.hex));return (rest.length?rest:pool).slice().sort((x,y)=>x.d-y.d)[0]}
@@ -5015,7 +5014,7 @@ function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if
 /* ---- aircraft details pop-up ---- */
 window.ovPopOpen=async hex=>{const a=ac.find(x=>x.hex===hex);if(!a)return;const ti=typeInfo(a.t),r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0,c=document.getElementById('ovPopC');
   const yr=a.year&&+a.year>1900?+a.year:null;
-  const draw=ph=>{c.innerHTML=`<div class="ph">${ph?`<img src="${esc(ph.src)}" alt=""><span class="cr">${ph.exact?'© '+esc(ph.by||'')+' · planespotters.net':'Type photo · Wikipedia'}</span>`:`<div class="none"><svg viewBox="-12 -12 24 24"><path d="${sym(a)}"/></svg></div>`}</div>
+  const draw=ph=>{c.innerHTML=`<div class="ph">${ph?`<img src="${esc(ph.src)}" alt="" onerror="if(this.dataset.fb!=='1'&&'${esc(ph.fb||'')}'){this.dataset.fb='1';this.src='${esc(ph.fb||'')}'}"><span class="cr">${ph.exact?'© '+esc(ph.by||'')+' · planespotters.net':'Type photo · Wikipedia'}</span>`:`<div class="none"><svg viewBox="-12 -12 24 24"><path d="${sym(a)}"/></svg></div>`}</div>
     <div class="pb"><div class="pk">${a.mil?'★ Military':''}${a.mil&&op&&op!=='Military'?' · ':''}${op&&!(a.mil&&op==='Military')?esc(op):(a.mil?'':'Aircraft')}</div><h3>${esc(ti?ti.n:typeName(a))}</h3><div class="role">${esc(ti?ti.role+' · '+ti.mk:(a.t||''))}</div>
       ${ti?`<p class="about">${esc(ti.about)}</p>
       <div class="fg"><div><small>Top speed</small><b>${esc(ti.spd)}</b></div><div><small>Range</small><b>${esc(ti.rng)}</b></div><div><small>Wingspan</small><b>${esc(ti.span)}</b></div>
