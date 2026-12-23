@@ -1186,7 +1186,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 2:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 2:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4742,11 +4742,11 @@ setInterval(liveTick,15000);
   .ovpl svg{width:22px;height:22px;transition:transform .9s linear;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.25))}
   .ovpl.sel svg{width:34px;height:34px}
   .ovpl .ovtag{position:absolute;left:28px;top:4px;white-space:nowrap;font-size:11px;letter-spacing:.3px;color:#3e3a35;background:rgba(250,249,247,.94);border-radius:7px;padding:2px 7px;box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:none}
-  .ovdk .ovpl .ovtag{background:rgba(24,22,20,.88);color:#ece6dd}
+  
   .ovpl.sel .ovtag{left:38px;top:-8px;background:#1b1a18;color:#fff;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:500;letter-spacing:1px;line-height:1.3}
-  .ovdk .ovpl.sel .ovtag{background:#f4efe7;color:#1b1a18}.ovdk .ovpl.sel .ovtag small{color:#6d675f}
+  
   .ovpl.sel .ovtag small{display:block;font-weight:300;font-size:11px;color:#cfc8bf}
-  .ovpl.milp .ovtag{color:#4a5526}.ovdk .ovpl.milp .ovtag{color:#c5d18c}
+  .ovpl.milp .ovtag{color:#4a5526}
   .ovpl.sel.milp .ovtag,.ovdk .ovpl.sel.milp .ovtag{background:#3f4a1f;color:#fff}.ovpl.sel.milp .ovtag small{color:#d6dcb8}
   .ovhome{width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .ovhome svg{width:20px;height:20px;fill:none;stroke:#6b4a30;stroke-width:1.7;stroke-linejoin:round}
@@ -4957,12 +4957,12 @@ function drawCard(){const el=document.getElementById('ovCard');if(!el)return;doc
 function circle(mi){const c=[];for(let i=0;i<=72;i++)c.push(dest(HOME.lat,HOME.lon,i*5,mi));return c}
 // free map tiles with no key: OpenFreeMap (roads, towns, water) + AWS open elevation data for the hill shading
 function ovDark(){const v=getComputedStyle(document.body).getPropertyValue('--bg').trim();let r,g,b;const h=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(h){let x=h[1];if(x.length===3)x=x.split('').map(c=>c+c).join('');[r,g,b]=[0,2,4].map(i=>parseInt(x.substr(i,2),16))}else{const m=v.match(/\d+(\.\d+)?/g);if(!m)return false;[r,g,b]=m.map(Number)}return (0.2126*r+0.7152*g+0.0722*b)/255<0.45}
-function mapStyle(){const dark=ovDark();return 'https://tiles.openfreemap.org/styles/'+(dark?'dark':'positron')}
-function addHills(){if(!map||map.getSource('dem'))return;const dark=ovDark();
+function mapStyle(){return 'https://tiles.openfreemap.org/styles/positron'}   // the light map in every theme (the dark one was too hard to read)
+function addHills(){if(!map||map.getSource('dem'))return;const dark=false;
   try{map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:'Terrain: Mapzen / AWS Open Data'});
     const first=(map.getStyle().layers||[]).find(l=>l.type==='symbol');
     map.addLayer({id:'hills',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':dark?.35:.5,'hillshade-shadow-color':dark?'#000000':'#7d6a52','hillshade-highlight-color':dark?'#3a3129':'#ffffff','hillshade-accent-color':dark?'#2a241e':'#a8977f','hillshade-illumination-direction':315}},first&&first.id)}catch(e){console.warn('hills',e)}}
-async function mountMap(){const el=document.getElementById('ovMap');if(map&&map._dark===ovDark())return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
+async function mountMap(){const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
   try{const gl=await loadML();
     map=new gl.Map({container:el,style:mapStyle(),center:[HOME.lon,HOME.lat],zoom:8.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
     map._dark=ovDark();map.touchZoomRotate.disableRotation();
