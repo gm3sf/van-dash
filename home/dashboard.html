@@ -1187,7 +1187,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 1:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 11:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1448,7 +1448,7 @@ let rq;function schedule(){if(!rq)rq=setTimeout(()=>{rq=null;render()},250)}
 
 /* ---------- helpers ---------- */
 const all = dom => Object.values(S).filter(s=>s.entity_id.startsWith(dom+'.'));
-const nm = s => (s.attributes.friendly_name||s.entity_id).replace(/^House\s*-\s*/i,'');
+const nm = s => (s.attributes.friendly_name||s.entity_id).replace(/^House\s*-\s*/i,'').replace(/^Unnamed Room$/i,'Den');  // the den's Sonos Connect came in from Sonos as "Unnamed Room"
 const deg = v => (v==null||isNaN(v))?'--':Math.round(v)+'°';
 const ok = s => s && s.state!=='unavailable' && s.state!=='unknown';
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
