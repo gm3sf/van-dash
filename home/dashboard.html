@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 7:56p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4732,10 +4732,10 @@ setInterval(liveTick,15000);
   .ovdial{flex:none;width:84px;height:84px;stroke:none}
   .ovf{font-size:24px;font-weight:200;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ovr{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ovm{font-size:12.5px;color:var(--soft);margin-top:5px;line-height:1.35}
-  .ovchips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.ovchip{font-size:11.5px;border:1px solid var(--hair);border-radius:14px;padding:4px 10px;color:var(--soft)}
-  .ovmil{margin-top:12px;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(179,38,30,.12);border:1px solid rgba(179,38,30,.35)}
-  .ovmil b{font-size:12px;font-weight:600;color:#a3241c;letter-spacing:1.5px}.ovmil span{font-size:12.5px;color:var(--ink);opacity:.8;display:block;margin-top:1px}
+  .ovm{font-size:12.5px;color:var(--soft);margin-top:5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovchips{display:flex;gap:7px;margin-top:12px;flex-wrap:nowrap;overflow:hidden;height:46px;align-items:flex-start}.ovchip{white-space:nowrap}#ovCard{height:142px;overflow:hidden}.ovchip{font-size:11.5px;border:1px solid var(--hair);border-radius:14px;padding:4px 10px;color:var(--soft)}
+  .ovmil{margin-top:12px;height:46px;box-sizing:border-box;overflow:hidden;display:flex;gap:10px;align-items:center;padding:0 12px;border-radius:14px;background:rgba(179,38,30,.12);border:1px solid rgba(179,38,30,.35)}
+  .ovmil b{font-size:12px;font-weight:600;color:#a3241c;letter-spacing:1.5px}.ovmil span{font-size:12.5px;color:var(--ink);opacity:.8;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ovdk .ovmil b{color:#ef8a80}
   .ovf.mil{color:#a3241c}.ovdk .ovf.mil,.ovdk .ovfl.mil{color:#ef8a80}
 
