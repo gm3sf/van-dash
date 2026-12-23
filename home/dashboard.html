@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 7:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 7:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4752,7 +4752,7 @@ setInterval(liveTick,15000);
   #ovMap .maplibregl-ctrl-attrib{font-size:9px;opacity:.7}
   .ovlive{position:absolute;right:14px;top:14px;z-index:3;font-size:11px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.88);padding:6px 11px;border-radius:14px;border:1px solid rgba(0,0,0,.08);pointer-events:none}
   .ovlive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45d164;margin-right:6px;vertical-align:1px}.ovlive.stale i{background:#d9a35b}
-  .ovleg{position:absolute;left:14px;right:52px;bottom:12px;z-index:2;line-height:1.9;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
+  .ovleg{position:absolute;left:14px;max-width:calc(100% - 66px);bottom:12px;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
   .ovpl{width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .ovpl svg{width:30px;height:30px;transition:transform .9s linear;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.25))}
   .ovpl.sel svg{width:42px;height:42px}.ovpl.heli svg{width:36px;height:36px}.ovpl.heli.sel svg{width:46px;height:46px}
@@ -4826,7 +4826,7 @@ setInterval(liveTick,15000);
   #ovPop .pf{display:flex;gap:8px;margin-top:18px}#ovPop .pf button{flex:1;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:22px;padding:12px;cursor:pointer}
   #ovPop .pf button.pri{border-color:var(--wood);color:var(--wood)}
   .ovbtn{white-space:nowrap}
-  @media (max-width:560px){#ovFull .ovtl{display:none}#ovFull .ovtools{gap:5px}.ovbtn{padding:7px 10px;font-size:12.5px}.ovlong{display:none}#ovFull .ovtop{padding-left:12px;padding-right:12px}}
+  @media (max-width:560px){.ovleg{font-size:9px;letter-spacing:.5px;padding:4px 8px}.ovkey{margin-left:6px;gap:3px}.ovkey i{width:7px;height:7px}#ovFull .ovtl{display:none}#ovFull .ovtools{gap:5px}.ovbtn{padding:7px 10px;font-size:12.5px}.ovlong{display:none}#ovFull .ovtop{padding-left:12px;padding-right:12px}}
   @media (max-width:900px){
     #ovFull .ovbody{grid-template-columns:1fr;grid-template-rows:minmax(260px,49vh) auto;overflow-y:auto;gap:12px}
     .ovback{padding-bottom:4px}.ovair{font-size:11px}.ovfl{font-size:34px!important;margin-top:2px}.ovtyp{font-size:14px}.ovabout{font-size:12px;padding:6px 11px}
@@ -5071,7 +5071,7 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
   map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil,k:kind(a)},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
   const s=show.find(a=>a.hex===sel);map.getSource('proj').setData({type:'FeatureCollection',features:s&&s.gs&&s.track!=null?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[s.lon,s.lat],dest(s.lat,s.lon,s.track,mph(s)*3/60)]}}]:[]});
   keepCentered();
-  const lg=document.getElementById('ovLeg');if(lg){const ks=KORDER.filter(k=>show.some(a=>kind(a)===k));lg.innerHTML=ks.map((k,i)=>`<span class="ovkey" style="${i?'':'margin-left:0'}"><i style="background:${KIND[k].c}"></i>${KIND[k].n.toUpperCase()}</span>`).join('')+' &nbsp; · · · FLOWN'}
+  const lg=document.getElementById('ovLeg');if(lg){const ks=KORDER.filter(k=>show.some(a=>kind(a)===k));lg.innerHTML=ks.map((k,i)=>`<span class="ovkey" style="${i?'':'margin-left:0'}"><i style="background:${KIND[k].c}"></i>${KIND[k].n.toUpperCase()}</span>`).join('');lg.hidden=!ks.length}
   const lv=document.getElementById('ovLive');if(lv&&lastOK)lv.innerHTML=`<i></i>LIVE · ${show.length} AIRCRAFT${milOnly?' · MILITARY':''}`}
 function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=all.find(x=>x.hex===sel);
   const V=vis();if(!a&&lastOK&&(milOnly?V.filter(isMil):V).length){const l=(milOnly?V.filter(isMil):V).slice().sort((x,y)=>(y.mil-x.mil)||(x.d-y.d));
@@ -5082,7 +5082,7 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;con
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
     prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(r.names[0]||'')}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(r.names[r.names.length-1]||'')}</small></div></div>
       <div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}
-  el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ All aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
+  el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ Back to all aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r&&a.r!==label(a)?' · '+esc(a.r):''}</div></div><button class="ovabout" onclick="ovPopOpen('${a.hex}')">About this aircraft</button></div>${prog}
     <div class="ovstats"><div class="ovst"><div>ALTITUDE</div><b>${alt?n0(alt):'—'}<small>ft</small></b></div><div class="ovst"><div>SPEED</div><b>${sp!=null?Math.round(sp):'—'}<small>mph</small></b></div>
       <div class="ovst"><div>HEADING</div><b>${a.track!=null?cmp(a.track):'—'}<small>${a.track!=null?Math.round(a.track)+'°':''}</small></b></div><div class="ovst"><div>DISTANCE</div><b>${a.d.toFixed(a.d<10?1:0)}<small>mi ${cmp(a.b)}</small></b></div>
