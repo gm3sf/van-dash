@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 4:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 5:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4734,10 +4734,10 @@ setInterval(liveTick,15000);
   .ovr{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ovm{font-size:12.5px;color:var(--soft);margin-top:5px;line-height:1.35}
   .ovchips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.ovchip{font-size:11.5px;border:1px solid var(--hair);border-radius:14px;padding:4px 10px;color:var(--soft)}
-  .ovmil{margin-top:12px;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(95,107,46,.12);border:1px solid rgba(95,107,46,.35)}
-  .ovmil b{font-size:12px;font-weight:600;color:#55612a;letter-spacing:1.5px}.ovmil span{font-size:12.5px;color:var(--ink);opacity:.8;display:block;margin-top:1px}
-  .ovdk .ovmil b{color:#b9c77e}
-  .ovf.mil{color:#4f5b24}.ovdk .ovf.mil,.ovdk .ovfl.mil{color:#b9c77e}
+  .ovmil{margin-top:12px;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(179,38,30,.12);border:1px solid rgba(179,38,30,.35)}
+  .ovmil b{font-size:12px;font-weight:600;color:#a3241c;letter-spacing:1.5px}.ovmil span{font-size:12.5px;color:var(--ink);opacity:.8;display:block;margin-top:1px}
+  .ovdk .ovmil b{color:#ef8a80}
+  .ovf.mil{color:#a3241c}.ovdk .ovf.mil,.ovdk .ovfl.mil{color:#ef8a80}
 
   #ovFull{background:var(--bg);color:var(--ink)}
   #ovFull .ovtop{flex:none;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 10px calc(22px + env(safe-area-inset-left))}
@@ -4745,7 +4745,7 @@ setInterval(liveTick,15000);
   #ovFull .ovtl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
   #ovFull .ovtools{display:flex;gap:8px;align-items:center}
   .ovbtn{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:18px;padding:7px 14px;cursor:pointer}
-  .ovbtn.on{border-color:#5f6b2e;color:#4f5b24;background:rgba(95,107,46,.12)}#ovFolBtn.on{border-color:var(--wood);color:var(--wood);background:var(--hair)}
+  .ovbtn.on{border-color:#b3261e;color:#a3241c;background:rgba(179,38,30,.12)}#ovFolBtn.on{border-color:var(--wood);color:var(--wood);background:var(--hair)}
   .ovbtn.done{border-color:var(--wood);color:var(--wood)}
   #ovFull .ovbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;padding:0 calc(22px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
   #ovMap{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--hair);background:#efeae2;min-height:300px}
@@ -4766,13 +4766,15 @@ setInterval(liveTick,15000);
   
 .ovpl.nolab .ovtag{display:none}
   .ovpl.sel .ovtag small{display:block;font-weight:300;font-size:11px;color:#cfc8bf}
-  .ovpl.milp .ovtag{color:#4a5526}
-  .ovpl.sel.milp .ovtag,.ovdk .ovpl.sel.milp .ovtag{background:#3f4a1f;color:#fff}.ovpl.sel.milp .ovtag small{color:#d6dcb8}
+  .ovpl.milp .ovtag{color:#b3261e}.ovpl[data-k=air] .ovtag{color:#1d4566}.ovpl[data-k=ga] .ovtag{color:#7f4119}
+  .ovpl.sel[data-k=air] .ovtag{background:#1d4566;color:#fff}.ovpl.sel[data-k=ga] .ovtag{background:#7f4119;color:#fff}.ovpl.sel[data-k=air] .ovtag small,.ovpl.sel[data-k=ga] .ovtag small{color:#e6dfd5}
+  .ovkey{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.ovkey i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .ovpl.sel.milp .ovtag,.ovdk .ovpl.sel.milp .ovtag{background:#8c1d16;color:#fff}.ovpl.sel.milp .ovtag small{color:#f3d0cc}
   .ovhome{width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .ovhome svg{width:20px;height:20px;fill:none;stroke:#6b4a30;stroke-width:1.7;stroke-linejoin:round}
   #ovSide{display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .ovair{font-size:12px;letter-spacing:3px;color:var(--soft);text-transform:uppercase}
-  .ovfl{font-size:50px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:6px}.ovfl.mil{color:#4f5b24}
+  .ovfl{font-size:50px;font-weight:200;letter-spacing:-1px;line-height:1;margin-top:6px}.ovfl.mil{color:#a3241c}
   .ovtyp{font-size:15px;color:var(--soft);margin-top:8px;cursor:pointer}.ovtyp u{text-decoration:none;border-bottom:1px solid var(--hair)}
   .ovroute{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px}
   .ovroute b{display:block;font-size:32px;font-weight:200}.ovroute small{font-size:11px;color:var(--soft);letter-spacing:1px;text-transform:uppercase;display:block;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4788,7 +4790,7 @@ setInterval(liveTick,15000);
   .ovx{flex:none;font:inherit;font-size:13px;color:var(--soft);background:none;border:0;padding:6px;margin:-6px -4px -6px 0;cursor:pointer}
   .ovlist{margin-top:16px;border-top:1px solid var(--line)}
   .ovlist button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--hair);padding:11px 2px;cursor:pointer}
-  .ovlist span{font-size:17px}.ovlist span.mil{color:#4f5b24}.ovdk .ovlist span.mil{color:#b9c77e}
+  .ovlist span{font-size:17px}.ovlist span.mil{color:#a3241c}.ovdk .ovlist span.mil{color:#ef8a80}
   .ovlist small{grid-column:1;font-size:12.5px;color:var(--soft)}.ovlist i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:12.5px;color:var(--soft);text-align:right}
   .ovctr{position:absolute;left:10px;top:84px;z-index:3;width:30px;height:30px;border-radius:5px;border:0;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .ovctr svg{width:18px;height:18px;fill:none;stroke:#333;stroke-width:1.6}
@@ -4831,7 +4833,7 @@ setInterval(liveTick,15000);
     <div class="ovtools"><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home view</button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button></div>
   </div>
   <div class="ovbody">
-    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg">· · · FLOWN &nbsp; — — NEXT 3 MIN &nbsp; RINGS 5 MI</div></div>
+    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg"><span class="ovkey" style="margin-left:0"><i style="background:#2f6690"></i>AIRLINE</span><span class="ovkey"><i style="background:#b0602f"></i>PRIVATE</span><span class="ovkey"><i style="background:#b3261e"></i>MILITARY</span> &nbsp; · · · FLOWN &nbsp; — — NEXT 3 MIN</div></div>
     <div id="ovSide"></div>
   </div>
 </div>
@@ -4846,7 +4848,10 @@ const PROP='M0-9c.9 0 1.2.9 1.2 2V-3h9.5v2.2H1.2V5l3.2.8V8H-4.4V5.8L-1.2 5v-5.8h
 const HELI='M0-8.2c2.3 0 3.6 2 3.6 4.6 0 2.4-1.2 4.3-2.6 5.2L.7 9.2h2.6v1.4H-3.3V9.2h2.6L-1 1.6C-2.4.7-3.6-1.2-3.6-3.6-3.6-6.2-2.3-8.2 0-8.2z';
 const ROTOR='M-11.5-2.7h23v1.4h-23zM-.7-13.7h1.4v23h-1.4z';
 const STAR='M0-9l2.6 6 6.4.5-4.9 4.2 1.5 6.3L0 4.6-5.6 8l1.5-6.3L-9-2.5l6.4-.5z';
-const MIL_C='#4a5526';
+const MIL_C='#b3261e';
+// colour by kind: airlines blue, military olive, private / small planes rust (darker shade when selected)
+const KIND={air:{c:'#2f6690',d:'#1d4566',n:'Airline'},mil:{c:'#b3261e',d:'#7f1912',n:'Military'},ga:{c:'#b0602f',d:'#7f4119',n:'Private'}};
+function kind(a){if(a.mil)return 'mil';const c=(a.flight||'').trim();if(/^[A-Z]{3}\d/.test(c)&&!/^N\d/.test(c))return 'air';return 'ga'}
 let all=[],follow=false,cleared=false,dismissed=new Set(),ac=[],trails={},sel=null,milOnly=false,lastOK=0,routes={},photos={},map=null,mk={},full=false,tmr=null,busy=false;
 
 /* ---- aircraft types: what the details pop-up says about each type ---- */
@@ -4973,9 +4978,9 @@ function passLine(a){const c=cpa(a);if(!c)return '';const t=trails[a.hex]||[];
 
 /* ---- main-screen card ---- */
 function dial(a){const R=38,sc=R/Math.max(5,Math.min(a.mil?MIL_MI:CIV_MI,a.d*1.3)),pt=(lat,lon)=>{const d=dist(HOME.lat,HOME.lon,lat,lon),b=brg(HOME.lat,HOME.lon,lat,lon)*R2,r=Math.min(d*sc,R+4);return [46+r*Math.sin(b),46-r*Math.cos(b)]};
-  const t=(trails[a.hex]||[]).slice(-40),p=pt(a.lat,a.lon),c=a.mil?MIL_C:'var(--ink)';
+  const t=(trails[a.hex]||[]).slice(-40),p=pt(a.lat,a.lon),c=KIND[kind(a)].c;
   return `<svg class="ovdial" viewBox="0 0 92 92"><circle cx="46" cy="46" r="45" fill="var(--hair)"/><circle cx="46" cy="46" r="30" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/><circle cx="46" cy="46" r="15" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/>
-    ${t.length>1?`<path d="M${t.map(q=>pt(q[1],q[0]).map(v=>v.toFixed(1)).join(' ')).join(' L')}" fill="none" stroke="${a.mil?MIL_C:'var(--wood)'}" stroke-width="2" stroke-dasharray=".1 5" stroke-linecap="round"/>`:''}
+    ${t.length>1?`<path d="M${t.map(q=>pt(q[1],q[0]).map(v=>v.toFixed(1)).join(' ')).join(' L')}" fill="none" stroke="${KIND[kind(a)].c}" stroke-width="2" stroke-dasharray=".1 5" stroke-linecap="round"/>`:''}
     <g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${a.track||0})"><g transform="scale(.85)" fill="${c}"><path d="${sym(a)}"/>${isHeli(a)?`<path d="${ROTOR}" opacity=".8"/>`:''}</g></g>${a.mil?`<path d="${STAR}" fill="${MIL_C}" transform="translate(${(p[0]+10).toFixed(1)} ${(p[1]-9).toFixed(1)}) scale(.45)"/>`:''}
     <circle cx="46" cy="46" r="4" fill="var(--wood)"/></svg>`}
 function drawCard(){const el=document.getElementById('ovCard');if(!el)return;document.documentElement.classList.toggle('ovdk',ovDark());
@@ -5010,7 +5015,7 @@ async function mountMap(){const el=document.getElementById('ovMap');if(map)retur
       map.addSource('rings',{type:'geojson',data:{type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))}});
       map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#7b6a55','line-opacity':['case',['>',['get','m'],15],.25,.5],'line-width':1,'line-dasharray':[1.5,3]}});
       map.addSource('trails',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-      map.addLayer({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round'},paint:{'line-color':['case',['get','sel'],'#6b4a30',['get','mil'],MIL_C,'#7d7266'],'line-width':['case',['get','sel'],3,1.6],'line-opacity':['case',['get','sel'],.9,.55],'line-dasharray':[.1,2.6]}});
+      map.addLayer({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round'},paint:{'line-color':['match',['get','k'],'air',KIND.air.c,'mil',KIND.mil.c,KIND.ga.c],'line-width':['case',['get','sel'],3,1.6],'line-opacity':['case',['get','sel'],.9,.55],'line-dasharray':[.1,2.6]}});
       map.addSource('proj',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       map.addLayer({id:'proj',type:'line',source:'proj',paint:{'line-color':'#6b4a30','line-opacity':.5,'line-width':1.3,'line-dasharray':[4,4]}});
       drawMap()});
@@ -5026,17 +5031,17 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
   show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map)}
     m.setLngLat([a.lon,a.lat]);const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
-    const svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?(a.mil?'#3f4a1f':'#1b1a18'):a.mil?MIL_C:'#4a443d');svg.style.transform=`rotate(${a.track||0}deg)`;ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?(a.mil?'#3f4a1f':'#1b1a18'):a.mil?MIL_C:'#7a7067');
+    const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);
     ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
     el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
   Object.keys(mk).forEach(h=>{if(!keep.has(h)){mk[h].remove();delete mk[h]}});
-  map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
+  map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil,k:kind(a)},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
   const s=show.find(a=>a.hex===sel);map.getSource('proj').setData({type:'FeatureCollection',features:s&&s.gs&&s.track!=null?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[s.lon,s.lat],dest(s.lat,s.lon,s.track,mph(s)*3/60)]}}]:[]});
   keepCentered();
   const lv=document.getElementById('ovLive');if(lv&&lastOK)lv.innerHTML=`<i></i>LIVE · ${show.length} AIRCRAFT${milOnly?' · MILITARY':''}`}
 function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=all.find(x=>x.hex===sel);
   const V=vis();if(!a&&lastOK&&(milOnly?V.filter(isMil):V).length){const l=(milOnly?V.filter(isMil):V).slice().sort((x,y)=>(y.mil-x.mil)||(x.d-y.d));
-    el.innerHTML=`<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}">${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
+    el.innerHTML=`<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${KIND[kind(x)].c};margin-right:8px;vertical-align:2px"></i>${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
   if(!a){el.innerHTML=`<div class="ovempty">${lastOK?(milOnly?'No military aircraft within 60 miles right now. Tankers and cargo planes from Travis and spy planes from Beale come through often, so check back.':'No planes within 15 miles right now.'):'Looking for planes…'}</div>`;return}
   const r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0;
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
