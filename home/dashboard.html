@@ -273,6 +273,10 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   html:not(.guest) .gateframe{padding:0;border:none;background:none}html:not(.guest) .gate{border-radius:14px}
   .gate{width:clamp(214px,calc(22vw + 14px),294px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden;border-radius:9px;-webkit-mask-image:-webkit-radial-gradient(white,black)}
   .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+  /* tap the gate video: the same live video grows below the top bar (no new stream, no wait) */
+  .gate.big{position:fixed!important;z-index:25;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:top .25s,left .25s,width .25s,height .25s}
+  .gate.big video{object-fit:contain;background:#000}
+  .gbigbar{display:none;position:absolute;right:12px;bottom:12px;gap:8px;z-index:3}.gate.big .gbigbar{display:flex}.gbigbar .camcap{position:static;font-size:13px;padding:7px 14px}.gate.big .camq{display:none}
   .gate .tap{position:absolute;inset:0;cursor:pointer}
   .gate>span{position:absolute;left:10px;top:8px;color:#fff;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 3px #000}
   .gate .camq{text-transform:none!important;position:absolute;left:auto;top:auto;right:8px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:6px}.camq svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
@@ -1088,7 +1092,8 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div class="gate">
       <video id="gateVid" muted autoplay playsinline></video>
       <i id="gateDot"></i>
-      <div class="tap" onclick="openCams(gateCam)"></div>
+      <div class="tap" onclick="gateBig()"></div>
+      <div class="gbigbar"><button class="camcap" onclick="event.stopPropagation();gateBig(false);openCams(gateCam)">All cameras</button><button class="camcap" onclick="event.stopPropagation();gateBig(false)">✕ Close</button></div>
       <div class="camtop"><button class="camcap" onclick="camMenu(this)"><span id="gateLbl">Front gate</span> ▾</button><button class="camcap camd" onclick="openDelivery()" title="Delivery cameras">D</button></div>
       <button class="camcap camq" onclick="openMyQ()" title="Open the myQ app"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M6.5 20v-7.5h11V20 M6.5 15h11 M6.5 17.5h11"/></svg>myQ</button>
     </div>
@@ -1186,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 2:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 2:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1287,6 +1292,15 @@ tick();setInterval(tick,10000);
 const camURL = src => `${GO2RTC}/api/stream.m3u8?src=${encodeURIComponent(src)}&mp4`;
 function play(v,src){v.removeAttribute('src');v.load();v.src=camURL(src);v.play().catch(()=>{})}
 let gateCam='gate';try{gateCam=localStorage.getItem('gateCam')||'gate'}catch(e){}
+// enlarge the live gate video in place (same <video>, so it keeps playing) below the top bar; tap again to shrink
+function gateBig(on){const g=document.querySelector('header .gate')||document.querySelector('.gate'),f=g&&g.parentElement;if(!g)return;on=on===undefined?!g.classList.contains('big'):on;
+  if(on){const r=g.getBoundingClientRect();f.style.width=r.width+'px';f.style.height=r.height+'px';
+    const hd=document.querySelector('header'),W=innerWidth,H=innerHeight,pad=W<561?10:22,top=W<561?Math.max(12,(parseFloat(getComputedStyle(document.body).paddingTop)||12)):Math.max(12,(hd?hd.getBoundingClientRect().bottom:r.bottom)+12);
+    let w=W-pad*2,h=w*9/16;const maxH=H-top-pad;if(h>maxH){h=maxH;w=h*16/9}
+    g.style.top=top+'px';g.style.left=((W-w)/2)+'px';g.style.width=w+'px';g.style.height=h+'px';g.classList.add('big');document.documentElement.classList.add('gbig')}
+  else{g.classList.remove('big');['top','left','width','height'].forEach(k=>g.style[k]='');f.style.width=f.style.height='';document.documentElement.classList.remove('gbig')}
+  const v=$('gateVid');if(v&&v.paused&&v.src)v.play().catch(()=>{})}
+addEventListener('resize',()=>{const g=document.querySelector('.gate.big');if(g){gateBig(false);gateBig(true)}});
 function loadGate(){play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
 function camMenu(btn){const old=$('cmenu');if(old){old.remove();return}
   const m=document.createElement('div');m.id='cmenu';m.className='menu';
