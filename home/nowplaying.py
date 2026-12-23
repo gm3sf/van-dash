@@ -567,6 +567,8 @@ def planes_worker():
             fails += 1
             if fails in (1, 30):
                 log("planes feed error:", last)
+            time.sleep(3)          # try again soon instead of waiting the full 10 s
+            continue
         else:
             fails = 0
             acs = [a for a in acs if a.get("lat") is not None and a.get("lon") is not None]

@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 3:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 4:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1435,7 +1435,8 @@ function openHA(){window.open((location.protocol.startsWith('http')?location.pro
 function reconnectNow(){clearTimeout(retry);try{if(ws){ws.onclose=null;ws.close()}}catch(e){}connect()}
 // heartbeat: a dead connection (e.g. after the hub slept) is noticed within a minute and reopened
 setInterval(()=>{if(!ws||ws.readyState!==1)return;if(pongWait){reconnectNow();return}pongWait=true;try{send({type:'ping'})}catch(e){reconnectNow()}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState!==1))reconnectNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!ws||ws.readyState!==1){reconnectNow();return}
+  pongWait=true;try{send({type:'ping'})}catch(e){reconnectNow();return}setTimeout(()=>{if(pongWait)reconnectNow()},4000)});
 addEventListener('online',()=>reconnectNow());
 function connect(){
   if(!token()){$('login').style.display='flex';return}
@@ -4927,7 +4928,7 @@ async function feed(){const urls=[`https://api.adsb.lol/v2/point/${HOME.lat}/${H
   return null}
 // planes come from the hub (sensor.overhead_aircraft, refreshed every 10 s); straight from the feed only as a backup
 function hubPlanes(){const e=(typeof S!=='undefined')&&S['sensor.overhead_aircraft'];const at=e&&e.attributes&&e.attributes.at;
-  if(!at||Date.now()/1000-at>90)return null;(e.attributes.ac||[]).forEach(a=>{if(a.rt&&a.flight)routes[a.flight.trim()]=a.rt});return (e.attributes.ac||[]).map(a=>Object.assign({},a))}
+  if(!at||Date.now()/1000-at>75)return null;(e.attributes.ac||[]).forEach(a=>{if(a.rt&&a.flight)routes[a.flight.trim()]=a.rt});return (e.attributes.ac||[]).map(a=>Object.assign({},a))}
 async function tick(){if(busy)return;busy=true;try{
   const raw=hubPlanes()||await feed();if(!raw){ovLive(true);return}
   const now=Date.now();lastOK=now;
@@ -5040,7 +5041,7 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;con
       <div class="ovst"><div>VERTICAL</div><b>${Math.abs(vr)<200?'Level':vr>0?'Climbing':'Descending'}<small>${Math.abs(vr)<200?'':n0(Math.abs(vr))+' ft/min'}</small></b></div><div class="ovst"><div>SQUAWK</div><b>${esc(a.squawk||'—')}<small>${a.squawk==='7700'?'emergency':a.squawk==='1200'?'VFR':''}</small></b></div></div>
     <div class="ovpass">${passLine(a)}</div>
     <div class="ovacts"><button class="pri" onclick="ovPopOpen('${a.hex}')">About this aircraft</button>${a.mil?`<button onclick="ovDismiss('${a.hex}')">Clear military · show what's around</button>`:''}<button onclick="ovFR24('${a.hex}')">Open in Flightradar24 ›</button></div>`}
-function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if(bad&&lastOK){lv.classList.add('stale');lv.innerHTML='<i></i>RECONNECTING'}else if(bad){lv.classList.add('stale');lv.innerHTML='<i></i>NO FLIGHT DATA'}else lv.classList.remove('stale')}
+function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if(bad&&lastOK){lv.classList.add('stale');lv.innerHTML=(typeof ws!=='undefined'&&ws&&ws.readyState===1)?'<i></i>WAITING FOR THE HUB':'<i></i>RECONNECTING'}else if(bad){lv.classList.add('stale');lv.innerHTML='<i></i>NO FLIGHT DATA'}else lv.classList.remove('stale')}
 
 /* ---- aircraft details pop-up ---- */
 window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const ti=typeInfo(a.t),r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0,c=document.getElementById('ovPopC');
