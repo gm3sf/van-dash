@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 5:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 5:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4752,7 +4752,7 @@ setInterval(liveTick,15000);
   #ovMap .maplibregl-ctrl-attrib{font-size:9px;opacity:.7}
   .ovlive{position:absolute;right:14px;top:14px;z-index:3;font-size:11px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.88);padding:6px 11px;border-radius:14px;border:1px solid rgba(0,0,0,.08);pointer-events:none}
   .ovlive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45d164;margin-right:6px;vertical-align:1px}.ovlive.stale i{background:#d9a35b}
-  .ovleg{position:absolute;left:14px;bottom:12px;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
+  .ovleg{position:absolute;left:14px;right:60px;bottom:12px;line-height:1.9;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
   .ovpl{width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .ovpl svg{width:30px;height:30px;transition:transform .9s linear;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.25))}
   .ovpl.sel svg{width:42px;height:42px}.ovpl.heli svg{width:36px;height:36px}.ovpl.heli.sel svg{width:46px;height:46px}
@@ -4766,7 +4766,10 @@ setInterval(liveTick,15000);
   
 .ovpl.nolab .ovtag{display:none}
   .ovpl.sel .ovtag small{display:block;font-weight:300;font-size:11px;color:#cfc8bf}
-  .ovpl.milp .ovtag{color:#b3261e}.ovpl[data-k=air] .ovtag{color:#1d4566}.ovpl[data-k=ga] .ovtag{color:#7f4119}
+  .ovpl.milp .ovtag{color:#b3261e}
+  .ovpl.spec svg{width:34px;height:34px}.ovpl.spec.sel svg{width:44px;height:44px}.ovpl[data-k=ga]:not(.sel) svg,.ovpl[data-k=oth]:not(.sel) svg{width:25px;height:25px}
+  .ovpl.emg svg path{animation:ovemg .8s steps(1) infinite}@keyframes ovemg{50%{fill:#fff}}
+  .ovpl.emg .ovtag::after{content:' · EMERGENCY';color:#c0261d;font-weight:600}.ovpl[data-k=air] .ovtag{color:#1d4566}.ovpl[data-k=ga] .ovtag{color:#7f4119}
   .ovpl.sel[data-k=air] .ovtag{background:#1d4566;color:#fff}.ovpl.sel[data-k=ga] .ovtag{background:#7f4119;color:#fff}.ovpl.sel[data-k=air] .ovtag small,.ovpl.sel[data-k=ga] .ovtag small{color:#e6dfd5}
   .ovkey{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.ovkey i{width:9px;height:9px;border-radius:50%;display:inline-block}
   .ovpl.sel.milp .ovtag,.ovdk .ovpl.sel.milp .ovtag{background:#8c1d16;color:#fff}.ovpl.sel.milp .ovtag small{color:#f3d0cc}
@@ -4833,7 +4836,7 @@ setInterval(liveTick,15000);
     <div class="ovtools"><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home view</button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button></div>
   </div>
   <div class="ovbody">
-    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg"><span class="ovkey" style="margin-left:0"><i style="background:#2f6690"></i>AIRLINE</span><span class="ovkey"><i style="background:#b0602f"></i>PRIVATE</span><span class="ovkey"><i style="background:#b3261e"></i>MILITARY</span> &nbsp; · · · FLOWN &nbsp; — — NEXT 3 MIN</div></div>
+    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg" id="ovLeg"></div></div>
     <div id="ovSide"></div>
   </div>
 </div>
@@ -4849,9 +4852,26 @@ const HELI='M0-8.2c2.3 0 3.6 2 3.6 4.6 0 2.4-1.2 4.3-2.6 5.2L.7 9.2h2.6v1.4H-3.3
 const ROTOR='M-11.5-2.7h23v1.4h-23zM-.7-13.7h1.4v23h-1.4z';
 const STAR='M0-9l2.6 6 6.4.5-4.9 4.2 1.5 6.3L0 4.6-5.6 8l1.5-6.3L-9-2.5l6.4-.5z';
 const MIL_C='#b3261e';
-// colour by kind: airlines blue, military olive, private / small planes rust (darker shade when selected)
-const KIND={air:{c:'#2f6690',d:'#1d4566',n:'Airline'},mil:{c:'#b3261e',d:'#7f1912',n:'Military'},ga:{c:'#b0602f',d:'#7f4119',n:'Private'}};
-function kind(a){if(a.mil)return 'mil';const c=(a.flight||'').trim();if(/^[A-Z]{3}\d/.test(c)&&!/^N\d/.test(c))return 'air';return 'ga'}
+// colour by kind. Bright = worth a look (bigger, with a glow); calm = everyday traffic
+const KIND={mil:{c:'#c0261d',d:'#8c1d16',n:'Military',x:1},law:{c:'#1f5fd1',d:'#143f8f',n:'Police',x:1},fed:{c:'#6b3fa0',d:'#4a2a70',n:'Federal',x:1},
+  fire:{c:'#e8740c',d:'#a65208',n:'Fire',x:1},med:{c:'#c2187a',d:'#8a1056',n:'Medical',x:1},biz:{c:'#c99a14',d:'#8f6c0b',n:'Business jet'},
+  air:{c:'#1f7a7a',d:'#145454',n:'Airline'},cargo:{c:'#7a5230',d:'#523519',n:'Cargo'},ga:{c:'#6f7a84',d:'#4b545c',n:'Private'},oth:{c:'#a7a39c',d:'#77736d',n:'Other'}};
+const KORDER=['mil','law','fed','fire','med','biz','air','cargo','ga','oth'];
+const CARGO=/^(FDX|UPS|GTI|ABX|ATN|CKS|PAC|ATI|SRR|AJT|CLX|GEC|BOX|NCA)\d/,BIZ_CS=/^(EJA|LXJ|XOJ|JRE|GPD|VJT|JTL|GAJ|TWY|JAS|WWI|KOW)\d/;
+const BIZ_T=/^(C25|C5[0-9]|C6[0-9]|C68A|C700|C750|GLF|GLEX|GL5T|GL7T|GA[5-8]C|CL30|CL35|CL60|LJ\d|E55P|E50P|E545|E550|PC24|HDJT|FA[0-9]|F2TH|F900|BE40|PRM1|H25|SF50|C510|C525|C560|C56X)/;
+function kind(a){const c=(a.flight||'').trim().toUpperCase(),o=String(a.ownOp||'').toUpperCase(),t=String(a.t||'').toUpperCase(),cat=a.category||'';
+  if(a.mil)return 'mil';
+  if(/HIGHWAY PATROL|SHERIFF|POLICE|LAW ENFORCEMENT|PUBLIC SAFETY/.test(o)||/^CHP/.test(c))return 'law';
+  if(/CUSTOMS|BORDER PROTECTION|HOMELAND|FEDERAL BUREAU|MARSHALS|DRUG ENFORCEMENT|NASA|AERONAUTICS AND SPACE|DEPARTMENT OF JUSTICE|DEPT OF JUSTICE/.test(o))return 'fed';
+  if(/FORESTRY|CAL ?FIRE|FIRE PROTECTION|FOREST SERVICE|FIRE DEPARTMENT|NEPTUNE AVIATION|AERO AIR|10 TANKER|COULSON|ERICKSON|AIR TACTICAL/.test(o)||/^(CFR|TANKER|TNKR|ATTACK)/.test(c))return 'fire';
+  if(/AIR MEDICAL|AIR METHODS|CALSTAR|LIFE ?FLIGHT|MERCY AIR|AIR AMBULANCE|CARE ?FLIGHT|AIR EVAC|MEDEVAC|HOSPITAL|PHI AIR|REACH AIR/.test(o)||/^(LIFEGUARD|LN\d|MEDEVAC)/.test(c))return 'med';
+  if(/^B[1-7]$|^C\d$/.test(cat))return 'oth';
+  if(CARGO.test(c))return 'cargo';
+  if(BIZ_CS.test(c)||BIZ_T.test(t))return 'biz';
+  if(/^[A-Z]{3}\d/.test(c)&&!/^N\d/.test(c))return 'air';
+  return 'ga'}
+const isEmg=a=>/^7[567]00$/.test(String(a.squawk||''));
+const isSpec=a=>!!KIND[kind(a)].x;
 let all=[],follow=false,cleared=false,dismissed=new Set(),ac=[],trails={},sel=null,milOnly=false,lastOK=0,routes={},photos={},map=null,mk={},full=false,tmr=null,busy=false;
 
 /* ---- aircraft types: what the details pop-up says about each type ---- */
@@ -4966,7 +4986,7 @@ async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=nu
   if(!ph){try{const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+a.hex);const j=await r.json();const p=j&&j.photos&&j.photos[0];if(p)ph={src:(p.thumbnail_large||p.thumbnail).src,by:p.photographer,exact:true}}catch(e){}}
   photos[a.hex]=ph;return ph}
 function pick(){if(!ac.length)return null;const pool=milOnly?ac.filter(isMil):ac;if(!pool.length)return null;
-  const mil=pool.filter(a=>isMil(a)&&!dismissed.has(a.hex)).sort((x,y)=>x.d-y.d);if(mil.length)return mil[0];const rest=pool.filter(a=>!dismissed.has(a.hex));return (rest.length?rest:pool).slice().sort((x,y)=>x.d-y.d)[0]}
+  const mil=pool.filter(a=>isSpec(a)&&!dismissed.has(a.hex)&&a.d<=(a.mil?MIL_MI:30)).sort((x,y)=>(KORDER.indexOf(kind(x))-KORDER.indexOf(kind(y)))||(x.d-y.d));if(mil.length)return mil[0];const rest=pool.filter(a=>!dismissed.has(a.hex));return (rest.length?rest:pool).slice().sort((x,y)=>x.d-y.d)[0]}
 // closest approach: where the plane will pass the house if it holds its heading and speed
 function cpa(a){if(a.gs==null||a.track==null)return null;const v=mph(a)/3600,th=a.track*R2,b=a.b*R2,x=a.d*Math.sin(b),y=a.d*Math.cos(b),vx=v*Math.sin(th),vy=v*Math.cos(th);
   const t=-(x*vx+y*vy)/(vx*vx+vy*vy);if(!(t>0))return {t:0,d:a.d,away:true};const cx=x+vx*t,cy=y+vy*t;return {t,d:Math.hypot(cx,cy),dir:cmp(Math.atan2(cx,cy)/R2),away:false}}
@@ -4988,9 +5008,9 @@ function drawCard(){const el=document.getElementById('ovCard');if(!el)return;doc
   const a=pick(),n=ac.length;
   if(!a){el.innerHTML=`<div class="muted" style="margin:4px 0;line-height:1.5">${milOnly?'No military aircraft within 60 mi right now.':'Clear skies, no planes within 15 mi right now.'}</div>`;return}
   const r=route(a),low=ac.slice().sort((x,y)=>altFt(x)-altFt(y))[0];
-  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf${a.mil?' mil':''}">${esc(label(a))}</div><div class="ovr">${a.mil?esc(typeName(a)):r?esc(r.codes[0]+' → '+r.codes[r.codes.length-1]):esc(operator(a)||typeName(a))}</div>
+  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf" style="color:${isSpec(a)?KIND[kind(a)].d:''}">${esc(label(a))}</div><div class="ovr">${a.mil?esc(typeName(a)):r?esc(r.codes[0]+' → '+r.codes[r.codes.length-1]):esc(operator(a)||typeName(a))}</div>
     <div class="ovm">${esc([a.mil?operator(a).split(' · ')[0]:shortType(a),altFt(a)?n0(altFt(a))+' ft':'',a.d.toFixed(a.d<10?1:0)+' mi '+cmp(a.b)].filter(Boolean).join(' · '))}</div></div></div>`;
-  if(a.mil){const c=cpa(a);h+=`<div class="ovmil"><svg width="18" height="18" viewBox="-10 -10 20 20"><path d="${STAR}" fill="${MIL_C}"/></svg><div style="flex:1;min-width:0"><b>MILITARY</b><span>${c&&!c.away&&c.d<15?'Heading toward the house':'Within '+Math.ceil(a.d)+' mi'}${ac.filter(isMil).length>1?' · '+ac.filter(isMil).length+' military nearby':''}</span></div><button class="ovx" title="Clear" onclick="event.stopPropagation();ovDismiss('${a.hex}')">✕</button></div>`}
+  if(isSpec(a)){const c=cpa(a),K=KIND[kind(a)];h+=`<div class="ovmil" style="background:${K.c}1f;border-color:${K.c}59"><svg width="18" height="18" viewBox="-10 -10 20 20"><path d="${a.mil?STAR:'M0-8a8 8 0 1 0 .01 0z'}" fill="${K.c}"/></svg><div style="flex:1;min-width:0"><b style="color:${K.d}">${K.n.toUpperCase()}</b><span>${c&&!c.away&&c.d<15?'Heading toward the house':'Within '+Math.ceil(a.d)+' mi'}${ac.filter(isMil).length>1?' · '+ac.filter(isMil).length+' military nearby':''}</span></div><button class="ovx" title="Clear" onclick="event.stopPropagation();ovDismiss('${a.hex}')">✕</button></div>`}
   else h+=`<div class="ovchips">${n>1?`<span class="ovchip">+${n-1} nearby</span>`:''}${low&&low!==a&&altFt(low)<10000?`<span class="ovchip">Lowest ${n0(altFt(low))} ft</span>`:''}</div>`;
   el.innerHTML=h}
 
@@ -5015,7 +5035,7 @@ async function mountMap(){const el=document.getElementById('ovMap');if(map)retur
       map.addSource('rings',{type:'geojson',data:{type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))}});
       map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#7b6a55','line-opacity':['case',['>',['get','m'],15],.25,.5],'line-width':1,'line-dasharray':[1.5,3]}});
       map.addSource('trails',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-      map.addLayer({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round'},paint:{'line-color':['match',['get','k'],'air',KIND.air.c,'mil',KIND.mil.c,KIND.ga.c],'line-width':['case',['get','sel'],3,1.6],'line-opacity':['case',['get','sel'],.9,.55],'line-dasharray':[.1,2.6]}});
+      map.addLayer({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round'},paint:{'line-color':['match',['get','k'],...KORDER.flatMap(k=>[k,KIND[k].c]),KIND.ga.c],'line-width':['case',['get','sel'],3,1.6],'line-opacity':['case',['get','sel'],.9,.55],'line-dasharray':[.1,2.6]}});
       map.addSource('proj',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       map.addLayer({id:'proj',type:'line',source:'proj',paint:{'line-color':'#6b4a30','line-opacity':.5,'line-width':1.3,'line-dasharray':[4,4]}});
       drawMap()});
@@ -5031,13 +5051,14 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
   show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map);m._disp={lat:a.lat,lon:a.lon}}
     const sp=mph(a);m._base={lat:a.lat,lon:a.lon,t:Date.now(),v:sp!=null&&a.track!=null?sp:0,trk:a.track||0};if(!m._disp)m._disp={lat:a.lat,lon:a.lon};const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
-    const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);
+    const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);el.classList.toggle('spec',!!K.x);el.classList.toggle('emg',isEmg(a));svg.style.filter=K.x?`drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px ${K.c})`:'';ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);const tg=el.querySelector('.ovtag');tg.style.background=s?K.d:'';tg.style.color=s?'#fff':K.d;
     ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
     el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
   Object.keys(mk).forEach(h=>{if(!keep.has(h)){mk[h].remove();delete mk[h]}});
   map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil,k:kind(a)},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
   const s=show.find(a=>a.hex===sel);map.getSource('proj').setData({type:'FeatureCollection',features:s&&s.gs&&s.track!=null?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[s.lon,s.lat],dest(s.lat,s.lon,s.track,mph(s)*3/60)]}}]:[]});
   keepCentered();
+  const lg=document.getElementById('ovLeg');if(lg){const ks=KORDER.filter(k=>show.some(a=>kind(a)===k));lg.innerHTML=ks.map((k,i)=>`<span class="ovkey" style="${i?'':'margin-left:0'}"><i style="background:${KIND[k].c}"></i>${KIND[k].n.toUpperCase()}</span>`).join('')+' &nbsp; · · · FLOWN'}
   const lv=document.getElementById('ovLive');if(lv&&lastOK)lv.innerHTML=`<i></i>LIVE · ${show.length} AIRCRAFT${milOnly?' · MILITARY':''}`}
 function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=all.find(x=>x.hex===sel);
   const V=vis();if(!a&&lastOK&&(milOnly?V.filter(isMil):V).length){const l=(milOnly?V.filter(isMil):V).slice().sort((x,y)=>(y.mil-x.mil)||(x.d-y.d));
