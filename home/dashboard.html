@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 7:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 7:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4993,7 +4993,7 @@ async function photo(a){if(a.hex in photos)return photos[a.hex];photos[a.hex]=nu
   if(!ph){try{const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+a.hex);const j=await r.json();const p=j&&j.photos&&j.photos[0];if(p)ph={src:(p.thumbnail_large||p.thumbnail).src,by:p.photographer,exact:true}}catch(e){}}
   photos[a.hex]=ph;return ph}
 function pick(){if(!ac.length)return null;const pool=milOnly?ac.filter(isMil):ac;if(!pool.length)return null;
-  const mil=pool.filter(a=>isSpec(a)&&!dismissed.has(a.hex)&&a.d<=(a.mil?MIL_MI:30)).sort((x,y)=>(KORDER.indexOf(kind(x))-KORDER.indexOf(kind(y)))||(x.d-y.d));if(mil.length)return mil[0];const rest=pool.filter(a=>!dismissed.has(a.hex));return (rest.length?rest:pool).slice().sort((x,y)=>x.d-y.d)[0]}
+  const mil=pool.filter(a=>isSpec(a)&&!dismissed.has(a.hex)&&a.d<=(a.mil?MIL_MI:30)).sort((x,y)=>(KORDER.indexOf(kind(x))-KORDER.indexOf(kind(y)))||(x.d-y.d));if(mil.length)return mil[0];const rest=pool.filter(a=>!dismissed.has(a.hex)&&!isSpec(a)||!dismissed.has(a.hex)&&a.d<=CIV_MI);return rest.length?rest.slice().sort((x,y)=>x.d-y.d)[0]:null}
 // closest approach: where the plane will pass the house if it holds its heading and speed
 function cpa(a){if(a.gs==null||a.track==null)return null;const v=mph(a)/3600,th=a.track*R2,b=a.b*R2,x=a.d*Math.sin(b),y=a.d*Math.cos(b),vx=v*Math.sin(th),vy=v*Math.cos(th);
   const t=-(x*vx+y*vy)/(vx*vx+vy*vy);if(!(t>0))return {t:0,d:a.d,away:true};const cx=x+vx*t,cy=y+vy*t;return {t,d:Math.hypot(cx,cy),dir:cmp(Math.atan2(cx,cy)/R2),away:false}}
@@ -5133,7 +5133,7 @@ function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||docume
   if(follow&&sel&&mk[sel]&&!map.isMoving()){const d=mk[sel]._disp;map.jumpTo({center:[d.lon,d.lat]})}
   const s0=sel&&mk[sel];if(s0&&s0._base&&s0._base.v>0&&map.getSource('proj')&&ts-(animate.pj||0)>500){animate.pj=ts;const d=s0._disp;map.getSource('proj').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[d.lon,d.lat],dest(d.lat,d.lon,s0._base.trk,s0._base.v*3/60)]}}]})}}
 animT=requestAnimationFrame(animate);
-window.ovDismiss=hex=>{dismissed.add(hex);if(sel===hex){sel=null;cleared=true}drawCard();drawMap();drawSide()};
+window.ovDismiss=hex=>{const a0=all.find(x=>x.hex===hex),k0=a0&&kind(a0);dismissed.add(hex);if(k0)all.forEach(x=>{if(kind(x)===k0)dismissed.add(x.hex)});if(sel===hex){sel=null;cleared=true}drawCard();drawMap();drawSide()};
 window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').classList.toggle('on',milOnly);sel=null;drawMap();drawSide();drawCard()};
 window.ovOpen=()=>{full=true;cleared=false;document.documentElement.classList.toggle('ovdk',ovDark());const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide();
     // open centred on the plane the card was showing (the house when there isn't one)
