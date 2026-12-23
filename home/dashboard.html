@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 6:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 6:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4872,7 +4872,7 @@ function kind(a){const c=(a.flight||'').trim().toUpperCase(),o=String(a.ownOp||'
   return 'ga'}
 const isEmg=a=>/^7[567]00$/.test(String(a.squawk||''));
 const isSpec=a=>!!KIND[kind(a)].x;
-let all=[],follow=false,cleared=false,dismissed=new Set(),ac=[],trails={},sel=null,milOnly=false,lastOK=0,routes={},photos={},map=null,mk={},full=false,tmr=null,busy=false;
+let lastSel=null,all=[],follow=false,cleared=false,dismissed=new Set(),ac=[],trails={},sel=null,milOnly=false,lastOK=0,routes={},photos={},map=null,mk={},full=false,tmr=null,busy=false;
 
 /* ---- aircraft types: what the details pop-up says about each type ---- */
 const T=(n,role,mk,first,spd,rng,span,crew,about,fact)=>({n,role,mk,first,spd,rng,span,crew,about,fact});
@@ -5047,7 +5047,7 @@ async function mountMap(){const el=document.getElementById('ovMap');if(map)retur
       drawMap()});
     let mvT=0;map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{drawMap();if(!sel)drawSide()},150)});
     map.on('dragstart',()=>{if(follow)ovFollow(false)});
-    map.on('click',e=>{const t=e.originalEvent&&e.originalEvent.target;if(t&&t.closest&&t.closest('.ovpl'))return;if(sel){sel=null;cleared=true;ovFollow(false);drawMap();drawSide()}})
+    map.on('click',e=>{const t=e.originalEvent&&e.originalEvent.target;if(t&&t.closest&&t.closest('.ovpl'))return;if(sel){lastSel=sel;sel=null;cleared=true;ovFollow(false);drawMap();drawSide()}})
   }catch(e){el.insertAdjacentHTML('beforeend','<div class="ovempty" style="padding:20px">The map couldn\'t load. Check the connection and try again.</div>')}}
 function plEl(a){const d=document.createElement('div');d.className='ovpl';d.innerHTML=`<svg viewBox="-14 -14 28 28"><path/><path class="st"/><g transform="translate(0 -2)"><g class="rot"><path d="M-11.5-.7h23v1.4h-23zM-.7-11.5h1.4v23h-1.4z"/></g></g></svg><span class="ovtag"></span>`;
   d.onclick=e=>{e.stopPropagation();if(sel===a.hex){ovPopOpen(a.hex)}else{sel=a.hex;drawMap();drawSide()}};return d}
@@ -5068,7 +5068,8 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
   const lv=document.getElementById('ovLive');if(lv&&lastOK)lv.innerHTML=`<i></i>LIVE · ${show.length} AIRCRAFT${milOnly?' · MILITARY':''}`}
 function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=all.find(x=>x.hex===sel);
   const V=vis();if(!a&&lastOK&&(milOnly?V.filter(isMil):V).length){const l=(milOnly?V.filter(isMil):V).slice().sort((x,y)=>(y.mil-x.mil)||(x.d-y.d));
-    el.innerHTML=`<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${KIND[kind(x)].c};margin-right:8px;vertical-align:2px"></i>${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
+    const back=(lastSel&&all.find(x=>x.hex===lastSel))||pick();
+    el.innerHTML=`${back?`<button class="ovback" onclick="ovSel('${back.hex}')">‹ Back to ${esc(label(back))}</button>`:''}<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${KIND[kind(x)].c};margin-right:8px;vertical-align:2px"></i>${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
   if(!a){el.innerHTML=`<div class="ovempty">${lastOK?(milOnly?'No military aircraft within 60 miles right now. Tankers and cargo planes from Travis and spy planes from Beale come through often, so check back.':'No planes within 15 miles right now.'):'Looking for planes…'}</div>`;return}
   const r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0;
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
@@ -5110,7 +5111,7 @@ window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const
 window.ovPopClose=()=>{document.getElementById('ovPop').style.display='none'};
 window.ovFR24=hex=>{const a=all.find(x=>x.hex===hex);const c=a&&callsign(a);window.open(c?'https://www.flightradar24.com/'+encodeURIComponent(c):`https://www.flightradar24.com/${HOME.lat.toFixed(2)},${HOME.lon.toFixed(2)}/9`,'_blank')};
 window.ovCenter=()=>{ovFollow(false);if(map)map.flyTo({center:[HOME.lon,HOME.lat],zoom:8.6,speed:1.4})};
-window.ovSel=hex=>{if(hex){sel=hex;cleared=false;const a=all.find(x=>x.hex===hex);if(a&&map)map.easeTo({center:[a.lon,a.lat],duration:700})}else{sel=null;cleared=true;ovFollow(false)}drawMap();drawSide()};
+window.ovSel=hex=>{const bd=document.querySelector('#ovFull .ovbody');if(bd&&innerWidth<=900)bd.scrollTo({top:0,behavior:'smooth'});if(hex){sel=hex;cleared=false;const a=all.find(x=>x.hex===hex);if(a&&map)map.easeTo({center:[a.lon,a.lat],duration:700})}else{if(sel)lastSel=sel;sel=null;cleared=true;ovFollow(false)}drawMap();drawSide()};
 window.ovFollow=on=>{follow=on===undefined?!follow:!!on;if(follow&&!sel){const p=pick();if(p){sel=p.hex;cleared=false}}const b=document.getElementById('ovFolBtn');if(b)b.classList.toggle('on',follow);if(follow){keepCentered(true);drawSide()}};
 function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===sel);if(!a){ovFollow(false);return}if(now){const m=mk[sel],d=m&&m._disp||a;map.easeTo({center:[d.lon,d.lat],duration:600})}}
 // smooth motion: between feed updates each plane keeps flying along its heading at its speed (up to 45 s ahead),
