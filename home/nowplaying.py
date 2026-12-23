@@ -528,15 +528,26 @@ threading.Thread(target=stations_worker, daemon=True).start()
 # ---------- planes over the house -> sensor.overhead_aircraft (the dashboard's Overhead card and map) ----------
 # Browsers can't read the free flight feeds directly (blocked cross-site), so the hub fetches them and hands them to Home Assistant.
 HOUSE = (38.3488, -120.7741)
-FEED_NM = 120         # about 140 miles around the house (the dashboard map shows more as you zoom out)
-PLANES_EVERY = 10     # seconds
+FEED_NM = 80          # about 92 miles around the house (the dashboard map shows more as you zoom out)
+PLANES_EVERY = 15     # seconds between updates
+# Free community feeds, taken in turns so none of them sees us more than every ~45 s. A feed that says
+# "forbidden / too many requests" is rested for a while instead of being asked again.
+FEEDS = [("adsb.lol", "https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}"),
+         ("airplanes.live", "https://api.airplanes.live/v2/point/{lat}/{lon}/{nm}"),
+         ("adsb.fi", "https://opendata.adsb.fi/api/v2/lat/{lat}/lon/{lon}/dist/{nm}")]
+rest_until = {}
 routes = {}           # callsign -> route (or None), looked up once
+routes_at = 0
 
 
 def plane_routes(acs):
+    global routes_at
+    if time.time() - routes_at < 60 or time.time() < rest_until.get("routes", 0):
+        return
     need = [a for a in acs if (a.get("flight") or "").strip() and (a.get("flight") or "").strip() not in routes and not (a.get("dbFlags", 0) & 1)][:20]
     if not need:
         return
+    routes_at = time.time()
     for a in need:
         routes[a["flight"].strip()] = None
     try:
@@ -547,30 +558,39 @@ def plane_routes(acs):
                 routes[x["callsign"]] = {"codes": [p.get("iata") or p.get("icao") for p in ap], "names": [p.get("location") or p.get("name") for p in ap],
                                          "lat": [float(p.get("lat") or 0) for p in ap], "lon": [float(p.get("lon") or 0) for p in ap]}
     except Exception as x:
+        for a in need:
+            routes.pop(a["flight"].strip(), None)
+        rest_until["routes"] = time.time() + 600
         log("routes error:", x)
+
+
+def fetch_planes():
+    global feed_i
+    for k in range(len(FEEDS)):
+        name, url = FEEDS[(feed_i + k) % len(FEEDS)]
+        if time.time() < rest_until.get(name, 0):
+            continue
+        try:
+            j = call(url.format(lat=HOUSE[0], lon=HOUSE[1], nm=FEED_NM))
+            acs = j and (j.get("ac") if isinstance(j.get("ac"), list) else j.get("aircraft"))
+            if isinstance(acs, list):
+                feed_i = (feed_i + k + 1) % len(FEEDS)
+                return acs, name
+        except Exception as x:
+            code = getattr(x, "code", 0)
+            rest_until[name] = time.time() + (600 if code in (401, 403, 429) else 60)
+            log("planes feed %s: %s (resting it %d min)" % (name, x, 10 if code in (401, 403, 429) else 1))
+    return None, None
+
+
+feed_i = 0
 
 
 def planes_worker():
     keys = ("hex", "flight", "r", "t", "desc", "ownOp", "year", "lat", "lon", "alt_baro", "alt_geom", "gs", "track", "baro_rate", "geom_rate", "squawk", "category", "dbFlags")
-    fails = 0
     while True:
-        acs, last = None, None
-        for url in ("https://api.adsb.lol/v2/point/%s/%s/%s" % (HOUSE[0], HOUSE[1], FEED_NM), "https://api.airplanes.live/v2/point/%s/%s/%s" % (HOUSE[0], HOUSE[1], FEED_NM)):
-            try:
-                j = call(url)
-                if j and isinstance(j.get("ac"), list):
-                    acs = j["ac"]
-                    break
-            except Exception as x:
-                last = x
-        if acs is None:
-            fails += 1
-            if fails in (1, 30):
-                log("planes feed error:", last)
-            time.sleep(3)          # try again soon instead of waiting the full 10 s
-            continue
-        else:
-            fails = 0
+        acs, src = fetch_planes()
+        if acs is not None:
             acs = [a for a in acs if a.get("lat") is not None and a.get("lon") is not None]
             plane_routes(acs)
             out = []
@@ -581,7 +601,7 @@ def planes_worker():
                     b["rt"] = rt
                 out.append(b)
             try:
-                ha("states/sensor.overhead_aircraft", {"state": str(len(out)), "attributes": {"ac": out, "at": int(time.time()), "friendly_name": "Overhead aircraft"}})
+                ha("states/sensor.overhead_aircraft", {"state": str(len(out)), "attributes": {"ac": out, "at": int(time.time()), "src": src, "friendly_name": "Overhead aircraft"}})
             except Exception as x:
                 log("planes -> HA error:", x)
         time.sleep(PLANES_EVERY)

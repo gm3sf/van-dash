@@ -4928,7 +4928,7 @@ async function feed(){const urls=[`https://api.adsb.lol/v2/point/${HOME.lat}/${H
   return null}
 // planes come from the hub (sensor.overhead_aircraft, refreshed every 10 s); straight from the feed only as a backup
 function hubPlanes(){const e=(typeof S!=='undefined')&&S['sensor.overhead_aircraft'];const at=e&&e.attributes&&e.attributes.at;
-  if(!at||Date.now()/1000-at>75)return null;(e.attributes.ac||[]).forEach(a=>{if(a.rt&&a.flight)routes[a.flight.trim()]=a.rt});return (e.attributes.ac||[]).map(a=>Object.assign({},a))}
+  if(!at||Date.now()/1000-at>100)return null;(e.attributes.ac||[]).forEach(a=>{if(a.rt&&a.flight)routes[a.flight.trim()]=a.rt});return (e.attributes.ac||[]).map(a=>Object.assign({},a))}
 async function tick(){if(busy)return;busy=true;try{
   const raw=hubPlanes()||await feed();if(!raw){ovLive(true);return}
   const now=Date.now();lastOK=now;
