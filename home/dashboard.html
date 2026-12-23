@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 6:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 6:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4825,9 +4825,13 @@ setInterval(liveTick,15000);
   #ovPop .pf{display:flex;gap:8px;margin-top:18px}#ovPop .pf button{flex:1;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:22px;padding:12px;cursor:pointer}
   #ovPop .pf button.pri{border-color:var(--wood);color:var(--wood)}
   .ovbtn{white-space:nowrap}
-  @media (max-width:560px){#ovFull .ovtl{display:none}#ovFull .ovtools{gap:6px}.ovbtn{padding:7px 11px}}
+  @media (max-width:560px){#ovFull .ovtl{display:none}#ovFull .ovtools{gap:5px}.ovbtn{padding:7px 10px;font-size:12.5px}.ovlong{display:none}#ovFull .ovtop{padding-left:12px;padding-right:12px}}
   @media (max-width:900px){
-    #ovFull .ovbody{grid-template-columns:1fr;grid-template-rows:minmax(300px,55vh) auto;overflow-y:auto;gap:18px}
+    #ovFull .ovbody{grid-template-columns:1fr;grid-template-rows:minmax(240px,42vh) auto;overflow-y:auto;gap:12px}
+    .ovback{padding-bottom:4px}.ovair{font-size:11px}.ovfl{font-size:34px!important;margin-top:2px}.ovtypr{margin-top:4px}.ovtyp{font-size:14px}
+    .ovroute{margin-top:10px}.ovroute b{font-size:24px}.ovprog{margin:8px 0 2px}
+    .ovstats{margin-top:10px}.ovst{padding:7px 0}.ovst b{font-size:20px;margin-top:1px}.ovst div{font-size:10px}
+    .ovpass{margin-top:10px;padding:9px 12px;font-size:13px}.ovacts{padding-top:10px}.ovacts button{padding:9px}
     #ovSide{overflow:visible}.ovfl{font-size:40px}
   }
 </style>
@@ -4835,7 +4839,7 @@ setInterval(liveTick,15000);
 <div class="full" id="ovFull">
   <div class="ovtop">
     <div class="ovtools"><button class="ovbtn done" onclick="ovClose()">‹ Done</button><div class="ovtl" style="margin-left:10px"><svg viewBox="0 0 24 24"><path d="M2 13l20-6-6 7 1 6-3-4-4 2 1-4z"/></svg>Overhead</div></div>
-    <div class="ovtools"><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home view</button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button></div>
+    <div class="ovtools"><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home<span class="ovlong"> view</span></button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military<span class="ovlong"> only</span></button></div>
   </div>
   <div class="ovbody">
     <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg" id="ovLeg"></div></div>
