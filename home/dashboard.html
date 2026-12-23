@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 7:42p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 7:47p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -5016,7 +5016,7 @@ function dial(a){const R=38,span=a?Math.max(5,Math.min(a.mil?MIL_MI:CIV_MI,a.d*1
   return `<svg class="ovdial" viewBox="0 0 92 92">
     <circle cx="46" cy="46" r="45" fill="var(--hair)"/><circle cx="46" cy="46" r="30" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/><circle cx="46" cy="46" r="15" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/>
     <g><animateTransform attributeName="transform" type="rotate" from="0 46 46" to="360 46 46" dur="4s" begin="${dl}s" repeatCount="indefinite"/>${SWEEP}</g>
-    ${body}<circle cx="46" cy="46" r="4" fill="var(--wood)"/></svg>`}
+    ${body}<circle cx="46" cy="46" r="4" fill="var(--wood)"/><circle cx="46" cy="46" r="45" fill="none" stroke="var(--ink)" stroke-width="1.4"/></svg>`}
 function drawCard(){const el=document.getElementById('ovCard');if(!el)return;document.documentElement.classList.toggle('ovdk',ovDark());
   if(!lastOK){el.innerHTML=`<div class="ovc">${dial(null)}<div style="min-width:0"><div class="ovm">Looking for planes…</div></div></div>`;return}
   const a=pick(),n=ac.length;
