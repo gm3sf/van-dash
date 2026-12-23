@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 5:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 5:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -5028,8 +5028,8 @@ function plEl(a){const d=document.createElement('div');d.className='ovpl';d.inne
 function vis(){if(!full||!map||!map.getBounds)return ac;const b=map.getBounds(),pad=.05;return all.filter(a=>a.lon>=b.getWest()-pad&&a.lon<=b.getEast()+pad&&a.lat>=b.getSouth()-pad&&a.lat<=b.getNorth()+pad)}
 function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))return;const gl=window.maplibregl,V=vis(),show=milOnly?V.filter(isMil):V,keep=new Set(),busyMap=show.length>40||(map.getZoom&&map.getZoom()<8);
   if(!sel&&!cleared){const p=pick();if(p)sel=p.hex}
-  show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map)}
-    m.setLngLat([a.lon,a.lat]);const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
+  show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map);m._disp={lat:a.lat,lon:a.lon}}
+    const sp=mph(a);m._base={lat:a.lat,lon:a.lon,t:Date.now(),v:sp!=null&&a.track!=null?sp:0,trk:a.track||0};if(!m._disp)m._disp={lat:a.lat,lon:a.lon};const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
     const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);
     ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
@@ -5085,7 +5085,17 @@ window.ovFR24=hex=>{const a=all.find(x=>x.hex===hex);const c=a&&callsign(a);wind
 window.ovCenter=()=>{ovFollow(false);if(map)map.flyTo({center:[HOME.lon,HOME.lat],zoom:8.6,speed:1.4})};
 window.ovSel=hex=>{if(hex){sel=hex;cleared=false;const a=all.find(x=>x.hex===hex);if(a&&map)map.easeTo({center:[a.lon,a.lat],duration:700})}else{sel=null;cleared=true;ovFollow(false)}drawMap();drawSide()};
 window.ovFollow=on=>{follow=on===undefined?!follow:!!on;if(follow&&!sel){const p=pick();if(p){sel=p.hex;cleared=false}}const b=document.getElementById('ovFolBtn');if(b)b.classList.toggle('on',follow);if(follow){keepCentered(true);drawSide()}};
-function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===sel);if(!a){ovFollow(false);return}map.easeTo({center:[a.lon,a.lat],duration:now?700:1800,easing:t=>t})}
+function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===sel);if(!a){ovFollow(false);return}if(now){const m=mk[sel],d=m&&m._disp||a;map.easeTo({center:[d.lon,d.lat],duration:600})}}
+// smooth motion: between feed updates each plane keeps flying along its heading at its speed (up to 45 s ahead),
+// and when a new position arrives it eases there over about a second instead of jumping
+let animT=0,lastF=0;
+function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||document.hidden)return;if(ts-lastF<66)return;const dt=Math.min(.5,(ts-(lastF||ts))/1000);lastF=ts;
+  const now=Date.now(),k=Math.min(1,dt/0.9);
+  for(const h in mk){const m=mk[h],b=m._base;if(!b)continue;const el2=Math.min(45,(now-b.t)/1000),tg=b.v>0?dest(b.lat,b.lon,b.trk,b.v*el2/3600):[b.lon,b.lat];
+    const d=m._disp;d.lon+=(tg[0]-d.lon)*k;d.lat+=(tg[1]-d.lat)*k;m.setLngLat([d.lon,d.lat])}
+  if(follow&&sel&&mk[sel]&&!map.isMoving()){const d=mk[sel]._disp;map.jumpTo({center:[d.lon,d.lat]})}
+  const s0=sel&&mk[sel];if(s0&&s0._base&&s0._base.v>0&&map.getSource('proj')&&ts-(animate.pj||0)>500){animate.pj=ts;const d=s0._disp;map.getSource('proj').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[d.lon,d.lat],dest(d.lat,d.lon,s0._base.trk,s0._base.v*3/60)]}}]})}}
+animT=requestAnimationFrame(animate);
 window.ovDismiss=hex=>{dismissed.add(hex);if(sel===hex){sel=null;cleared=true}drawCard();drawMap();drawSide()};
 window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').classList.toggle('on',milOnly);sel=null;drawMap();drawSide();drawCard()};
 window.ovOpen=()=>{full=true;cleared=false;document.documentElement.classList.toggle('ovdk',ovDark());const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide()});drawSide();restart()};
