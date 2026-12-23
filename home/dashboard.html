@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 7:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 7:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -5012,9 +5012,9 @@ function dial(a){const R=38,span=a?Math.max(5,Math.min(a.mil?MIL_MI:CIV_MI,a.d*1
     body+=(t.length>1?`<path d="M${t.map(q=>pt(q[1],q[0]).map(v=>v.toFixed(1)).join(' ')).join(' L')}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray=".1 5" stroke-linecap="round"/>`:'')
       +`<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${a.track||0})"><g transform="scale(.85)" fill="${c}"><path d="${sym(a)}"/>${isHeli(a)?`<path d="${ROTOR}" opacity=".8"/>`:''}</g></g>`
       +(a.mil?`<path d="${STAR}" fill="${MIL_C}" transform="translate(${(p[0]+10).toFixed(1)} ${(p[1]-9).toFixed(1)}) scale(.45)"/>`:'')}
-  return `<svg class="ovdial" viewBox="0 0 92 92"><defs><linearGradient id="ovsw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--wood)" stop-opacity="0"/><stop offset="1" stop-color="var(--wood)" stop-opacity=".28"/></linearGradient></defs>
+  return `<svg class="ovdial" viewBox="0 0 92 92"><defs><linearGradient id="ovsw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".28"/></linearGradient></defs>
     <circle cx="46" cy="46" r="45" fill="var(--hair)"/><circle cx="46" cy="46" r="30" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/><circle cx="46" cy="46" r="15" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="2 4"/>
-    <g><animateTransform attributeName="transform" type="rotate" from="0 46 46" to="360 46 46" dur="4s" begin="${dl}s" repeatCount="indefinite"/><path d="M46 46 L46 1 A45 45 0 0 1 77.8 14.2 Z" fill="url(#ovsw)"/><line x1="46" y1="46" x2="77.8" y2="14.2" stroke="var(--wood)" stroke-opacity=".55" stroke-width="1"/></g>
+    <g><animateTransform attributeName="transform" type="rotate" from="0 46 46" to="360 46 46" dur="4s" begin="${dl}s" repeatCount="indefinite"/><path d="M46 46 L46 1 A45 45 0 0 1 77.8 14.2 Z" fill="url(#ovsw)"/></g>
     ${body}<circle cx="46" cy="46" r="4" fill="var(--wood)"/></svg>`}
 function drawCard(){const el=document.getElementById('ovCard');if(!el)return;document.documentElement.classList.toggle('ovdk',ovDark());
   if(!lastOK){el.innerHTML=`<div class="ovc">${dial(null)}<div style="min-width:0"><div class="ovm">Looking for planes…</div></div></div>`;return}
