@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4851,7 +4851,8 @@ setInterval(liveTick,15000);
 
 <script>
 (()=>{if(typeof GUEST!=='undefined'&&GUEST)return;
-const HOME={lat:38.3488,lon:-120.7741};          // the house (same spot the weather uses)
+const HOME={lat:38.3488,lon:-120.7741};          // fallback; replaced by Home Assistant's home location
+function syncHome(){const z=S['zone.home'],la=z&&+z.attributes.latitude,lo=z&&+z.attributes.longitude;if(la&&lo){HOME.lat=la;HOME.lon=lo}}
 const CIV_MI=15, MIL_MI=60, FEED_NM=55;           // airliners within 15 mi, military out to 60 mi
 const JET='M0-11c1 0 1.5 1.2 1.5 2.6V-3l9 5v2.2l-9-2.6V6l3 2.2V10L0 9 -4.5 10V8.2l3-2.2V1.6l-9 2.6V2l9-5v-5.4C-1.5-9.8-1-11 0-11z';
 const PROP='M0-9c.9 0 1.2.9 1.2 2V-3h9.5v2.2H1.2V5l3.2.8V8H-4.4V5.8L-1.2 5v-5.8h-9.5V-3h9.5v-4c0-1.1.3-2 1.2-2z';
@@ -4961,7 +4962,7 @@ async function feed(){const urls=[`https://api.adsb.lol/v2/point/${HOME.lat}/${H
 // planes come from the hub (sensor.overhead_aircraft, refreshed every 10 s); straight from the feed only as a backup
 function hubPlanes(){const e=(typeof S!=='undefined')&&S['sensor.overhead_aircraft'];const at=e&&e.attributes&&e.attributes.at;
   if(!at||Date.now()/1000-at>100)return null;(e.attributes.ac||[]).forEach(a=>{if(a.rt&&a.flight)routes[a.flight.trim()]=a.rt});return (e.attributes.ac||[]).map(a=>Object.assign({},a))}
-async function tick(){if(busy)return;busy=true;try{
+async function tick(){if(busy)return;busy=true;syncHome();try{
   const raw=hubPlanes()||await feed();if(!raw){ovLive(true);return}
   const now=Date.now();lastOK=now;
   const list=raw.filter(a=>a.lat!=null&&a.lon!=null&&a.hex).map(a=>{a.mil=!!((a.dbFlags||0)&1)||/^(RCH|REACH|CNV|PAT|SAM|EVAC|TOPCAT|NAVY|ARMY|USAF)/.test(callsign(a));a.d=dist(HOME.lat,HOME.lon,a.lat,a.lon);a.b=brg(HOME.lat,HOME.lon,a.lat,a.lon);return a})
@@ -5038,7 +5039,7 @@ function addHills(){if(!map||map.getSource('dem'))return;const dark=false;
   try{map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:'Terrain: Mapzen / AWS Open Data'});
     const first=(map.getStyle().layers||[]).find(l=>l.type==='symbol');
     map.addLayer({id:'hills',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':dark?.35:.5,'hillshade-shadow-color':dark?'#000000':'#7d6a52','hillshade-highlight-color':dark?'#3a3129':'#ffffff','hillshade-accent-color':dark?'#2a241e':'#a8977f','hillshade-illumination-direction':315}},first&&first.id)}catch(e){console.warn('hills',e)}}
-async function mountMap(){const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
+async function mountMap(){syncHome();const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
   try{const gl=await loadML();
     map=new gl.Map({container:el,style:mapStyle(),center:[HOME.lon,HOME.lat],zoom:8.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
     map._dark=ovDark();map.touchZoomRotate.disableRotation();
