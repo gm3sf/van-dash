@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 2:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 2:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4784,6 +4784,9 @@ setInterval(liveTick,15000);
   .ovlist button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--hair);padding:11px 2px;cursor:pointer}
   .ovlist span{font-size:17px}.ovlist span.mil{color:#4f5b24}.ovdk .ovlist span.mil{color:#b9c77e}
   .ovlist small{grid-column:1;font-size:12.5px;color:var(--soft)}.ovlist i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:12.5px;color:var(--soft);text-align:right}
+  .ovctr{position:absolute;left:10px;top:84px;z-index:3;width:30px;height:30px;border-radius:5px;border:0;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .ovctr svg{width:18px;height:18px;fill:none;stroke:#333;stroke-width:1.6}
+  .ovback{align-self:flex-start;font:inherit;font-size:14px;color:var(--wood);background:none;border:0;padding:0 0 10px;cursor:pointer}
   .ovempty{color:var(--soft);font-size:15px;line-height:1.5;margin-top:30px}
   /* aircraft details pop-up */
   #ovPop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:20px}
@@ -4820,7 +4823,7 @@ setInterval(liveTick,15000);
     <div class="ovtools"><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military only</button><button class="ovbtn done" onclick="ovClose()">Done</button></div>
   </div>
   <div class="ovbody">
-    <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg">· · · FLOWN &nbsp; — — NEXT 3 MIN &nbsp; RINGS 5 MI</div></div>
+    <div id="ovMap"><button class="ovctr" title="Back to the house" onclick="ovCenter()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg">· · · FLOWN &nbsp; — — NEXT 3 MIN &nbsp; RINGS 5 MI</div></div>
     <div id="ovSide"></div>
   </div>
 </div>
@@ -5016,13 +5019,13 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;con
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
     prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(r.names[0]||'')}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(r.names[r.names.length-1]||'')}</small></div></div>
       <div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}
-  el.innerHTML=`<div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
+  el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ All aircraft</button><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r?' · '+esc(a.r):''} ›</div>${prog}
     <div class="ovstats"><div class="ovst"><div>ALTITUDE</div><b>${alt?n0(alt):'—'}<small>ft</small></b></div><div class="ovst"><div>SPEED</div><b>${sp!=null?Math.round(sp):'—'}<small>mph</small></b></div>
       <div class="ovst"><div>HEADING</div><b>${a.track!=null?cmp(a.track):'—'}<small>${a.track!=null?Math.round(a.track)+'°':''}</small></b></div><div class="ovst"><div>DISTANCE</div><b>${a.d.toFixed(a.d<10?1:0)}<small>mi ${cmp(a.b)}</small></b></div>
       <div class="ovst"><div>VERTICAL</div><b>${Math.abs(vr)<200?'Level':vr>0?'Climbing':'Descending'}<small>${Math.abs(vr)<200?'':n0(Math.abs(vr))+' ft/min'}</small></b></div><div class="ovst"><div>SQUAWK</div><b>${esc(a.squawk||'—')}<small>${a.squawk==='7700'?'emergency':a.squawk==='1200'?'VFR':''}</small></b></div></div>
     <div class="ovpass">${passLine(a)}</div>
-    <div class="ovacts"><button class="pri" onclick="ovPopOpen('${a.hex}')">About this aircraft</button>${a.mil?`<button onclick="ovDismiss('${a.hex}')">Clear military · show what's around</button>`:`<button onclick="ovSel(null)">Show everything around</button>`}<button onclick="ovFR24('${a.hex}')">Open in Flightradar24 ›</button></div>`}
+    <div class="ovacts"><button class="pri" onclick="ovPopOpen('${a.hex}')">About this aircraft</button>${a.mil?`<button onclick="ovDismiss('${a.hex}')">Clear military · show what's around</button>`:''}<button onclick="ovFR24('${a.hex}')">Open in Flightradar24 ›</button></div>`}
 function ovLive(bad){const lv=document.getElementById('ovLive');if(!lv)return;if(bad&&lastOK){lv.classList.add('stale');lv.innerHTML='<i></i>RECONNECTING'}else if(bad){lv.classList.add('stale');lv.innerHTML='<i></i>NO FLIGHT DATA'}else lv.classList.remove('stale')}
 
 /* ---- aircraft details pop-up ---- */
@@ -5051,6 +5054,7 @@ window.ovPopOpen=async hex=>{const a=ac.find(x=>x.hex===hex);if(!a)return;const 
   draw(photos[a.hex]);document.getElementById('ovPop').style.display='flex';const ph=await photo(a);if(document.getElementById('ovPop').style.display==='flex')draw(ph)};
 window.ovPopClose=()=>{document.getElementById('ovPop').style.display='none'};
 window.ovFR24=hex=>{const a=ac.find(x=>x.hex===hex);const c=a&&callsign(a);window.open(c?'https://www.flightradar24.com/'+encodeURIComponent(c):`https://www.flightradar24.com/${HOME.lat.toFixed(2)},${HOME.lon.toFixed(2)}/9`,'_blank')};
+window.ovCenter=()=>{if(map)map.flyTo({center:[HOME.lon,HOME.lat],zoom:8.6,speed:1.4})};
 window.ovSel=hex=>{if(hex){sel=hex;cleared=false}else{sel=null;cleared=true}drawMap();drawSide()};
 window.ovDismiss=hex=>{dismissed.add(hex);if(sel===hex){sel=null;cleared=true}drawCard();drawMap();drawSide()};
 window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').classList.toggle('on',milOnly);sel=null;drawMap();drawSide();drawCard()};
