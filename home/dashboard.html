@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:14p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -5146,7 +5146,7 @@ window.ovDismiss=hex=>{const a0=all.find(x=>x.hex===hex),k0=a0&&kind(a0);dismiss
 window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').classList.toggle('on',milOnly);sel=null;drawMap();drawSide();drawCard()};
 window.ovOpen=()=>{full=true;cleared=false;document.documentElement.classList.toggle('ovdk',ovDark());const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide();
     // open centred on the plane the card was showing (the house when there isn't one)
-    const go=()=>{const a=sel&&all.find(x=>x.hex===sel);map.jumpTo({center:a?[a.lon,a.lat]:[HOME.lon,HOME.lat],zoom:8.6})};if(!map)return;if(map.loaded&&map.loaded())go();else map.once('load',go)});drawSide();restart()};
+    const go=()=>{const a=sel&&all.find(x=>x.hex===sel);map.jumpTo({center:a?[a.lon,a.lat]:[HOME.lon,HOME.lat],zoom:8.6})};if(!map)return;go();requestAnimationFrame(go)});drawSide();restart()};
 window.ovClose=()=>{full=false;ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
 // swipe right to go back
 (()=>{let x0=null,y0=0,t0=0;const el=document.getElementById('ovFull');
