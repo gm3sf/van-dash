@@ -213,7 +213,7 @@ COMPWORDS = re.compile(r"\b(greatest|hits|best of|the best|collection|essential|
 VERWORDS = re.compile(r"\b(live|version|remix|mix|acoustic|demo|edit|unplugged|session|re-?recorded|instrumental)\b", re.I)
 
 
-def itunes_cover(artist, song, album=""):
+def itunes_cover(artist, song, album="", year=0):
     # Apple's free music search: usually under a second. Picks the song's ORIGINAL album: the oldest release,
     # skipping live albums and hits collections, unless the song or the album playing is itself a live or other version.
     try:
@@ -236,6 +236,13 @@ def itunes_cover(artist, song, album=""):
         pool = [r for r in same if plain(r)] if not special else \
             [r for r in same if LIVEWORDS.search(r.get("collectionName", "")) or VERWORDS.search(r.get("trackName", ""))]
         pool = pool or same
+        if year and not special:   # cross-check with the song's original year (MusicBrainz): an album from that year wins,
+            ry = lambda r: int(str(r.get("releaseDate") or "0")[:4] or 0)   # even if its name sounded like a collection
+            near = [r for r in same if abs(ry(r) - year) <= 1 and not LIVEWORDS.search(r.get("collectionName", ""))
+                    and "various" not in (r.get("collectionArtistName") or "").lower()]
+            near = [r for r in near if r in pool] or near
+            if near:
+                pool = near
         best = min(pool, key=lambda r: str(r.get("releaseDate") or "9999"))
         return best["artworkUrl100"].replace("100x100bb", "300x300bb")
     except Exception as x:
@@ -358,9 +365,18 @@ def song_info(artist, song, album=""):
     return y, cv
 
 
-def year_later(artist, song, album=""):
+LAST_COVER = {"k": None, "url": ""}
+
+
+def year_later(artist, song, album="", lookup=False):
     def run():
         y, cv = song_info(artist, song, album)
+        if lookup and y and (artist, song) == ts_song:   # now that we know the year, make sure the cover is from that album
+            url2 = itunes_cover(artist, song, album, y)
+            if url2 and LAST_COVER["k"] == (artist, song) and url2 != LAST_COVER["url"]:
+                LAST_COVER["url"] = url2
+                cover_to(url2, artist, song, "lookup")
+                log("cover matched to", y, "album:", artist, "|", song)
         if (y or cv) and (artist, song) == ts_song:
             YR.update({"k": (artist, song), "y": y, "front": cv.get("front", ""), "back": cv.get("back", "")})
             log("year:", artist, "|", song, y or "?", "| front and back covers" if cv else "")
@@ -734,8 +750,12 @@ while True:
             if (artist, song) != ts_song:
                 ts_song = (artist, song)
                 if artist:
-                    year_later(artist, song, "" if m else (a.get("media_album_name") or ""))
-                url, src = (pic, "sonos") if m else (itunes_cover(artist, song, a.get("media_album_name") or ""), "lookup")
+                    year_later(artist, song, "" if m else (a.get("media_album_name") or ""), lookup=not m)
+                alb0 = a.get("media_album_name") or ""
+                y0 = years.get(nz(artist) + "|" + nz(song) + "|" + nz("" if m else alb0), 0)   # year from an earlier play, if any
+                url, src = (pic, "sonos") if m else (itunes_cover(artist, song, alb0, y0), "lookup")
+                if src == "lookup" and url:
+                    LAST_COVER.update({"k": (artist, song), "url": url})
                 if not url and pic:
                     url, src = pic, "sonos"
                 if url:
