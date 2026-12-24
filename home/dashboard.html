@@ -79,8 +79,11 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tvlogo{width:100%;height:100%;object-fit:contain;padding:10%;box-sizing:border-box;background:#fff;border-radius:inherit;display:block}
   .tvrooms[hidden]{display:none!important}   /* an empty room row was adding 12px above the TV thumbnail */
   @media (max-width:560px){.tvsec #tvBlock{margin-top:-6px}}
-  .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}.tvrooms{align-items:center}.tvrsel{position:relative;display:inline-flex;align-items:center}.tvrsel select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:20px;padding:7px 32px 7px 14px;cursor:pointer}.tvrsel i{position:absolute;right:12px;pointer-events:none;font-style:normal;font-size:11px;color:var(--soft)}.tvalso{border:0;background:none;color:var(--soft);font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 2px}.tvbtns:has(.tvturnon){grid-template-columns:1fr 1fr}.tvbtns .tvturnon{padding:12px 10px;white-space:nowrap}.tvturnon{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.tvturnon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-  .tvdot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+  .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}.tvrooms{align-items:center}.tvcap{padding:8px 14px}.tvcap i{font-style:normal;font-size:11px;color:var(--soft);margin-left:14px}.tvbtns:has(.tvturnon){grid-template-columns:1fr 1fr}.tvbtns .tvturnon{padding:12px 10px;white-space:nowrap}.tvturnon{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.tvturnon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  .tvrrow{display:flex;align-items:center;gap:6px;border-radius:12px;padding:2px 6px 2px 4px}.tvrrow.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .menu .tvrrow button{border:0;background:none;box-shadow:none}.menu .tvrrow .tvrp{flex:none;width:36px;height:36px;margin:4px;padding:0;justify-content:center;border:1.5px solid var(--hair);border-radius:50%;color:var(--soft)}.menu .tvrp svg{width:18px;height:18px;stroke-width:1.8;stroke-linecap:round}
+  .menu .tvrrow.lit .tvrp{color:var(--glow);border-color:var(--glow);box-shadow:0 0 12px 2px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 28%,transparent)}
+  .menu .tvrrow .tvrn{flex:1;min-height:44px;font-size:15px;justify-content:space-between}.tvrn em{font-style:normal;font-size:12px;color:var(--soft)}.tvrrow.cur .tvrn span{font-weight:600}.tvrrow.lit .tvrn em{color:var(--ink)}
   .todoic b{position:absolute;top:-6px;right:-9px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;line-height:14px;text-align:center;letter-spacing:0}
   #tdsheet .win{height:min(640px,86vh)}
   .tdadd{display:flex;gap:8px;padding:4px 20px 10px}.tdadd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text}
@@ -4192,11 +4195,17 @@ function tvPaintArt(ae,n){if(!ae)return;const mu=n.title&&matchTile(n.title);
   const lg=tvLogo(n);if(lg){const k='lg:'+lg;if(ae.dataset.u!==k){ae.dataset.u=k;ae.style.backgroundImage='';ae.innerHTML=`<img class="tvlogo" alt="" src="${esc(lg)}" onerror="tvLogoBad(this,this.getAttribute('src'))">`}return}
   const bg=n.art?`url("${n.art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg;ae.innerHTML=bg?'':'<svg class="tvi" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8"/></svg>'}}
 function tvRoomChips(b,a){let row=$('tvRoomRow');if(!row){row=document.createElement('div');row.id='tvRoomRow';row.className='tvrooms';b.parentNode.insertBefore(row,b)}
-  const L=tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)),st=x=>tvActive(x)?(x.state==='playing'?'playing':'paused'):tvRoomOn(x)?'on':'off',
-    others=L.filter(x=>x!==a&&tvActive(x)),
-    h=L.length>1?`<label class="tvrsel"><select onchange="tvSetRoom(this.value)" aria-label="TV room">${L.map(x=>`<option value="${x.entity_id}"${x===a?' selected':''}>${esc(tvRoomName(x))}${x===a?'':' · '+st(x)}</option>`).join('')}</select><i>▾</i></label>`+
-      (others.length?`<button class="tvalso" onclick="tvSetRoom('${others[0].entity_id}')"><i class="tvdot"></i>Also ${st(others[0])} in ${esc(tvRoomShort(others[0]))}</button>`:''):'';
-  if(row.dataset.h!==h){row.dataset.h=h;row.innerHTML=h;row.hidden=!h}}
+  const h=tvRooms().length>1?`<button class="cap tvcap" onclick="tvRoomMenu(this)" aria-haspopup="true" aria-label="TV room"><span>${esc(tvRoomName(a))}</span><i>▾</i></button>`:'';
+  if(row.dataset.h!==h){row.dataset.h=h;row.innerHTML=h;row.hidden=!h}
+  const m=$('tvrmenu');if(m){const mh=tvRoomMenuHTML();if(m.dataset.h!==mh){m.dataset.h=mh;m.innerHTML=mh}}}
+// TV room list: the name switches the card to that room; the power icon glows when that TV is on and opens that room's power window
+const TVPWR='<svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg>';
+function tvRoomLit(x){const L=tvSamsFor(x);return L.length?L.some(tvOn)||x.state==='playing':tvRoomOn(x)}
+function tvRoomMenuHTML(){const a=tvATV();return tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)).map(x=>{const on=tvRoomLit(x),n=esc(tvRoomName(x)),t=!on?'Off':x.state==='playing'?'Playing':x.state==='paused'?'Paused':'On';
+  return `<div class="tvrrow${on?' lit':''}${x===a?' cur':''}"><button class="tvrp" onclick="tvRoomPower('${x.entity_id}')" aria-label="${n} power, ${on?'on':'off'}">${TVPWR}</button><button class="tvrn" onclick="tvRoomGo('${x.entity_id}')"><span>${n}</span><em>${t}</em></button></div>`}).join('')}
+function tvRoomMenu(btn){const o=$('tvrmenu');if(o){o.remove();return}const h=tvRoomMenuHTML();popMenu('tvrmenu',btn,h,'list').dataset.h=h}
+function tvRoomGo(k){const m=$('tvrmenu');if(m)m.remove();tvSetRoom(k)}
+function tvRoomPower(k){tvRoomGo(k);tvPowerMenu()}
 // is this room's TV on (its Samsung, or its Apple TV awake when the room has no Samsung in Home Assistant)
 function tvRoomOn(x){const L=tvSamsFor(x);return L.some(tvOn)||tvActive(x)||(!L.length&&!['off','standby','unavailable','unknown'].includes(x.state))}
 const TV_ROOM_ORDER=['great','gym','bedroom','shop'];function tvRoomRank(x){const t=(tvRoomName(x)+' '+x.entity_id).toLowerCase(),i=TV_ROOM_ORDER.findIndex(k=>t.includes(k));return i<0?9:i}
