@@ -527,7 +527,7 @@ threading.Thread(target=stations_worker, daemon=True).start()
 
 # ---------- planes over the house -> sensor.overhead_aircraft (the dashboard's Overhead card and map) ----------
 # Browsers can't read the free flight feeds directly (blocked cross-site), so the hub fetches them and hands them to Home Assistant.
-HOUSE = (38.3488, -120.7741)
+HOUSE = (38.3450986, -120.7414597)
 FEED_NM = 80          # about 92 miles around the house (the dashboard map shows more as you zoom out)
 PLANES_EVERY = 15     # seconds between updates
 # Free community feeds, taken in turns so none of them sees us more than every ~45 s. A feed that says

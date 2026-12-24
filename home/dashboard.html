@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:48p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:52p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4859,9 +4859,9 @@ setInterval(liveTick,15000);
 
 <script>
 (()=>{if(typeof GUEST!=='undefined'&&GUEST)return;
-const HOME={lat:38.3488,lon:-120.7741};          // fallback; replaced by Home Assistant's home location
+const HOME={lat:38.3450986,lon:-120.7414597};    // the house (Gus's coordinates)
 let homeSet=false;try{const h=JSON.parse(localStorage.getItem('ovHome')||'null');if(h&&h.lat){HOME.lat=h.lat;HOME.lon=h.lon;homeSet=true}}catch(e){}
-function syncHome(){if(homeSet)return;const z=S['zone.home'],la=z&&+z.attributes.latitude,lo=z&&+z.attributes.longitude;if(la&&lo){HOME.lat=la;HOME.lon=lo}}
+function syncHome(){}
 const CIV_MI=15, MIL_MI=60, FEED_NM=55;           // airliners within 15 mi, military out to 60 mi
 const JET='M0-11c1 0 1.5 1.2 1.5 2.6V-3l9 5v2.2l-9-2.6V6l3 2.2V10L0 9 -4.5 10V8.2l3-2.2V1.6l-9 2.6V2l9-5v-5.4C-1.5-9.8-1-11 0-11z';
 const PROP='M0-9c.9 0 1.2.9 1.2 2V-3h9.5v2.2H1.2V5l3.2.8V8H-4.4V5.8L-1.2 5v-5.8h-9.5V-3h9.5v-4c0-1.1.3-2 1.2-2z';
