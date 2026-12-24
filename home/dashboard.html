@@ -86,7 +86,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tvlogo{width:100%;height:100%;object-fit:contain;padding:10%;box-sizing:border-box;background:#fff;border-radius:inherit;display:block}
   .tvrooms[hidden]{display:none!important}   /* an empty room row was adding 12px above the TV thumbnail */
   @media (max-width:560px){.tvsec #tvBlock{margin-top:-6px}}
-  .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}.tvrooms{align-items:center}.tvcap{padding:8px 14px}.tvcap i{font-style:normal;font-size:11px;color:var(--soft);margin-left:14px}.tvbtns:has(.tvturnon){grid-template-columns:1fr 1fr}.tvbtns .tvturnon{padding:12px 10px;white-space:nowrap}.tvturnon{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.tvturnon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}.tvrooms{align-items:center}h2[data-fold='tv'] .tvrooms{margin:0 0 0 6px;flex:none;display:flex}h2[data-fold='tv'].shut .tvrooms{display:none!important}h2[data-fold='tv']:not(.shut) .tvrooms:not([hidden])~#tvSt{display:none}h2[data-fold='tv'] .tvcap{padding:3px 10px 3px 12px;font-size:12px;font-weight:400;letter-spacing:.3px;text-transform:none;line-height:1.4;color:var(--ink);min-height:0}h2[data-fold='tv'] .tvcap i{margin-left:8px;font-size:9px}.tvcap{padding:8px 14px}.tvcap i{font-style:normal;font-size:11px;color:var(--soft);margin-left:14px}.tvbtns:has(.tvturnon){grid-template-columns:1fr 1fr}.tvbtns .tvturnon{padding:12px 10px;white-space:nowrap}.tvturnon{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.tvturnon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
   .tvrrow{display:flex;align-items:center;gap:6px;border-radius:12px;padding:2px 6px 2px 4px}.tvrrow.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
   .menu .tvrrow button{border:0;background:none;box-shadow:none}.menu .tvrrow .tvrp{flex:none;width:36px;height:36px;margin:4px;padding:0;justify-content:center;border:1.5px solid var(--hair);border-radius:50%;color:var(--soft)}.menu .tvrp svg{width:18px;height:18px;stroke-width:1.8;stroke-linecap:round}
   .menu .tvrrow.lit .tvrp{color:var(--glow);border-color:var(--glow);box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 28%,transparent)}
@@ -1203,7 +1203,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -4211,7 +4211,9 @@ function tvPaintArt(ae,n){if(!ae)return;const mu=n.title&&matchTile(n.title);
   if(mu){if(ae.dataset.u!==mu.k){ae.dataset.u=mu.k;ae.style.backgroundImage='';ae.innerHTML=mu.html}return}
   const lg=tvLogo(n);if(lg){const k='lg:'+lg;if(ae.dataset.u!==k){ae.dataset.u=k;ae.style.backgroundImage='';ae.innerHTML=`<img class="tvlogo" alt="" src="${esc(lg)}" onerror="tvLogoBad(this,this.getAttribute('src'))">`}return}
   const bg=n.art?`url("${n.art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg;ae.innerHTML=bg?'':'<svg class="tvi" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8"/></svg>'}}
-function tvRoomChips(b,a){let row=$('tvRoomRow');if(!row){row=document.createElement('div');row.id='tvRoomRow';row.className='tvrooms';b.parentNode.insertBefore(row,b)}
+function tvRoomChips(b,a){let row=$('tvRoomRow');if(!row){row=document.createElement('div');row.id='tvRoomRow';row.className='tvrooms';row.onclick=e=>e.stopPropagation();
+    // the room capsule sits in the TV heading while the section is open (the heading shows the status while it's closed)
+    const h2=document.querySelector('h2[data-fold="tv"]'),st=$('tvSt');if(h2&&st)h2.insertBefore(row,st);else b.parentNode.insertBefore(row,b)}
   const h=tvRooms().length>1?`<button class="cap tvcap" onclick="tvRoomMenu(this)" aria-haspopup="true" aria-label="TV room"><span>${esc(tvRoomName(a))}</span><i>▾</i></button>`:'';
   if(row.dataset.h!==h){row.dataset.h=h;row.innerHTML=h;row.hidden=!h}
   const m=$('tvrmenu');if(m){const mh=tvRoomMenuHTML();if(m.dataset.h!==mh){m.dataset.h=mh;m.innerHTML=mh}}}
