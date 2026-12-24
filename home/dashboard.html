@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 10:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 10:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4251,6 +4251,11 @@ function tvAtvOn(n=0){const a=tvATV(),r=tvRemote()||all('remote').find(s=>/apple
   if(!r){flash('Apple TV remote not found in Home Assistant',5000);return}
   wsReq({type:'call_service',domain:'remote',service:'turn_on',service_data:{},target:{entity_id:r.entity_id}}).catch(e=>flash('Apple TV: '+e.message,6000));
   if(a&&((a.attributes.supported_features||0)&128))wsReq({type:'call_service',domain:'media_player',service:'turn_on',service_data:{},target:{entity_id:a.entity_id}}).catch(()=>{});
+  // once the Apple TV is awake, press Home on it (like the real remote) so it tells a still-dark TV to turn on
+  if(n===0){clearInterval(tvAtvOn.w);const t0=Date.now();tvAtvOn.w=setInterval(()=>{const s=a&&S[a.entity_id];
+    if(Date.now()-t0>30000){clearInterval(tvAtvOn.w);return}
+    if(!s||['off','standby','unknown','unavailable'].includes(s.state))return;clearInterval(tvAtvOn.w);
+    const tv=tvSams();if(tv.length&&!tv.some(tvOn))wsReq({type:'call_service',domain:'remote',service:'send_command',service_data:{command:'home'},target:{entity_id:r.entity_id}}).catch(()=>{})},500)}
   // check again in a few seconds; resend if it's still asleep (after the second try, also reload its connection)
   clearTimeout(tvAtvOn.t);tvAtvOn.t=setTimeout(()=>{const s=a&&S[a.entity_id];const asleep=!s||['off','standby','unknown','unavailable'].includes(s.state);
     if(!asleep)return;if(n===1)call('homeassistant','reload_config_entry',{},a?a.entity_id:r.entity_id);if(n<3)tvAtvOn(n+1);else flash('Apple TV didn\u2019t wake up',5000)},6000)}
@@ -4495,7 +4500,7 @@ function tvAppOpen(i){const a=tvATV();if(!a)return;const [name,al]=TV_APPS[i],li
 // run cb as soon as the Apple TV reports it's awake (checks every half second, gives up after 30 s)
 function tvAsleep(){const a=tvATV(),s=a&&S[a.entity_id];return !s||['off','standby','unknown','unavailable'].includes(s.state)}
 function tvWhenAwake(cb){const t0=Date.now();clearInterval(tvWhenAwake.i);if(!tvAsleep())return cb();
-  tvWhenAwake.i=setInterval(()=>{if(!tvAsleep()){clearInterval(tvWhenAwake.i);setTimeout(cb,800)}else if(Date.now()-t0>30000){clearInterval(tvWhenAwake.i);flash('Apple TV didn\u2019t wake up, so the app wasn\u2019t opened',5000)}},500)}
+  tvWhenAwake.i=setInterval(()=>{if(!tvAsleep()){clearInterval(tvWhenAwake.i);setTimeout(cb,1500)}else if(Date.now()-t0>30000){clearInterval(tvWhenAwake.i);flash('Apple TV didn\u2019t wake up, so the app wasn\u2019t opened',5000)}},500)}
 // channel test: open YouTube TV, step to the Live guide, then down to the channel's row (rows saved per channel)
 async function tvChannel(k){const a=tvATV(),r=tvRemote();if(!a||!r)return flash('The Apple TV isn’t connected to the hub',3000);
   let ch={};try{const x=await wsReq({type:'frontend/get_user_data',key:'home_tv_channels'});ch=(x&&x.value)||{}}catch(e){}
