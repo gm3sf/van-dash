@@ -845,7 +845,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .camxl{display:none}html.guest .camxl{display:inline}html.guest .camx{width:auto!important;height:auto!important;border-radius:999px!important;display:inline-flex;align-items:center;white-space:nowrap;padding:10px 20px!important;font-size:16px}
 .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
   .cgrid{flex:1;display:grid;gap:8px;padding:0 14px calc(14px + env(safe-area-inset-bottom));min-height:0}
-  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.cgrid.nmany{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}.cgrid.nmany .cell{aspect-ratio:auto;height:0;padding-bottom:56.25%}@media (orientation:portrait){.cgrid .cell{aspect-ratio:auto!important;height:0;padding-bottom:56.25%}}
+  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.cpre{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 6px}.cpre .btn{flex:1 1 auto}.cgrid.nmany{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}.cgrid.nmany .cell{aspect-ratio:auto;height:0;padding-bottom:56.25%}@media (orientation:portrait){.cgrid .cell{aspect-ratio:auto!important;height:0;padding-bottom:56.25%}}
   @media (orientation:portrait){.cgrid{grid-template-columns:1fr!important;grid-template-rows:none!important;overflow-y:auto;align-content:start}.cgrid .cell{aspect-ratio:16/9;flex:none;margin-bottom:8px}}
   .cgrid .cell{position:relative;border-radius:12px;overflow:hidden;background:#111;min-height:0;border:1px solid var(--line)}
   .cgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:42p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:48p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1352,6 +1352,8 @@ function camZoomWire(c){const v=c.querySelector('video'),lab=c.querySelector('.z
   v.addEventListener('loadedmetadata',paint);v.addEventListener('resize',paint);c._reset=reset}
 // Delivery button: four cameras at once (front gate, driveway, front porch, garage facing shop)
 const DELIVERY_CAMS=['gate','driveway','front_porch','garage_facing_shop'];
+// camera presets shown at the top of the picker
+const CAM_PRESETS=[['Front house all',['front_porch','shop_facing_house','garage_facing_shop','breezeway']],['Building sides',['garage_pad','shed_pad','shop_guest_porch','driveway']],['Delivery',DELIVERY_CAMS]];
 function openDelivery(){if($('gbsheet'))gateBig(false);camSet=DELIVERY_CAMS.slice();$('cams').style.display='flex';showCams();$('camLbl').textContent='Delivery'}
 // each camera in the grid gets its own freeze watchdog: no new picture for 20 s -> reload just that one
 setInterval(()=>{if($('cams').style.display!=='flex')return;$('camGrid').querySelectorAll('video').forEach((v,i)=>{
@@ -1362,8 +1364,9 @@ setInterval(()=>{if($('cams').style.display!=='flex')return;$('camGrid').querySe
   el.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
     if(dx>90&&dy<60&&Date.now()-t0<800&&!$('cpick')&&!e.touches.length&&![...$('camGrid').querySelectorAll('.cell')].some(c=>c._zoomed))closeFull('cams')},{passive:true})})();
 function camPick(btn){if($('cpick')){$('cpick').remove();return}
-  const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${camSet.length} chosen${camSet.length>4?' · scroll to see all':''}</span><button class="btn" id="camAll">All</button><button class="btn" id="camNone">Just one</button></div>`+CAMERAS.map(([k,l])=>`<label><input type="checkbox" ${camSet.includes(k)?'checked':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
+  const m=popMenu('cpick',btn,'','list');const draw=()=>{m.innerHTML=`<div class="hd2" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${camSet.length} chosen${camSet.length>4?' · scroll to see all':''}</span><button class="btn" id="camAll">All</button><button class="btn" id="camNone">Just one</button></div>`+`<div class="cpre">${CAM_PRESETS.map((p,i)=>`<button class="btn" data-p="${i}">${esc(p[0])}</button>`).join('')}</div><div class="sep"></div>`+CAMERAS.map(([k,l])=>`<label><input type="checkbox" ${camSet.includes(k)?'checked':''} data-k="${k}"><span>${l}</span></label>`).join('')+`<div class="sep"></div><button class="btn on" style="margin:6px" id="camGo">Show</button>`;
     m.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.k;if(i.checked){if(!camSet.includes(k))camSet.push(k)}else{camSet=camSet.filter(x=>x!==k);if(!camSet.length)camSet=[k]}draw()});
+    m.querySelectorAll('.cpre button').forEach(b=>b.onclick=e=>{e.stopPropagation();const pr=CAM_PRESETS[+b.dataset.p];camSet=pr[1].slice();m.remove();showCams();$('camLbl').textContent=pr[0]});
     m.querySelector('#camAll').onclick=e=>{e.stopPropagation();camSet=CAMERAS.map(c=>c[0]);draw()};m.querySelector('#camNone').onclick=e=>{e.stopPropagation();camSet=camSet.slice(0,1);draw()};
     m.querySelector('#camGo').onclick=()=>{m.remove();showCams()}};draw()}
 function closeFull(id){$(id).style.display='none';if(id==='cams'){if(camIO){camIO.disconnect();camIO=null}$('camGrid').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('camGrid').innerHTML='';const m=$('cpick');if(m)m.remove()}else{clearInterval(radarAnim);const el=$('radarMap');if(el&&el._map){el._map.remove();el._map=null}el.innerHTML='';if(rqMk){rqMk.remove();rqMk=null}$('rQ').value='';$('rRes').innerHTML=''}}
