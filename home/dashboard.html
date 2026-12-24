@@ -41,8 +41,8 @@ body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[
 /* Macan White: a tighter, fainter glow — on white the full halo shows, so it looked twice as big as on the dark themes */
 body.chalk .btn.go.pulse,body.chalk .rmplay.pulse{box-shadow:0 0 12px 2px color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 22%,transparent)}
 /* power buttons: same glow as play/pause while the TV is on, scaled to their smaller size */
-.btn.pwlit{border-color:var(--glow)!important;box-shadow:0 0 13px 3px color-mix(in srgb,var(--glow) 65%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 32%,transparent)}
-body.chalk .btn.pwlit{box-shadow:0 0 9px 1px color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 3px color-mix(in srgb,var(--glow) 22%,transparent)}
+.btn.pwlit{border-color:var(--glow)!important;box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 65%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 32%,transparent)}
+body.chalk .btn.pwlit{box-shadow:0 0 6px 0 color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 3px color-mix(in srgb,var(--glow) 22%,transparent)}
 body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
@@ -85,7 +85,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}.tvrooms{align-items:center}.tvcap{padding:8px 14px}.tvcap i{font-style:normal;font-size:11px;color:var(--soft);margin-left:14px}.tvbtns:has(.tvturnon){grid-template-columns:1fr 1fr}.tvbtns .tvturnon{padding:12px 10px;white-space:nowrap}.tvturnon{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.tvturnon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
   .tvrrow{display:flex;align-items:center;gap:6px;border-radius:12px;padding:2px 6px 2px 4px}.tvrrow.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
   .menu .tvrrow button{border:0;background:none;box-shadow:none}.menu .tvrrow .tvrp{flex:none;width:36px;height:36px;margin:4px;padding:0;justify-content:center;border:1.5px solid var(--hair);border-radius:50%;color:var(--soft)}.menu .tvrp svg{width:18px;height:18px;stroke-width:1.8;stroke-linecap:round}
-  .menu .tvrrow.lit .tvrp{color:var(--glow);border-color:var(--glow);box-shadow:0 0 12px 2px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 28%,transparent)}
+  .menu .tvrrow.lit .tvrp{color:var(--glow);border-color:var(--glow);box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 28%,transparent)}
   .menu .tvrrow .tvrn{flex:1;min-height:44px;font-size:15px;justify-content:space-between}.tvrn em{font-style:normal;font-size:12px;color:var(--soft)}.tvrrow.cur .tvrn span{font-weight:600}.tvrrow.lit .tvrn em{color:var(--ink)}
   .todoic b{position:absolute;top:-6px;right:-9px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;line-height:14px;text-align:center;letter-spacing:0}
   #tdsheet .win{height:min(640px,86vh)}
