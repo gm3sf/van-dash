@@ -42,6 +42,10 @@ body{--core:var(--glow)}body:not([class]),body[class=""]{--core:#ff7410}
 body.walnut,body.slate,body.blueprint,body.vice,body.motorsport{--core:color-mix(in srgb,var(--glow) 60%,#fff)}body.macan{--core:#ff4a55}
 .btn.go.pulse,.rmplay.pulse,.btn.pwlit{border-color:var(--glow)!important;box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 12px color-mix(in srgb,var(--glow) 30%,transparent)}
 .btn.go.pulse svg,.rmplay.pulse svg,.btn.pwlit svg,.menu .tvrrow.lit .tvrp svg{color:var(--core);filter:drop-shadow(0 0 1.5px var(--core)) drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 10px var(--glow))}
+/* dark themes: light carries further against a dark background, so a wide soft falloff on top of the tight one */
+:is(body.walnut,body.slate,body.blueprint,body.vice,body.macan,body.motorsport) :is(.btn.go.pulse,.rmplay.pulse){box-shadow:0 0 10px 1px color-mix(in srgb,var(--glow) 65%,transparent),0 0 34px 8px color-mix(in srgb,var(--glow) 34%,transparent),inset 0 0 18px color-mix(in srgb,var(--glow) 38%,transparent)}
+:is(body.walnut,body.slate,body.blueprint,body.vice,body.macan,body.motorsport) :is(.btn.pwlit,.menu .tvrrow.lit .tvrp){box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 65%,transparent),0 0 24px 5px color-mix(in srgb,var(--glow) 32%,transparent),inset 0 0 12px color-mix(in srgb,var(--glow) 36%,transparent)}
+:is(body.walnut,body.slate,body.blueprint,body.vice,body.macan,body.motorsport) :is(.btn.go.pulse,.rmplay.pulse,.btn.pwlit,.menu .tvrrow.lit .tvrp) svg{filter:drop-shadow(0 0 2px var(--core)) drop-shadow(0 0 7px var(--glow)) drop-shadow(0 0 16px var(--glow))}
 body.chalk .btn.go.pulse,body.chalk .rmplay.pulse,body.chalk .btn.pwlit{box-shadow:0 0 6px 0 color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 20%,transparent)}
 body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
