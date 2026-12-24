@@ -845,7 +845,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .camxl{display:none}html.guest .camxl{display:inline}html.guest .camx{width:auto!important;height:auto!important;border-radius:999px!important;display:inline-flex;align-items:center;white-space:nowrap;padding:10px 20px!important;font-size:16px}
 .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
   .cgrid{flex:1;display:grid;gap:8px;padding:0 14px calc(14px + env(safe-area-inset-bottom));min-height:0}
-  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.menu .mhd{grid-column:1/-1}.menu .mcol{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:6px}.cpre{display:block}.cpre button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}.cpre button:active{background:var(--hair)}.cpre i{font-style:normal;color:var(--soft)}.cgrid.nmany{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}.cgrid.nmany .cell{aspect-ratio:auto;height:0;padding-bottom:56.25%}@media (orientation:portrait){.cgrid .cell{aspect-ratio:auto!important;height:0;padding-bottom:56.25%}}
+  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.menu .mhd{grid-column:1/-1}.menu .mcol{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:6px}.tproom{width:100%;margin-bottom:6px}.cpre{display:block}.cpre button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}.cpre button:active{background:var(--hair)}.cpre i{font-style:normal;color:var(--soft)}.cgrid.nmany{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}.cgrid.nmany .cell{aspect-ratio:auto;height:0;padding-bottom:56.25%}@media (orientation:portrait){.cgrid .cell{aspect-ratio:auto!important;height:0;padding-bottom:56.25%}}
   @media (orientation:portrait){.cgrid{grid-template-columns:1fr!important;grid-template-rows:none!important;overflow-y:auto;align-content:start}.cgrid .cell{aspect-ratio:16/9;flex:none;margin-bottom:8px}}
   .cgrid .cell{position:relative;border-radius:12px;overflow:hidden;background:#111;min-height:0;border:1px solid var(--line)}
   .cgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 9:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 9:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4213,7 +4213,7 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
   if(b.dataset.m!=='idle'||b.dataset.h!==h){b.dataset.m='idle';b.dataset.h=h;b.innerHTML=h}}
 const TVICO='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>';
 let tp=null;
-function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(!tv.length){const isOn=a&&!['off','standby','unavailable'].includes(a.state);return tvPower(isOn?0:1)}tvPick(null)}
+function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(tvRooms().length>1)return tvPick(null);if(!tv.length){const isOn=a&&!['off','standby','unavailable'].includes(a.state);return tvPower(isOn?0:1)}tvPick(null)}
 // then: after Done, run this (e.g. open an app). Selected = TVs that should be on.
 // turn a Samsung on and say so if it fails or never wakes.
 // A fully-off Samsung can't take 'turn_on' here, so it gets a Wake-on-LAN packet sent to its network address.
@@ -4261,22 +4261,28 @@ function tvAppPick(){const el=document.createElement('div');el.id='tvapick';el.c
     <div class="tpgrid">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tp.app=${i};tvAppBtn();$('tvapick').remove()"><span class="rmico">${tvAppIco(i)}</span><span class="rmnm">${esc(a[0])}</span></button>`).join('')}</div>
     <div class="ft" style="justify-content:space-between"><button class="btn" onclick="tp.app=null;tvAppBtn();$('tvapick').remove()">None</button><button class="btn" onclick="$('tvapick').remove()">Cancel</button></div></div>`;
   document.body.appendChild(el)}
-function tvPick(then,title){const tv=tvSams();if(!tv.length){if(then)then();return}
-  if(tv.length===1){const s=tv[0];if(then){if(!tvOn(s))tvPowerSet([s],true);tvWhenAwake(then)}else tvPowerSet([s],!tvOn(s));return}
-  tp={then,app:null,pending:new Set(tv.filter(tvOn).map(s=>s.entity_id))};if(then&&!tp.pending.size)tv.forEach(s=>tp.pending.add(s.entity_id));
+function tvPick(then,title){const tv=tvSams(),multi=tvRooms().length>1;if(!tv.length&&!multi){if(then)then();return}
+  if(tv.length===1&&!multi){const s=tv[0];if(then){if(!tvOn(s))tvPowerSet([s],true);tvWhenAwake(then)}else tvPowerSet([s],!tvOn(s));return}
+  tp={then,app:null,pending:new Set()};tvPickReset();
   const el=document.createElement('div');el.id='tvpick';el.className='sheet';el.onclick=e=>{if(e.target===el)tvPickClose()};
   el.innerHTML=`<div class="win" style="width:min(460px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">${then?esc(title||'Watch on'):'TVs'}</div><b>${then?'Which TVs?':'Which TVs should be on?'}</b><div class="muted" style="margin:4px 0 0;font-size:13px">Tap TVs to add or remove them, then Done.</div></div>
-    <div class="list" id="tpList" style="padding:4px 14px 10px"></div>
+    ${multi?`<div style="padding:4px 14px 0"><div class="hd2">Room</div><select class="rmroom tproom" id="tpRoom" onchange="tvPickRoom(this.value)">${tvRooms().map(r=>`<option value="${r.entity_id}" ${r===tvATV()?'selected':''}>${esc(tvRoomName(r))}</option>`).join('')}</select></div>`:''}<div class="list" id="tpList" style="padding:4px 14px 10px"></div>
     ${then?'':'<div style="padding:0 14px 12px"><div class="hd2">Open directly to</div><button class="btn tpapp" id="tpApp" onclick="tvAppPick()"></button></div>'}
     <div class="ft" style="justify-content:space-between;align-items:center"><button class="btn" onclick="tp.pending.clear();tvPickPaint()" ${then?'style="visibility:hidden"':''}>All off</button><span style="display:flex;gap:10px"><button class="btn" onclick="tvPickClose()">Cancel</button><button class="btn on" style="min-width:90px" onclick="tvPickApply()">Done</button></span></div></div>`;
   document.body.appendChild(el);tvPickPaint();tvAppBtn()}
-function tvPickPaint(){if(!tp||!$('tpList'))return;const mine='var(--wood)';
-  $('tpList').innerHTML=`<div class="hd2">${esc(tvRoomName(tvATV()))}</div><div class="rpgrid">`+tvSams().map(s=>{const id=s.entity_id,sel=tp.pending.has(id),on=tvOn(s);
+// pending: the TVs that should be on; for a room with no Samsung in Home Assistant, 'atv' stands for its Apple TV
+function tvAtvAwake(){const a=tvATV();return !!a&&!['off','standby','unavailable','unknown'].includes(a.state)}
+function tvPickReset(){const tv=tvSams();tp.pending=new Set(tv.filter(tvOn).map(s=>s.entity_id));if(!tv.length&&tvAtvAwake())tp.pending.add('atv');if(tp.then&&!tp.pending.size){tv.forEach(s=>tp.pending.add(s.entity_id));if(!tv.length)tp.pending.add('atv')}}
+function tvPickRoom(k){tvSetRoom(k);if(!tp)return;tvPickReset();tvPickPaint()}
+function tvPickPaint(){if(!tp||!$('tpList'))return;const mine='var(--wood)',tv=tvSams(),a=tvATV();
+  if(!tv.length){const sel=tp.pending.has('atv'),on=tvAtvAwake();$('tpList').innerHTML=`<div class="rpgrid"><button class="rpb" style="${sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:''}" onclick="tvPickTap('atv')">${TVICO}<span>${esc(tvRoomName(a)||'Apple TV')}${on?'':' · off'}</span></button></div>`;return}
+  $('tpList').innerHTML=`${$('tpRoom')?'':`<div class="hd2">${esc(tvRoomName(a))}</div>`}<div class="rpgrid">`+tv.map(s=>{const id=s.entity_id,sel=tp.pending.has(id),on=tvOn(s);
     return `<button class="rpb" style="${sel?`border:2.5px solid ${mine};background:color-mix(in srgb,${mine} 10%,var(--panel))`:''}" onclick="tvPickTap('${id}')">${TVICO}<span>${tvShort(s)}${on?'':' · off'}</span></button>`}).join('')+'</div>'}
 function tvPickTap(id){tp.pending.has(id)?tp.pending.delete(id):tp.pending.add(id);tvPickPaint()}
 function tvPickClose(){const el=$('tvpick');if(el)el.remove();tp=null}
 function tvPickApply(){const tv=tvSams(),r=tvRemote(),want=tp.pending,then=tp.then;
   if(then&&!want.size){flash('Pick at least one TV',1800);return}
+  if(!tv.length){const w=want.has('atv'),app=tp.app;tvPickClose();if(w!==tvAtvAwake())tvPower(w?1:0);if(then&&w)tvWhenAwake(then);else if(app!=null&&w)tvWhenAwake(()=>tvAppOpen(app));return}
   const on=tv.filter(s=>want.has(s.entity_id)&&!tvOn(s)),off=tv.filter(s=>!want.has(s.entity_id)&&tvOn(s));
   on.forEach(s=>tvOnCall(s));off.forEach(s=>call('media_player','turn_off',{},s.entity_id));
   if(want.size)tvAtvOn();if(r){if(!want.size)tvAtvOff()}
