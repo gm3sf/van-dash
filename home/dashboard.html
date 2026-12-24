@@ -37,12 +37,12 @@ body.pstyle .btn.on{border:2px solid var(--accent);color:var(--ink)}
 /* play buttons glow steadily while something is playing (every theme; Macan/Motorsport in their accent, the rest in the button colour) */
 @keyframes ppGlow{0%,100%{box-shadow:0 0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 35%,transparent)}}
 body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[class=""]{--glow:#f08a3c}   /* Gallery: a lit-looking warm orange instead of a dark brown halo */
-.btn.go.pulse,.rmplay.pulse{border-color:var(--glow)!important;box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 35%,transparent)}
-/* Macan White: a tighter, fainter glow — on white the full halo shows, so it looked twice as big as on the dark themes */
-body.chalk .btn.go.pulse,body.chalk .rmplay.pulse{box-shadow:0 0 12px 2px color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 22%,transparent)}
-/* power buttons: same glow as play/pause while the TV is on, scaled to their smaller size */
-.btn.pwlit{border-color:var(--glow)!important;box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 65%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 32%,transparent)}
-body.chalk .btn.pwlit{box-shadow:0 0 6px 0 color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 3px color-mix(in srgb,var(--glow) 22%,transparent)}
+/* lit buttons (play/pause while playing, power while the TV is on): the icon is the light source, the ring a softer spill close to the button */
+body{--core:var(--glow)}body:not([class]),body[class=""]{--core:#ff7410}
+body.walnut,body.slate,body.blueprint,body.vice,body.motorsport{--core:color-mix(in srgb,var(--glow) 60%,#fff)}body.macan{--core:#ff4a55}
+.btn.go.pulse,.rmplay.pulse,.btn.pwlit{border-color:var(--glow)!important;box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 12px color-mix(in srgb,var(--glow) 30%,transparent)}
+.btn.go.pulse svg,.rmplay.pulse svg,.btn.pwlit svg,.menu .tvrrow.lit .tvrp svg{color:var(--core);filter:drop-shadow(0 0 1.5px var(--core)) drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 10px var(--glow))}
+body.chalk .btn.go.pulse,body.chalk .rmplay.pulse,body.chalk .btn.pwlit{box-shadow:0 0 6px 0 color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 20%,transparent)}
 body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
