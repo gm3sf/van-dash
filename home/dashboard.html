@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -5127,12 +5127,18 @@ function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===s
 // smooth motion: between feed updates each plane keeps flying along its heading at its speed (up to 45 s ahead),
 // and when a new position arrives it eases there over about a second instead of jumping
 let animT=0,lastF=0;
-function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||document.hidden)return;if(ts-lastF<66)return;const dt=Math.min(.5,(ts-(lastF||ts))/1000);lastF=ts;
-  const now=Date.now(),k=Math.min(1,dt/0.9);
+function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||document.hidden)return;if(ts-lastF<30)return;const dt=Math.min(.5,(ts-(lastF||ts))/1000);lastF=ts;
+  const now=Date.now();
+  // each plane keeps flying at its own speed and heading every frame; when fresh data says it's a bit off,
+  // the difference is blended in over a few seconds (never a hop, never backing up)
   for(const h in mk){const m=mk[h],b=m._base;if(!b)continue;const el2=Math.max(0,Math.min(30,(now-b.t)/1000)),tg=b.v>0?dest(b.lat,b.lon,b.trk,b.v*el2/3600):[b.lon,b.lat];
-    const d=m._disp,dx=(tg[0]-d.lon)*Math.cos(d.lat*R2),dy=tg[1]-d.lat,tr=b.trk*R2,along=dx*Math.sin(tr)+dy*Math.cos(tr),gap=Math.hypot(dx,dy);
-    if(b.v>0&&along<0&&gap<0.03)continue;              // estimate is a little behind: wait for it instead of backing up
-    const kk=gap>0.03?Math.min(1,k*2.5):k;d.lon+=(tg[0]-d.lon)*kk;d.lat+=(tg[1]-d.lat)*kk;m.setLngLat([d.lon,d.lat])}
+    const d=m._disp,cl=Math.cos(d.lat*R2),gap=Math.hypot((tg[0]-d.lon)*cl,tg[1]-d.lat);
+    if(gap>0.08){d.lon=tg[0];d.lat=tg[1];m.setLngLat([d.lon,d.lat]);continue}     // way off (new plane, big turn): just place it
+    const fly=b.v>0&&el2<30?dest(d.lat,d.lon,b.trk,b.v*dt/3600):[d.lon,d.lat],c=Math.min(1,dt/2.5);
+    let nx=fly[0]+(tg[0]-fly[0])*c,ny=fly[1]+(tg[1]-fly[1])*c;
+    if(b.v>0){const tr=b.trk*R2,mx=(nx-d.lon)*cl,my=ny-d.lat,al=mx*Math.sin(tr)+my*Math.cos(tr);
+      if(al<0){nx-=al*Math.sin(tr)/cl;ny-=al*Math.cos(tr)}}                        // drop any backwards part, keep the sideways drift
+    d.lon=nx;d.lat=ny;m.setLngLat([d.lon,d.lat])}
   if(follow&&sel&&mk[sel]&&!map.isMoving()){const d=mk[sel]._disp;map.jumpTo({center:[d.lon,d.lat]})}
   const s0=sel&&mk[sel];if(s0&&s0._base&&s0._base.v>0&&map.getSource('proj')&&ts-(animate.pj||0)>500){animate.pj=ts;const d=s0._disp;map.getSource('proj').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[d.lon,d.lat],dest(d.lat,d.lon,s0._base.trk,s0._base.v*3/60)]}}]})}}
 animT=requestAnimationFrame(animate);
