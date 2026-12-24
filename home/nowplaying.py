@@ -207,7 +207,9 @@ def tuneshine_clear():
 # album names that mean "not the original album": live recordings, hits collections and the like
 LIVEWORDS = re.compile(r"\b(live|concert|unplugged|tour|in session|bbc)\b", re.I)
 COMPWORDS = re.compile(r"\b(greatest|hits|best of|the best|collection|essential|anthology|retrospective|gold|"
-                       r"definitive|ultimate|singles|platinum|icon|playlist|now that|chronicles|story|years)\b", re.I)
+                       r"definitive|ultimate|singles|platinum|icon|playlist|now that|chronicles|story|years|karaoke|tribute|lullaby|"
+                       r"in the style of|made famous|originally performed|kidz?|piano|orchestral|symphon|string quartet|"
+                       r"workout|party|lounge|chill|covers?)\b", re.I)
 VERWORDS = re.compile(r"\b(live|version|remix|mix|acoustic|demo|edit|unplugged|session|re-?recorded|instrumental)\b", re.I)
 
 
@@ -229,7 +231,8 @@ def itunes_cover(artist, song, album=""):
                 return hit["artworkUrl100"].replace("100x100bb", "300x300bb")
         def plain(r):
             c = r.get("collectionName", "")
-            return not LIVEWORDS.search(c) and not COMPWORDS.search(c) and not VERWORDS.search(r.get("trackName", ""))
+            va = "various" in (r.get("collectionArtistName") or "").lower()   # a various-artists compilation
+            return not va and not LIVEWORDS.search(c) and not COMPWORDS.search(c) and not VERWORDS.search(r.get("trackName", ""))
         pool = [r for r in same if plain(r)] if not special else same
         pool = pool or same
         best = min(pool, key=lambda r: str(r.get("releaseDate") or "9999"))
