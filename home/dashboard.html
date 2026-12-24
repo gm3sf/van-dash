@@ -1205,7 +1205,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 10:16p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-24 3:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -3449,6 +3449,27 @@ async function ensureTVWatch(){const ids=tvSamsAll().map(s=>s.entity_id);if(!ids
   const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/tv_volume_watchdog`,
     {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(tvWatchAutomation(ids))});
   if(!r.ok)throw new Error('automation '+r.status)}
+// Den: the Sonos Connect feeds the Powernode over optical. Whenever the Den plays, Home Assistant switches the
+// Powernode to its optical input and holds its volume at 75% (the Sonos slider does the real volume control).
+const PN_VER='pn1',PN_VOL=0.75;
+function pnEnt(){return Object.values(S).find(s=>s.entity_id.startsWith('media_player.')&&/powernode|bluesound|bluos/i.test(s.entity_id+' '+(s.attributes.friendly_name||'')))}
+function denSonos(){return Object.values(S).find(s=>s.entity_id.startsWith('media_player.')&&s!==pnEnt()&&/(^|[^a-z])den([^a-z]|$)|unnamed room/i.test(s.entity_id.replace(/_/g,' ')+' '+(s.attributes.friendly_name||'')))}
+function pnAutomation(pn,den){return {alias:'Den Powernode level',description:'Set up by the home dashboard ('+PN_VER+'). While the Den Sonos plays, keep the Powernode on its optical input at '+Math.round(PN_VOL*100)+'% volume.',
+  mode:'queued',max:3,
+  triggers:[{trigger:'state',entity_id:den,to:'playing'},{trigger:'state',entity_id:pn,attribute:'volume_level'},{trigger:'state',entity_id:pn,attribute:'source'},{trigger:'time_pattern',minutes:'/5'}],
+  conditions:[{condition:'state',entity_id:den,state:'playing'}],
+  actions:[
+    {variables:{src:"{% set l = state_attr('"+pn+"','source_list') or [] %}{{ ((l | select('search','(?i)optical.*2') | list) + (l | select('search','(?i)optical') | list) + [''])[0] }}"}},
+    {if:[{condition:'template',value_template:"{{ src != '' and state_attr('"+pn+"','source') != src }}"}],
+     then:[{action:'media_player.select_source',target:{entity_id:pn},data:{source:'{{ src }}'}},{delay:{seconds:3}}]},
+    {if:[{condition:'template',value_template:"{{ ((state_attr('"+pn+"','volume_level') or 0) - "+PN_VOL+") | abs > 0.02 }}"}],
+     then:[{action:'media_player.volume_set',target:{entity_id:pn},data:{volume_level:PN_VOL}}]}]}}
+async function ensurePN(){const pn=pnEnt(),den=denSonos();if(!pn||!den)return false;
+  const r=await fetch(`${location.protocol.startsWith('http')?location.protocol:'http:'}//${HA_HOST}/api/config/automation/config/den_powernode_level`,
+    {method:'POST',headers:{'Authorization':'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(pnAutomation(pn.entity_id,den.entity_id))});
+  if(!r.ok)throw new Error('automation '+r.status);return true}
+setTimeout(()=>{try{const pn=pnEnt(),den=denSonos();if(GUEST||!pn||!den)return;const sig=PN_VER+':'+pn.entity_id+':'+den.entity_id;
+  if(localStorage.getItem('pnv')!==sig)ensurePN().then(ok=>{if(ok){localStorage.setItem('pnv',sig);flash('Den Powernode automation set up',3000)}}).catch(e=>console.warn('powernode',e))}catch(e){}},26000);
 setTimeout(()=>{try{const sig=TVW_VER+':'+tvSamsAll().map(s=>s.entity_id).sort().join(',');if(!GUEST&&tvSamsAll().length&&localStorage.getItem('tvw')!==sig)ensureTVWatch().then(()=>localStorage.setItem('tvw',sig)).catch(e=>console.warn('tv watchdog',e))}catch(e){}},25000);
 function tvLogText(){const s=S['input_text.tv_reload_log'];if(!s)return'';const ts=(s.state||'').split(',').map(e=>+e.split(':')[1]).filter(Boolean);
   const wk=ts.filter(x=>Date.now()/1000-x<7*86400);return wk.length?`TV volume link reset ${wk.length} time${wk.length>1?'s':''} this week`:''}
