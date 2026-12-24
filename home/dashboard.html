@@ -69,7 +69,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .conn{font-size:11px;color:var(--soft);margin-top:10px;letter-spacing:1px}
   #conn.bad{color:var(--accent)}
   .conn{display:flex;align-items:center;gap:6px}
-  .cic{border:none;background:none;padding:2px;margin:0;color:var(--soft);cursor:pointer;display:inline-flex;opacity:.8}
+  .clockcell .prow{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;grid-template-columns:none}@media (min-width:561px){.clockcell .date{margin-top:-6px}}.prow .postit{margin:0}html:not(.guest) .prow .conn{margin:0;gap:8px}html:not(.guest) #conn{display:none}html:not(.guest) .prow .cic{opacity:1;color:var(--soft);transition:color .3s}html.connok:not(.guest) .prow .cic{color:#3aa655}html.connbad:not(.guest) .prow .cic,html:not(.guest) .prow .cupd.spin{color:#d9534f}html:not(.guest) .prow .cic+.cic{display:inline-flex!important}.clockcell .date{margin-top:4px}.cic{border:none;background:none;padding:2px;margin:0;color:var(--soft);cursor:pointer;display:inline-flex;opacity:.8}
   .postit{position:relative;display:block;margin:14px 0 0;padding:0;border:none;background:none;cursor:pointer;width:40px;height:40px}
   .postit svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
   .postit .pi-n{fill:#fbefa0;stroke:none}.postit .pi-c{fill:#e2cf6c;stroke:none}.postit .pi-l{stroke:#b9a85a;stroke-width:1.6;stroke-linecap:round;fill:none}
@@ -1079,8 +1079,10 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div class="gwph">Make yourself at home.</div>
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
+    <div class="prow">
     <button class="postit" id="todoBtn" title="To-do list" onclick="todoOpen()"><svg viewBox="0 0 40 40"><path class="pi-n" d="M5 5h30v21L26 35H5z"/><path class="pi-c" d="M35 26h-7a2 2 0 0 0-2 2v7z"/><path class="pi-l" d="M11 13.5h18M11 19h18M11 24.5h10"/></svg><b id="todoN" hidden></b></button>
-    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic cupd" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic cupd" title="Update the dashboard" onclick="ws&&ws.readyState===1?updateDash():reconnectNow()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+    </div>
   </div>
 
   <div class="wx" style="position:relative">
@@ -1201,10 +1203,10 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:12p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
-<script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
+
 
 <div class="full" id="cams">
   <div class="cbar"><button class="cap" onclick="camPick(this)"><span id="camLbl">Front gate</span><span style="opacity:.5">▾</span></button>
@@ -1447,7 +1449,7 @@ function openRadar(){$('radar').style.display='flex';const el=$('radarMap');
 function token(){try{return localStorage.getItem('ha_token')}catch(e){return null}}
 function saveToken(){const t=$('tokenIn').value.trim();if(!t)return;try{localStorage.setItem('ha_token',t)}catch(e){}
   $('login').style.display='none';connect()}
-function setConn(t,bad){$('conn').textContent=t;$('conn').classList.toggle('bad',!!bad)}
+function setConn(t,bad){$('conn').textContent=t;$('conn').classList.toggle('bad',!!bad);const h=document.documentElement;h.classList.toggle('connok',t==='Live');h.classList.toggle('connbad',!!bad)}
 const pending = {};
 function send(m){m.id=msgId++;ws.send(JSON.stringify(m));return m.id}
 const waiters={};
