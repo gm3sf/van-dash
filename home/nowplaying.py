@@ -233,7 +233,8 @@ def itunes_cover(artist, song, album=""):
             c = r.get("collectionName", "")
             va = "various" in (r.get("collectionArtistName") or "").lower()   # a various-artists compilation
             return not va and not LIVEWORDS.search(c) and not COMPWORDS.search(c) and not VERWORDS.search(r.get("trackName", ""))
-        pool = [r for r in same if plain(r)] if not special else same
+        pool = [r for r in same if plain(r)] if not special else \
+            [r for r in same if LIVEWORDS.search(r.get("collectionName", "")) or VERWORDS.search(r.get("trackName", ""))]
         pool = pool or same
         best = min(pool, key=lambda r: str(r.get("releaseDate") or "9999"))
         return best["artworkUrl100"].replace("100x100bb", "300x300bb")
