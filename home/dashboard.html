@@ -79,7 +79,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tvlogo{width:100%;height:100%;object-fit:contain;padding:10%;box-sizing:border-box;background:#fff;border-radius:inherit;display:block}
   .tvrooms[hidden]{display:none!important}   /* an empty room row was adding 12px above the TV thumbnail */
   @media (max-width:560px){.tvsec #tvBlock{margin-top:-6px}}
-  .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+  .tvrooms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tvrooms .btn{padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px}.tvrooms{align-items:center}.tvrsel{position:relative;display:inline-flex;align-items:center}.tvrsel select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:20px;padding:7px 32px 7px 14px;cursor:pointer}.tvrsel i{position:absolute;right:12px;pointer-events:none;font-style:normal;font-size:11px;color:var(--soft)}.tvalso{border:0;background:none;color:var(--soft);font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 2px}.tvbtns:has(.tvturnon){grid-template-columns:2fr 1fr}.tvbtns .tvturnon{padding:12px 10px;font-size:14px;white-space:nowrap}.tvturnon{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.tvturnon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
   .tvdot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
   .todoic b{position:absolute;top:-6px;right:-9px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;line-height:14px;text-align:center;letter-spacing:0}
   #tdsheet .win{height:min(640px,86vh)}
@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 10:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 10:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4089,8 +4089,9 @@ const tvActive=s=>!!s&&['playing','paused'].includes(s.state);
 function tvRoomShort(a){return !a?'':atvIsGreat(a)?'Great Room':/gym/i.test(nm(a)+a.entity_id)?'Gym':tvRoomName(a)}
 // the TV card follows whatever is actually playing: the picked room while it's playing (or picked in the last 2 minutes), else the room that is playing
 function tvATV(){const r=tvRooms();let k=null,at=0;try{k=localStorage.getItem('tvRoom');at=+localStorage.getItem('tvRoomAt')||0}catch(e){}
-  const pick=r.find(s=>s.entity_id===k)||r.find(atvIsGreat)||r[0];if(tvActive(pick)||Date.now()-at<120000)return pick;
-  const act=r.filter(tvActive);return act.find(atvIsGreat)||act[0]||pick}
+  const chosen=r.find(s=>s.entity_id===k)||(k&&r.find(s=>tvRoomName(s)===tvRoomNameFromId(k)));if(chosen)return chosen;   // a room you picked stays picked until you pick another
+  const pick=r.find(atvIsGreat)||r[0],act=r.filter(tvActive);return act.find(atvIsGreat)||act[0]||pick}
+function tvRoomNameFromId(k){const s=S[k];return s?tvRoomName(s):''}
 function tvIsGreat(){const a=tvATV();return !a||/great.?room/i.test(a.entity_id+nm(a))}
 function tvOn(s){return s.state==='on'||s.state==='playing'}
 function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:a&&all('remote').find(s=>tvRoomName(a)&&new RegExp(tvRoomName(a).replace(/\s+/g,'.?'),'i').test(s.entity_id+nm(s)))}
@@ -4191,10 +4192,16 @@ function tvPaintArt(ae,n){if(!ae)return;const mu=n.title&&matchTile(n.title);
   const lg=tvLogo(n);if(lg){const k='lg:'+lg;if(ae.dataset.u!==k){ae.dataset.u=k;ae.style.backgroundImage='';ae.innerHTML=`<img class="tvlogo" alt="" src="${esc(lg)}" onerror="tvLogoBad(this,this.getAttribute('src'))">`}return}
   const bg=n.art?`url("${n.art}")`:'';if(ae.dataset.u!==bg){ae.dataset.u=bg;ae.style.backgroundImage=bg;ae.innerHTML=bg?'':'<svg class="tvi" viewBox="0 0 24 24"><path d="M3 5h18v12H3z M8 21h8"/></svg>'}}
 function tvRoomChips(b,a){let row=$('tvRoomRow');if(!row){row=document.createElement('div');row.id='tvRoomRow';row.className='tvrooms';b.parentNode.insertBefore(row,b)}
-  const L=tvRooms().filter(s=>tvActive(s)||s===a),h=L.length>1?L.map(s=>`<button class="btn${s===a?' on':''}" onclick="tvSetRoom('${s.entity_id}')">${esc(tvRoomShort(s))}${tvActive(s)?'<i class="tvdot"></i>':''}</button>`).join(''):'';
+  const L=tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)),st=x=>tvActive(x)?(x.state==='playing'?'playing':'paused'):tvRoomOn(x)?'on':'off',
+    others=L.filter(x=>x!==a&&tvActive(x)),
+    h=L.length>1?`<label class="tvrsel"><select onchange="tvSetRoom(this.value)" aria-label="TV room">${L.map(x=>`<option value="${x.entity_id}"${x===a?' selected':''}>${esc(tvRoomName(x))}${x===a?'':' · '+st(x)}</option>`).join('')}</select><i>▾</i></label>`+
+      (others.length?`<button class="tvalso" onclick="tvSetRoom('${others[0].entity_id}')"><i class="tvdot"></i>Also ${st(others[0])} in ${esc(tvRoomShort(others[0]))}</button>`:''):'';
   if(row.dataset.h!==h){row.dataset.h=h;row.innerHTML=h;row.hidden=!h}}
+// is this room's TV on (its Samsung, or its Apple TV awake when the room has no Samsung in Home Assistant)
+function tvRoomOn(x){const L=tvSamsFor(x);return L.some(tvOn)||tvActive(x)||(!L.length&&!['off','standby','unavailable','unknown'].includes(x.state))}
+const TV_ROOM_ORDER=['great','gym','bedroom','shop'];function tvRoomRank(x){const t=(tvRoomName(x)+' '+x.entity_id).toLowerCase(),i=TV_ROOM_ORDER.findIndex(k=>t.includes(k));return i<0?9:i}
 function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(),sec=b.closest('.tvsec');try{tvRoomChips(b,a)}catch(e){}if(sec)sec.style.display=(!tv.length&&!a)?'none':'';if(!tv.length&&!a){b.innerHTML='';b.dataset.m='';return}
-  const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},playing=aOn&&(a.state==='playing'||a.state==='paused'),isOn=onL.length||(!tv.length&&aOn),live=isOn&&(playing||!$('fb-music')||$('fb-music').hidden); // Music open and nothing playing: just the three buttons
+  const onL=tv.filter(tvOn),aOn=a&&!['off','standby','unavailable','idle'].includes(a.state),at=a&&a.attributes||{},playing=aOn&&(a.state==='playing'||a.state==='paused'),isOn=onL.length||aOn,live=isOn&&(playing||!$('fb-music')||$('fb-music').hidden); // Music open and nothing playing: just the three buttons
 
   if(live){const n=tvNow(),title=n.title,sub=(n.m.title?n.app:'')||onL.map(tvShort).join(' + ');
     const pp=!playing?'M3 6v12l8-6z M15 6v12 M20 6v12':a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
@@ -4209,7 +4216,8 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);{const pb=$('tvcPPb');if(pb)pb.classList.toggle('pulse',!!(a&&a.state==='playing'))}
     const vh=tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}<svg class="vtic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${on?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6 M18.3 6.5a8 8 0 0 1 0 11"/>':''}</svg></span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
-  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=`<div class="tvbtns"><button class="btn tvpw${onL.length?' on':''}" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
+  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=isOn?`<div class="tvbtns"><button class="btn tvpw on" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`
+    :`<div class="tvbtns"><button class="btn on tvturnon" onclick="tvPowerMenu()"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg>Turn on ${esc(a?tvRoomShort(a):'TV')}</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
   {const ts=$('tvSt'),v=st+(onL.length&&a?' ('+esc(tvRoomName(a))+')':'');if(ts&&ts.innerHTML!==v)ts.innerHTML=v}
   if(b.dataset.m!=='idle'||b.dataset.h!==h){b.dataset.m='idle';b.dataset.h=h;b.innerHTML=h}}
 const TVICO='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>';
@@ -4272,7 +4280,7 @@ function tvPick(then,title){const tv=tvSams(),multi=tvRooms().length>1;if(!tv.le
   tp={then,app:null,pending:new Set()};tvPickReset();
   const el=document.createElement('div');el.id='tvpick';el.className='sheet';el.onclick=e=>{if(e.target===el)tvPickClose()};
   el.innerHTML=`<div class="win" style="width:min(460px,100%)"><div class="hd"><div class="lbl" style="margin:0 0 4px">${then?esc(title||'Watch on'):'TVs'}</div><b>${then?'Which TVs?':'Which TVs should be on?'}</b><div class="muted" style="margin:4px 0 0;font-size:13px">Tap TVs to add or remove them, then Done.</div></div>
-    ${multi?`<div style="padding:4px 14px 0"><div class="hd2">Room</div><select class="rmroom tproom" id="tpRoom" onchange="tvPickRoom(this.value)">${tvRooms().map(r=>`<option value="${r.entity_id}" ${r===tvATV()?'selected':''}>${esc(tvRoomName(r))}</option>`).join('')}</select></div>`:''}<div class="list" id="tpList" style="padding:4px 14px 10px"></div>
+    ${multi?`<div style="padding:4px 14px 0"><div class="hd2">Room</div><select class="rmroom tproom" id="tpRoom" onchange="tvPickRoom(this.value)">${tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)).map(r=>`<option value="${r.entity_id}" ${r===tvATV()?'selected':''}>${esc(tvRoomName(r))}</option>`).join('')}</select></div>`:''}<div class="list" id="tpList" style="padding:4px 14px 10px"></div>
     ${then?'':'<div style="padding:0 14px 12px"><div class="hd2">Open directly to</div><button class="btn tpapp" id="tpApp" onclick="tvAppPick()"></button></div>'}
     <div class="ft" style="justify-content:space-between;align-items:center"><button class="btn" onclick="tp.pending.clear();tvPickPaint()" ${then?'style="visibility:hidden"':''}>All off</button><span style="display:flex;gap:10px"><button class="btn" onclick="tvPickClose()">Cancel</button><button class="btn on" style="min-width:90px" onclick="tvPickApply()">Done</button></span></div></div>`;
   document.body.appendChild(el);tvPickPaint();tvAppBtn()}
@@ -4430,7 +4438,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!!a0&&!['
       </div></div>`;loadAppIcons();
     tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
   rmFit();
-  const sel=$('rmRoom'),rooms=tvRooms(),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
+  const sel=$('rmRoom'),rooms=tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const n=tvNow(),a=n.a,dn=tvAtvDown(),set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};$('rmPow').classList.toggle('on',on);
   set('rmNow',dn?'Apple TV not connected':!on?'TVs are off':tvNice(n.title));$('rmNow').style.color=dn?'var(--accent)':'';
   set('rmSub',dn?'':!on?'':[n.m.title?n.app:'',tvSams().filter(tvOn).map(tvShort).join(' + ')].filter(Boolean).join(' · '));
