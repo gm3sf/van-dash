@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 9:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 10:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4217,8 +4217,8 @@ function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(tvRooms().length>1)return 
 // then: after Done, run this (e.g. open an app). Selected = TVs that should be on.
 // turn a Samsung on and say so if it fails or never wakes.
 // A fully-off Samsung can't take 'turn_on' here, so it gets a Wake-on-LAN packet sent to its network address.
-const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98',gym:'f8:77:b8:89:b3:74'};
-function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:null}
+const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98',gym:'f8:77:b8:89:b3:74',bedroom:'d0:c2:4e:d7:e1:74'};
+function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:/bedroom/.test(k)?TV_MAC.bedroom:null}
 function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.supported_features||0)&128,nmS=tvShort(s)+' TV: ';
   const svc=(domain,service,data,target)=>wsReq({type:'call_service',domain,service,service_data:data,...(target?{target:{entity_id:target}}:{})});
   // press Home Assistant's own Wake on LAN button for this TV (the way that's proven to work); fall back to a plain magic packet
