@@ -40,6 +40,9 @@ body{--glow:var(--wood)}body.pstyle{--glow:var(--accent)}body:not([class]),body[
 .btn.go.pulse,.rmplay.pulse{border-color:var(--glow)!important;box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--glow) 35%,transparent)}
 /* Macan White: a tighter, fainter glow — on white the full halo shows, so it looked twice as big as on the dark themes */
 body.chalk .btn.go.pulse,body.chalk .rmplay.pulse{box-shadow:0 0 12px 2px color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 4px color-mix(in srgb,var(--glow) 22%,transparent)}
+/* power buttons: same glow as play/pause while the TV is on, scaled to their smaller size */
+.btn.pwlit{border-color:var(--glow)!important;box-shadow:0 0 13px 3px color-mix(in srgb,var(--glow) 65%,transparent),inset 0 0 6px color-mix(in srgb,var(--glow) 32%,transparent)}
+body.chalk .btn.pwlit{box-shadow:0 0 9px 1px color-mix(in srgb,var(--glow) 50%,transparent),inset 0 0 3px color-mix(in srgb,var(--glow) 22%,transparent)}
 body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
@@ -4216,16 +4219,16 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const pp=!playing?'M3 6v12l8-6z M15 6v12 M20 6v12':a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
     if(b.dataset.m!=='live'){b.dataset.m='live';
       b.innerHTML=`<div class="tvmini"><div class="mnow" onclick="if(Date.now()-(tvInfoHold.shown||0)>1500)openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt" oncontextmenu="event.preventDefault()" onpointerdown="tvInfoHold(event)" onpointerup="clearTimeout(tvInfoHold.t)" onpointerleave="clearTimeout(tvInfoHold.t)"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div>
-          <div class="tvicos"><button class="btn tvico" onclick="event.stopPropagation();tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn tvico" onclick="event.stopPropagation();openDetail('remote')" title="Remote" aria-label="Remote"><svg viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="19" rx="4.5"/><circle cx="12" cy="8" r="2"/><path d="M12 13.5v.01 M12 17v.01"/></svg></button></div></div>
+          <div class="tvicos"><button class="btn tvico" id="tvcPw" onclick="event.stopPropagation();tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn tvico" onclick="event.stopPropagation();openDetail('remote')" title="Remote" aria-label="Remote"><svg viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="19" rx="4.5"/><circle cx="12" cy="8" r="2"/><path d="M12 13.5v.01 M12 17v.01"/></svg></button></div></div>
         <div class="mctl"><button class="btn" title="Skip back (hold for ×3)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" id="tvcPPb" onclick="tvPP()"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×3)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
         <div class="mvols" id="tvcV"></div>
         </div>`}
     const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(!playing?'On':a.state==='paused'?'Paused':'Playing')+(a?' ('+tvRoomName(a)+')':'');if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',tvNice(title));set('tvcS',sub);
     tvPaintArt($('tvcArt'),n);
-    const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);{const pb=$('tvcPPb');if(pb)pb.classList.toggle('pulse',!!(a&&a.state==='playing'))}
+    const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);{const pb=$('tvcPPb');if(pb)pb.classList.toggle('pulse',!!(a&&a.state==='playing'));const pw=$('tvcPw');if(pw)pw.classList.toggle('pwlit',a?tvRoomLit(a):!!onL.length)}
     const vh=tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}<svg class="vtic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${on?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6 M18.3 6.5a8 8 0 0 1 0 11"/>':''}</svg></span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
-  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=isOn?`<div class="tvbtns"><button class="btn tvpw on" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`
+  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=isOn?`<div class="tvbtns"><button class="btn tvpw${(a?tvRoomLit(a):onL.length)?' pwlit':''}" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`
     :`<div class="tvbtns"><button class="btn tvturnon" onclick="tvPowerMenu()" aria-label="Turn on ${esc(a?tvRoomShort(a):'TV')}"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg>Turn on</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
   {const ts=$('tvSt'),v=st+(onL.length&&a?' ('+esc(tvRoomName(a))+')':'');if(ts&&ts.innerHTML!==v)ts.innerHTML=v}
   if(b.dataset.m!=='idle'||b.dataset.h!==h){b.dataset.m='idle';b.dataset.h=h;b.innerHTML=h}}
@@ -4448,7 +4451,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!!a0&&!['
     tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
   rmFit();
   const sel=$('rmRoom'),rooms=tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
-  const n=tvNow(),a=n.a,dn=tvAtvDown(),set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};$('rmPow').classList.toggle('on',on);
+  const n=tvNow(),a=n.a,dn=tvAtvDown(),set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};$('rmPow').classList.toggle('pwlit',a?tvRoomLit(a):!!on);
   set('rmNow',dn?'Apple TV not connected':!on?'TVs are off':tvNice(n.title));$('rmNow').style.color=dn?'var(--accent)':'';
   set('rmSub',dn?'':!on?'':[n.m.title?n.app:'',tvSams().filter(tvOn).map(tvShort).join(' + ')].filter(Boolean).join(' · '));
   tvPaintArt($('rmArt'),on&&!dn?n:{title:'',art:''});
