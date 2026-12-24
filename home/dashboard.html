@@ -1093,7 +1093,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
       <video id="gateVid" muted autoplay playsinline></video>
       <i id="gateDot"></i>
       <div class="tap" onclick="gateBig()"></div>
-      <div class="gbigbar"><button class="camcap" onclick="event.stopPropagation();gateBig(false);openCams(gateCam)">All cameras</button><button class="camcap" onclick="event.stopPropagation();gateBig(false)">✕ Close</button></div>
+      <div class="gbigbar"><button class="camcap" onclick="event.stopPropagation();openCams(gateCam)">Full screen</button><button class="camcap" onclick="event.stopPropagation();gateBig(false)">✕ Close</button></div>
       <div class="camtop"><button class="camcap" onclick="camMenu(this)"><span id="gateLbl">Front gate</span> ▾</button><button class="camcap camd" onclick="openDelivery()" title="Delivery cameras">D</button></div>
       <button class="camcap camq" onclick="openMyQ()" title="Open the myQ app"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M6.5 20v-7.5h11V20 M6.5 15h11 M6.5 17.5h11"/></svg>myQ</button>
     </div>
@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1310,7 +1310,7 @@ function camMenu(btn){const old=$('cmenu');if(old){old.remove();return}
   document.body.appendChild(m);const r=btn.getBoundingClientRect();
   m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';
   setTimeout(()=>document.addEventListener('click',function c(e){if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('click',c)}}),0)}
-function pickCam(k){gateCam=k;try{localStorage.setItem('gateCam',k)}catch(e){}const m=$('cmenu');if(m)m.remove();loadGate()}
+function pickCam(k){gateCam=k;try{localStorage.setItem('gateCam',k)}catch(e){}const m=$('cmenu');if(m)m.remove();loadGate();const t=document.querySelector('#gbsheet .hd b');if(t)t.textContent=camName(k)}
 loadGate();
 setInterval(loadGate, GATE_REFRESH_MIN*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadGate()});
@@ -1325,7 +1325,7 @@ setInterval(()=>{const v=$('gateVid');
 
 let camSet=[];
 const camName=k=>(CAMERAS.find(c=>c[0]===k)||[k,k])[1];
-function openCams(src){camSet=[src];$('cams').style.display='flex';showCams()}
+function openCams(src){if($('gbsheet'))gateBig(false);camSet=[src];$('cams').style.display='flex';showCams()}
 function showCams(){const g=$('camGrid');g.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
   g.className='cgrid n'+camSet.length;g.innerHTML=camSet.map(k=>`<div class="cell"><span>${esc(camName(k))}</span><span class="zres"></span><video muted autoplay playsinline></video></div>`).join('');
   g.querySelectorAll('video').forEach((v,i)=>play(v,camSet[i]));g.querySelectorAll('.cell').forEach(camZoomWire);
@@ -1350,7 +1350,7 @@ function camZoomWire(c){const v=c.querySelector('video'),lab=c.querySelector('.z
   v.addEventListener('loadedmetadata',paint);v.addEventListener('resize',paint);c._reset=reset}
 // Delivery button: four cameras at once (front gate, driveway, front porch, garage facing shop)
 const DELIVERY_CAMS=['gate','driveway','front_porch','garage_facing_shop'];
-function openDelivery(){camSet=DELIVERY_CAMS.slice();$('cams').style.display='flex';showCams();$('camLbl').textContent='Delivery'}
+function openDelivery(){if($('gbsheet'))gateBig(false);camSet=DELIVERY_CAMS.slice();$('cams').style.display='flex';showCams();$('camLbl').textContent='Delivery'}
 // each camera in the grid gets its own freeze watchdog: no new picture for 20 s -> reload just that one
 setInterval(()=>{if($('cams').style.display!=='flex')return;$('camGrid').querySelectorAll('video').forEach((v,i)=>{
   if(v.currentTime===v._lt){v._st=(v._st||0)+5;if(v._st>=20){v._st=0;const k=camSet[i];if(k)play(v,k)}}else v._st=0;v._lt=v.currentTime})},5000);
