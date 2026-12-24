@@ -204,15 +204,36 @@ def tuneshine_clear():
         log("Tuneshine clear error:", x)
 
 
-def itunes_cover(artist, song):
-    # Apple's free music search: usually under a second
+# album names that mean "not the original album": live recordings, hits collections and the like
+LIVEWORDS = re.compile(r"\b(live|concert|unplugged|tour|in session|bbc)\b", re.I)
+COMPWORDS = re.compile(r"\b(greatest|hits|best of|the best|collection|essential|anthology|retrospective|gold|"
+                       r"definitive|ultimate|singles|platinum|icon|playlist|now that|chronicles|story|years)\b", re.I)
+VERWORDS = re.compile(r"\b(live|version|remix|mix|acoustic|demo|edit|unplugged|session|re-?recorded|instrumental)\b", re.I)
+
+
+def itunes_cover(artist, song, album=""):
+    # Apple's free music search: usually under a second. Picks the song's ORIGINAL album: the oldest release,
+    # skipping live albums and hits collections, unless the song or the album playing is itself a live or other version.
     try:
         a0 = artist.split(",")[0].split("&")[0].strip()
         s0 = re.sub(r"\s*[\(\[].*?[\)\]]|\s+-\s+.*$", "", song).strip()
-        d = call("https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": a0 + " " + s0, "entity": "song", "limit": 10}))
-        res = d.get("results") or []
-        best = next((r for r in res if a0.lower() in r.get("artistName", "").lower()), res[0] if res else None)
-        return best["artworkUrl100"].replace("100x100bb", "300x300bb") if best else ""
+        d = call("https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": a0 + " " + s0, "entity": "song", "limit": 25}))
+        res = [r for r in (d.get("results") or []) if nz(a0) in nz(r.get("artistName", ""))]
+        if not res:
+            return ""
+        same = [r for r in res if nz(r.get("trackName", "")) == nz(s0)] or res
+        special = bool(VERWORDS.search(song)) or bool(album and LIVEWORDS.search(album))
+        if special and album:   # a live or special version: use the album that's actually playing when Apple has it
+            hit = next((r for r in same if nz(r.get("collectionName", "")) == nz(album)), None)
+            if hit:
+                return hit["artworkUrl100"].replace("100x100bb", "300x300bb")
+        def plain(r):
+            c = r.get("collectionName", "")
+            return not LIVEWORDS.search(c) and not COMPWORDS.search(c) and not VERWORDS.search(r.get("trackName", ""))
+        pool = [r for r in same if plain(r)] if not special else same
+        pool = pool or same
+        best = min(pool, key=lambda r: str(r.get("releaseDate") or "9999"))
+        return best["artworkUrl100"].replace("100x100bb", "300x300bb")
     except Exception as x:
         log("cover lookup error:", x)
         return ""
@@ -710,7 +731,7 @@ while True:
                 ts_song = (artist, song)
                 if artist:
                     year_later(artist, song, "" if m else (a.get("media_album_name") or ""))
-                url, src = (pic, "sonos") if m else (itunes_cover(artist, song), "lookup")
+                url, src = (pic, "sonos") if m else (itunes_cover(artist, song, a.get("media_album_name") or ""), "lookup")
                 if not url and pic:
                     url, src = pic, "sonos"
                 if url:
