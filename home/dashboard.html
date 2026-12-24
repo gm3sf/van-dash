@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 10:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 10:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4155,6 +4155,7 @@ setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
 
 // what the Apple TV says is playing (remembers the last title while an app goes quiet); used by the main card and the big remote
 function tvNow(){const a=tvATV(),at=a&&a.attributes||{},playing=!!a&&(a.state==='playing'||a.state==='paused'),m=playing&&tvMem[a.entity_id]||{};
+  {const ca=a&&tvCurApp(a);if(ca&&ca!==at.app_name)return{a,m:{},playing,artist:'',app:ca,art:'',title:ca}}   // just switched apps from the dashboard; the Apple TV hasn't caught up
   if(playing&&at.media_title){m.title=at.media_title;m.app=at.app_name;m.pic=tvArt(a)}            // fresh info: remember it
   else if(m.app&&at.app_name&&at.app_name!==m.app){m.title=null;m.pic=null;m.app=at.app_name} // different app: forget
   if(playing)tvMem[a.entity_id]=m;
@@ -4434,7 +4435,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!!a0&&!['
   set('rmNow',dn?'Apple TV not connected':!on?'TVs are off':tvNice(n.title));$('rmNow').style.color=dn?'var(--accent)':'';
   set('rmSub',dn?'':!on?'':[n.m.title?n.app:'',tvSams().filter(tvOn).map(tvShort).join(' + ')].filter(Boolean).join(' · '));
   tvPaintArt($('rmArt'),on&&!dn?n:{title:'',art:''});
-  {const st2=on&&!dn&&a?a.state:'',d2=st2==='playing'?'M8 5v14M16 5v14':st2==='paused'?'M7 4.5 19 12 7 19.5Z':'M4 6v12l8-6z M15 6v12 M19 6v12',pi=$('rmPPi');if(pi&&pi.getAttribute('d')!==d2)pi.setAttribute('d',d2);const pb=$('rmPP');if(pb)pb.classList.toggle('pulse',st2==='playing');const pv=$('rmPrv');if(pv){const y=!!(on&&!dn&&a&&/youtube\s*tv/i.test((a.attributes||{}).app_name||''));if(pv.hidden===y)pv.hidden=!y}}
+  {const st2=on&&!dn&&a?a.state:'',d2=st2==='playing'?'M8 5v14M16 5v14':st2==='paused'?'M7 4.5 19 12 7 19.5Z':'M4 6v12l8-6z M15 6v12 M19 6v12',pi=$('rmPPi');if(pi&&pi.getAttribute('d')!==d2)pi.setAttribute('d',d2);const pb=$('rmPP');if(pb)pb.classList.toggle('pulse',st2==='playing');const pv=$('rmPrv');if(pv){const y=!!(on&&!dn&&a&&/youtube\s*tv/i.test(tvCurApp(a)));if(pv.hidden===y)pv.hidden=!y}}
   set('rmLog',[atvLogText(),tvLogText()].filter(Boolean).join(' · '))}
 // iPad / Mac: size the remote so everything fits on one screen, no scrolling
 function rmFit(){const pg=document.querySelector('.rmpage');if(!pg)return;if(innerWidth<=700){pg.removeAttribute('style');rmAlignX();return}
@@ -4491,12 +4492,15 @@ function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'|
 function tvApp(i){tvSw=0;const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   // (the old YouTube "My channels" test sheet is off: tapping YouTube just opens YouTube)
   const pick=tvAppSrc(list,al)||name;
-  const go=()=>{flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},tvATV().entity_id)};
+  const go=()=>{flash('Opening '+name+'…',2500);tvMarkApp(tvATV(),name);call('media_player','select_source',{source:pick},tvATV().entity_id)};
   const tv=tvSams();if(tv.length&&!tv.some(tvOn))return tvPick(go,name);tvWake();tvWhenAwake(go)}
 // open an app with no YouTube channel sheet (used by the power window's "Open directly to")
 function tvAppOpen(i){const a=tvATV();if(!a)return;const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   const pick=tvAppSrc(list,al)||name;
-  flash('Opening '+name+'…',2500);call('media_player','select_source',{source:pick},a.entity_id)}
+  flash('Opening '+name+'…',2500);tvMarkApp(a,name);call('media_player','select_source',{source:pick},a.entity_id)}
+// the Apple TV often keeps reporting the old app after a switch, so remember which app the dashboard last opened
+const tvOpened={};function tvMarkApp(a,name){if(a)tvOpened[a.entity_id]={name,t:Date.now(),was:(S[a.entity_id]&&S[a.entity_id].attributes.app_name)||''}}
+function tvCurApp(a){const s=a&&S[a.entity_id];if(!s)return '';const cur=s.attributes.app_name||'',o=tvOpened[a.entity_id];return o&&cur===o.was&&Date.now()-o.t<6*3600e3?o.name:cur}
 // run cb as soon as the Apple TV reports it's awake (checks every half second, gives up after 30 s)
 function tvAsleep(){const a=tvATV(),s=a&&S[a.entity_id];return !s||['off','standby','unknown','unavailable'].includes(s.state)}
 function tvWhenAwake(cb){const t0=Date.now();clearInterval(tvWhenAwake.i);if(!tvAsleep())return cb();
