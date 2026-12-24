@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:36p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:42p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4778,7 +4778,7 @@ setInterval(liveTick,15000);
   .ovpl.sel[data-k=air] .ovtag{background:#1d4566;color:#fff}.ovpl.sel[data-k=ga] .ovtag{background:#7f4119;color:#fff}.ovpl.sel[data-k=air] .ovtag small,.ovpl.sel[data-k=ga] .ovtag small{color:#e6dfd5}
   .ovkey{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.ovkey i{width:9px;height:9px;border-radius:50%;display:inline-block}
   .ovpl.sel.milp .ovtag,.ovdk .ovpl.sel.milp .ovtag{background:#8c1d16;color:#fff}.ovpl.sel.milp .ovtag small{color:#f3d0cc}
-  .ovhome{width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .ovhask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:22px;padding:6px 6px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;white-space:nowrap}.ovhask button{border:1px solid var(--hair);background:none;color:var(--ink);border-radius:16px;padding:6px 12px;font:inherit;cursor:pointer}.ovhask .ovhy{background:var(--wood);color:var(--panel);border-color:var(--wood)}.ovhome{cursor:grab;width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .ovhome svg{width:20px;height:20px;fill:none;stroke:#6b4a30;stroke-width:1.7;stroke-linejoin:round}
   #ovSide{display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .ovair{font-size:12px;letter-spacing:3px;color:var(--soft);text-transform:uppercase}
@@ -4857,7 +4857,8 @@ setInterval(liveTick,15000);
 <script>
 (()=>{if(typeof GUEST!=='undefined'&&GUEST)return;
 const HOME={lat:38.3488,lon:-120.7741};          // fallback; replaced by Home Assistant's home location
-function syncHome(){const z=S['zone.home'],la=z&&+z.attributes.latitude,lo=z&&+z.attributes.longitude;if(la&&lo){HOME.lat=la;HOME.lon=lo}}
+let homeSet=false;try{const h=JSON.parse(localStorage.getItem('ovHome')||'null');if(h&&h.lat){HOME.lat=h.lat;HOME.lon=h.lon;homeSet=true}}catch(e){}
+function syncHome(){if(homeSet)return;const z=S['zone.home'],la=z&&+z.attributes.latitude,lo=z&&+z.attributes.longitude;if(la&&lo){HOME.lat=la;HOME.lon=lo}}
 const CIV_MI=15, MIL_MI=60, FEED_NM=55;           // airliners within 15 mi, military out to 60 mi
 const JET='M0-11c1 0 1.5 1.2 1.5 2.6V-3l9 5v2.2l-9-2.6V6l3 2.2V10L0 9 -4.5 10V8.2l3-2.2V1.6l-9 2.6V2l9-5v-5.4C-1.5-9.8-1-11 0-11z';
 const PROP='M0-9c.9 0 1.2.9 1.2 2V-3h9.5v2.2H1.2V5l3.2.8V8H-4.4V5.8L-1.2 5v-5.8h-9.5V-3h9.5v-4c0-1.1.3-2 1.2-2z';
@@ -5051,7 +5052,15 @@ async function mountMap(){syncHome();const el=document.getElementById('ovMap');i
     map.addControl(new gl.NavigationControl({showCompass:false}),'top-left');
     const ro=new ResizeObserver(()=>map&&map.resize());ro.observe(el);map.on('remove',()=>ro.disconnect());
     const home=document.createElement('div');home.className='ovhome';home.innerHTML='<svg viewBox="-12 -12 24 24"><path d="M-9 3 V-3 L0 -10 L9 -3 V7 H-9z M-3 7 V1 H3 V7"/></svg>';
-    new gl.Marker({element:home}).setLngLat([HOME.lon,HOME.lat]).addTo(map);
+    const hm=new gl.Marker({element:home,draggable:true}).setLngLat([HOME.lon,HOME.lat]).addTo(map);map._home=hm;
+    // drag the house pin to where the house really is; it asks before saving to Home Assistant
+    hm.on('dragend',()=>{const p=hm.getLngLat(),old=[HOME.lon,HOME.lat];let b=document.getElementById('ovHomeAsk');if(b)b.remove();b=document.createElement('div');b.id='ovHomeAsk';b.className='ovhask';
+      b.innerHTML='<span>Set the house here?</span><button class="ovhy">Save</button><button class="ovhn">Cancel</button>';el.appendChild(b);
+      b.querySelector('.ovhn').onclick=()=>{hm.setLngLat(old);b.remove()};
+      b.querySelector('.ovhy').onclick=()=>{HOME.lat=+p.lat.toFixed(6);HOME.lon=+p.lng.toFixed(6);homeSet=true;try{localStorage.setItem('ovHome',JSON.stringify(HOME))}catch(e){}
+        try{call('homeassistant','set_location',{latitude:HOME.lat,longitude:HOME.lon})}catch(e){}
+        const r=map.getSource('rings');if(r)r.setData({type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))});
+        b.remove();tick()}});
     map.on('load',()=>{addHills();const at=el.querySelector('.maplibregl-ctrl-attrib');if(at)at.classList.remove('maplibregl-compact-show');
       map.addSource('rings',{type:'geojson',data:{type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))}});
       map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#7b6a55','line-opacity':['case',['>',['get','m'],15],.25,.5],'line-width':1,'line-dasharray':[1.5,3]}});
