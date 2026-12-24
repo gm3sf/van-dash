@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 9:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 9:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4392,7 +4392,7 @@ function rmAlignX(){requestAnimationFrame(()=>{const x=document.querySelector('#
   const xr=x.getBoundingClientRect(),pr=p.getBoundingClientRect(),m=parseFloat(getComputedStyle(x).marginRight)||0;x.style.marginRight=(m+(xr.left+xr.width/2)-(pr.left+pr.width/2))+'px';x.style.transform='';const g=pr.top-x.getBoundingClientRect().bottom;x.style.transform='translateY('+(-Math.max(10,22-g))+'px)'})}
 addEventListener('resize',()=>{if(detailOpen==='remote')rmFit()});
 function tvRemoteSheet(){openDetail('remote')}
-function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!tvSams().length&&a0&&!['off','standby','unavailable'].includes(a0.state));
+function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!!a0&&!['off','standby','unavailable','unknown'].includes(a0.state));   // the Apple TV being awake means the TV is on, even if the Samsung hasn't reported it yet
   if(!b.querySelector('.rmpage')){const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
     const ico=a=>APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:ic(a[2]);
     b.innerHTML=`<div class="rmpage"><div class="rmapps">${TV_APPS.map((a,i)=>`<button class="rmapp" onclick="tvApp(${i})"><span class="rmico">${ico(a)}</span><span class="rmnm">${a[0]}</span></button>`).join('')}</div>
