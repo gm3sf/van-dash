@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 9:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 9:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -4788,7 +4788,7 @@ setInterval(liveTick,15000);
   .ovpl.sel[data-k=air] .ovtag{background:#1d4566;color:#fff}.ovpl.sel[data-k=ga] .ovtag{background:#7f4119;color:#fff}.ovpl.sel[data-k=air] .ovtag small,.ovpl.sel[data-k=ga] .ovtag small{color:#e6dfd5}
   .ovkey{display:inline-flex;align-items:center;gap:5px;margin-left:10px}.ovkey i{width:9px;height:9px;border-radius:50%;display:inline-block}
   .ovpl.sel.milp .ovtag,.ovdk .ovpl.sel.milp .ovtag{background:#8c1d16;color:#fff}.ovpl.sel.milp .ovtag small{color:#f3d0cc}
-  .ovhask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:22px;padding:6px 6px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;white-space:nowrap}.ovhask button{border:1px solid var(--hair);background:none;color:var(--ink);border-radius:16px;padding:6px 12px;font:inherit;cursor:pointer}.ovhask .ovhy{background:var(--wood);color:var(--panel);border-color:var(--wood)}.ovhome{cursor:grab;width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .ovsatb{position:absolute;left:10px;top:84px;z-index:3;border:0;border-radius:6px;background:#fff;color:#333;font:600 12px/1 inherit;font-family:inherit;padding:8px 10px;box-shadow:0 0 0 2px rgba(0,0,0,.1);cursor:pointer}.ovhask{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:22px;padding:6px 6px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;white-space:nowrap}.ovhask button{border:1px solid var(--hair);background:none;color:var(--ink);border-radius:16px;padding:6px 12px;font:inherit;cursor:pointer}.ovhask .ovhy{background:var(--wood);color:var(--panel);border-color:var(--wood)}.ovhome{cursor:grab;width:40px;height:40px;border-radius:50%;background:#faf9f7;border:1.5px solid #6b4a30;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .ovhome svg{width:20px;height:20px;fill:none;stroke:#6b4a30;stroke-width:1.7;stroke-linejoin:round}
   #ovSide{display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .ovair{font-size:12px;letter-spacing:3px;color:var(--soft);text-transform:uppercase}
@@ -5050,15 +5050,23 @@ function drawCard(){const el=document.getElementById('ovCard');if(!el)return;doc
 function circle(mi){const c=[];for(let i=0;i<=72;i++)c.push(dest(HOME.lat,HOME.lon,i*5,mi));return c}
 // free map tiles with no key: OpenFreeMap (roads, towns, water) + AWS open elevation data for the hill shading
 function ovDark(){const v=getComputedStyle(document.body).getPropertyValue('--bg').trim();let r,g,b;const h=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(h){let x=h[1];if(x.length===3)x=x.split('').map(c=>c+c).join('');[r,g,b]=[0,2,4].map(i=>parseInt(x.substr(i,2),16))}else{const m=v.match(/\d+(\.\d+)?/g);if(!m)return false;[r,g,b]=m.map(Number)}return (0.2126*r+0.7152*g+0.0722*b)/255<0.45}
-function mapStyle(){return JSON.parse(JSON.stringify(SAT_STYLE))}   // satellite, same imagery as the weather radar   // the light map in every theme (the dark one was too hard to read)
-function addHills(){return;if(!map||map.getSource('dem'))return;const dark=false;
+let ovSatOn=true;try{ovSatOn=localStorage.getItem('ovSat')!=='0'}catch(e){}
+const EREF=n=>({type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/'+n+'/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19});
+// satellite (same imagery as the weather radar) with roads and place names on top, or the regular map
+function mapStyle(){if(!ovSatOn)return 'https://tiles.openfreemap.org/styles/positron';const st=JSON.parse(JSON.stringify(SAT_STYLE));
+  st.sources.roads=EREF('World_Transportation');st.sources.places=EREF('World_Boundaries_and_Places');
+  st.layers.push({id:'roads',type:'raster',source:'roads',paint:{'raster-opacity':.85}},{id:'places',type:'raster',source:'places'});return st}
+window.ovSat=()=>{ovSatOn=!ovSatOn;try{localStorage.setItem('ovSat',ovSatOn?'1':'0')}catch(e){}if(!map)return;
+  const c=map.getCenter(),z=map.getZoom();Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null;
+  mountMap().then(()=>{if(!map)return;map.jumpTo({center:c,zoom:z});drawMap()})};   // the light map in every theme (the dark one was too hard to read)
+function addHills(){if(ovSatOn||!map||map.getSource('dem'))return;const dark=false;
   try{map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:'Terrain: Mapzen / AWS Open Data'});
     const first=(map.getStyle().layers||[]).find(l=>l.type==='symbol');
     map.addLayer({id:'hills',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':dark?.35:.5,'hillshade-shadow-color':dark?'#000000':'#7d6a52','hillshade-highlight-color':dark?'#3a3129':'#ffffff','hillshade-accent-color':dark?'#2a241e':'#a8977f','hillshade-illumination-direction':315}},first&&first.id)}catch(e){console.warn('hills',e)}}
 async function mountMap(){syncHome();const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
   try{const gl=await loadML();
     map=new gl.Map({container:el,style:mapStyle(),center:[HOME.lon,HOME.lat],zoom:8.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
-    map._dark=ovDark();map.touchZoomRotate.disableRotation();
+    map._dark=ovDark();{const sb=document.createElement('button');sb.className='ovsatb';sb.textContent=ovSatOn?'Map':'Satellite';sb.onclick=e=>{e.stopPropagation();ovSat()};el.appendChild(sb);map.on('remove',()=>sb.remove())}map.touchZoomRotate.disableRotation();
     map.addControl(new gl.NavigationControl({showCompass:false}),'top-left');
     const ro=new ResizeObserver(()=>map&&map.resize());ro.observe(el);map.on('remove',()=>ro.disconnect());
     const home=document.createElement('div');home.className='ovhome';home.innerHTML='<svg viewBox="-12 -12 24 24"><path d="M-9 3 V-3 L0 -10 L9 -3 V7 H-9z M-3 7 V1 H3 V7"/></svg>';
@@ -5073,11 +5081,11 @@ async function mountMap(){syncHome();const el=document.getElementById('ovMap');i
         b.remove();tick()}});
     map.on('load',()=>{addHills();const at=el.querySelector('.maplibregl-ctrl-attrib');if(at)at.classList.remove('maplibregl-compact-show');
       map.addSource('rings',{type:'geojson',data:{type:'FeatureCollection',features:[5,10,15,30,45,60].map(m=>({type:'Feature',properties:{m},geometry:{type:'LineString',coordinates:circle(m)}}))}});
-      map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#ffffff','line-opacity':['case',['>',['get','m'],15],.35,.6],'line-width':1,'line-dasharray':[1.5,3]}});
+      map.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':ovSatOn?'#ffffff':'#7b6a55','line-opacity':ovSatOn?['case',['>',['get','m'],15],.35,.6]:['case',['>',['get','m'],15],.25,.5],'line-width':1,'line-dasharray':[1.5,3]}});
       map.addSource('trails',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       map.addLayer({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round'},paint:{'line-color':['match',['get','k'],...KORDER.flatMap(k=>[k,KIND[k].c]),KIND.ga.c],'line-width':['case',['get','sel'],3,1.6],'line-opacity':['case',['get','sel'],.9,.55],'line-dasharray':[.1,2.6]}});
       map.addSource('proj',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-      map.addLayer({id:'proj',type:'line',source:'proj',paint:{'line-color':'#ffffff','line-opacity':.7,'line-width':1.3,'line-dasharray':[4,4]}});
+      map.addLayer({id:'proj',type:'line',source:'proj',paint:{'line-color':ovSatOn?'#ffffff':'#6b4a30','line-opacity':ovSatOn?.7:.5,'line-width':1.3,'line-dasharray':[4,4]}});
       drawMap()});
     let mvT=0;map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{drawMap();if(!sel)drawSide()},150)});
     map.on('dragstart',()=>{if(follow)ovFollow(false)});
