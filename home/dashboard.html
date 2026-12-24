@@ -845,7 +845,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .camxl{display:none}html.guest .camxl{display:inline}html.guest .camx{width:auto!important;height:auto!important;border-radius:999px!important;display:inline-flex;align-items:center;white-space:nowrap;padding:10px 20px!important;font-size:16px}
 .cbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
   .cgrid{flex:1;display:grid;gap:8px;padding:0 14px calc(14px + env(safe-area-inset-bottom));min-height:0}
-  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.cpre{display:block}.cpre button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}.cpre button:active{background:var(--hair)}.cpre i{font-style:normal;color:var(--soft)}.cgrid.nmany{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}.cgrid.nmany .cell{aspect-ratio:auto;height:0;padding-bottom:56.25%}@media (orientation:portrait){.cgrid .cell{aspect-ratio:auto!important;height:0;padding-bottom:56.25%}}
+  .cgrid.n1{grid-template-columns:1fr}.cgrid.n2{grid-template-columns:1fr 1fr}.cgrid.n3,.cgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.menu .mhd{grid-column:1/-1}.cpre{display:block}.cpre button{display:flex;width:100%;align-items:center;justify-content:space-between;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}.cpre button:active{background:var(--hair)}.cpre i{font-style:normal;color:var(--soft)}.cgrid.nmany{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch}.cgrid.nmany .cell{aspect-ratio:auto;height:0;padding-bottom:56.25%}@media (orientation:portrait){.cgrid .cell{aspect-ratio:auto!important;height:0;padding-bottom:56.25%}}
   @media (orientation:portrait){.cgrid{grid-template-columns:1fr!important;grid-template-rows:none!important;overflow-y:auto;align-content:start}.cgrid .cell{aspect-ratio:16/9;flex:none;margin-bottom:8px}}
   .cgrid .cell{position:relative;border-radius:12px;overflow:hidden;background:#111;min-height:0;border:1px solid var(--line)}
   .cgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
@@ -1191,7 +1191,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:58p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 9:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -1224,10 +1224,10 @@ const GO2RTC   = 'http://192.168.68.124:1984';
 let LAT = 38.3488, LON = -120.7741;            // Jackson, CA (the weather page swaps these while it shows another city)
 const HOME_LL=[38.3488,-120.7741];
 const CAMERAS = [                               // go2rtc stream names → labels
-  ['gate','Front gate'],['front_porch','Front porch'],['driveway','Driveway'],['pool_patio','Pool & patio'],
-  ['shop_guest_porch','Shop guest porch'],['shop_facing_house','Shop → house'],['shed_pad','Shed pad'],
-  ['shop_interior','Shop interior'],['gate_inside','Gate inside'],['garage_facing_shop','Garage → shop'],
-  ['garage_pad','Garage pad'],['garage_gym','Garage & gym'],['breezeway','Breezeway']
+  ['gate','Front gate'],['gate_inside','Gate inside'],['driveway','Driveway'],['front_porch','Front porch'],
+  ['garage_facing_shop','Garage → shop'],['garage_pad','Garage pad'],['shop_facing_house','Shop → house'],['shed_pad','Shed pad'],
+  ['shop_guest_porch','Shop guest porch'],['breezeway','Breezeway'],['pool_patio','Pool & patio'],['garage_gym','Garage & gym'],
+  ['shop_interior','Shop interior']
 ];
 // Sonos presets: speaker name (part of its name in Home Assistant) → volume (0–100). 'ALL' = every Sonos.
 const PRESETS = [
@@ -1293,7 +1293,7 @@ const camURL = src => `${GO2RTC}/api/stream.m3u8?src=${encodeURIComponent(src)}&
 function play(v,src){v.removeAttribute('src');v.load();v.src=camURL(src);v.play().catch(()=>{})}
 let gateCam='gate';try{gateCam=localStorage.getItem('gateCam')||'gate'}catch(e){}
 // enlarge the live gate video in place (same <video>, so it keeps playing) below the top bar; tap again to shrink
-function gateBig(on){const g=document.querySelector('.gate.big')||document.querySelector('header .gate')||document.querySelector('.gate');if(!g)return;if(on===undefined){if(g.classList.contains('big'))return;on=true}
+function gateBig(on){const g=document.querySelector('.gate.big')||document.querySelector('header .gate')||document.querySelector('.gate');if(!g)return;if(on===undefined){const tp=g.querySelector('.tap');if(tp&&Date.now()-(tp._sw||0)<600)return;if(g.classList.contains('big'))return;on=true}
   if(on){if(g.classList.contains('big'))return;const f=g.parentElement,r=g.getBoundingClientRect(),ph=document.createElement('div');ph.id='gbHold';ph.style.cssText=`width:${r.width}px;height:${r.height}px`;f.insertBefore(ph,g);
     const W=innerWidth,H=innerHeight,pad=W<561?10:40;let w=W-pad*2,h=w*9/16+70;if(h>H-pad*2){h=H-pad*2;w=(h-70)*16/9}
     const el=document.createElement('div');el.id='gbsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)gateBig(false)};
@@ -1306,10 +1306,16 @@ addEventListener('resize',()=>{if($('gbsheet')){gateBig(false);gateBig(true)}});
 function loadGate(){play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
 function camMenu(btn){const old=$('cmenu');if(old){old.remove();return}
   const m=document.createElement('div');m.id='cmenu';m.className='menu';
-  m.innerHTML=CAMERAS.map(([k,l])=>`<button class="${k===gateCam?'on':''}" onclick="pickCam('${k}')"><span>${l}</span></button>`).join('');
+  m.innerHTML=`<div class="hd2 mhd">Presets</div>`+CAM_PRESETS.map((p,i)=>`<button onclick="camPreset(${i})"><span>${esc(p[0])}</span></button>`).join('')+`<div class="hd2 mhd">Cameras</div>`+CAMERAS.map(([k,l])=>`<button class="${k===gateCam?'on':''}" onclick="pickCam('${k}')"><span>${l}</span></button>`).join('');
   document.body.appendChild(m);const r=btn.getBoundingClientRect();
   m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';
   setTimeout(()=>document.addEventListener('click',function c(e){if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('click',c)}}),0)}
+function camPreset(i){const m=$('cmenu');if(m)m.remove();const pr=CAM_PRESETS[i];if($('gbsheet'))gateBig(false);camSet=pr[1].slice();$('cams').style.display='flex';showCams();$('camLbl').textContent=pr[0]}
+// swipe the gate picture left/right for the next/previous camera
+function gateStep(d){const i=CAMERAS.findIndex(c=>c[0]===gateCam),n=CAMERAS.length;pickCam(CAMERAS[((i<0?0:i)+d+n)%n][0])}
+(()=>{const t=document.querySelector('.gate .tap');if(!t)return;let x0=null,y0=0;t.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY},{passive:true});
+  t.addEventListener('touchend',e=>{if(x0==null)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){t._sw=Date.now();gateStep(dx<0?1:-1)}},{passive:true});
+  t.addEventListener('click',e=>{if(Date.now()-(t._sw||0)<500){e.stopImmediatePropagation();e.preventDefault()}},true)})();
 function pickCam(k){gateCam=k;try{localStorage.setItem('gateCam',k)}catch(e){}const m=$('cmenu');if(m)m.remove();loadGate();const t=document.querySelector('#gbsheet .hd b');if(t)t.textContent=camName(k)}
 loadGate();
 setInterval(loadGate, GATE_REFRESH_MIN*60000);
