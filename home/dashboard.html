@@ -1201,7 +1201,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 10:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:06p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3853,10 +3853,18 @@ function preset(i,fav){
 function allStop(){sonos().filter(s=>s.state==='playing').forEach(s=>call('media_player','media_pause',{},s.entity_id))}
 
 /* ---------- pull the latest version from GitHub ---------- */
-function updateDash(){
+// GitHub hands out a saved copy of "main" for up to 5 minutes, so ask for the newest commit first
+// and have Home Assistant download that exact version (falls back to main if GitHub can't be reached)
+async function updateDash(){
   if(!ws||ws.readyState!==1){alert('Not connected to Home Assistant.');return}
-  call('shell_command','update_dashboard');setConn('Updating…');
-  setTimeout(()=>location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now()),5000);
+  setConn('Updating…');let sha='';
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+    const r=await fetch('https://api.github.com/repos/gm3sf/van-dash/commits/main?t='+Date.now(),{headers:{Accept:'application/vnd.github.sha'},cache:'no-store',signal:c.signal});clearTimeout(t);
+    const x=(await r.text()).trim();if(/^[0-9a-f]{40}$/.test(x))sha=x}catch(e){}
+  const go=()=>location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now());
+  const done=setTimeout(go,8000);   // reload anyway if Home Assistant doesn't answer
+  try{await wsReq({type:'call_service',domain:'shell_command',service:'update_dashboard',service_data:sha?{sha}:{}});clearTimeout(done);setTimeout(go,400)}
+  catch(e){call('shell_command','update_dashboard',sha?{sha}:{})}
 }
 
 connect();
