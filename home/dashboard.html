@@ -106,7 +106,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .tdx{flex:0 0 auto;border:none;background:none;color:var(--soft);font-size:20px;line-height:1;padding:4px 6px;cursor:pointer}
   .tdg{flex:0 0 auto;touch-action:none;cursor:grab;color:var(--soft);padding:6px 4px;display:flex}.tdg svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
   .tdsec{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:16px 8px 4px;display:flex;align-items:center}.tdsec button{margin-left:auto;font-size:12px;padding:5px 12px}
-  .cic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .cupd.spin svg{animation:cupdspin .9s linear infinite;transform-origin:50% 50%}@keyframes cupdspin{to{transform:rotate(360deg)}}.cic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   /* ---- guest page (dashboard.html?guest) ---- */
   html.guest #tiles,html.guest .cic+.cic,html.guest .camcap span+*,html.guest footer{display:none!important}
   html.guest.gdet #guest{display:none!important}
@@ -1080,7 +1080,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
     <button class="postit" id="todoBtn" title="To-do list" onclick="todoOpen()"><svg viewBox="0 0 40 40"><path class="pi-n" d="M5 5h30v21L26 35H5z"/><path class="pi-c" d="M35 26h-7a2 2 0 0 0-2 2v7z"/><path class="pi-l" d="M11 13.5h18M11 19h18M11 24.5h10"/></svg><b id="todoN" hidden></b></button>
-    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+    <div class="conn"><span id="conn" onclick="reconnectNow()" style="cursor:pointer">Connecting…</span><button class="gup" id="gUp" hidden onclick="guestSheet()"></button><button class="cic cupd" title="Update the dashboard" onclick="updateDash()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="cic" title="Home Assistant setup" onclick="openHA()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
   </div>
 
   <div class="wx" style="position:relative">
@@ -1201,7 +1201,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-23 8:06p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-23 8:12p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 <script>if(!/[?&]guest\b/.test(location.search)){const c=document.querySelector('header .conn,.conn'),f=document.querySelector('footer .fl');if(c&&f)f.prepend(c)}</script>
@@ -3857,7 +3857,7 @@ function allStop(){sonos().filter(s=>s.state==='playing').forEach(s=>call('media
 // and have Home Assistant download that exact version (falls back to main if GitHub can't be reached)
 async function updateDash(){
   if(!ws||ws.readyState!==1){alert('Not connected to Home Assistant.');return}
-  setConn('Updating…');let sha='';
+  setConn('Updating…');document.querySelectorAll('.cupd').forEach(b=>b.classList.add('spin'));let sha='';
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
     const r=await fetch('https://api.github.com/repos/gm3sf/van-dash/commits/main?t='+Date.now(),{headers:{Accept:'application/vnd.github.sha'},cache:'no-store',signal:c.signal});clearTimeout(t);
     const x=(await r.text()).trim();if(/^[0-9a-f]{40}$/.test(x))sha=x}catch(e){}
