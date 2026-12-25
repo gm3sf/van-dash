@@ -1206,7 +1206,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 2:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 2:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -5106,13 +5106,24 @@ async function tick(){if(busy)return;busy=true;syncHome();try{
   all=list;const near=list.filter(a=>a.d<=(a.mil?MIL_MI:CIV_MI));
   list.forEach(a=>{const t=trails[a.hex]||(trails[a.hex]=[]);const l=t[t.length-1];if(!l||l[0]!==a.lon||l[1]!==a.lat)t.push([a.lon,a.lat,now]);while(t.length>240)t.shift()});
   const keep=new Set(list.map(a=>a.hex));Object.keys(trails).forEach(h=>{if(!keep.has(h)){const t=trails[h];if(!t.length||now-t[t.length-1][2]>5*60000)delete trails[h]}});
-  ac=near;await fetchRoutes(near);
+  ac=near;await fetchRoutes(near);moreRoutes();
   if(sel&&!keep.has(sel))sel=null;
   drawCard();if(full){drawMap();drawSide()}ovLive(false);const lv=document.getElementById('ovLive'),sh=milOnly?vis().filter(isMil):vis();if(lv)lv.innerHTML=`<i></i>LIVE · ${sh.length} AIRCRAFT${milOnly?' · MILITARY':''}`}finally{busy=false}}
 async function fetchRoutes(list){if(hubPlanes())return;const need=list.filter(a=>callsign(a)&&!(callsign(a) in routes)&&!isMil(a)).slice(0,20);if(!need.length)return;
   try{const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:need.map(a=>({callsign:callsign(a),lat:a.lat,lng:a.lon}))})});
     const j=r.ok?await r.json():[];need.forEach(a=>routes[callsign(a)]=null);(j||[]).forEach(x=>{if(!x||!x.callsign)return;const ap=x._airports||[];
       routes[x.callsign]=ap.length>=2&&x.plausible!==0?{codes:ap.map(p=>p.iata||p.icao),names:ap.map(p=>p.location||p.name),lat:ap.map(p=>+p.lat),lon:ap.map(p=>+p.lon)}:null})}catch(e){need.forEach(a=>routes[callsign(a)]=null)}}
+// backup route source (adsbdb.com) for airline flights the hub has no route for: nearest first, a few at a time, each asked once.
+// It doesn't know where the plane is, so a route that doesn't pass near the plane (an old or wrong one) is dropped.
+const asked={};let moreBusy=false;
+async function moreRoutes(){if(moreBusy)return;const now=Date.now(),need=(full?all:ac).filter(a=>/^[A-Z]{3}\d/.test(callsign(a))&&!a.mil&&!routes[callsign(a)]&&!(asked[callsign(a)]>now))
+    .sort((x,y)=>(y.hex===sel)-(x.hex===sel)||x.d-y.d).slice(0,8);if(!need.length)return;moreBusy=true;let got=0;
+  try{await Promise.all(need.map(async a=>{const c=callsign(a);asked[c]=now+10*60000;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const q=await fetch('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(c),{signal:ctl.signal});
+      if(q.status===404){clearTimeout(to);asked[c]=now+6*3600000;return}if(!q.ok){clearTimeout(to);return}const j=await q.json();clearTimeout(to);const f=j&&j.response&&j.response.flightroute;if(!f||!f.origin||!f.destination)return;asked[c]=now+6*3600000;
+      const ap=[f.origin,f.midpoint,f.destination].filter(Boolean),rt={codes:ap.map(p=>p.iata_code||p.icao_code),names:ap.map(p=>p.municipality||p.name),lat:ap.map(p=>+p.latitude),lon:ap.map(p=>+p.longitude)};
+      let ok=false;for(let i=0;i<ap.length-1;i++){const d0=dist(rt.lat[i],rt.lon[i],rt.lat[i+1],rt.lon[i+1]);if(dist(rt.lat[i],rt.lon[i],a.lat,a.lon)+dist(a.lat,a.lon,rt.lat[i+1],rt.lon[i+1])-d0<=Math.max(100,d0*.15))ok=true}
+      if(ok&&!routes[c]){routes[c]=rt;got++}}catch(e){}}))}finally{moreBusy=false}
+  if(got){drawCard();if(full){drawMap();drawSide()}}}
 // from/to for the leg it's flying now: flights with stops list every airport (LAX-SFO-LAX), so take the leg that fits its position and heading
 function route(a){const r=routes[callsign(a)];if(!r||!r.codes||r.codes.length<3)return r||null;let best=0,bs=1e9;
   for(let i=0;i<r.codes.length-1;i++){const la=r.lat[i],lo=r.lon[i],lb=r.lat[i+1],lp=r.lon[i+1];let sc=dist(la,lo,a.lat,a.lon)+dist(a.lat,a.lon,lb,lp)-dist(la,lo,lb,lp);
