@@ -696,7 +696,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 34px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:5px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
   .vtap:active{background:var(--hair)}.vtap span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtap b{font-weight:300;font-size:15px;text-align:right}
   .vbar{display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden}.vbar>i{display:block;height:100%;background:var(--wood);border-radius:4px}
-  .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
+  .eqbtn{border:1px solid var(--hair);background:var(--panel);color:var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;margin-left:10px;vertical-align:middle;cursor:pointer;padding:0}.eqbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.eqbody{padding:4px 22px 6px}.eqrow{margin:10px 0 14px}.eqlab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}.eqlab b{font-weight:400}.eqrow input{width:100%;accent-color:var(--wood)}.eqtog{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:8px 0}.eqtog input{width:20px;height:20px;accent-color:var(--wood)}.eqnote{font-size:12px;color:var(--soft);margin:4px 0 10px;line-height:1.4}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
   .bvtrack{position:relative;height:52px;border-radius:26px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize;opacity:.75}
@@ -1205,7 +1205,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-24 4:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-24 4:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -2548,7 +2548,7 @@ function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||volSort([i
   bv={focus:id,ids,key,all:keepAll&&ids.length>1,v:Object.fromEntries(ids.map(x=>[x,volUnknown(x)?50:Math.round((S[x].attributes.volume_level||0)*100)])),t:{},sent:{}};
   const el=document.createElement('div');el.id='bvsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)bvClose()};
   el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${o.title||(ids.length>1?ids.length+' rooms playing together':esc(nm(S[id])))}</b></div>
-    <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(lab(x))}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
+    <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(lab(x))}${typeof denSonos==='function'&&pnEnt()&&denSonos()&&denSonos().entity_id===x?`<button class="eqbtn" title="Den sound: bass, treble, subwoofer" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();denEq()"><svg viewBox="0 0 24 24"><path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v10M19 18v2M3 12h4M10 8h4M17 16h4"/></svg></button>`:''}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
     ${ids.length>1?`<label class="bvall"><input type="checkbox" ${bv.all?'checked':''} onchange="bv.all=this.checked;try{localStorage.setItem(bv.key,this.checked?'1':'0')}catch(e){}bvPaint()"><span>${o.allLabel||'All rooms together'}</span></label>`:''}
     <div class="bvbtns"><button class="btn" onclick="bvStep(-1)">−</button><button class="btn" onclick="bvStep(1)">+</button></div>
     <div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
@@ -2562,6 +2562,28 @@ function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||volSort([i
 const clampV=v=>Math.max(0,Math.min(100,v));
 function bvMove(x,d,base){(bv.all?bv.ids:[x]).forEach(y=>{const nv=clampV(base[y]+d);if(nv!==bv.v[y]){bv.v[y]=nv;bvSend(y)}});bvPaint()}
 function bvStep(d){const base={...bv.v};bvMove(bv.focus,d,base);bvFlush()}
+
+// Den sound window: the Powernode's tone and subwoofer settings, over the volume window. Values come from
+// sensor.den_audio (published by the hub Mac); changes go straight to the Powernode on the home network.
+const PN_IP='192.168.68.87';let deq=null;
+function denEqVals(){const a=(S['sensor.den_audio']||{}).attributes||{},o=Object.assign({},a,deq&&deq.local||{});return o}
+function denEqSend(k,v){if(!deq)return;deq.local[k]=String(v);deq.t=Date.now();
+  clearTimeout(deq.tm[k]);deq.tm[k]=setTimeout(()=>{fetch(`http://${PN_IP}:11000/alsa_setting?${encodeURIComponent(k)}=${encodeURIComponent(v)}`,{mode:'no-cors',cache:'no-store'}).catch(()=>flash('Couldn\'t reach the Powernode',2500))},180)}
+function denEqRow(k,label,min,max,step,unit){const v=+(denEqVals()[k]||0);
+  return `<div class="eqrow"><div class="eqlab"><span>${label}</span><b id="eqv-${k}">${(v>0&&unit==='dB'?'+':'')+v}${unit?' '+unit:''}</b></div>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="$('eqv-${k}').textContent=(this.value>0&&'${unit}'==='dB'?'+':'')+this.value+'${unit?' '+unit:''}';denEqSend('${k}',this.value)"></div>`}
+function denEqPaint(){const el=$('eqsheet');if(!el)return;const v=denEqVals(),ok=!!S['sensor.den_audio'],tone=v['eq-switch']!=='OFF',sub=v.subwoofer==='withsub';
+  el.querySelector('.eqbody').innerHTML=(ok?'':'<p class="eqnote">Waiting for the Powernode\'s current settings from the hub Mac…</p>')+
+    `<label class="eqtog"><span>Tone controls</span><input type="checkbox" ${tone?'checked':''} onchange="denEqSend('eq-switch',this.checked?'ON':'OFF');denEqPaint()"></label>`+
+    (tone?denEqRow('eq-bass','Bass',-6,6,0.5,'dB')+denEqRow('eq-treble','Treble',-6,6,0.5,'dB'):'')+
+    denEqRow('eq-balance','Balance  (left − / right +)',-7,7,0.5,'')+
+    (sub?denEqRow('eq-crossover','Subwoofer crossover',40,200,10,'Hz')+'<p class="eqnote">Higher sends more of the low end to the sub. The sub\'s own level is its volume knob.</p>':'<p class="eqnote">Subwoofer is off in the BluOS app.</p>')}
+function denEq(){if($('eqsheet'))return;deq={local:{},tm:{},t:0};const el=document.createElement('div');el.id='eqsheet';el.className='sheet';el.style.zIndex=60;el.onclick=e=>{if(e.target===el)denEqClose()};
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Den sound</div><b>Powernode</b></div><div class="eqbody list"></div>
+    <div class="ft" style="justify-content:space-between"><button class="btn" style="white-space:nowrap" onclick="denEqFlat()">Reset to flat</button><button class="btn on" style="min-width:90px" onclick="denEqClose()">Done</button></div></div>`;
+  document.body.appendChild(el);denEqPaint()}
+function denEqFlat(){['eq-bass','eq-treble','eq-balance'].forEach(k=>denEqSend(k,0));setTimeout(denEqPaint,50)}
+function denEqClose(){const el=$('eqsheet');if(el)el.remove();deq=null}
 function bvPaint(){document.querySelectorAll('#bvsheet .bvrow').forEach(r=>{const x=r.dataset.id;r.querySelector('b').textContent=volUnknown(x)?'±':bv.v[x];
   r.querySelector('.bvtrack>i').style.width=bv.v[x]+'%';r.classList.toggle('foc',bv.all||x===bv.focus)})}
 // a TV that doesn't report its volume (Samsung when its sound goes elsewhere, or its UPnP link is down): step up/down instead of setting a level

@@ -651,6 +651,28 @@ def planes_worker():
 threading.Thread(target=planes_worker, daemon=True).start()
 
 
+# Den Powernode sound settings (bass, treble, subwoofer...): read them every 20 s and publish sensor.den_audio
+# so the dashboard's Den sound window shows the real values. The dashboard changes them straight on the Powernode.
+POWERNODE = "192.168.68.87"
+
+
+def den_audio_worker():
+    last = None
+    while True:
+        try:
+            x = urllib.request.urlopen("http://%s:11001/Settings?id=audio" % POWERNODE, timeout=6).read().decode("utf-8", "ignore")
+            vals = dict(re.findall(r'<setting id="([\w-]+)"[^>]*?\svalue="([^"]*)"', x))
+            if vals and vals != last:
+                last = vals
+                ha("states/sensor.den_audio", {"state": "ok", "attributes": dict(vals, friendly_name="Den sound", ip=POWERNODE)})
+        except Exception as e:
+            log("den audio:", e)
+        time.sleep(20)
+
+
+threading.Thread(target=den_audio_worker, daemon=True).start()
+
+
 def all_speakers():
     out = {}
     for e in ha("states") or []:
