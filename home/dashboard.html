@@ -696,7 +696,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 34px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:5px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
   .vtap:active{background:var(--hair)}.vtap span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtap b{font-weight:300;font-size:15px;text-align:right}
   .vbar{display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden}.vbar>i{display:block;height:100%;background:var(--wood);border-radius:4px}
-  .eqbtn{border:1px solid var(--hair);background:var(--panel);color:var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;margin-left:10px;vertical-align:middle;cursor:pointer;padding:0}.eqbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.eqtrack{position:relative;height:46px;border-radius:23px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize}.eqtrack>i{position:absolute;top:0;bottom:0;background:var(--wood);opacity:.85}.eqtrack.mid>s{position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:var(--soft);opacity:.5}.eqbody{padding:4px 22px 6px}.eqrow{margin:10px 0 14px}.eqlab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}.eqlab b{font-weight:400}.eqrow input{width:100%;accent-color:var(--wood)}.eqtog{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:8px 0}.eqtog input{width:20px;height:20px;accent-color:var(--wood)}.eqnote{font-size:12px;color:var(--soft);margin:4px 0 10px;line-height:1.4}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
+  .eqbtn{border:1px solid var(--hair);background:var(--panel);color:var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;margin-left:10px;vertical-align:middle;cursor:pointer;padding:0}.eqbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.eqtrack{position:relative;height:46px;border-radius:23px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize}.eqtrack>i{position:absolute;top:0;bottom:0;background:var(--wood);opacity:.85}.eqtrack.mid>s{position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:var(--soft);opacity:.5}.eqbody{padding:4px 22px 6px}.eqrow{margin:10px 0 14px}.eqlab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}.eqlab b{font-weight:400}.eqrow input{width:100%;accent-color:var(--wood)}.eqtog{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:8px 0}.eqtog input{width:20px;height:20px;accent-color:var(--wood)}.eqnote{font-size:12px;color:var(--soft);margin:4px 0 10px;line-height:1.4}#svCard{display:none;width:100%;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair);cursor:default}body.macan #svCard,body.chalk #svCard{display:block}#svCard h2{margin:0 0 6px}.svr{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:7px 2px;cursor:pointer;border-radius:10px}.svr b{display:block;font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svr span{display:block;font-size:11.5px;color:var(--soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svr:active{background:var(--hair)}.svwin .bd{overflow:auto;padding:4px 22px 10px}.svinfo{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--soft);line-height:1.5;margin:0 0 10px}.sve{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);font:inherit;padding:10px 2px;cursor:pointer}.sve b{font-weight:400;font-size:15px}.sve small{float:right;color:var(--soft);font-size:12.5px}.sve span{display:block;font-size:12.5px;color:var(--soft);margin-top:2px}.svf label{display:block;font-size:12px;color:var(--soft);margin:10px 0 4px;letter-spacing:.3px}.svf input,.svf select,.svf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--hair);border-radius:10px;padding:9px 10px}.svf textarea{min-height:60px;resize:vertical}.svnew{width:100%;margin:4px 0 8px}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
   .bvtrack{position:relative;height:52px;border-radius:26px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize;opacity:.75}
@@ -1182,6 +1182,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
   <section class="tile ptile" id="pTile" onclick="openDetail('pool')">
     <h2><svg class="hi" viewBox="0 0 24 24"><path d="M9 14V5.5a2 2 0 0 1 4 0M15 14V5.5a2 2 0 0 1 4 0M9 8.5h6M9 11.5h6"/><path d="M2.5 17.5c2.2 0 2.2-1.4 4.4-1.4s2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4"/><path d="M2.5 21c2.2 0 2.2-1.4 4.4-1.4S9.1 21 11.3 21s2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4"/></svg>Pool<button id="pLook" aria-label="Switch between WaterGuru colors and theme colors" onclick="pLook(event)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z"/></svg></button><small id="pAgo"></small></h2>
     <div id="pBody"></div>
+    <div id="svCard" onclick="event.stopPropagation()"></div>
   </section>
   <div class="tile stack vstack">
     <section class="sub vacsub" onclick="vacList()">
@@ -1205,7 +1206,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-24 4:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-24 6:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -1263,7 +1264,7 @@ let ws, msgId = 1, forecast = [], detailOpen = null, weatherSub = null;
 // [class, name, swatch colours: background, card, text, accent]
 const THEMES=[['','Gallery',['#fafaf8','#fff','#111','#4a3426']],['walnut','Walnut',['#1c1814','#241f1a','#f1ebe3','#d9a35b']],['olive','Olive',['#f3f1ea','#faf9f4','#1f2a1d','#5d6b3f']],
   ['blueprint','Blueprint',['#13233b','#1a2e4a','#e9eef5','#86b8e8']],['slate','Slate',['#1d2023','#25292d','#e6e8ea','#a9bccd']],['foothill','Foothill',['#f3ead8','#fbf6ec','#2e2418','#b5562f']],
-  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Macan',['#000','#0e0f11','#f2f2f2','#d5001c']],['chalk','Macan White',['#fff','#f5f6f7','#111214','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#f7f0e0','#b5703f']]];
+  ['vice','Vice',['#0f1517','#162125','#35c9c4','#f07aa8']],['macan','Porsche Dark',['#000','#0e0f11','#f2f2f2','#d5001c']],['chalk','Porsche Light',['#fff','#f5f6f7','#111214','#d5001c']],['motorsport','Motorsport',['#0e2419','#1f4a33','#f7f0e0','#b5703f']]];
 const PSTYLE=['macan','chalk','motorsport'];
 function showTheme(t){t=String(t||'').split(' ')[0];document.body.className=t+(PSTYLE.includes(t)?' pstyle':'');const n=$('thName'),x=THEMES.find(z=>z[0]===t);if(n)n.textContent=x?x[1]:'Gallery';
   if(typeof paintPlan==='function')setTimeout(paintPlan,450);try{renderRing()}catch(e){}}
@@ -5307,6 +5308,93 @@ let lastAt=0;setInterval(()=>{const e=typeof S!=='undefined'&&S['sensor.overhead
 (function(){const mq=matchMedia('(min-width:561px)');function place(){const ov=document.querySelector('.ovsub'),vc=document.querySelector('.vacsub'),cs=document.querySelector('.cstack'),vs=document.querySelector('.vstack');if(!ov||!vc||!cs||!vs)return;
   if(mq.matches){if(ov.parentNode!==vs){cs.appendChild(vc);vs.insertBefore(ov,vs.firstChild)}}else if(ov.parentNode!==cs){vs.insertBefore(vc,vs.firstChild);cs.appendChild(ov)}}
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
+</script>
+
+<script>
+/* ---- Vehicle service (Porsche themes): the same service log as the Macan Dash phone app ----
+   Each vehicle's log lives in the private GitHub repo gm3sf/car-logs (<car>.json). The iPad keeps a copy and syncs
+   whenever the car-logs key (the same one as on the phone) has been pasted in once. */
+(function(){
+const SV_CARS=[['macan','2021 Macan S','Bought Oct 30, 2023'],
+  ['911','2017 911 Carrera (991.2)','Bought Jun 17, 2023 from Response Motors at 31,854 mi · Oil: 0W-40, start with 8 qt, then about ½ qt more (8.5 total)'],
+  ['z3','1999 BMW M Coupe','Bought Feb 6, 2025 from Integrity Motors at 44,156 mi · Oil: 0W-40, 6.7 to 6.9 qt'],
+  ['sprinter','2018 Sprinter 2500 4x4','']];
+const SV_JOBS=[["oil","Oil & filter",[["oil","Oil used","e.g. Mobil 1 0W-40"],["amt","Amount added","qt"],["filt","Oil filter changed","toggle"]]],
+  ["air","Air filters",[["part","Filter / part no.",""]]],["cabin","Cabin filter",[["part","Filter / part no.",""]]],["plugs","Spark plugs",[["part","Plugs / part no.",""]]],
+  ["pdk","PDK fluid",[["fl","Fluid used",""],["amt","Amount","qt"]]],["bfl","Brake fluid",[["fl","Fluid used","e.g. Porsche Super DOT 4"]]],
+  ["cool","Coolant",[["fl","Coolant used",""],["amt","Amount","qt"]]],["tires","Tires",[["brand","Tire brand / model",""],["pos","Which","Front, rear or all four"]]],
+  ["brakes","Brakes",[["what","Pads, rotors or both",""],["pos","Which axle","Front, rear or both"]]],["part","Part replaced",[["part","Part","e.g. Engine lid strut"],["pno","Part no.",""]]],
+  ["wash","Wash / detail",[["what","What was done","Wash, wax, interior…"]]],["other","Other",[["what","What was done",""]]]];
+const JOB={};SV_JOBS.forEach(j=>JOB[j[0]]=j);
+// records from the paper logbooks and receipts, entered Dec 24, 2026 (fixed ids, so they merge cleanly with the phone's copy)
+const U0=1766620800000,E=(c,n,d,t,mi,f,note)=>({id:'book-'+c+'-'+n,d,t,mi,f:f||{},n:note||'',u:U0});
+const SV_SEED={
+  macan:[E('macan',1,'2024-11-18','oil',21454,{filt:true}),E('macan',2,'2025-04-07','tires',25152,{},"America's Tire"),E('macan',3,'2025-08-01','oil',30321,{filt:true}),
+    E('macan',4,'2026-02-14','oil',34965,{filt:true}),E('macan',5,'2026-02-14','air',34965,{},'Engine air filter'),E('macan',6,'2026-02-14','cabin',34965),
+    E('macan',7,'2026-03-21','plugs',36302),E('macan',8,'2026-06-25','brakes',38799,{what:'Pads and wear sensors',pos:'Front and rear'}),E('macan',9,'2026-07-12','oil',39956,{filt:true})],
+  '911':[E('911',1,'2024-12-22','oil',35311,{filt:true}),E('911',2,'2025-10-19','oil',37182,{filt:true}),E('911',3,'2025-10-19','air',37182),E('911',4,'2025-10-19','plugs',37182)],
+  z3:[E('z3',1,'2025-03-02','other',44700,{what:'Differential oil'}),E('z3',2,'2025-03-08','oil',44800,{filt:true}),
+    E('z3',3,'2025-04-08','part',45144,{part:"Customer's muffler installed"},'Muffler Tech, Sacramento · $247.50 labor'),
+    E('z3',4,'2025-04-08','other',45144,{what:'Rebuilt E-pipe sections in front of the mufflers to reposition them'},'Muffler Tech, Sacramento · $185 labor'),
+    E('z3',5,'2025-09-06','plugs',45883),E('z3',6,'2025-09-06','other',45883,{what:'Transmission fluid'}),
+    E('z3',7,'2026-06-25','other',46473,{what:'A/C service: recover, vacuum, recharge to factory level'},'European Auto Care, Sacramento · $190')],
+  sprinter:[E('sprinter',1,'2024-01-30','oil',32080,{filt:true},'Mercedes-Benz Rocklin'),E('sprinter',2,'2025-03-16','oil',41000,{filt:true},'Done at home'),
+    E('sprinter',3,'2025-03-16','part',41000,{part:'Valvomax oil drain valve'},'Makes oil changes easier'),E('sprinter',4,'2025-09-20','oil',43300,{filt:true}),
+    E('sprinter',5,'2025-09-20','air',43300),E('sprinter',6,'2025-09-27','tires',44300,{pos:'All four (4 new)'},'Big O Tires'),E('sprinter',7,'2025-10-17','brakes',45313,{},'Sprinter Pros')]};
+const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const K=c=>'mdSvc_'+c,log=c=>lsG(K(c),[]),tok=()=>{try{return localStorage.getItem('carLogsKey')||''}catch(e){return ''}};
+const sortL=l=>l.sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:(b.mi||0)-(a.mi||0));
+function seed(){if(lsG('svSeed',0)>=1)return;SV_CARS.forEach(([c])=>{const l=log(c),have=new Set(l.map(e=>e.id)),del=new Set(lsG(K(c)+'_del',[]));(SV_SEED[c]||[]).forEach(e=>{if(!have.has(e.id)&&!del.has(e.id))l.push(e)});lsS(K(c),sortL(l))});lsS('svSeed',1)}
+const fmtD=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return d}};
+const jname=e=>{const f=e.f||{};return e.t==='other'&&f.what?f.what:e.t==='part'&&f.part?f.part:JOB[e.t]?JOB[e.t][1]:e.t};
+const num=n=>n==null?'':Number(n).toLocaleString('en-US');
+function line(e){const j=JOB[e.t],f=e.f||{},bits=[];if(j)j[2].forEach(([k,l,h])=>{const v=f[k];if(v===true)bits.push(l);else if(v&&v!==false)bits.push(h==='qt'?v+' qt':v)});if(e.n)bits.push(e.n);return bits.join(' · ')}
+// ---- GitHub sync (same merge rules as the phone app) ----
+const API='https://api.github.com/repos/gm3sf/car-logs/contents/',hdr=()=>({Authorization:'token '+tok(),Accept:'application/vnd.github+json'});
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function get(c){const r=await fetch(API+c+'.json?t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return{sha:null,data:null};if(!r.ok)throw new Error('get '+r.status);const j=await r.json();return{sha:j.sha,data:JSON.parse(b64d(j.content))}}
+function merge(c,remote){const loc=log(c),del=lsG(K(c)+'_del',[]),rd=remote?remote.deleted||[]:[],gone={};del.concat(rd).forEach(i=>gone[i]=1);const by={};
+  loc.concat(remote?remote.entries||[]:[]).forEach(e=>{if(!e.id||gone[e.id])return;const o=by[e.id];if(!o||(e.u||0)>(o.u||0))by[e.id]=e});
+  const out=sortL(Object.values(by)),dl=Object.keys(gone);lsS(K(c),out);lsS(K(c)+'_del',dl);return{car:c,entries:out,deleted:dl,updated:new Date().toISOString()}}
+async function syncCar(c){const r=await get(c),m=merge(c,r.data);if(r.data&&JSON.stringify(r.data.entries)===JSON.stringify(m.entries)&&JSON.stringify(r.data.deleted||[])===JSON.stringify(m.deleted))return;
+  const p=await fetch(API+c+'.json',{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Update '+c+' service log',content:b64e(JSON.stringify(m,null,1)),sha:r.sha||undefined})});if(!p.ok)throw new Error('put '+p.status)}
+let syncing=null,syncErr='';
+function sync(){if(!tok()){paint();return Promise.resolve()}if(syncing)return syncing;
+  syncing=Promise.all(SV_CARS.map(([c])=>syncCar(c))).then(()=>{syncErr='';lsS('svSynced',Date.now())}).catch(e=>{syncErr=String(e.message||e)}).finally(()=>{syncing=null;paint();repaintWin()});return syncing}
+// ---- card under Pool ----
+function paint(){const el=document.getElementById('svCard');if(!el)return;
+  el.innerHTML=`<h2><svg class="hi" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg><span>Vehicle service</span></h2>`+
+    SV_CARS.map(([c,name])=>{const e=log(c)[0];return `<button class="svr" onclick="svOpen('${c}')"><b>${esc(name)}</b><span>${e?esc(jname(e)+' · '+fmtD(e.d)+(e.mi?' · '+num(e.mi)+' mi':'')):'No entries yet'}</span></button>`}).join('')}
+// ---- vehicle window ----
+let cur=null;
+function win(id,html,z){let el=document.getElementById(id);if(el)el.remove();el=document.createElement('div');el.id=id;el.className='sheet';if(z)el.style.zIndex=z;el.onclick=e=>{if(e.target===el)el.remove()};el.innerHTML=html;document.body.appendChild(el);return el}
+function repaintWin(){if(cur&&document.getElementById('svWin'))svOpen(cur,true)}
+window.svOpen=(c,keep)=>{cur=c;const car=SV_CARS.find(x=>x[0]===c),l=log(c),top=l.reduce((m,e)=>Math.max(m,e.mi||0),0),k=tok();
+  const html=`<div class="win svwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Vehicle service</div><b>${esc(car[1])}</b></div><div class="bd">
+    ${car[2]||top?`<p class="svinfo">${esc(car[2])}${car[2]&&top?'<br>':''}${top?'Latest logged mileage: '+num(top)+' mi':''}</p>`:''}
+    <button class="btn on svnew" onclick="svEdit(-1)">＋ New service</button>
+    ${l.length?l.map((e,i)=>`<button class="sve" onclick="svEdit(${i})"><b>${esc(JOB[e.t]?JOB[e.t][1]:e.t)}</b><small>${fmtD(e.d)}${e.mi?' · '+num(e.mi)+' mi':''}</small>${line(e)?`<span>${esc(line(e))}</span>`:''}</button>`).join(''):'<p class="svinfo">No entries yet.</p>'}
+    <p class="svinfo" style="margin-top:14px">${k?(syncErr?'Couldn’t reach car-logs ('+esc(syncErr)+'). Saved on this iPad; it will try again.':'Synced with car-logs on GitHub'+(syncing?' …':'')):'Saved on this iPad only. Paste the car-logs key (the same one as on the phone) to share with the phone app.'}
+      <br><button class="btn" style="margin-top:6px" onclick="svKey()">${k?'Change car-logs key':'Paste car-logs key'}</button></p></div>
+    <div class="ft"><button class="btn on" style="min-width:90px" onclick="document.getElementById('svWin').remove()">Done</button></div></div>`;
+  const el=document.getElementById('svWin');if(keep&&el){el.innerHTML=html}else win('svWin',html,45)};
+window.svKey=()=>{const k=prompt('Paste the car-logs GitHub key (same as on the phone). Leave empty to remove it.',tok());if(k===null)return;try{k.trim()?localStorage.setItem('carLogsKey',k.trim()):localStorage.removeItem('carLogsKey')}catch(e){}sync();repaintWin()};
+// ---- add / edit an entry ----
+window.svEdit=i=>{const c=cur,l=log(c),e=i>=0?l[i]:{t:'oil',d:new Date().toLocaleDateString('en-CA'),mi:null,f:{filt:true},n:''};
+  const fields=t=>(JOB[t]||JOB.other)[2].map(([k,lab,h])=>h==='toggle'?`<label><input type="checkbox" data-k="${k}" ${e.f&&e.f[k]?'checked':''} style="width:auto;margin-right:8px">${lab}</label>`
+    :`<label>${lab}</label><input data-k="${k}" placeholder="${esc(h==='qt'?'qt':h)}" value="${esc((e.t===t&&e.f&&e.f[k])||'')}">`).join('');
+  const el=win('svEd',`<div class="win svwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">${esc(SV_CARS.find(x=>x[0]===c)[1])}</div><b>${i>=0?'Edit service':'New service'}</b></div>
+    <div class="bd svf"><label>Service</label><select id="svT">${SV_JOBS.map(j=>`<option value="${j[0]}"${j[0]===e.t?' selected':''}>${j[1]}</option>`).join('')}</select>
+      <label>Date</label><input id="svD" type="date" value="${e.d}"><label>Mileage</label><input id="svM" inputmode="numeric" value="${e.mi||''}" placeholder="mi">
+      <div id="svF">${fields(e.t)}</div><label>Notes</label><textarea id="svN">${esc(e.n||'')}</textarea></div>
+    <div class="ft" style="justify-content:space-between">${i>=0?'<button class="btn" id="svDel">Delete</button>':'<span></span>'}<span><button class="btn" onclick="document.getElementById(\'svEd\').remove()">Cancel</button> <button class="btn on" id="svSave">Save</button></span></div></div>`,50);
+  el.querySelector('#svT').onchange=ev=>{el.querySelector('#svF').innerHTML=fields(ev.target.value)};
+  el.querySelector('#svSave').onclick=()=>{const f={};el.querySelectorAll('#svF [data-k]').forEach(x=>{if(x.type==='checkbox')f[x.dataset.k]=x.checked;else if(x.value.trim())f[x.dataset.k]=x.value.trim()});
+    const mi=el.querySelector('#svM').value.replace(/[^\d]/g,''),ne={t:el.querySelector('#svT').value,d:el.querySelector('#svD').value||e.d,mi:mi?+mi:null,f,n:el.querySelector('#svN').value.trim(),id:e.id||('ipad-'+Date.now().toString(36)),u:Date.now()};
+    const L=log(c);if(i>=0)L[i]=ne;else L.push(ne);lsS(K(c),sortL(L));el.remove();paint();svOpen(c,true);sync()};
+  const d=el.querySelector('#svDel');if(d)d.onclick=()=>{if(!confirm('Delete this entry?'))return;const L=log(c),g=L.splice(i,1)[0];if(g&&g.id){const dl=lsG(K(c)+'_del',[]);dl.push(g.id);lsS(K(c)+'_del',dl)}lsS(K(c),L);el.remove();paint();svOpen(c,true);sync()}};
+seed();paint();setTimeout(sync,4000);setInterval(()=>{if(/\b(macan|chalk)\b/.test(document.body.className))sync()},15*60*1000);
+})();
 </script>
 </body>
 </html>
