@@ -1237,7 +1237,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 3:25a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 3:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -4958,6 +4958,11 @@ setInterval(liveTick,15000);
   .ovroute{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px}
   .ovroute b{display:block;font-size:32px;font-weight:200}.ovroute small{font-size:11px;color:var(--soft);letter-spacing:1px;text-transform:uppercase;display:block;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ovprog{position:relative;height:2px;background:var(--hair);margin:14px 0 4px}.ovprog span{position:absolute;left:0;top:0;bottom:0;background:var(--wood)}
+  #ovSide>*{flex-shrink:0}
+  .frt{display:flex;justify-content:space-between;gap:14px;margin-top:14px}.frt>div{min-width:0}.frt .rt{text-align:right}.frt small{display:block;font-size:10.5px;letter-spacing:2px;color:var(--soft);text-transform:uppercase}.frt b{display:block;font-size:18px;font-weight:300;margin:2px 0 1px;white-space:nowrap}.frt i{display:block;font-style:normal;font-size:12px;color:var(--soft);line-height:1.45}.frt i.lt{color:#d9822b}
+  .frb{display:inline-flex;align-items:center;gap:6px}.frb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .sheet .win.frw{width:min(480px,100%);max-height:88vh}.frf{display:flex;gap:8px;padding:6px 20px 4px}.frf input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--hair);border-radius:12px;background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text}#frList{flex:1;min-height:0;overflow-y:auto;padding:0 20px;-webkit-overflow-scrolling:touch}
+  .frc{border:1px solid var(--hair);border-radius:16px;padding:14px 16px;margin-top:12px}.frh{display:flex;align-items:center;gap:10px}.frh>div{flex:1;min-width:0}.frh b{display:block;font-size:26px;font-weight:200;line-height:1.1;margin-top:3px}.frs{font-size:11.5px;border:1px solid var(--hair);border-radius:12px;padding:4px 10px;color:var(--soft);white-space:nowrap}.frs.on{color:#45b164;border-color:currentColor}.frx{font:inherit;font-size:14px;color:var(--soft);background:none;border:0;padding:8px;margin:-8px -8px -8px 0;cursor:pointer}.frc .ovroute{margin-top:12px}.frc .ovroute b{font-size:26px}
   .ovstats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:22px}
   .ovst{padding:13px 0;border-bottom:1px solid var(--hair)}.ovst:nth-child(odd){padding-right:14px}.ovst:nth-child(even){padding-left:14px;border-left:1px solid var(--hair)}
   .ovst div{font-size:11px;letter-spacing:2.5px;color:var(--soft)}.ovst b{font-size:25px;font-weight:200;display:block;margin-top:4px}.ovst b small{font-size:13px;color:var(--soft);margin-left:3px}
@@ -5014,7 +5019,7 @@ setInterval(liveTick,15000);
 <div class="full" id="ovFull">
   <div class="ovtop">
     <div class="ovtools"><button class="ovbtn done" onclick="ovClose()">‹ Done</button><div class="ovtl" style="margin-left:10px"><svg viewBox="0 0 24 24"><path d="M2 13l20-6-6 7 1 6-3-4-4 2 1-4z"/></svg>Overhead</div></div>
-    <div class="ovtools"><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home<span class="ovlong"> view</span></button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military<span class="ovlong"> only</span></button></div>
+    <div class="ovtools"><button class="ovbtn frb" onclick="frOpen()" aria-label="Find a flight"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="ovlong">Find a flight</span></button><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home<span class="ovlong"> view</span></button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military<span class="ovlong"> only</span></button></div>
   </div>
   <div class="ovbody">
     <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg" id="ovLeg"></div></div>
@@ -5182,10 +5187,53 @@ const routes2={};   // the backup source's answers, used when the hub's route is
 const frSeen={};let frAt=0;
 function frRoute(a){if(typeof S==='undefined')return null;if(Date.now()-frAt>4000){frAt=Date.now();Object.values(S).forEach(e=>{if(!/^sensor\..*current_in_area$/.test(e.entity_id))return;(e.attributes&&Array.isArray(e.attributes.flights)?e.attributes.flights:[]).forEach(f=>{
     const g=k=>['origin','destination'].map(w=>f['airport_'+w+'_'+k]),codes=g('code_iata').map((x,i)=>x||g('code_icao')[i]);if(!codes[0]||!codes[1])return;
-    const num=x=>x==null||x===''?NaN:+x,rt={codes,names:g('city').map((x,i)=>x||g('name')[i]||''),lat:g('latitude').map(num),lon:g('longitude').map(num)},hx=String(f.aircraft_icao_24bit||'').toLowerCase(),cs=String(f.callsign||'').trim();
+    const num=x=>x==null||x===''?NaN:+x,rt={codes,names:g('city').map((x,i)=>x||g('name')[i]||''),lat:g('latitude').map(num),lon:g('longitude').map(num),f},hx=String(f.aircraft_icao_24bit||'').toLowerCase(),cs=String(f.callsign||'').trim();
     if(hx)frSeen[hx+'|'+cs]=rt;if(cs)frSeen['|'+cs]=rt})})}
   const c=callsign(a);return c?frSeen[String(a.hex).toLowerCase()+'|'+c]||frSeen['|'+c]||null:null}
 function route(a){const c=callsign(a);return frRoute(a)||fitLeg(routes[c],a)||fitLeg(routes2[c],a)}
+// ---- Flightradar24 times: shown in each airport's own time, like the iPhone's flight preview ----
+function frT(f,w,t){const z=w==='dep'?'origin':'destination',off=+f['airport_'+z+'_timezone_offset']||0,ab=f['airport_'+z+'_timezone_abbr']||'';if(!t)return '';const L=x=>new Date((x+off)*1000),d=L(t),n=L(Date.now()/1000),o={timeZone:'UTC'};
+  return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',...o})+(ab&&/^[A-Z]+$/.test(ab)?' '+ab:'')+(d.toISOString().slice(0,10)!==n.toISOString().slice(0,10)?' · '+d.toLocaleDateString('en-US',{weekday:'short',...o}):'')}
+const frDur=m=>m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':'');
+function frLeg(f,w){const k=w==='dep'?'departure':'arrival',rl=f['time_real_'+k],es=f['time_estimated_'+k],sc=f['time_scheduled_'+k],t=rl||es||sc;if(!t)return null;const df=sc&&(rl||es)?Math.round((t-sc)/60):null,z=w==='dep'?'origin':'destination',now=Date.now()/1000,left=w==='arr'&&!rl&&t>now&&f.time_real_departure?Math.round((t-now)/60):null;
+  return {lab:w==='dep'?(rl?'Departed':'Departs'):(rl?'Landed':'Arrives'),t:frT(f,w,t),st:df==null?'':Math.abs(df)<5?'On time':frDur(Math.abs(df))+(df>0?' late':' early'),late:df>=15,left:left!=null?frDur(left)+' to go':'',
+    gate:[f['airport_'+z+'_terminal']?'Terminal '+f['airport_'+z+'_terminal']:'',f['airport_'+z+'_gate']?'Gate '+f['airport_'+z+'_gate']:''].filter(Boolean).join(' · '),bag:w==='arr'&&f.airport_destination_baggage?'Bags '+f.airport_destination_baggage:''}}
+function frTimes(f){const c=(x,al)=>x?`<div${al}><small>${x.lab}</small><b>${esc(x.t)}</b>${x.st?`<i class="${x.late?'lt':''}">${x.st}</i>`:''}${x.left?`<i>${x.left}</i>`:''}${x.gate?`<i>${esc(x.gate)}</i>`:''}${x.bag?`<i>${esc(x.bag)}</i>`:''}</div>`:'<div></div>',a=frLeg(f,'dep'),b=frLeg(f,'arr');return a||b?`<div class="frt">${c(a,'')}${c(b,' class="rt"')}</div>`:''}
+const frKv=f=>['dep','arr'].map(w=>{const x=frLeg(f,w);return x?`<div class="kv"><span>${x.lab}</span><b>${esc(x.t)}${x.st?' · '+x.st:''}</b></div>`:''}).join('');
+// ---- flight search: any flight by number, callsign or tail number. The add-on looks it up ("Add to track") and keeps it current ----
+const FRAL={delta:'DL',united:'UA',american:'AA',southwest:'WN',alaska:'AS',jetblue:'B6',hawaiian:'HA',spirit:'NK',frontier:'F9',allegiant:'G4','air canada':'AC',westjet:'WS','british airways':'BA',lufthansa:'LH','air france':'AF',klm:'KL',emirates:'EK',qantas:'QF',avianca:'AV',aeromexico:'AM',volaris:'Y4',fedex:'FX',ups:'5X'};
+const frEnt=re=>Object.values(S).find(e=>re.test(e.entity_id)&&e.state!=='unavailable'),frTracked=()=>{const e=Object.values(S).find(e=>/^sensor\..*additional_tracked$/.test(e.entity_id));return e&&e.attributes&&Array.isArray(e.attributes.flights)?e.attributes.flights:[]};
+function frNorm(q){q=String(q).toLowerCase().replace(/\b(flight|airlines?|air lines)\b/g,' ').replace(/\s+/g,' ').trim();for(const n of Object.keys(FRAL))if(q.startsWith(n))q=FRAL[n]+q.slice(n.length);return q.replace(/[^a-z0-9-]/gi,'').toUpperCase()}
+const frIs=(f,q)=>[f.tracked_query,f.flight_number,f.callsign,f.aircraft_registration].some(x=>x&&String(x).toUpperCase().replace(/\s/g,'')===q);
+let frQ='',frMsg='',frBusy=false,frMk=null,frOn=null;
+const frSet=(re,v)=>{const e=frEnt(re);return e?wsReq({type:'call_service',domain:'text',service:'set_value',service_data:{value:v},target:{entity_id:e.entity_id}}):Promise.reject(new Error('addon'))};
+function frFind(q){const inA=Object.values(S).filter(e=>/^sensor\..*current_in_area$/.test(e.entity_id)).flatMap(e=>e.attributes&&e.attributes.flights||[]);return frTracked().find(f=>frIs(f,q))||inA.find(f=>frIs(f,q))||null}
+function frCard(f,x,onMap){const num=v=>v==null||v===''?NaN:+v,la=[num(f.airport_origin_latitude),num(f.airport_destination_latitude)],lo=[num(f.airport_origin_longitude),num(f.airport_destination_longitude)],pos=f.latitude!=null&&f.longitude!=null,rt=f.airport_origin_code_iata||f.airport_destination_code_iata,q=f.tracked_query||f.flight_number||f.callsign||f.aircraft_registration||'';
+  const live=pos&&f.on_ground!=1&&!f.time_real_arrival;let pr='';if(live&&![...la,...lo].some(isNaN)){const t=dist(la[0],lo[0],la[1],lo[1]),d=dist(la[0],lo[0],f.latitude,f.longitude);pr=`<div class="ovprog"><span style="width:${(Math.max(.02,Math.min(.98,d/t))*100).toFixed(0)}%"></span></div>`}
+  const st=f.time_real_arrival?'Landed':live?'In the air':f.time_real_departure?'On the ground':'Not in the air yet',ap=(w,c)=>`<div${c}><b>${esc(f['airport_'+w+'_code_iata']||'—')}</b><small>${esc(f['airport_'+w+'_city']||f['airport_'+w+'_name']||'')}</small></div>`;
+  return `<div class="frc"><div class="frh"><div><div class="ovair">${esc(f.airline_short||f.airline||'Flight')}</div><b>${esc(f.flight_number||f.callsign||q)}</b></div><span class="frs${live?' on':''}">${st}</span>${x?`<button class="frx" aria-label="Remove" onclick="frDrop('${esc(q)}')">✕</button>`:''}</div>
+    ${rt?`<div class="ovroute">${ap('origin','')}<svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg>${ap('destination',' style="text-align:right"')}</div>${pr}${frTimes(f)}`:'<p class="muted" style="margin:10px 0 0;font-size:13px">Scheduled. The cities and times fill in here once it departs.</p>'}
+    ${live?`<div class="ovm" style="margin-top:12px;white-space:normal">${esc([f.aircraft_model,f.altitude?n0(f.altitude)+' ft':'',f.ground_speed?Math.round(f.ground_speed*1.15078)+' mph':''].filter(Boolean).join(' · '))}</div>${onMap?'':`<button class="ovbtn" style="margin-top:12px" onclick="frMap('${esc(q)}')">Show on map</button>`}`:''}</div>`}
+function frPaint(){const el=document.getElementById('frList');if(!el)return;const hit=frQ&&!frBusy?frFind(frQ):null,T=frTracked().filter(f=>f!==hit);
+  const h=(frMsg?`<p class="muted" style="margin:12px 2px">${esc(frMsg)}</p>`:'')+(hit?frCard(hit,frTracked().includes(hit)):'')+(T.length?`<div class="lbl" style="margin:16px 0 0">Following</div>`+T.map(f=>frCard(f,true)).join(''):'');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
+window.frOpen=()=>{let el=document.getElementById('frS');if(el)el.remove();frMsg=frEnt(/^text\..*add_to_track$/)?'':'The Flightradar24 add-on isn’t answering in Home Assistant right now.';frQ='';el=document.createElement('div');el.id='frS';el.className='sheet';el.style.zIndex=45;el.onclick=e=>{if(e.target===el)frClose()};
+  el.innerHTML=`<div class="win frw"><div class="hd"><b>Find a flight</b></div><form class="frf" onsubmit="event.preventDefault();frGo()"><input id="frI" placeholder="DL 397, Delta 397 or a tail number" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="btn on" type="submit">Find</button></form><div id="frList"></div><div style="padding:8px 20px 16px;text-align:right"><button class="btn" onclick="frClose()">Done</button></div></div>`;document.body.appendChild(el);frPaint();el.querySelector('#frI').focus();
+  // flights that landed more than 3 hours ago drop off by themselves
+  frTracked().filter(f=>f.time_real_arrival&&Date.now()/1000-f.time_real_arrival>3*3600).forEach(f=>frSet(/^text\..*remove_from_track$/,f.tracked_query||f.flight_number||f.callsign).catch(()=>{}))};
+window.frClose=()=>{const e=document.getElementById('frS');if(e)e.remove()};
+window.frGo=async()=>{const i=document.getElementById('frI'),q=frNorm(i.value);if(q.length<3||frBusy)return;i.blur();frQ=q;if(frFind(q)){frMsg='';frPaint();return}frBusy=true;frMsg='Looking up '+q+'…';frPaint();
+  try{await frSet(/^text\..*add_to_track$/,q);for(let k=0;k<16&&!frFind(q);k++)await new Promise(z=>setTimeout(z,500));frMsg=frFind(q)?'':'Couldn’t find '+q+'. Check the number, or it may not be flying today.'}
+  catch(e){frMsg=e.message==='addon'?'The Flightradar24 add-on isn’t answering in Home Assistant right now.':'That lookup didn’t go through. Try again in a minute.'}frBusy=false;frPaint()};
+window.frDrop=q=>{if(frOn===q)frUnmark();if(frQ===q)frQ='';frSet(/^text\..*remove_from_track$/,q).catch(()=>{}).then(()=>setTimeout(frPaint,400))};
+function frUnmark(){frOn=null;if(frMk){frMk.remove();frMk=null}}
+// a followed flight on the Overhead map, wherever it is; planes already in our own feed are simply selected
+function frMark(){if(!frOn||!map||!window.maplibregl)return;const f=frFind(frOn);if(!f||f.latitude==null){frUnmark();return}
+  if(!frMk){const d=document.createElement('div');d.className='ovpl sel';d.dataset.k='air';d.innerHTML=`<svg viewBox="-14 -14 28 28"><path d="${JET}" fill="#1d4566"/></svg><span class="ovtag"></span>`;frMk=new window.maplibregl.Marker({element:d,anchor:'center'}).setLngLat([f.longitude,f.latitude]).addTo(map);d.onclick=e=>{e.stopPropagation();frOpen()}}
+  frMk.setLngLat([f.longitude,f.latitude]);const d=frMk.getElement();d.querySelector('svg').style.transform=`rotate(${f.heading||0}deg)`;d.querySelector('.ovtag').innerHTML=`${esc(f.flight_number||f.callsign||frOn)}<small>${esc((f.airport_origin_city||'')+' → '+(f.airport_destination_city||''))}</small>`}
+window.frHome=()=>{frUnmark();cleared=false;ovCenter();drawMap();drawSide()};
+window.frMap=q=>{const f=frFind(q);if(!f||f.latitude==null)return;frClose();ovFollow(false);frUnmark();const own=all.find(a=>callsign(a)&&callsign(a)===String(f.callsign||'').trim());if(own){ovSel(own.hex);return}
+  sel=null;cleared=true;frOn=q;frMark();if(map)map.easeTo({center:[f.longitude,f.latitude],zoom:6,duration:900});drawMap();drawSide()};
+setInterval(()=>{if(document.getElementById('frS'))frPaint();if(frOn&&full){frMark();drawSide()}},3000);
 const city=(r,i)=>String(r.names&&r.names[i]||'').split(/[,\/(]/)[0].trim()||r.codes[i]||'';
 const cities=r=>city(r,0)+' → '+city(r,r.codes.length-1);
 // Wikipedia article for the type (found by search when it isn't in the list): summary text + a good photo
@@ -5305,7 +5353,9 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
   keepCentered();
   const lg=document.getElementById('ovLeg');if(lg){const ks=KORDER.filter(k=>show.some(a=>kind(a)===k));lg.innerHTML=ks.map((k,i)=>`<span class="ovkey" style="${i?'':'margin-left:0'}"><i style="background:${KIND[k].c}"></i>${KIND[k].n.toUpperCase()}</span>`).join('');lg.hidden=!ks.length}
   const lv=document.getElementById('ovLive');if(lv&&lastOK)lv.innerHTML=`<i></i>LIVE · ${show.length} AIRCRAFT${milOnly?' · MILITARY':''}`}
-function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=all.find(x=>x.hex===sel);
+function drawSide(){const el=document.getElementById('ovSide');if(!el)return;
+  if(frOn){const f=frFind(frOn);if(f){el.innerHTML=`<button class="ovback" onclick="frHome()">‹ Back to the house</button>`+frCard(f,false,true);return}}
+  const a=all.find(x=>x.hex===sel);
   const V=vis();if(!a&&lastOK&&(milOnly?V.filter(isMil):V).length){const l=(milOnly?V.filter(isMil):V).slice().sort((x,y)=>(y.mil-x.mil)||(x.d-y.d));
     const back=(lastSel&&all.find(x=>x.hex===lastSel))||pick();
     el.innerHTML=`${back?`<button class="ovback" onclick="ovSel('${back.hex}')">‹ Back to ${esc(label(back))}</button>`:''}<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${KIND[kind(x)].c};margin-right:8px;vertical-align:2px"></i>${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(!x.mil&&route(x)?cities(route(x)):shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
@@ -5314,6 +5364,7 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;con
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
     prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(city(r,0))}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(city(r,r.codes.length-1))}</small></div></div>
       ${isNaN(t+done)?'':`<div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}`}
+  if(r&&r.f)prog+=frTimes(r.f);
   el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ Back to all aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r&&a.r!==label(a)?' · '+esc(a.r):''}</div></div><button class="ovabout" onclick="ovPopOpen('${a.hex}')">About this aircraft</button></div>${prog}
     <div class="ovstats"><div class="ovst"><div>ALTITUDE</div><b>${alt?n0(alt):'—'}<small>ft</small></b></div><div class="ovst"><div>SPEED</div><b>${sp!=null?Math.round(sp):'—'}<small>mph</small></b></div>
@@ -5337,7 +5388,7 @@ window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const
       ${callsign(a)?`<div class="kv"><span>Callsign</span><b>${esc(callsign(a))}</b></div>`:''}
       ${op?`<div class="kv"><span>Operator</span><b>${esc(op)}</b></div>`:''}
       ${yr?`<div class="kv"><span>Built</span><b>${yr} · ${new Date().getFullYear()-yr} years old</b></div>`:''}
-      ${r?`<div class="kv"><span>Route</span><b>${esc(city(r,0)+' ('+r.codes[0]+') → '+city(r,r.codes.length-1)+' ('+r.codes[r.codes.length-1]+')')}</b></div>`:''}
+      ${r?`<div class="kv"><span>Route</span><b>${esc(city(r,0)+' ('+r.codes[0]+') → '+city(r,r.codes.length-1)+' ('+r.codes[r.codes.length-1]+')')}</b></div>`:''}${r&&r.f?frKv(r.f):''}
       <div class="kv"><span>Transponder</span><b>${esc(a.hex.toUpperCase())}</b></div>
       <div class="sh">Right now</div>
       <div class="kv"><span>Altitude</span><b>${alt?n0(alt)+' ft':'—'}</b></div>
@@ -5350,7 +5401,7 @@ window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const
 window.ovPopClose=()=>{document.getElementById('ovPop').style.display='none'};
 window.ovFR24=hex=>{const a=all.find(x=>x.hex===hex);const c=a&&callsign(a);window.open(c?'https://www.flightradar24.com/'+encodeURIComponent(c):`https://www.flightradar24.com/${HOME.lat.toFixed(2)},${HOME.lon.toFixed(2)}/9`,'_blank')};
 window.ovCenter=()=>{ovFollow(false);if(map)map.flyTo({center:[HOME.lon,HOME.lat],zoom:8.6,speed:1.4})};
-window.ovSel=hex=>{const bd=document.querySelector('#ovFull .ovbody');if(bd&&innerWidth<=900)bd.scrollTo({top:0,behavior:'smooth'});if(hex){sel=hex;cleared=false;const a=all.find(x=>x.hex===hex);if(a&&map)map.easeTo({center:[a.lon,a.lat],duration:700})}else{if(sel)lastSel=sel;sel=null;cleared=true;ovFollow(false)}drawMap();drawSide()};
+window.ovSel=hex=>{if(hex)frUnmark();const bd=document.querySelector('#ovFull .ovbody');if(bd&&innerWidth<=900)bd.scrollTo({top:0,behavior:'smooth'});if(hex){sel=hex;cleared=false;const a=all.find(x=>x.hex===hex);if(a&&map)map.easeTo({center:[a.lon,a.lat],duration:700})}else{if(sel)lastSel=sel;sel=null;cleared=true;ovFollow(false)}drawMap();drawSide()};
 window.ovFollow=on=>{follow=on===undefined?!follow:!!on;if(follow&&!sel){const p=pick();if(p){sel=p.hex;cleared=false}}const b=document.getElementById('ovFolBtn');if(b)b.classList.toggle('on',follow);if(follow){keepCentered(true);drawSide()}};
 function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===sel);if(!a){ovFollow(false);return}if(now){const m=mk[sel],d=m&&m._disp||a;map.easeTo({center:[d.lon,d.lat],duration:600})}}
 // smooth motion: between feed updates each plane keeps flying along its heading at its speed (up to 45 s ahead),
@@ -5376,7 +5427,7 @@ window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').class
 window.ovOpen=()=>{full=true;cleared=false;document.documentElement.classList.toggle('ovdk',ovDark());const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide();
     // open centred on the plane the card was showing (the house when there isn't one)
     const go=()=>{const a=sel&&all.find(x=>x.hex===sel);map.jumpTo({center:a?[a.lon,a.lat]:[HOME.lon,HOME.lat],zoom:8.6})};if(!map)return;go();requestAnimationFrame(go)});drawSide();restart()};
-window.ovClose=()=>{full=false;ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
+window.ovClose=()=>{full=false;frUnmark();frClose();ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
 // swipe right to go back
 (()=>{let x0=null,y0=0,t0=0;const el=document.getElementById('ovFull');
   el.addEventListener('touchstart',e=>{if(e.target.closest('#ovMap'))return x0=null;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
