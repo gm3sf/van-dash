@@ -696,7 +696,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .vtap{display:grid;grid-template-columns:minmax(96px,36%) 1fr 34px;align-items:center;gap:12px;width:100%;border:none;background:none;padding:5px 20px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-radius:12px}
   .vtap:active{background:var(--hair)}.vtap span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtap b{font-weight:300;font-size:15px;text-align:right}
   .vbar{display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden}.vbar>i{display:block;height:100%;background:var(--wood);border-radius:4px}
-  .eqbtn{border:1px solid var(--hair);background:var(--panel);color:var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;margin-left:10px;vertical-align:middle;cursor:pointer;padding:0}.eqbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.eqbody{padding:4px 22px 6px}.eqrow{margin:10px 0 14px}.eqlab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}.eqlab b{font-weight:400}.eqrow input{width:100%;accent-color:var(--wood)}.eqtog{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:8px 0}.eqtog input{width:20px;height:20px;accent-color:var(--wood)}.eqnote{font-size:12px;color:var(--soft);margin:4px 0 10px;line-height:1.4}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
+  .eqbtn{border:1px solid var(--hair);background:var(--panel);color:var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;margin-left:10px;vertical-align:middle;cursor:pointer;padding:0}.eqbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.eqtrack{position:relative;height:46px;border-radius:23px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize}.eqtrack>i{position:absolute;top:0;bottom:0;background:var(--wood);opacity:.85}.eqtrack.mid>s{position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:var(--soft);opacity:.5}.eqbody{padding:4px 22px 6px}.eqrow{margin:10px 0 14px}.eqlab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}.eqlab b{font-weight:400}.eqrow input{width:100%;accent-color:var(--wood)}.eqtog{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:8px 0}.eqtog input{width:20px;height:20px;accent-color:var(--wood)}.eqnote{font-size:12px;color:var(--soft);margin:4px 0 10px;line-height:1.4}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
   .bvtrack{position:relative;height:52px;border-radius:26px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize;opacity:.75}
@@ -1205,7 +1205,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-24 4:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-24 4:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -2569,15 +2569,24 @@ const PN_IP='192.168.68.87';let deq=null;
 function denEqVals(){const a=(S['sensor.den_audio']||{}).attributes||{},o=Object.assign({},a,deq&&deq.local||{});return o}
 function denEqSend(k,v){if(!deq)return;deq.local[k]=String(v);deq.t=Date.now();
   clearTimeout(deq.tm[k]);deq.tm[k]=setTimeout(()=>{fetch(`http://${PN_IP}:11000/alsa_setting?${encodeURIComponent(k)}=${encodeURIComponent(v)}`,{mode:'no-cors',cache:'no-store'}).catch(()=>flash('Couldn\'t reach the Powernode',2500))},180)}
+function denEqFmt(v,unit){return (v>0&&unit==='dB'?'+':'')+v+(unit?' '+unit:'')}
+// thick bars like the volume window: touch or drag anywhere on the bar; centred settings fill out from the middle
 function denEqRow(k,label,min,max,step,unit){const v=+(denEqVals()[k]||0);
-  return `<div class="eqrow"><div class="eqlab"><span>${label}</span><b id="eqv-${k}">${(v>0&&unit==='dB'?'+':'')+v}${unit?' '+unit:''}</b></div>
-    <input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="$('eqv-${k}').textContent=(this.value>0&&'${unit}'==='dB'?'+':'')+this.value+'${unit?' '+unit:''}';denEqSend('${k}',this.value)"></div>`}
+  return `<div class="eqrow"><div class="eqlab"><span>${label}</span><b id="eqv-${k}">${denEqFmt(v,unit)}</b></div>
+    <div class="eqtrack${min<0?' mid':''}" data-k="${k}" data-min="${min}" data-max="${max}" data-step="${step}" data-unit="${unit}" data-v="${v}"><i></i><s></s></div></div>`}
+function denEqBar(t){const min=+t.dataset.min,max=+t.dataset.max,v=+t.dataset.v,f=x=>(x-min)/(max-min)*100,i=t.querySelector('i');
+  if(min<0){const z=f(0),p=f(v);i.style.left=Math.min(z,p)+'%';i.style.width=Math.abs(p-z)+'%'}else{i.style.left='0';i.style.width=f(v)+'%'}}
+function denEqBind(el){el.querySelectorAll('.eqtrack').forEach(t=>{denEqBar(t);let down=false;
+  const set=e=>{const r=t.getBoundingClientRect(),min=+t.dataset.min,max=+t.dataset.max,st=+t.dataset.step;
+    let v=min+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(max-min);v=Math.round(v/st)*st;v=+v.toFixed(2);
+    if(String(v)===t.dataset.v)return;t.dataset.v=v;denEqBar(t);$('eqv-'+t.dataset.k).textContent=denEqFmt(v,t.dataset.unit);denEqSend(t.dataset.k,v)};
+  t.onpointerdown=e=>{down=true;t.setPointerCapture(e.pointerId);set(e)};t.onpointermove=e=>{if(down)set(e)};t.onpointerup=t.onpointercancel=()=>{down=false}})}
 function denEqPaint(){const el=$('eqsheet');if(!el)return;const v=denEqVals(),ok=!!S['sensor.den_audio'],tone=v['eq-switch']!=='OFF',sub=v.subwoofer==='withsub';
-  el.querySelector('.eqbody').innerHTML=(ok?'':'<p class="eqnote">Waiting for the Powernode\'s current settings from the hub Mac…</p>')+
+  const B=el.querySelector('.eqbody');B.innerHTML=(ok?'':'<p class="eqnote">Waiting for the Powernode\'s current settings from the hub Mac…</p>')+
     `<label class="eqtog"><span>Tone controls</span><input type="checkbox" ${tone?'checked':''} onchange="denEqSend('eq-switch',this.checked?'ON':'OFF');denEqPaint()"></label>`+
     (tone?denEqRow('eq-bass','Bass',-6,6,0.5,'dB')+denEqRow('eq-treble','Treble',-6,6,0.5,'dB'):'')+
     denEqRow('eq-balance','Balance  (left − / right +)',-7,7,0.5,'')+
-    (sub?denEqRow('eq-crossover','Subwoofer crossover',40,200,10,'Hz')+'<p class="eqnote">Higher sends more of the low end to the sub. The sub\'s own level is its volume knob.</p>':'<p class="eqnote">Subwoofer is off in the BluOS app.</p>')}
+    (sub?denEqRow('eq-crossover','Subwoofer crossover',40,200,10,'Hz')+'<p class="eqnote">Higher sends more of the low end to the sub. The sub\'s own level is its volume knob.</p>':'<p class="eqnote">Subwoofer is off in the BluOS app.</p>');denEqBind(B)}
 function denEq(){if($('eqsheet'))return;deq={local:{},tm:{},t:0};const el=document.createElement('div');el.id='eqsheet';el.className='sheet';el.style.zIndex=60;el.onclick=e=>{if(e.target===el)denEqClose()};
   el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">Den sound</div><b>Powernode</b></div><div class="eqbody list"></div>
     <div class="ft" style="justify-content:space-between"><button class="btn" style="white-space:nowrap" onclick="denEqFlat()">Reset to flat</button><button class="btn on" style="min-width:90px" onclick="denEqClose()">Done</button></div></div>`;
