@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Kitchen Sonos -> Tidbyt / Tuneshine "now playing", plus the real SiriusXM song for every speaker. Runs on the hub Mac.
 # Kept in GitHub (gm3sf/van-dash, home/nowplaying.py). Passwords and keys are NOT in here: they stay in secrets.env on the hub.
-import base64, calendar, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
+import base64, calendar, concurrent.futures, html, json, os, re, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
 
 HOME = os.path.expanduser("~/nowplaying")
 HA = "http://192.168.68.20"
@@ -529,6 +530,9 @@ threading.Thread(target=logo_worker, daemon=True).start()
 
 # ---------- SiriusXM channel guide for the dashboard's channel search: number, name, music type, description ----------
 # Published once a day to Home Assistant as sensor.sxm_stations (list in the "stations" attribute).
+SXM_GUIDE = {}      # channel number -> {"name", "deeplink", "uid"}
+
+
 def pick(d, *names):
     for n in names:
         v = d.get(n)
@@ -553,6 +557,7 @@ def stations_worker():
                 name = re.sub(r"^The\s+", "", pick(st, "name", "title"))
                 if not num or not name:
                     continue
+                SXM_GUIDE[num] = {"name": name, "deeplink": pick(st, "deeplink"), "uid": pick(st, "id")}   # for tap-to-play
                 desc = pick(st, "shortDescription", "description", "longDescription", "summary")
                 more = pick(st, "longDescription")   # usually names the artists the channel plays: searched, not shown
                 out.append({"n": num, "name": name, "genre": pick(st, "genre", "category", "genres", "type"),
@@ -572,6 +577,248 @@ def stations_worker():
 
 
 threading.Thread(target=stations_worker, daemon=True).start()
+
+
+# ---------- tap-to-play for any SiriusXM channel, and saving one to Sonos favorites (the dashboard's channel search) ----------
+# The dashboard leaves a request in sensor.dash_sxm_request; the answer goes back in sensor.sxm_player.
+# The account details each channel needs are copied from a SiriusXM channel already in the Sonos favorites.
+SXM_FMT_FILE = os.path.join(HOME, "sxm_format.json")   # which address style worked last, tried first next time
+UUID_RE = r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+sonos_ips = []
+
+
+def xml_tag(e):
+    return e.tag.split("}")[-1]
+
+
+def esc_xml(t):
+    return html.escape(str(t), quote=True)
+
+
+def sonos_soap(ip, path, service, action, args=()):
+    body = ('<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+            's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
+            '<u:%s xmlns:u="urn:schemas-upnp-org:service:%s:1">%s</u:%s></s:Body></s:Envelope>'
+            % (action, service, "".join("<%s>%s</%s>" % (k, esc_xml(v), k) for k, v in args), action))
+    r = urllib.request.Request("http://%s:1400%s" % (ip, path), data=body.encode(), headers={
+        "Content-Type": 'text/xml; charset="utf-8"',
+        "SOAPACTION": '"urn:schemas-upnp-org:service:%s:1#%s"' % (service, action)})
+    with urllib.request.urlopen(r, timeout=10) as resp:
+        root = ET.fromstring(resp.read())
+    return {xml_tag(e): e.text or "" for e in root.iter()}
+
+
+def av(ip, action, *args):
+    return sonos_soap(ip, "/MediaRenderer/AVTransport/Control", "AVTransport", action, (("InstanceID", 0),) + args)
+
+
+def sonos_find():   # every Sonos speaker on the home network
+    def up(ip):
+        try:
+            socket.create_connection((ip, 1400), 0.7).close()
+            return ip
+        except OSError:
+            return None
+    with concurrent.futures.ThreadPoolExecutor(128) as ex:
+        return [i for i in ex.map(up, ["192.168.%d.%d" % (a, b) for a in range(68, 72) for b in range(1, 255)]) if i]
+
+
+def sonos_leader(uid, name):   # address of the speaker leading the group that this room is in
+    global sonos_ips
+    for fresh in (False, True):
+        if fresh or not sonos_ips:
+            sonos_ips = sonos_find()
+        for ip in sonos_ips:
+            try:
+                z = sonos_soap(ip, "/ZoneGroupTopology/Control", "ZoneGroupTopology", "GetZoneGroupState")
+                root = ET.fromstring(z.get("ZoneGroupState") or "<x/>")
+            except Exception:
+                continue
+            for by_name in (False, True):
+                for g in root.iter():
+                    if xml_tag(g) != "ZoneGroup":
+                        continue
+                    mem = [m for m in g.iter() if xml_tag(m) in ("ZoneGroupMember", "Satellite")]
+                    if any((m.get("ZoneName", "").lower() == name.lower()) if by_name else (m.get("UUID") == uid) for m in mem if uid or by_name):
+                        for m in mem:
+                            if m.get("UUID") == g.get("Coordinator"):
+                                return urllib.parse.urlparse(m.get("Location")).hostname
+                if uid:
+                    break   # a known speaker is only ever matched by its own ID
+    return None
+
+
+def sxm_favorites(ip):
+    r = sonos_soap(ip, "/MediaServer/ContentDirectory/Control", "ContentDirectory", "Browse",
+                   (("ObjectID", "FV:2"), ("BrowseFlag", "BrowseDirectChildren"), ("Filter", "*"),
+                    ("StartingIndex", 0), ("RequestedCount", 500), ("SortCriteria", "")))
+    out = []
+    for it in ET.fromstring(r["Result"]):
+        g = {xml_tag(e): e.text or "" for e in it}
+        if "sid=37&" in g.get("res", ""):
+            out.append({"title": g.get("title", ""), "uri": g["res"], "meta": g.get("resMD", "")})
+    return out
+
+
+def sxm_plain(t):   # "CH 17 - The Bridge" / "17 - The Bridge" -> "bridge"
+    t = re.sub(r"^\s*(ch\s*)?\d+\s*[-\u2013\u2014:]\s*", "", t or "", flags=re.I)
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"^\s*the\s+", "", t.lower()))
+
+
+def sxm_choices(num, name, favs):
+    """Addresses to try for a channel, best first: [(style, address, details), ...]"""
+    f = next((f for f in favs if sxm_plain(f["title"]) == sxm_plain(name)), None)
+    out = [("favorite", f["uri"], f["meta"])] if f else []
+    tpl = next((x for x in favs if "<desc" in x["meta"]), None)
+    if not tpl:
+        return out
+    sn = (re.search(r"[?&]sn=(\d+)", tpl["uri"]) or [0, "0"])[1]
+    desc = re.search(r"<desc[^>]*>([^<]*)</desc>", tpl["meta"])[1]
+    g = SXM_GUIDE.get(str(num)) or {}
+    link, uid = g.get("deeplink", ""), g.get("uid", "")
+    # do the guide's IDs agree with the favorites whose real IDs we know?
+    same = diff = 0
+    byname = {sxm_plain(x["name"]): x["uid"].lower() for x in SXM_GUIDE.values()}
+    for x in favs:
+        real = re.search(UUID_RE, urllib.parse.unquote(x["uri"]))
+        mine = byname.get(sxm_plain(x["title"]))
+        if real and mine:
+            same += real[0].lower() == mine
+            diff += real[0].lower() != mine
+    log("sxm IDs: guide agrees with", same, "favorites, differs on", diff)
+    ids = []
+    if re.fullmatch(UUID_RE, uid) and (same or not diff):
+        if link:
+            ids.append(("api", "Api:tune:liveAudio:%s:%s" % (link, uid), 288))
+        ids.append(("linear", "channel-linear:" + uid, 8232))
+    if link:
+        ids.append(("short", "r:" + link, 288))
+    try:
+        best = json.load(open(SXM_FMT_FILE))["style"]
+        ids.sort(key=lambda x: x[0] != best)
+    except Exception:
+        pass
+    title = "CH %s - %s" % (num, name)
+    for style, i, flags in ids:
+        q = urllib.parse.quote(i, safe="").replace("%3A", "%3a")
+        meta = ('<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" '
+                'xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/">'
+                '<item id="00090120%s" parentID="00090120" restricted="true"><dc:title>%s</dc:title>'
+                '<upnp:class>object.item.audioItem.audioBroadcast</upnp:class>'
+                '<desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">%s</desc></item></DIDL-Lite>'
+                % (q, esc_xml(title), desc))
+        out.append((style, "x-sonosapi-hls:%s?sid=37&flags=%d&sn=%s" % (q, flags, sn), meta))
+    return out
+
+
+def sxm_try(ip, uri, meta):   # start it, then make sure it's really playing
+    try:
+        av(ip, "SetAVTransportURI", ("CurrentURI", uri), ("CurrentURIMetaData", meta))
+        av(ip, "Play", ("Speed", 1))
+    except Exception as x:
+        log("sxm:", x)
+        return False
+    good = 0
+    for _ in range(12):
+        time.sleep(0.7)
+        st = av(ip, "GetTransportInfo").get("CurrentTransportState")
+        good = good + 1 if st == "PLAYING" else 0
+        if good == 2:   # twice in a row: not just a blip before an error
+            return True
+        if st in ("STOPPED", "NO_MEDIA_PRESENT") and _ > 2:
+            return False
+    return False
+
+
+def sxm_play(ip, num, name):
+    favs = sxm_favorites(ip)
+    was, was_on = av(ip, "GetMediaInfo"), av(ip, "GetTransportInfo").get("CurrentTransportState") in ("PLAYING", "TRANSITIONING")
+    for style, uri, meta in sxm_choices(num, name, favs):
+        ok = sxm_try(ip, uri, meta)
+        log("sxm play:", num, name, "|", style, "|", "playing" if ok else "no")
+        if ok:
+            if style != "favorite":
+                json.dump({"style": style}, open(SXM_FMT_FILE, "w"))
+            return {"uri": uri, "meta": meta}
+    if was.get("CurrentURI"):   # nothing worked: put back what was on
+        av(ip, "SetAVTransportURI", ("CurrentURI", was["CurrentURI"]), ("CurrentURIMetaData", was.get("CurrentURIMetaData", "")))
+        if was_on:
+            av(ip, "Play", ("Speed", 1))
+    return None
+
+
+def sxm_save(ip, num, name):
+    if any(sxm_plain(f["title"]) == sxm_plain(name) for f in sxm_favorites(ip)):
+        return True, "already"
+    # only a channel that has been heard playing is saved, so a favorite never points nowhere
+    now = av(ip, "GetMediaInfo")
+    k = SXM_OK.get(str(num))
+    on = re.search(r"<dc:title>([^<]*)", now.get("CurrentURIMetaData", ""))
+    if not k and on and sxm_plain(html.unescape(on[1])) == sxm_plain(name):
+        k = {"uri": now["CurrentURI"], "meta": now["CurrentURIMetaData"]}
+    if not k:
+        return False, "play"
+    item = ('<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" '
+            'xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/">'
+            '<item><dc:title>%s</dc:title><upnp:class>object.itemobject.item.sonos-favorite</upnp:class><r:ordinal>0</r:ordinal>'
+            '<res protocolInfo="sonos.com-http:*:application/x-mpegURL:*">%s</res><r:type>instantPlay</r:type>'
+            '<r:description>SiriusXM</r:description><r:resMD>%s</r:resMD></item></DIDL-Lite>'
+            % (esc_xml("CH %s - %s" % (num, name)), esc_xml(k["uri"]), esc_xml(k["meta"])))
+    sonos_soap(ip, "/MediaServer/ContentDirectory/Control", "ContentDirectory", "CreateObject",
+               (("ContainerID", "FV:2"), ("Elements", item)))
+    time.sleep(1)
+    return any(sxm_plain(f["title"]) == sxm_plain(name) for f in sxm_favorites(ip)), "saved"
+
+
+SXM_OK = {}   # channels that have played: number -> address and details, for saving
+
+
+def sxm_request(q):
+    num, name = str(q.get("n", "")), str(q.get("name", ""))
+    ip = sonos_leader(q.get("uid") or "", q.get("room") or "")
+    if not ip:
+        return False, "speaker"
+    if q.get("op") == "save":
+        return sxm_save(ip, num, name)
+    r = sxm_play(ip, num, name)
+    if r:
+        SXM_OK[num] = r
+    return bool(r), "playing" if r else "play"
+
+
+def sxm_worker():
+    seen, beat = None, 0
+    while True:
+        try:
+            if time.time() - beat > 300:   # tells the dashboard this hub can do it (again after a Home Assistant restart)
+                ha("states/sensor.sxm_player", {"state": "ready", "attributes": {"friendly_name": "SiriusXM player"}})
+                beat = time.time()
+            try:
+                e = ha("states/sensor.dash_sxm_request")
+            except urllib.error.HTTPError as x:
+                if x.code != 404:
+                    raise
+                e = {"state": ""}
+            rid = e.get("state")
+            if seen is None:
+                seen = rid   # a request from before the script started is old
+            elif rid and rid != seen:
+                seen = rid
+                try:
+                    ok, why = sxm_request(e.get("attributes") or {})
+                except Exception as x:
+                    log("sxm request error:", repr(x))
+                    ok, why = False, "error"
+                ha("states/sensor.sxm_player", {"state": "ready", "attributes": {
+                    "friendly_name": "SiriusXM player", "id": rid, "ok": ok, "why": why}})
+                beat = time.time()
+        except Exception as x:
+            log("sxm player:", x)
+            time.sleep(5)
+        time.sleep(1)
+
+
+threading.Thread(target=sxm_worker, daemon=True).start()
 
 
 # ---------- planes over the house -> sensor.overhead_aircraft (the dashboard's Overhead card and map) ----------

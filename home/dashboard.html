@@ -820,7 +820,9 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .xrow{display:block;width:100%;border:none;background:none;text-align:left;padding:10px 8px;border-bottom:1px solid var(--hair);font:inherit;color:var(--ink);cursor:pointer}
   .xrow b{font-weight:500;font-size:15px}.xrow .xn{color:var(--soft);font-size:13px;margin-right:6px}.xrow .xg{float:right;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
   .xrow .xart{color:var(--accent)!important;font-size:12px!important}
-  .xrow p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--soft)}.xrow .xadd{font-size:12px;color:var(--soft);opacity:.8;margin-top:4px}.xrow.fav b:after{content:' ★';color:var(--accent);font-size:12px}
+  .xrow p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--soft)}.xrow .xadd{font-size:12px;color:var(--soft);opacity:.8;margin-top:4px}.xrow{display:flex;align-items:flex-start;gap:4px}.xrow .xm{flex:1;min-width:0}.xrow:active{background:var(--hair)}
+  .xstar{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border:none;background:none;padding:11px;color:var(--soft);cursor:pointer}.xstar svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+  .xstar.on{color:var(--accent)}.xstar.on svg{fill:currentColor}.xstar.wait{opacity:.35}
   .frow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .frow.fdrag{position:relative;z-index:2;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:none}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -1237,7 +1239,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 4:05a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 12:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -2539,7 +2541,7 @@ function renderFav(){const el=$('fsheet');if(!el)return;
     :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, add the playlist to My Sonos${favWho==='Gus'?'':' with “'+favWho+'” at the front of its name'}.`}</div>`);
   favDragSetup()}
 /* ---- SiriusXM channel finder: pick a music type (or type a word), see each channel's number, name and description.
-   The list comes from the hub (sensor.sxm_stations, refreshed daily). Channels already in Sonos favorites play with a tap. ---- */
+   The list comes from the hub (sensor.sxm_stations, refreshed daily). A tap plays any channel; the star saves it to Sonos favorites. ---- */
 let xmF=null;
 // a search word also finds channels described with related words (Caricia says "Spanish", not "Latin")
 const XM_ALSO={latin:['latin','latino','spanish','español','espanol','salsa','tropical','mexican','mexicana','reggaeton','caricia'],spanish:['spanish','español','espanol','latin','latino'],
@@ -2549,7 +2551,35 @@ const XM_ALSO={latin:['latin','latino','spanish','español','espanol','salsa','t
 const xmPlain=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const xmNorm=t=>String(t||'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
 function xmStations(){const s=S['sensor.sxm_stations'];return (s&&s.attributes&&s.attributes.stations)||[]}
-function xmFavFor(st){if(!favList)return -1;return favList.findIndex(f=>{if(!isRadio(f.t,f.cls))return false;const m=String(f.t).match(/^\s*ch\s*(\d+)/i);return (m&&m[1]===String(st.n))||xmNorm(chName(f.t))===xmNorm(st.name)})}
+// "CH 17 - The Bridge" and "17 - The Bridge" are the same favorite. Matched by name: channel numbers move, and an old favorite keeps its old one
+const xmBare=t=>xmNorm(String(t||'').replace(/^\s*(ch\s*)?\d+\s*[-–—:]\s*/i,''));
+function xmFavFor(st){if(!favList)return -1;const w=xmNorm(st.name);return favList.findIndex(f=>isRadio(f.t,f.cls)&&xmBare(f.t)===w)}
+// A channel that isn't a favorite is played (or saved) by the hub: the request goes in sensor.dash_sxm_request, the answer comes back in sensor.sxm_player
+let xmWait={};
+async function xmAsk(op,x){const L=lead(myRoom),p=S['sensor.sxm_player'];
+  if(!p||p.state!=='ready')throw new Error('The hub’s now-playing script needs its update first');
+  let uid='';try{uid=(await wsReq({type:'config/entity_registry/get',entity_id:L})).unique_id||''}catch(e){}
+  const id=op+'-'+x.n+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+  const r=await fetch(haBase()+'/api/states/sensor.dash_sxm_request',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},
+    body:JSON.stringify({state:id,attributes:{op,n:String(x.n),name:x.name,uid,room:(S[L]&&S[L].attributes.friendly_name)||''}})});
+  if(!r.ok)throw new Error('Home Assistant didn’t take the request ('+r.status+')');
+  for(let i=0;i<120;i++){await new Promise(z=>setTimeout(z,500));const a=(S['sensor.sxm_player']||{}).attributes||{};if(a.id===id)return a}
+  throw new Error('No answer from the hub')}
+const xmBy=n=>xmStations().find(x=>String(x.n)===String(n));
+let xmPlayN=0;
+async function xmPlay(n){const x=xmBy(n);if(!x)return;const fi=xmFavFor(x);if(fi>=0){playPick(fi);return}
+  const my=++xmPlayN,room=nm(S[myRoom]);flash('Starting '+x.name+'…',20000);closeFav();
+  try{const a=await xmAsk('play',x);if(my!==xmPlayN)return;
+    flash(a.ok?'Playing '+x.name:a.why==='speaker'?'The hub couldn’t find '+room:x.name+' wouldn’t start on Sonos',a.ok?2500:5000)}
+  catch(e){if(my===xmPlayN)flash(e.message,5000)}}
+async function xmSave(n){const x=xmBy(n);if(!x||xmWait[n])return;if(xmFavFor(x)>=0){flash('Already in your Sonos favorites');return}
+  xmWait[n]=1;xmStarPaint();
+  try{const a=await xmAsk('save',x);
+    if(a.ok){await new Promise(z=>setTimeout(z,1500));await loadFavs(true);flash(x.name+' saved to your Sonos favorites',3000)}
+    else flash(a.why==='play'?'Play '+x.name+' first, then tap the star to save it':'Couldn’t save '+x.name+' to Sonos',5000)}
+  catch(e){flash(e.message,5000)}
+  delete xmWait[n];xmStarPaint()}
+function xmStarPaint(){document.querySelectorAll('.xstar').forEach(b=>{const x=xmBy(b.dataset.n);b.classList.toggle('on',!!x&&xmFavFor(x)>=0);b.classList.toggle('wait',!!xmWait[b.dataset.n])})}
 function xmArtist(more,q){const P=xmPlain(more),i=P.indexOf(xmPlain(q));if(i<0)return q;let a=i,b=i+q.length;while(a>0&&!/[,.;:]/.test(more[a-1]))a--;while(b<more.length&&!/[,.;]/.test(more[b]))b++;return more.slice(a,b).replace(/^\s*(and|featuring|showcasing|with|including)\s+/i,'').trim()}
 function xmFindPaint(){const all=xmStations(),box=$('favRows');
   if(!all.length){box.innerHTML=`<button class="xback" onclick="xmF=null;renderFav()">‹ Back to favorites</button><div class="muted" style="padding:14px;line-height:1.5">The channel guide isn’t in Home Assistant yet. It comes from the hub’s now-playing script once it has been updated.</div>`;return}
@@ -2562,8 +2592,8 @@ function xmFindPaint(){const all=xmStations(),box=$('favRows');
     <div class="xqw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="xQ" class="xq" placeholder="Search a music type, artist or channel…" value="${esc(xmF.q)}" oninput="xmF.q=this.value;xmFindPaint()" autocomplete="off" enterkeyhint="search"></div>
     ${gs.length?`<div class="xchips"><button class="btn pill ${!xmF.g?'on':''}" onclick="xmF.g='';xmFindPaint()">All</button>${gs.map(g=>`<button class="btn pill ${xmF.g===g?'on':''}" data-g="${esc(g)}" onclick="xmF.g=this.dataset.g;xmFindPaint()">${esc(g)}</button>`).join('')}</div>`:''}
     <div class="muted" style="font-size:12px;padding:0 8px 4px">${L.length} channel${L.length===1?'':'s'}</div>
-    ${L.slice(0,150).map(x=>{const fi=xmFavFor(x);return `<button class="xrow ${fi>=0?'fav':''}" onclick="${fi>=0?`playPick(${fi})`:`flash('Ch ${esc(x.n)} isn’t in your Sonos favorites yet: add it in the Sonos app, then it plays from here',5000)`}">
-      ${x.genre?`<span class="xg">${esc(x.genre)}</span>`:''}<span class="xn">Ch ${esc(x.n)}</span><b>${esc(x.name)}</b>${x.desc?`<p>${esc(x.desc)}</p>`:''}${q&&q.length>2&&x.more&&!xmPlain(x.name+' '+x.genre+' '+x.desc).includes(xmPlain(q))&&xmPlain(x.more).includes(xmPlain(q))?`<p class="xart">Plays ${esc(xmArtist(x.more,q))}</p>`:''}${fi>=0?'':'<div class="xadd">Not in Sonos favorites</div>'}</button>`}).join('')}`;
+    ${L.slice(0,150).map(x=>{const fi=xmFavFor(x);return `<div class="xrow" role="button" tabindex="0" onclick="xmPlay('${esc(x.n)}')"><div class="xm">
+      ${x.genre?`<span class="xg">${esc(x.genre)}</span>`:''}<span class="xn">Ch ${esc(x.n)}</span><b>${esc(x.name)}</b>${x.desc?`<p>${esc(x.desc)}</p>`:''}${q&&q.length>2&&x.more&&!xmPlain(x.name+' '+x.genre+' '+x.desc).includes(xmPlain(q))&&xmPlain(x.more).includes(xmPlain(q))?`<p class="xart">Plays ${esc(xmArtist(x.more,q))}</p>`:''}</div>${GUEST?'':`<button class="xstar ${fi>=0?'on':''} ${xmWait[x.n]?'wait':''}" data-n="${esc(x.n)}" aria-label="Save to Sonos favorites" onclick="event.stopPropagation();xmSave(this.dataset.n)"><svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`}</div>`}).join('')}`;
   if(keep){const i=$('xQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}
 function playPick(i){if(Date.now()-fdEnd<500)return;const f=favList[i];if(!f)return;const L=lead(myRoom);
   if(f.src)call('media_player','select_source',{source:f.t},L);
