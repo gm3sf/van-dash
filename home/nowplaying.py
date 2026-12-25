@@ -213,6 +213,14 @@ COMPWORDS = re.compile(r"\b(greatest|hits|best of|the best|collection|essential|
 VERWORDS = re.compile(r"\b(live|version|remix|mix|acoustic|demo|edit|unplugged|session|re-?recorded|instrumental)\b", re.I)
 
 
+def is_version(title):
+    # a live, remix or other version only when the tag is set off: "Song (Live)", "Song [Remix]", "Song - Live at ...".
+    # A word inside the title itself doesn't count: "Why Can't We Live Together", "Live and Let Die".
+    title = title or ""
+    tags = re.findall(r"[\(\[]([^\)\]]*)", title) + re.findall(r"\s[-\u2013\u2014]\s+(.*)$", title)
+    return any(VERWORDS.search(t) for t in tags)
+
+
 def itunes_cover(artist, song, album="", year=0):
     # Apple's free music search: usually under a second. Picks the song's ORIGINAL album: the oldest release,
     # skipping live albums and hits collections, unless the song or the album playing is itself a live or other version.
@@ -224,17 +232,17 @@ def itunes_cover(artist, song, album="", year=0):
         if not res:
             return ""
         same = [r for r in res if nz(r.get("trackName", "")) == nz(s0)] or res
-        special = bool(VERWORDS.search(song)) or bool(album and LIVEWORDS.search(album))
+        special = is_version(song) or bool(album and LIVEWORDS.search(album))
         if special and album:   # a live or special version: use the album that's actually playing when Apple has it
-            hit = next((r for r in same if nz(r.get("collectionName", "")) == nz(album)), None)
+            hit = next((r for r in res if nz(r.get("trackName", "")).startswith(nz(s0)) and nz(r.get("collectionName", "")) == nz(album)), None)
             if hit:
                 return hit["artworkUrl100"].replace("100x100bb", "300x300bb")
         def plain(r):
             c = r.get("collectionName", "")
             va = "various" in (r.get("collectionArtistName") or "").lower()   # a various-artists compilation
-            return not va and not LIVEWORDS.search(c) and not COMPWORDS.search(c) and not VERWORDS.search(r.get("trackName", ""))
+            return not va and not LIVEWORDS.search(c) and not COMPWORDS.search(c) and not is_version(r.get("trackName", ""))
         pool = [r for r in same if plain(r)] if not special else \
-            [r for r in same if LIVEWORDS.search(r.get("collectionName", "")) or VERWORDS.search(r.get("trackName", ""))]
+            [r for r in same if LIVEWORDS.search(r.get("collectionName", "")) or is_version(r.get("trackName", ""))]
         pool = pool or same
         if year and not special:   # cross-check with the song's original year (MusicBrainz): an album from that year wins,
             ry = lambda r: int(str(r.get("releaseDate") or "0")[:4] or 0)   # even if its name sounded like a collection
