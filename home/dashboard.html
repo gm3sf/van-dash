@@ -1237,7 +1237,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 3:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 3:55a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -4927,6 +4927,7 @@ setInterval(liveTick,15000);
   .ovlive{position:absolute;right:14px;top:14px;z-index:3;font-size:11px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.88);padding:6px 11px;border-radius:14px;border:1px solid rgba(0,0,0,.08);pointer-events:none}
   .ovlive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45d164;margin-right:6px;vertical-align:1px}.ovlive.stale i{background:#d9a35b}
   .ovleg{position:absolute;left:14px;max-width:calc(100% - 66px);bottom:12px;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;font-size:10.5px;letter-spacing:2px;color:#6d675f;background:rgba(250,249,247,.85);padding:5px 10px;border-radius:12px;pointer-events:none}
+  .ovpl,.ovhome{will-change:transform}
   .ovpl{width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .ovpl svg{width:30px;height:30px;transition:transform .9s linear;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.25))}
   .ovpl.sel svg{width:42px;height:42px}.ovpl.heli svg{width:36px;height:36px}.ovpl.heli.sel svg{width:46px;height:46px}
@@ -5228,8 +5229,9 @@ window.frDrop=q=>{if(frOn===q)frUnmark();if(frQ===q)frQ='';frSet(/^text\..*remov
 function frUnmark(){frOn=null;if(frMk){frMk.remove();frMk=null}}
 // a followed flight on the Overhead map, wherever it is; planes already in our own feed are simply selected
 function frMark(){if(!frOn||!map||!window.maplibregl)return;const f=frFind(frOn);if(!f||f.latitude==null){frUnmark();return}
-  if(!frMk){const d=document.createElement('div');d.className='ovpl sel';d.dataset.k='air';d.innerHTML=`<svg viewBox="-14 -14 28 28"><path d="${JET}" fill="#1d4566"/></svg><span class="ovtag"></span>`;frMk=new window.maplibregl.Marker({element:d,anchor:'center'}).setLngLat([f.longitude,f.latitude]).addTo(map);d.onclick=e=>{e.stopPropagation();frOpen()}}
-  frMk.setLngLat([f.longitude,f.latitude]);const d=frMk.getElement();d.querySelector('svg').style.transform=`rotate(${f.heading||0}deg)`;d.querySelector('.ovtag').innerHTML=`${esc(f.flight_number||f.callsign||frOn)}<small>${esc((f.airport_origin_city||'')+' → '+(f.airport_destination_city||''))}</small>`}
+  if(!frMk){const d=document.createElement('div');d.className='ovpl sel';d.dataset.k='air';d.innerHTML=`<svg viewBox="-14 -14 28 28"><path d="${JET}" fill="#1d4566"/></svg><span class="ovtag"></span>`;frMk=new window.maplibregl.Marker({element:d,anchor:'center',subpixelPositioning:true}).setLngLat([f.longitude,f.latitude]).addTo(map);d.onclick=e=>{e.stopPropagation();frOpen()}}
+  if(!frMk._base||frMk._base.lat!==f.latitude||frMk._base.lon!==f.longitude)frMk._base={lat:f.latitude,lon:f.longitude,t:Date.now(),v:f.on_ground==1?0:(+f.ground_speed||0)*1.15078,trk:+f.heading||0};
+  if(!frMk._disp)frMk._disp={lat:f.latitude,lon:f.longitude};const d=frMk.getElement();d.querySelector('svg').style.transform=`rotate(${f.heading||0}deg)`;d.querySelector('.ovtag').innerHTML=`${esc(f.flight_number||f.callsign||frOn)}<small>${esc((f.airport_origin_city||'')+' → '+(f.airport_destination_city||''))}</small>`}
 window.frHome=()=>{frUnmark();cleared=false;ovCenter();drawMap();drawSide()};
 window.frMap=q=>{const f=frFind(q);if(!f||f.latitude==null)return;frClose();ovFollow(false);frUnmark();const own=all.find(a=>callsign(a)&&callsign(a)===String(f.callsign||'').trim());if(own){ovSel(own.hex);return}
   sel=null;cleared=true;frOn=q;frMark();if(map)map.easeTo({center:[f.longitude,f.latitude],zoom:6,duration:900});drawMap();drawSide()};
@@ -5311,11 +5313,12 @@ function addHills(){if(ovSatOn||!map||map.getSource('dem'))return;const dark=fal
 async function mountMap(){syncHome();const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
   try{const gl=await loadML();
     map=new gl.Map({container:el,style:mapStyle(),center:[HOME.lon,HOME.lat],zoom:8.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+    {const mv=map.isMoving.bind(map);map._busy=mv;map.isMoving=()=>follow||mv()}   // following = always gliding: MapLibre snaps tiles and labels to whole pixels when it thinks the map is still (the jiggle)
     map._dark=ovDark();{const sb=document.createElement('button');sb.className='ovsatb';sb.textContent=ovSatOn?'Map':'Satellite';sb.onclick=e=>{e.stopPropagation();ovSat()};el.appendChild(sb);map.on('remove',()=>sb.remove())}map.touchZoomRotate.disableRotation();
     map.addControl(new gl.NavigationControl({showCompass:false}),'top-left');
     const ro=new ResizeObserver(()=>map&&map.resize());ro.observe(el);map.on('remove',()=>ro.disconnect());
     const home=document.createElement('div');home.className='ovhome';home.innerHTML='<svg viewBox="-12 -12 24 24"><path d="M-9 3 V-3 L0 -10 L9 -3 V7 H-9z M-3 7 V1 H3 V7"/></svg>';
-    const hm=new gl.Marker({element:home,draggable:true}).setLngLat([HOME.lon,HOME.lat]).addTo(map);map._home=hm;
+    const hm=new gl.Marker({element:home,draggable:true,subpixelPositioning:true}).setLngLat([HOME.lon,HOME.lat]).addTo(map);map._home=hm;
     // drag the house pin to where the house really is; it asks before saving to Home Assistant
     hm.on('dragend',()=>{const p=hm.getLngLat(),old=[HOME.lon,HOME.lat];let b=document.getElementById('ovHomeAsk');if(b)b.remove();b=document.createElement('div');b.id='ovHomeAsk';b.className='ovhask';
       b.innerHTML='<span>Set the house here?</span><button class="ovhy">Save</button><button class="ovhn">Cancel</button>';el.appendChild(b);
@@ -5341,7 +5344,7 @@ function plEl(a){const d=document.createElement('div');d.className='ovpl';d.inne
 function vis(){if(!full||!map||!map.getBounds)return ac;const b=map.getBounds(),pad=.05;return all.filter(a=>a.lon>=b.getWest()-pad&&a.lon<=b.getEast()+pad&&a.lat>=b.getSouth()-pad&&a.lat<=b.getNorth()+pad)}
 function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))return;const gl=window.maplibregl,V=vis(),show=milOnly?V.filter(isMil):V,keep=new Set(),busyMap=show.length>40||(map.getZoom&&map.getZoom()<8);
   if(!sel&&!cleared){const p=pick();if(p)sel=p.hex}
-  show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map);m._disp={lat:a.lat,lon:a.lon}}
+  show.forEach(a=>{keep.add(a.hex);let m=mk[a.hex];if(!m){m=mk[a.hex]=new gl.Marker({element:plEl(a),anchor:'center',subpixelPositioning:true}).setLngLat([a.lon,a.lat]).addTo(map);m._disp={lat:a.lat,lon:a.lon}}
     const sp=mph(a),ht=(S['sensor.overhead_aircraft']&&S['sensor.overhead_aircraft'].attributes&&S['sensor.overhead_aircraft'].attributes.at)||0,pt0=ht?Math.min(Date.now(),(ht-(+a.seen_pos||0))*1000):Date.now();if(m._base&&m._base.lat===a.lat&&m._base.lon===a.lon){}else m._base={lat:a.lat,lon:a.lon,t:pt0,v:sp!=null&&a.track!=null?sp:0,trk:a.track||0};if(!m._disp)m._disp={lat:a.lat,lon:a.lon};const el=m.getElement(),s=a.hex===sel;el.onclick=e=>{e.stopPropagation();cleared=false;if(sel===a.hex)ovPopOpen(a.hex);else{sel=a.hex;drawMap();drawSide();keepCentered(true)}};
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
     const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);el.classList.toggle('spec',!!K.x);el.classList.toggle('emg',isEmg(a));svg.style.filter=K.x?`drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px ${K.c})`:'';ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);const tg=el.querySelector('.ovtag');tg.style.background=s?K.d:'';tg.style.color=s?'#fff':K.d;
@@ -5407,11 +5410,11 @@ function keepCentered(now){if(!follow||!map)return;const a=all.find(x=>x.hex===s
 // smooth motion: between feed updates each plane keeps flying along its heading at its speed (up to 45 s ahead),
 // and when a new position arrives it eases there over about a second instead of jumping
 let animT=0,lastF=0;
-function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||document.hidden)return;if(ts-lastF<30)return;const dt=Math.min(.5,(ts-(lastF||ts))/1000);lastF=ts;
+function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||document.hidden)return;if(ts-lastF<(follow?10:30))return;const dt=Math.min(.5,(ts-(lastF||ts))/1000);lastF=ts;
   const now=Date.now();
   // each plane keeps flying at its own speed and heading every frame; when fresh data says it's a bit off,
   // the difference is blended in over a few seconds (never a hop, never backing up)
-  for(const h in mk){const m=mk[h],b=m._base;if(!b)continue;const el2=Math.max(0,Math.min(30,(now-b.t)/1000)),tg=b.v>0?dest(b.lat,b.lon,b.trk,b.v*el2/3600):[b.lon,b.lat];
+  for(const m of frMk?[...Object.values(mk),frMk]:Object.values(mk)){const b=m._base;if(!b)continue;const el2=Math.max(0,Math.min(30,(now-b.t)/1000)),tg=b.v>0?dest(b.lat,b.lon,b.trk,b.v*el2/3600):[b.lon,b.lat];
     const d=m._disp,cl=Math.cos(d.lat*R2),gap=Math.hypot((tg[0]-d.lon)*cl,tg[1]-d.lat);
     if(gap>0.08){d.lon=tg[0];d.lat=tg[1];m.setLngLat([d.lon,d.lat]);continue}     // way off (new plane, big turn): just place it
     const fly=b.v>0&&el2<30?dest(d.lat,d.lon,b.trk,b.v*dt/3600):[d.lon,d.lat],c=Math.min(1,dt/2.5);
@@ -5419,7 +5422,7 @@ function animate(ts){animT=requestAnimationFrame(animate);if(!full||!map||docume
     if(b.v>0){const tr=b.trk*R2,mx=(nx-d.lon)*cl,my=ny-d.lat,al=mx*Math.sin(tr)+my*Math.cos(tr);
       if(al<0){nx-=al*Math.sin(tr)/cl;ny-=al*Math.cos(tr)}}                        // drop any backwards part, keep the sideways drift
     d.lon=nx;d.lat=ny;m.setLngLat([d.lon,d.lat])}
-  if(follow&&sel&&mk[sel]&&!map.isMoving()){const d=mk[sel]._disp;map.jumpTo({center:[d.lon,d.lat]})}
+  if(follow&&sel&&mk[sel]&&!map._busy()){const d=mk[sel]._disp;map.jumpTo({center:[d.lon,d.lat]})}
   const s0=sel&&mk[sel];if(s0&&s0._base&&s0._base.v>0&&map.getSource('proj')&&ts-(animate.pj||0)>500){animate.pj=ts;const d=s0._disp;map.getSource('proj').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[d.lon,d.lat],dest(d.lat,d.lon,s0._base.trk,s0._base.v*3/60)]}}]})}}
 animT=requestAnimationFrame(animate);
 window.ovDismiss=hex=>{const a0=all.find(x=>x.hex===hex),k0=a0&&kind(a0);dismissed.add(hex);if(k0)all.forEach(x=>{if(kind(x)===k0)dismissed.add(x.hex)});if(sel===hex){sel=null;cleared=true}drawCard();drawMap();drawSide()};
