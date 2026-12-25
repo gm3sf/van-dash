@@ -1235,7 +1235,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 2:40a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 2:50a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -1560,7 +1560,8 @@ function renderWeather(){
 let OM=null, openDay=null;
 // a day's icon from its daylight hours only (sunrise to sunset): rain/snow/storm if it shows up in a quarter of them, else the most common sky
 function dayIc(k,fb){const h=OM&&OM.hourly;if(!h||!h.time)return fb;const c={};let n=0;
-  h.time.forEach((t,i)=>{if(t.slice(0,10)!==k||!h.is_day||!h.is_day[i])return;const ic=wmo(h.weather_code[i],true,h.cloud_cover&&h.cloud_cover[i]);c[ic]=(c[ic]||0)+1;n++});
+  h.time.forEach((t,i)=>{if(t.slice(0,10)!==k||!h.is_day||!h.is_day[i])return;let ic=wmo(h.weather_code[i],true,h.cloud_cover&&h.cloud_cover[i]);
+    if(!/rain|snow|storm/.test(ic)&&h.precipitation_probability&&h.precipitation_probability[i]>=70)ic='rain';c[ic]=(c[ic]||0)+1;n++});   // a daylight hour with a 70%+ chance counts as rain
   if(n<3)return fb;for(const w of ['storm','snow','rain'])if((c[w]||0)>=Math.max(2,n/4))return w;
   const wet=(c.storm||0)+(c.snow||0)+(c.rain||0);if(wet>=Math.max(2,n/4))return 'rain';
   return Object.keys(c).filter(x=>!['storm','snow','rain'].includes(x)).sort((a,b)=>c[b]-c[a])[0]||fb}
@@ -1574,12 +1575,14 @@ const WX_MODELS=['ncep_nbm_conus','ecmwf_ifs','gfs_seamless'];
 function omBlend(d){// collapse "temperature_2m_ecmwf_ifs"-style keys into one value: average numbers, most-agreed weather code
   const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
   const mode=a=>{const c={};let b=null;a.forEach(x=>{if(x==null)return;c[x]=(c[x]||0)+1;if(b==null||c[x]>c[b])b=x});return b};
+  // weather codes: first agree on wet or dry (three models rarely give the same rain code), then the most common code within that
+  const sky=a=>{const v=a.filter(x=>x!=null),w=v.filter(x=>x>=51);return mode(w.length*2>v.length?w:w.length?v.filter(x=>x<51).concat(w.length*2===v.length?w:[]):v)};
   const pick=v=>v.find(x=>x!=null)??null;
   const circ=a=>{a=a.filter(x=>x!=null&&!isNaN(x));if(!a.length)return null;const r=Math.PI/180,s=a.reduce((p,c)=>p+Math.sin(c*r),0),c2=a.reduce((p,c)=>p+Math.cos(c*r),0);return (Math.atan2(s,c2)/r+360)%360};   // directions: 350° and 10° average to 0°, not 180°
   ['current','hourly','daily'].forEach(sec=>{const s=d[sec];if(!s)return;const groups={};
     Object.keys(s).forEach(k=>{const m=WX_MODELS.find(m=>k.endsWith('_'+m));const base=m?k.slice(0,-m.length-1):k;(groups[base]=groups[base]||[]).push(s[k])});
     const out={};Object.keys(groups).forEach(base=>{const vs=groups[base];if(vs.length===1){out[base]=vs[0];return}
-      const how=base==='weather_code'?mode:/^(time|sunrise|sunset|is_day|interval)$/.test(base)?pick:/direction/.test(base)?circ:avg;
+      const how=base==='weather_code'?sky:/^(time|sunrise|sunset|is_day|interval)$/.test(base)?pick:/direction/.test(base)?circ:avg;
       if(Array.isArray(vs[0]))out[base]=vs[0].map((_,i)=>{const r=how(vs.map(v=>v&&v[i]));return base==='weather_code'||base==='is_day'||base==='precipitation_probability'?(r==null?r:Math.round(r)):r});
       else out[base]=how(vs)});
     d[sec]=out});
@@ -1592,7 +1595,7 @@ async function loadRain(){try{
   RAIN.min=m&&m.minutely_15||null}catch(e){}
   try{const j=await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json(),past=(j.radar&&j.radar.past)||[];
     // the last 4 radar pictures (10 min apart): how close the nearest rain is in each, so its speed toward the house gives an arrival time
-    const fr=past.slice(-4),scans=(await Promise.all(fr.map(f=>radarScan(j.host+f.path,8).then(s=>s&&{...s,t:f.time*1000})))).filter(Boolean),L=scans[scans.length-1];
+    const fr=past.slice(-4),scans=(await Promise.all(fr.map(f=>radarScan(j.host+f.path,7)/* 7 is the closest zoom RainViewer serves (since Jan 2026) */.then(s=>s&&{...s,t:f.time*1000})))).filter(Boolean),L=scans[scans.length-1];
     if(L){RAIN.near=L.near;RAIN.radar=L.near>80;RAIN.radarNear=L.dist!=null&&L.dist<20;RAIN.at=Date.now();RAIN.eta=null;RAIN.away=false;
       const pts=scans.filter(s=>s.dist!=null);
       if(L.dist!=null&&L.dist>0.6&&pts.length>=2){const a=pts[0],b=pts[pts.length-1],h=(b.t-a.t)/3600000,v=h>0?(a.dist-b.dist)/h:0;   // km per hour toward us
