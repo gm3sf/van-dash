@@ -979,9 +979,11 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
   .wxp .pane.wxc{cursor:default;display:flex;flex-direction:column;padding:40px 18px 8px;box-sizing:border-box}
   .wxp .pane.wxc.tap{cursor:pointer}
   .wxl{flex:1;min-height:0;display:flex;flex-direction:column}
-  .wd{flex:1 1 0;min-height:0;display:grid;grid-template-columns:50px 66px 32px minmax(0,1fr) 32px;align-items:center;gap:8px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
+  .wd{flex:1 1 0;min-height:0;display:grid;grid-template-columns:50px 90px 32px minmax(0,1fr) 32px;align-items:center;gap:8px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
   .wxl>:first-child{border-top:0}
   .wd .ic{display:flex;align-items:center;gap:6px}.wd .ic svg{width:22px;height:22px;flex:none}.wd .ic i{font-style:normal;font-size:12px;color:#4f9fe0}.hr .newd{border-left:1px solid var(--hair)}.hr .dn{font-weight:600;font-size:inherit}.wd .pr{display:flex;flex-direction:column;line-height:1.15}.wd .pr s{text-decoration:none;font-size:11px;color:#4f9fe0;opacity:.85;white-space:nowrap}.wdinfo{font-size:12px;color:var(--soft);padding:6px 0 2px;letter-spacing:.02em}
+  .wxi{position:relative;flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:1.3px solid var(--soft);background:none;color:var(--soft);font:500 11px/1 Georgia,serif;letter-spacing:0;text-transform:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.wxi::after{content:'';position:absolute;inset:-11px -9px}
+  .wxnr{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--hair);font-size:14.5px}.wxnr b{font-weight:400;color:#4f9fe0;white-space:nowrap}
   .wd .lo{color:var(--soft);text-align:right}.wd .hi{font-weight:400}
   .wd .rg{position:relative;height:6px;border-radius:3px;background:var(--hair)}
   .wd .rg>i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#5fb8ff,#7fe08a,#ffd34d,#ff9a3c)}
@@ -1235,7 +1237,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 2:50a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 3:00a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -1954,8 +1956,8 @@ function renderWxPage0(b){let fresh=false;
     requestAnimationFrame(()=>requestAnimationFrame(wxFit));[150,350,700,1200].forEach(t=>setTimeout(wxFit,t));
     const pg=$('wxPage').closest('.detail,.page,.full,[id$="Detail"]')||document;pg.addEventListener('transitionend',wxFit,{once:true})} // size the cards once the top row is filled in
   const wk=week(7),lo0=Math.min(...wk.map(x=>x.lo)),span=Math.max(1,Math.max(...wk.map(x=>x.hi))-lo0);
-  const wxh=wk.map((x,i)=>{const k=x.k,hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
-    return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><i>${x.pp>=10?x.pp+'%':''}</i></span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
+  WXNT={};const wxh=wk.map((x,i)=>{const k=x.k;WXNT[k]={nt:x.nt||[],pp:x.pp,nm:i===0?'Today':x.d.toLocaleDateString([], {weekday:'long'})};const hrs=wxOpen===k&&OM?dayHours(k):[],l=(x.lo-lo0)/span*100,wd=Math.max(6,(x.hi-x.lo)/span*100);
+    return `<div class="wd${wxOpen===k?' sel':''}" onclick="wxOpen=wxOpen==='${k}'?null:'${k}';renderDetail()"><span>${i===0?'Today':x.d.toLocaleDateString([], {weekday:'short'})}</span><span class="ic"><svg><use href="#${x.ic}"/></svg><i>${x.pp>=10?x.pp+'%':''}</i>${x.nt&&x.nt.length?`<button class="wxi" aria-label="Rain outside daylight hours" onclick="event.stopPropagation();wxNight('${k}')">i</button>`:''}</span><span class="lo">${deg(x.lo)}</span><span class="rg"><i style="left:${Math.min(l,94).toFixed(1)}%;width:${Math.min(wd,100-Math.min(l,94)).toFixed(1)}%"></i></span><span class="hi">${deg(x.hi)}</span></div>`
       +(wxOpen===k?`<div class="wdinfo">${dayInfo(x)}</div>`:'')
       +(wxOpen===k?(hrs.length?`<div class="hr wxdh" style="display:flex" data-k="${k}">${hourCells(hrs)}</div>`:'<div class="muted" style="padding:8px 0 12px">No hourly forecast for this day yet.</div>'):'')}).join('');
   {const h=sunRows(7),e=$('wxSun');if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
@@ -1971,10 +1973,20 @@ function wxFit(){const g=document.querySelector('#wxPage .wxp');if(!g)return;if(
   const top=g.getBoundingClientRect().top+scrollY,pad=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
   g.style.setProperty('--wh',Math.max(230,Math.min(520,Math.floor((innerHeight-top-pad-12)/2)))+'px')}
 addEventListener('resize',()=>{if(detailOpen==='weather')wxFit()});
+// STANDING RULE (Gus): a day's icon and rain chance weigh ONLY sunrise to sunset. Rain outside those hours just gets a round i with a pop-up.
+// nightRain = the stretches before sunrise / after sunset with a 30%+ chance (today: only what's still ahead)
+let WXNT={};
+function nightRain(k){const h=OM&&OM.hourly,out=[];if(!h||!h.time||!h.is_day)return out;const n=new Date(),nk=dayKey(n),nh=nk+'T'+String(n.getHours()).padStart(2,'0');let c=null;
+  h.time.forEach((t,i)=>{if(t.slice(0,10)!==k)return;const pp=h.precipitation_probability[i]||0,H=+t.slice(11,13);
+    if(h.is_day[i]||pp<30||(k===nk&&t.slice(0,13)<nh)){c=null;return}if(!c){c={a:H,b:H+1,pp:0,k:{}};out.push(c)}c.b=H+1;c.pp=Math.max(c.pp,pp);const ic=wmo(h.weather_code[i],false);c.k[ic]=1});return out}
+window.wxNight=k=>{const x=WXNT[k];if(!x)return;const o=$('wxnt');if(o)o.remove();const T=H=>H%24===0?'midnight':(H%12||12)+(H%24<12?' AM':' PM'),el=document.createElement('div');el.id='wxnt';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="win"><div class="hd"><div class="lbl" style="margin:0 0 4px">${esc(x.nm)}</div><b>Rain outside daylight hours</b></div><div style="padding:4px 20px 6px">${x.nt.map(c=>`<div class="wxnr"><span>${T(c.a).replace(/^m/,'M')} to ${T(c.b)}</span><b>${c.k.storm?'Storms':c.k.snow?'Snow':'Rain'} · up to ${c.pp}%</b></div>`).join('')}
+    <p class="muted" style="margin:12px 0 0;font-size:12.5px">${x.pp>=10?'Sunrise to sunset: '+x.pp+'% chance.':'Sunrise to sunset looks dry.'}</p></div><div style="padding:8px 20px 18px;text-align:right"><button class="btn on" onclick="document.getElementById('wxnt').remove()">Done</button></div></div>`;document.body.appendChild(el)};
 // the coming days: Home Assistant's forecast first, Open-Meteo fills any gaps
 function week(n){const od=OM&&OM.daily,h=OM&&OM.hourly,by={},today=dayKey(new Date());
   if(od&&od.time&&od.weather_code)od.time.forEach((k,i)=>{if(k>=today)by[k]={k,d:new Date(k+'T12:00'),ic:dayIc(k,wmo(od.weather_code[i],true)),hi:od.temperature_2m_max[i],lo:od.temperature_2m_min[i],pp:0,rain:od.precipitation_sum?od.precipitation_sum[i]:null,gust:od.wind_gusts_10m_max?od.wind_gusts_10m_max[i]:null,uv:od.uv_index_max?od.uv_index_max[i]:null}});
-  if(h&&h.time)h.time.forEach((t,i)=>{const x=by[t.slice(0,10)];if(x)x.pp=Math.max(x.pp,h.precipitation_probability[i]||0)});
+  if(h&&h.time)h.time.forEach((t,i)=>{const x=by[t.slice(0,10)];if(x&&(!h.is_day||h.is_day[i]))x.pp=Math.max(x.pp,h.precipitation_probability[i]||0)});
+  Object.keys(by).forEach(k=>{by[k].nt=nightRain(k)});
   forecast.forEach(f=>{const d=new Date(f.datetime),k=dayKey(d),o=by[k]||{};if(k<today||by[k])return;   // consensus days win; Home Assistant only fills gaps
     const hi=f.temperature??o.hi,lo=f.templow??o.lo??hi;if(hi==null)return;by[k]={...o,k,d,ic:dayIc(k,ICON[f.condition==='clear-night'?'sunny':f.condition]||'cloud'),hi,lo:Math.min(lo,hi),pp:Math.round(f.precipitation_probability??o.pp??0)}});
   return Object.keys(by).sort().slice(0,n).map(k=>by[k])}
