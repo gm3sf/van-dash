@@ -1206,7 +1206,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-24 6:57p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 2:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -4857,6 +4857,7 @@ setInterval(liveTick,15000);
   .ovdial{flex:none;width:84px;height:84px;stroke:none}
   .ovf{font-size:24px;font-weight:200;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ovr{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovr.ovcity{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .ovm{font-size:12.5px;color:var(--soft);margin-top:5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ovchips{display:flex;gap:7px;margin-top:12px;flex-wrap:nowrap;overflow:hidden;height:46px;align-items:flex-start}.ovchip{white-space:nowrap}#ovCard{height:142px;overflow:hidden}.ovchip{font-size:11.5px;border:1px solid var(--hair);border-radius:14px;padding:4px 10px;color:var(--soft)}
   .ovmil{margin-top:12px;height:46px;box-sizing:border-box;overflow:hidden;display:flex;gap:10px;align-items:center;padding:0 12px;border-radius:14px;background:rgba(179,38,30,.12);border:1px solid rgba(179,38,30,.35)}
@@ -5112,7 +5113,14 @@ async function fetchRoutes(list){if(hubPlanes())return;const need=list.filter(a=
   try{const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:need.map(a=>({callsign:callsign(a),lat:a.lat,lng:a.lon}))})});
     const j=r.ok?await r.json():[];need.forEach(a=>routes[callsign(a)]=null);(j||[]).forEach(x=>{if(!x||!x.callsign)return;const ap=x._airports||[];
       routes[x.callsign]=ap.length>=2&&x.plausible!==0?{codes:ap.map(p=>p.iata||p.icao),names:ap.map(p=>p.location||p.name),lat:ap.map(p=>+p.lat),lon:ap.map(p=>+p.lon)}:null})}catch(e){need.forEach(a=>routes[callsign(a)]=null)}}
-function route(a){return routes[callsign(a)]||null}
+// from/to for the leg it's flying now: flights with stops list every airport (LAX-SFO-LAX), so take the leg that fits its position and heading
+function route(a){const r=routes[callsign(a)];if(!r||!r.codes||r.codes.length<3)return r||null;let best=0,bs=1e9;
+  for(let i=0;i<r.codes.length-1;i++){const la=r.lat[i],lo=r.lon[i],lb=r.lat[i+1],lp=r.lon[i+1];let sc=dist(la,lo,a.lat,a.lon)+dist(a.lat,a.lon,lb,lp)-dist(la,lo,lb,lp);
+    if(a.track!=null){const f=Math.PI/180,y=Math.sin((lp-a.lon)*f)*Math.cos(lb*f),x=Math.cos(a.lat*f)*Math.sin(lb*f)-Math.sin(a.lat*f)*Math.cos(lb*f)*Math.cos((lp-a.lon)*f),off=Math.abs(((Math.atan2(y,x)/f-a.track)%360+540)%360-180);sc+=off*3}
+    if(sc<bs){bs=sc;best=i}}
+  const c=k=>[r[k][best],r[k][best+1]];return {codes:c('codes'),names:c('names'),lat:c('lat'),lon:c('lon')}}
+const city=(r,i)=>String(r.names&&r.names[i]||'').split(/[,\/(]/)[0].trim()||r.codes[i]||'';
+const cities=r=>city(r,0)+' → '+city(r,r.codes.length-1);
 // Wikipedia article for the type (found by search when it isn't in the list): summary text + a good photo
 const wikiCache={};
 function wikiInfo(a){const key=String(a.t||a.desc||'').toUpperCase();if(!key)return Promise.resolve(null);if(wikiCache[key])return wikiCache[key];
@@ -5162,7 +5170,7 @@ function drawCard(){const el=document.getElementById('ovCard');if(!el)return;doc
   const a=pick(),n=ac.length;
   if(!a){el.innerHTML=`<div class="ovc">${dial(null)}<div style="min-width:0"><div class="ovf" style="font-size:20px">Clear skies</div><div class="ovm">No planes within ${CIV_MI} mi right now.</div></div></div>`+ovChips(null);return}
   const r=route(a),low=ac.slice().sort((x,y)=>altFt(x)-altFt(y))[0];
-  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf" style="color:${isSpec(a)?KIND[kind(a)].d:''}">${esc(label(a))}</div><div class="ovr">${a.mil?esc(typeName(a)):r?esc(r.codes[0]+' → '+r.codes[r.codes.length-1]):esc(operator(a)||typeName(a))}</div>
+  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf" style="color:${isSpec(a)?KIND[kind(a)].d:''}">${esc(label(a))}</div><div class="ovr${!a.mil&&r?' ovcity':''}">${a.mil?esc(typeName(a)):r?esc(cities(r)):esc(operator(a)||typeName(a))}</div>
     <div class="ovm">${esc([a.mil?operator(a).split(' · ')[0]:shortType(a),altFt(a)?n0(altFt(a))+' ft':'',a.d.toFixed(a.d<10?1:0)+' mi '+cmp(a.b)].filter(Boolean).join(' · '))}</div></div></div>`;
   if(isSpec(a)){const c=cpa(a),K=KIND[kind(a)];h+=`<div class="ovmil" style="background:${K.c}1f;border-color:${K.c}59"><svg width="18" height="18" viewBox="-10 -10 20 20"><path d="${a.mil?STAR:'M0-8a8 8 0 1 0 .01 0z'}" fill="${K.c}"/></svg><div style="flex:1;min-width:0"><b style="color:${K.d}">${K.n.toUpperCase()}</b><span>${c&&!c.away&&c.d<15?'Heading toward the house':'Within '+Math.ceil(a.d)+' mi'}${ac.filter(isMil).length>1?' · '+ac.filter(isMil).length+' military nearby':''}</span></div><button class="ovx" title="Clear" onclick="event.stopPropagation();ovDismiss('${a.hex}')">✕</button></div>`}
   else h+=ovChips(a);
@@ -5223,7 +5231,7 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
     const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);el.classList.toggle('spec',!!K.x);el.classList.toggle('emg',isEmg(a));svg.style.filter=K.x?`drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px ${K.c})`:'';ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);const tg=el.querySelector('.ovtag');tg.style.background=s?K.d:'';tg.style.color=s?'#fff':K.d;
     ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
-    el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
+    el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>${!a.mil&&route(a)?`<small>${esc(cities(route(a)))}</small>`:''}`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
   Object.keys(mk).forEach(h=>{if(!keep.has(h)){mk[h].remove();delete mk[h]}});
   map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil,k:kind(a)},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
   const s=show.find(a=>a.hex===sel);map.getSource('proj').setData({type:'FeatureCollection',features:s&&s.gs&&s.track!=null?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[s.lon,s.lat],dest(s.lat,s.lon,s.track,mph(s)*3/60)]}}]:[]});
@@ -5233,11 +5241,11 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
 function drawSide(){const el=document.getElementById('ovSide');if(!el)return;const a=all.find(x=>x.hex===sel);
   const V=vis();if(!a&&lastOK&&(milOnly?V.filter(isMil):V).length){const l=(milOnly?V.filter(isMil):V).slice().sort((x,y)=>(y.mil-x.mil)||(x.d-y.d));
     const back=(lastSel&&all.find(x=>x.hex===lastSel))||pick();
-    el.innerHTML=`${back?`<button class="ovback" onclick="ovSel('${back.hex}')">‹ Back to ${esc(label(back))}</button>`:''}<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${KIND[kind(x)].c};margin-right:8px;vertical-align:2px"></i>${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
+    el.innerHTML=`${back?`<button class="ovback" onclick="ovSel('${back.hex}')">‹ Back to ${esc(label(back))}</button>`:''}<div class="ovair">Around you</div><div class="ovfl" style="font-size:40px">${l.length} aircraft</div><div class="ovm" style="margin-top:6px">Tap one on the map or in the list.</div><div class="ovlist">`+l.map(x=>`<button onclick="ovSel('${x.hex}')"><span class="${x.mil?'mil':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${KIND[kind(x)].c};margin-right:8px;vertical-align:2px"></i>${x.mil?'★ ':''}${esc(label(x))}</span><small>${esc(!x.mil&&route(x)?cities(route(x)):shortType(x)||x.t||'')}</small><i>${altFt(x)?n0(altFt(x))+' ft · ':''}${x.d.toFixed(x.d<10?1:0)} mi ${cmp(x.b)}</i></button>`).join('')+'</div>';return}
   if(!a){el.innerHTML=`<div class="ovempty">${lastOK?(milOnly?'No military aircraft within 60 miles right now. Tankers and cargo planes from Travis and spy planes from Beale come through often, so check back.':'No planes within 15 miles right now.'):'Looking for planes…'}</div>`;return}
   const r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0;
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
-    prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(r.names[0]||'')}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(r.names[r.names.length-1]||'')}</small></div></div>
+    prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(city(r,0))}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(city(r,r.codes.length-1))}</small></div></div>
       <div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}
   el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ Back to all aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r&&a.r!==label(a)?' · '+esc(a.r):''}</div></div><button class="ovabout" onclick="ovPopOpen('${a.hex}')">About this aircraft</button></div>${prog}
@@ -5262,7 +5270,7 @@ window.ovPopOpen=async hex=>{const a=all.find(x=>x.hex===hex);if(!a)return;const
       ${callsign(a)?`<div class="kv"><span>Callsign</span><b>${esc(callsign(a))}</b></div>`:''}
       ${op?`<div class="kv"><span>Operator</span><b>${esc(op)}</b></div>`:''}
       ${yr?`<div class="kv"><span>Built</span><b>${yr} · ${new Date().getFullYear()-yr} years old</b></div>`:''}
-      ${r?`<div class="kv"><span>Route</span><b>${esc(r.codes.join(' → '))}</b></div>`:''}
+      ${r?`<div class="kv"><span>Route</span><b>${esc(city(r,0)+' ('+r.codes[0]+') → '+city(r,r.codes.length-1)+' ('+r.codes[r.codes.length-1]+')')}</b></div>`:''}
       <div class="kv"><span>Transponder</span><b>${esc(a.hex.toUpperCase())}</b></div>
       <div class="sh">Right now</div>
       <div class="kv"><span>Altitude</span><b>${alt?n0(alt)+' ft':'—'}</b></div>
