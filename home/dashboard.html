@@ -46,7 +46,7 @@ body.walnut,body.slate,body.blueprint,body.vice,body.motorsport{--core:color-mix
 :is(body.walnut,body.slate,body.blueprint,body.vice,body.macan,body.motorsport) :is(.btn.go.pulse,.rmplay.pulse){box-shadow:0 0 10px 1px color-mix(in srgb,var(--glow) 65%,transparent),0 0 34px 8px color-mix(in srgb,var(--glow) 34%,transparent)}
 :is(body.walnut,body.slate,body.blueprint,body.vice,body.macan,body.motorsport) :is(.btn.pwlit,.menu .tvrrow.lit .tvrp){box-shadow:0 0 8px 1px color-mix(in srgb,var(--glow) 65%,transparent),0 0 24px 5px color-mix(in srgb,var(--glow) 32%,transparent)}
 :is(body.walnut,body.slate,body.blueprint,body.vice,body.macan,body.motorsport) :is(.btn.go.pulse,.rmplay.pulse,.btn.pwlit,.menu .tvrrow.lit .tvrp) svg{filter:drop-shadow(0 0 1.5px var(--core)) drop-shadow(0 0 4px var(--glow))}
-body.chalk .btn.go.pulse,body.chalk .rmplay.pulse,body.chalk .btn.pwlit{box-shadow:0 0 6px 0 color-mix(in srgb,var(--glow) 50%,transparent)}
+body.chalk :is(.btn.go.pulse,.rmplay.pulse,.btn.pwlit,.menu .tvrrow.lit .tvrp){border-width:1.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 10%,transparent),0 3px 12px -2px color-mix(in srgb,var(--glow) 35%,transparent)!important}body.chalk :is(.btn.go.pulse,.rmplay.pulse,.btn.pwlit,.menu .tvrrow.lit .tvrp) svg{color:var(--glow)!important;filter:none!important}
 body.macan .rmplay,body.chalk .rmplay{border:2px solid var(--accent)!important}
 body.pstyle .grp,body.pstyle .card,body.pstyle .sheetbox{border-color:var(--line)!important;background:var(--panel)}
 body.pstyle .sec h2,body.pstyle .sec h3,body.pstyle .muted,body.pstyle .lbl{text-transform:uppercase;letter-spacing:.16em}
@@ -1206,7 +1206,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-24 6:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-24 6:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
