@@ -1237,7 +1237,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 3:15a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 3:25a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -5162,22 +5162,30 @@ async function fetchRoutes(list){if(hubPlanes())return;const need=list.filter(a=
     const j=r.ok?await r.json():[];need.forEach(a=>routes[callsign(a)]=null);(j||[]).forEach(x=>{if(!x||!x.callsign)return;const ap=x._airports||[];
       routes[x.callsign]=ap.length>=2&&x.plausible!==0?{codes:ap.map(p=>p.iata||p.icao),names:ap.map(p=>p.location||p.name),lat:ap.map(p=>+p.lat),lon:ap.map(p=>+p.lon)}:null})}catch(e){need.forEach(a=>routes[callsign(a)]=null)}}
 // backup route source (adsbdb.com) for airline flights the hub has no route for: nearest first, a few at a time, each asked once.
-// It doesn't know where the plane is, so a route that doesn't pass near the plane (an old or wrong one) is dropped.
 const asked={};let moreBusy=false;
-async function moreRoutes(){if(moreBusy)return;const now=Date.now(),need=(full?all:ac).filter(a=>/^[A-Z]{3}\d/.test(callsign(a))&&!a.mil&&!routes[callsign(a)]&&!(asked[callsign(a)]>now))
+async function moreRoutes(){if(moreBusy)return;const now=Date.now(),need=(full?all:ac).filter(a=>/^[A-Z]{3}\d/.test(callsign(a))&&!a.mil&&!route(a)&&!(asked[callsign(a)]>now))
     .sort((x,y)=>(y.hex===sel)-(x.hex===sel)||x.d-y.d).slice(0,8);if(!need.length)return;moreBusy=true;let got=0;
   try{await Promise.all(need.map(async a=>{const c=callsign(a);asked[c]=now+10*60000;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const q=await fetch('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(c),{signal:ctl.signal});
       if(q.status===404){clearTimeout(to);asked[c]=now+6*3600000;return}if(!q.ok){clearTimeout(to);return}const j=await q.json();clearTimeout(to);const f=j&&j.response&&j.response.flightroute;if(!f||!f.origin||!f.destination)return;asked[c]=now+6*3600000;
       const ap=[f.origin,f.midpoint,f.destination].filter(Boolean),rt={codes:ap.map(p=>p.iata_code||p.icao_code),names:ap.map(p=>p.municipality||p.name),lat:ap.map(p=>+p.latitude),lon:ap.map(p=>+p.longitude)};
-      let ok=false;for(let i=0;i<ap.length-1;i++){const d0=dist(rt.lat[i],rt.lon[i],rt.lat[i+1],rt.lon[i+1]);if(dist(rt.lat[i],rt.lon[i],a.lat,a.lon)+dist(a.lat,a.lon,rt.lat[i+1],rt.lon[i+1])-d0<=Math.max(100,d0*.15))ok=true}
-      if(ok&&!routes[c]){routes[c]=rt;got++}}catch(e){}}))}finally{moreBusy=false}
+      routes2[c]=rt;if(route(a))got++}catch(e){}}))}finally{moreBusy=false}
   if(got){drawCard();if(full){drawMap();drawSide()}}}
 // from/to for the leg it's flying now: flights with stops list every airport (LAX-SFO-LAX), so take the leg that fits its position and heading
-function route(a){const r=routes[callsign(a)];if(!r||!r.codes||r.codes.length<3)return r||null;let best=0,bs=1e9;
-  for(let i=0;i<r.codes.length-1;i++){const la=r.lat[i],lo=r.lon[i],lb=r.lat[i+1],lp=r.lon[i+1];let sc=dist(la,lo,a.lat,a.lon)+dist(a.lat,a.lon,lb,lp)-dist(la,lo,lb,lp);
-    if(a.track!=null){const f=Math.PI/180,y=Math.sin((lp-a.lon)*f)*Math.cos(lb*f),x=Math.cos(a.lat*f)*Math.sin(lb*f)-Math.sin(a.lat*f)*Math.cos(lb*f)*Math.cos((lp-a.lon)*f),off=Math.abs(((Math.atan2(y,x)/f-a.track)%360+540)%360-180);sc+=off*3}
-    if(sc<bs){bs=sc;best=i}}
-  const c=k=>[r[k][best],r[k][best+1]];return {codes:c('codes'),names:c('names'),lat:c('lat'),lon:c('lon')}}
+// and only if it fits: the plane has to be near the path between the two cities, and once it's well clear of both airports it has to be
+// flying toward the destination (the free lists keep old routes for reused flight numbers). A route that doesn't fit isn't shown, never guessed.
+function fitLeg(r,a){if(!r||!r.codes||r.codes.length<2)return null;let best=-1,bs=1e9;
+  for(let i=0;i<r.codes.length-1;i++){const la=r.lat[i],lo=r.lon[i],lb=r.lat[i+1],lp=r.lon[i+1],d0=dist(la,lo,lb,lp),dA=dist(la,lo,a.lat,a.lon),dB=dist(a.lat,a.lon,lb,lp),off=a.track!=null?Math.abs((brg(a.lat,a.lon,lb,lp)-a.track+540)%360-180):0;
+    if(dA+dB-d0>Math.max(100,d0*.15)||(dA>80&&dB>80&&off>75))continue;const sc=dA+dB-d0+off*3;if(sc<bs){bs=sc;best=i}}
+  if(best<0)return null;const c=k=>[r[k][best],r[k][best+1]];return {codes:c('codes'),names:c('names'),lat:c('lat'),lon:c('lon')}}
+const routes2={};   // the backup source's answers, used when the hub's route is missing or doesn't fit
+// first choice: Flightradar24's live route, from its Home Assistant add-on (sensor.flightradar24_current_in_area) once it's installed
+const frSeen={};let frAt=0;
+function frRoute(a){if(typeof S==='undefined')return null;if(Date.now()-frAt>4000){frAt=Date.now();Object.values(S).forEach(e=>{if(!/^sensor\..*current_in_area$/.test(e.entity_id))return;(e.attributes&&Array.isArray(e.attributes.flights)?e.attributes.flights:[]).forEach(f=>{
+    const g=k=>['origin','destination'].map(w=>f['airport_'+w+'_'+k]),codes=g('code_iata').map((x,i)=>x||g('code_icao')[i]);if(!codes[0]||!codes[1])return;
+    const num=x=>x==null||x===''?NaN:+x,rt={codes,names:g('city').map((x,i)=>x||g('name')[i]||''),lat:g('latitude').map(num),lon:g('longitude').map(num)},hx=String(f.aircraft_icao_24bit||'').toLowerCase(),cs=String(f.callsign||'').trim();
+    if(hx)frSeen[hx+'|'+cs]=rt;if(cs)frSeen['|'+cs]=rt})})}
+  const c=callsign(a);return c?frSeen[String(a.hex).toLowerCase()+'|'+c]||frSeen['|'+c]||null:null}
+function route(a){const c=callsign(a);return frRoute(a)||fitLeg(routes[c],a)||fitLeg(routes2[c],a)}
 const city=(r,i)=>String(r.names&&r.names[i]||'').split(/[,\/(]/)[0].trim()||r.codes[i]||'';
 const cities=r=>city(r,0)+' → '+city(r,r.codes.length-1);
 // Wikipedia article for the type (found by search when it isn't in the list): summary text + a good photo
@@ -5305,7 +5313,7 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;con
   const r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0;
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
     prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(city(r,0))}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(city(r,r.codes.length-1))}</small></div></div>
-      <div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}
+      ${isNaN(t+done)?'':`<div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}`}
   el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ Back to all aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r&&a.r!==label(a)?' · '+esc(a.r):''}</div></div><button class="ovabout" onclick="ovPopOpen('${a.hex}')">About this aircraft</button></div>${prog}
     <div class="ovstats"><div class="ovst"><div>ALTITUDE</div><b>${alt?n0(alt):'—'}<small>ft</small></b></div><div class="ovst"><div>SPEED</div><b>${sp!=null?Math.round(sp):'—'}<small>mph</small></b></div>
