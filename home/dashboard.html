@@ -1206,7 +1206,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-24 6:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-24 6:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -5058,7 +5058,16 @@ const TYPES={
 const ALIAS={C5:'C5M',K46:'KC46',KC46A:'KC46',KC135:'K35R',K35E:'K35R',C30:'C130',C17A:'C17',U2S:'U2',RQ4:'Q4',GLHK:'Q4',F35A:'F35',F35B:'F35',F35C:'F35',F18:'F18S',FA18:'F18S',H60G:'H60',UH60:'H60',S70:'H60',CH47:'H47',T38C:'T38',B38:'B38M',BCS3:'A321'};
 // Wikipedia page for each type: its lead photo is the fallback when there's no photo of the exact plane
 const WIKI={C17:'Boeing_C-17_Globemaster_III',C5M:'Lockheed_C-5_Galaxy',KC46:'Boeing_KC-46_Pegasus',K35R:'Boeing_KC-135_Stratotanker',KC10:'McDonnell_Douglas_KC-10_Extender',C130:'Lockheed_C-130_Hercules',C30J:'Lockheed_Martin_C-130J_Super_Hercules',U2:'Lockheed_U-2',Q4:'Northrop_Grumman_RQ-4_Global_Hawk',F35:'Lockheed_Martin_F-35_Lightning_II',F18S:'Boeing_F/A-18E/F_Super_Hornet',F18H:'McDonnell_Douglas_F/A-18_Hornet',E18G:'Boeing_EA-18G_Growler',P8:'Boeing_P-8_Poseidon',E2:'Northrop_Grumman_E-2_Hawkeye',C2:'Grumman_C-2_Greyhound',V22:'Bell_Boeing_V-22_Osprey',H60:'Sikorsky_UH-60_Black_Hawk',H47:'Boeing_CH-47_Chinook',B52:'Boeing_B-52_Stratofortress',B1:'Rockwell_B-1_Lancer',B2:'Northrop_B-2_Spirit',T38:'Northrop_T-38_Talon',B738:'Boeing_737_Next_Generation',B739:'Boeing_737_Next_Generation',B737:'Boeing_737_Next_Generation',B38M:'Boeing_737_MAX',B39M:'Boeing_737_MAX',A320:'Airbus_A320_family',A321:'Airbus_A321',A20N:'Airbus_A320neo_family',A21N:'Airbus_A321neo',A319:'Airbus_A319',B752:'Boeing_757',B763:'Boeing_767',B772:'Boeing_777',B77W:'Boeing_777',B788:'Boeing_787_Dreamliner',B789:'Boeing_787_Dreamliner',E75L:'Embraer_E-Jet_family',CRJ9:'Bombardier_CRJ700_series',C172:'Cessna_172',PC12:'Pilatus_PC-12'};
-function wikiTitle(a){const t=String(a.t||'').toUpperCase(),k=TYPES[t]?t:ALIAS[t];return WIKI[k]||null}
+// common civil types and helicopters, so the search can't wander off (AS50 once matched the .50 BMG cartridge)
+const WIKI_CIV={AS50:'Eurocopter_AS350_Écureuil',AS55:'Eurocopter_AS355_Écureuil_2',AS65:'Eurocopter_AS365_Dauphin',EC30:'Eurocopter_EC130',EC35:'Eurocopter_EC135',EC45:'Eurocopter_EC145',EC55:'Eurocopter_EC155',H160:'Airbus_Helicopters_H160',
+  B06:'Bell_206',B407:'Bell_407',B412:'Bell_412',B429:'Bell_429',B505:'Bell_505_Jet_Ranger_X',A109:'AgustaWestland_AW109',A139:'AgustaWestland_AW139',A169:'AgustaWestland_AW169',S76:'Sikorsky_S-76',R22:'Robinson_R22',R44:'Robinson_R44',R66:'Robinson_R66',H500:'MD_Helicopters_MD_500',UH1:'Bell_UH-1_Iroquois',H60:'Sikorsky_UH-60_Black_Hawk',
+  C172:'Cessna_172',C182:'Cessna_182_Skylane',C152:'Cessna_152',C150:'Cessna_150',C206:'Cessna_206',C208:'Cessna_208_Caravan',C210:'Cessna_210_Centurion',C310:'Cessna_310',C414:'Cessna_414',C510:'Cessna_Citation_Mustang',C525:'Cessna_CitationJet/M2',C560:'Cessna_Citation_V',C56X:'Cessna_Citation_Excel',C680:'Cessna_Citation_Sovereign',C68A:'Cessna_Citation_Latitude',C700:'Cessna_Citation_Longitude',C750:'Cessna_Citation_X',
+  SR20:'Cirrus_SR20',SR22:'Cirrus_SR22',S22T:'Cirrus_SR22',SF50:'Cirrus_Vision_SF50',P28A:'Piper_PA-28_Cherokee',P28R:'Piper_PA-28R_Cherokee_Arrow',PA32:'Piper_PA-32',PA34:'Piper_PA-34_Seneca',PA44:'Piper_PA-44_Seminole',PA46:'Piper_PA-46',M600:'Piper_M600',BE35:'Beechcraft_Bonanza',BE36:'Beechcraft_Bonanza',BE58:'Beechcraft_Baron',BE20:'Beechcraft_Super_King_Air',BE9L:'Beechcraft_King_Air',B350:'Beechcraft_King_Air_350',PC12:'Pilatus_PC-12',PC24:'Pilatus_PC-24',TBM7:'SOCATA_TBM',TBM8:'SOCATA_TBM',TBM9:'Daher_TBM_900',
+  DA40:'Diamond_DA40_Diamond_Star',DA42:'Diamond_DA42_Twin_Star',M20P:'Mooney_M20',M20T:'Mooney_M20',GLF4:'Gulfstream_IV',GLF5:'Gulfstream_V',GLF6:'Gulfstream_G650',GLEX:'Bombardier_Global_Express',CL30:'Bombardier_Challenger_300',CL35:'Bombardier_Challenger_300',CL60:'Bombardier_Challenger_600_series',E55P:'Embraer_Phenom_300',E50P:'Embraer_Phenom_100',LJ45:'Learjet_45',LJ75:'Learjet_75',FA7X:'Dassault_Falcon_7X',F2TH:'Dassault_Falcon_2000',HDJT:'Honda_HA-420_HondaJet',
+  B737:'Boeing_737',B738:'Boeing_737_Next_Generation',B739:'Boeing_737_Next_Generation',B38M:'Boeing_737_MAX',B39M:'Boeing_737_MAX',B752:'Boeing_757',B763:'Boeing_767',B772:'Boeing_777',B77W:'Boeing_777',B788:'Boeing_787_Dreamliner',B789:'Boeing_787_Dreamliner',B744:'Boeing_747-400',B748:'Boeing_747-8',
+  A319:'Airbus_A320_family',A320:'Airbus_A320_family',A321:'Airbus_A321',A20N:'Airbus_A320neo_family',A21N:'Airbus_A321neo',A332:'Airbus_A330',A333:'Airbus_A330',A359:'Airbus_A350',E170:'Embraer_E-Jet_family',E175:'Embraer_E-Jet_family',E75L:'Embraer_E-Jet_family',CRJ2:'Bombardier_CRJ100/200',CRJ7:'Bombardier_CRJ700_series',CRJ9:'Bombardier_CRJ700_series',DH8D:'De_Havilland_Canada_Dash_8',AT76:'ATR_72',MD11:'McDonnell_Douglas_MD-11'};
+const AIRY=/aircraft|airplane|aeroplane|airliner|helicopter|rotorcraft|\bjet\b|jetliner|business jet|turboprop|airlifter|airship|glider|biplane|monoplane|bomber|fighter|tanker|transport plane|light plane|trainer|utility plane/i;
+function wikiTitle(a){const t=String(a.t||'').toUpperCase(),k=TYPES[t]?t:ALIAS[t];return WIKI[k]||WIKI_CIV[t]||null}
 function typeInfo(t){if(!t)return null;t=String(t).toUpperCase();return TYPES[t]||TYPES[ALIAS[t]]||null}
 
 /* ---- maths ---- */
@@ -5109,8 +5118,11 @@ const wikiCache={};
 function wikiInfo(a){const key=String(a.t||a.desc||'').toUpperCase();if(!key)return Promise.resolve(null);if(wikiCache[key])return wikiCache[key];
   return wikiCache[key]=(async()=>{try{let title=wikiTitle(a);
     if(!title&&(a.desc||a.t)){const q=(a.desc||'').replace(/\b(\w)(\w*)/g,(m,f,r)=>f+r.toLowerCase())||a.t;
-      const j=await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=1&srsearch='+encodeURIComponent(q+' aircraft')).then(r=>r.json());
-      title=j&&j.query&&j.query.search&&j.query.search[0]&&j.query.search[0].title.replace(/ /g,'_')}
+      const j=await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=5&srsearch='+encodeURIComponent(q+' aircraft')).then(r=>r.json());
+      const hits=(j&&j.query&&j.query.search||[]).filter(h=>AIRY.test(h.title+' '+(h.snippet||'').replace(/<[^>]+>/g,'')));
+      // only accept a search hit whose own article says it's an aircraft
+      for(const h of hits.slice(0,3)){const t=h.title.replace(/ /g,'_');const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(r=>r.json()).catch(()=>null);
+        if(w&&w.type!=='disambiguation'&&AIRY.test((w.description||'')+' '+(w.extract||'').slice(0,300))){title=t;break}}}
     if(!title)return null;const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(r=>r.json());if(!w||w.type==='disambiguation')return null;
     const th=w.thumbnail&&w.thumbnail.source,og=w.originalimage&&w.originalimage.source;
     const sent=(w.extract||'').split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0,3).join(' ');
