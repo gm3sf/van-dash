@@ -1239,7 +1239,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 12:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-25 7:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -5211,16 +5211,18 @@ async function moreRoutes(){if(moreBusy)return;const now=Date.now(),need=(full?a
 // flying toward the destination (the free lists keep old routes for reused flight numbers). A route that doesn't fit isn't shown, never guessed.
 function fitLeg(r,a){if(!r||!r.codes||r.codes.length<2)return null;let best=-1,bs=1e9;
   for(let i=0;i<r.codes.length-1;i++){const la=r.lat[i],lo=r.lon[i],lb=r.lat[i+1],lp=r.lon[i+1],d0=dist(la,lo,lb,lp),dA=dist(la,lo,a.lat,a.lon),dB=dist(a.lat,a.lon,lb,lp),off=a.track!=null?Math.abs((brg(a.lat,a.lon,lb,lp)-a.track+540)%360-180):0;
-    if(dA+dB-d0>Math.max(100,d0*.15)||(dA>80&&dB>80&&off>75))continue;const sc=dA+dB-d0+off*3;if(sc<bs){bs=sc;best=i}}
+    // away: how far its heading is from "flying away from the origin" (a flight from Mexico can't be over Tahoe heading south)
+    const away=a.track!=null?Math.abs((brg(la,lo,a.lat,a.lon)-a.track+540)%360-180):0,high=altFt(a)>20000;
+    if(dA+dB-d0>Math.max(80,d0*.1)||(dA>80&&dB>80&&off>50)||(dA>80&&(dB>80||high)&&away>75)||(high&&dB<40&&dA>80&&(a.baro_rate||a.geom_rate||0)>-300))continue;const sc=dA+dB-d0+off*3;if(sc<bs){bs=sc;best=i}}
   if(best<0)return null;const c=k=>[r[k][best],r[k][best+1]];return {codes:c('codes'),names:c('names'),lat:c('lat'),lon:c('lon')}}
 const routes2={};   // the backup source's answers, used when the hub's route is missing or doesn't fit
 // first choice: Flightradar24's live route, from its Home Assistant add-on (sensor.flightradar24_current_in_area) once it's installed
 const frSeen={};let frAt=0;
 function frRoute(a){if(typeof S==='undefined')return null;if(Date.now()-frAt>4000){frAt=Date.now();Object.values(S).forEach(e=>{if(!/^sensor\..*current_in_area$/.test(e.entity_id))return;(e.attributes&&Array.isArray(e.attributes.flights)?e.attributes.flights:[]).forEach(f=>{
     const g=k=>['origin','destination'].map(w=>f['airport_'+w+'_'+k]),codes=g('code_iata').map((x,i)=>x||g('code_icao')[i]);if(!codes[0]||!codes[1])return;
-    const num=x=>x==null||x===''?NaN:+x,rt={codes,names:g('city').map((x,i)=>x||g('name')[i]||''),lat:g('latitude').map(num),lon:g('longitude').map(num),f},hx=String(f.aircraft_icao_24bit||'').toLowerCase(),cs=String(f.callsign||'').trim();
+    const num=x=>x==null||x===''?NaN:+x,rt={codes,names:g('city').map((x,i)=>x||g('name')[i]||''),lat:g('latitude').map(num),lon:g('longitude').map(num),f,at:frAt},hx=String(f.aircraft_icao_24bit||'').toLowerCase(),cs=String(f.callsign||'').trim();
     if(hx)frSeen[hx+'|'+cs]=rt;if(cs)frSeen['|'+cs]=rt})})}
-  const c=callsign(a);return c?frSeen[String(a.hex).toLowerCase()+'|'+c]||frSeen['|'+c]||null:null}
+  const c=callsign(a);const rt=c&&(frSeen[String(a.hex).toLowerCase()+'|'+c]||frSeen['|'+c]);return rt&&Date.now()-rt.at<30*60000?rt:null}   // a flight number flies other routes on other days
 function route(a){const c=callsign(a);return frRoute(a)||fitLeg(routes[c],a)||fitLeg(routes2[c],a)}
 // ---- Flightradar24 times: shown in each airport's own time, like the iPhone's flight preview ----
 function frT(f,w,t){const z=w==='dep'?'origin':'destination',off=+f['airport_'+z+'_timezone_offset']||0,ab=f['airport_'+z+'_timezone_abbr']||'';if(!t)return '';const L=x=>new Date((x+off)*1000),d=L(t),n=L(Date.now()/1000),o={timeZone:'UTC'};
@@ -5396,7 +5398,7 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;
   const r=route(a),op=operator(a),alt=altFt(a),sp=mph(a),vr=a.baro_rate||a.geom_rate||0;
   let prog='';if(r&&r.lat.length>=2){const t=dist(r.lat[0],r.lon[0],r.lat[r.lat.length-1],r.lon[r.lon.length-1]),done=dist(r.lat[0],r.lon[0],a.lat,a.lon);const f=Math.max(.02,Math.min(.98,done/t));
     prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(city(r,0))}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(city(r,r.codes.length-1))}</small></div></div>
-      ${isNaN(t+done)?'':`<div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.max(0,Math.round(t-done))} mi to go</span></div>`}`}
+      ${isNaN(t+done)?'':`<div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.round(dist(a.lat,a.lon,r.lat[r.lat.length-1],r.lon[r.lon.length-1]))} mi to go</span></div>`}`}
   if(r&&r.f)prog+=frTimes(r.f);
   el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ Back to all aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r&&a.r!==label(a)?' · '+esc(a.r):''}</div></div><button class="ovabout" onclick="ovPopOpen('${a.hex}')">About this aircraft</button></div>${prog}
