@@ -1239,7 +1239,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-25 7:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 11:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -2812,13 +2812,19 @@ function modeTap(k){const L=myRoom&&S[lead(myRoom)];if(!L)return;
 function sceneBtns(){return `<button class="btn" onclick="openSceneSheet()"><svg class="hi" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Scenes${scenes.length?' · '+scenes.length:''}</button>`}
 async function loadScenes(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_dash_scenes'});scenes=(r&&r.value)||[];renderMusicTile()}catch(e){}}
 function saveScenes(){wsReq({type:'frontend/set_user_data',key:'home_dash_scenes',value:scenes}).catch(()=>{})}
-function useScene(i){const sc=scenes[i];if(!sc)return;const ids=Object.keys(sc.vols).filter(id=>S[id]);if(!ids.length)return;
-  const L=ids.includes(myRoom)?myRoom:ids[0],others=ids.filter(x=>x!==L);
+function useScene(i){const sc=scenes[i];if(!sc)return;const ids=Object.keys(sc.vols).filter(id=>S[id]&&S[id].state!=='unavailable');if(!ids.length){flash('Those speakers aren’t available right now',3000);return}
+  // the group has to be built on the speaker that is actually leading (Sonos ignores a join aimed at a group member)
+  const busy=x=>['playing','paused'].includes((S[lead(x)]||{}).state),cands=[myRoom&&lead(myRoom),...ids.map(lead),...ids].filter(Boolean);
+  let L=cands.find(x=>ids.includes(x)&&lead(x)===x&&busy(x))||cands.find(x=>ids.includes(x)&&busy(x))||ids[0];
+  const others=ids.filter(x=>x!==L);
   // drop speakers that aren't part of this scene out of the leader's group
   (S[L].attributes.group_members||[]).filter(x=>x!==L&&!ids.includes(x)).forEach(x=>call('media_player','unjoin',{},x));
-  if(others.length)call('media_player','join',{group_members:others},L);
-  ids.forEach((id,k)=>setTimeout(()=>call('media_player','volume_set',{volume_level:sc.vols[id]/100},id),600+k*150));
-  if(S[L].state==='paused')setTimeout(()=>call('media_player','media_play',{},L),900)}
+  const hop=lead(L)!==L;if(hop)call('media_player','unjoin',{},L);   // it was following another speaker: free it first
+  setTimeout(()=>{if(others.length)call('media_player','join',{group_members:others},L)},hop?700:0);
+  ids.forEach((id,k)=>setTimeout(()=>call('media_player','volume_set',{volume_level:sc.vols[id]/100},id),(hop?1400:700)+k*150));
+  setTimeout(()=>{const n=S[lead(L)]||S[L];if(n&&n.state==='paused')call('media_player','media_play',{},n.entity_id)},hop?1700:1000);
+  flash('“'+sc.name+'” · '+ids.map(x=>nm(S[x])).join(', '),2500);
+  setTimeout(()=>{const g=(S[lead(L)]||{attributes:{}}).attributes.group_members||[];const miss=ids.filter(x=>!g.includes(x));if(miss.length)flash('Sonos didn’t add '+miss.map(x=>nm(S[x])).join(', ')+'. Try again.',3500)},6000)}
 // Scenes window: save what's playing now under any name, tap a saved one to play it, edit (rename + each room's level) or delete
 let sceneSheet=null;
 function openSceneSheet(){sceneSheet={edit:null};renderSceneSheet()}
