@@ -928,6 +928,182 @@ def den_audio_worker():
 threading.Thread(target=den_audio_worker, daemon=True).start()
 
 
+# ---------- Paprika (Stephanie's recipes, meal plan and grocery list), read-only ----------
+# Paprika has no official API; this uses the same sync service the app uses. Her login lives in secrets.env
+# (PAPRIKA_EMAIL / PAPRIKA_PASSWORD). The hub keeps a copy of the recipes (photos too) and serves it to the dashboard
+# on port 8788; sensor.paprika tells the dashboard where. Nothing is ever written back to Paprika.
+import gzip
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PAP_API = "https://www.paprikaapp.com/api/"
+PAP_PORT = 8788
+PAP_DIR = os.path.join(HOME, "paprika")
+PAP = {"recipes": {}, "list": [], "meals": [], "groceries": [], "cats": {}, "at": 0, "err": ""}
+pap_tok = {"t": None}
+
+
+def pap_read(r):
+    with urllib.request.urlopen(r, timeout=30) as resp:
+        t = resp.read()
+        if resp.headers.get("Content-Encoding") == "gzip" or t[:2] == b"\x1f\x8b":
+            t = gzip.decompress(t)
+        return json.loads(t) if t else None
+
+
+def pap_login():
+    body = urllib.parse.urlencode({"email": S["PAPRIKA_EMAIL"], "password": S["PAPRIKA_PASSWORD"]}).encode()
+    r = urllib.request.Request(PAP_API + "v2/account/login/", data=body, headers={"User-Agent": "Paprika Recipe Manager 3/3.8.4 (Macintosh)", "Content-Type": "application/x-www-form-urlencoded"})
+    pap_tok["t"] = (pap_read(r) or {}).get("result", {}).get("token")
+    return pap_tok["t"]
+
+
+def pap_get(path):
+    # v2 with a login token; if that is refused, the older v1 with the same email/password
+    for attempt in range(2):
+        if not pap_tok["t"]:
+            try:
+                pap_login()
+            except Exception as e:
+                log("paprika login:", e)
+        if pap_tok["t"]:
+            try:
+                r = urllib.request.Request(PAP_API + "v2/sync/" + path + "/", headers={"Authorization": "Bearer " + pap_tok["t"], "User-Agent": "Paprika Recipe Manager 3/3.8.4 (Macintosh)", "Accept-Encoding": "gzip"})
+                return (pap_read(r) or {}).get("result")
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403) and attempt == 0:
+                    pap_tok["t"] = None
+                    continue
+                raise
+        break
+    auth = base64.b64encode((S["PAPRIKA_EMAIL"] + ":" + S["PAPRIKA_PASSWORD"]).encode()).decode()
+    r = urllib.request.Request(PAP_API + "v1/sync/" + path + "/", headers={"Authorization": "Basic " + auth, "User-Agent": "gus-dashboard/1.0", "Accept-Encoding": "gzip"})
+    return (pap_read(r) or {}).get("result")
+
+
+def pap_lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.168.68.20", 80))
+        return s.getsockname()[0]
+    finally:
+        s.close()
+
+
+def pap_sync():
+    os.makedirs(os.path.join(PAP_DIR, "photos"), exist_ok=True)
+    cache_f = os.path.join(PAP_DIR, "recipes.json")
+    if not PAP["recipes"] and os.path.exists(cache_f):
+        try:
+            PAP["recipes"] = json.load(open(cache_f))
+        except Exception:
+            PAP["recipes"] = {}
+    try:
+        PAP["cats"] = {c["uid"]: c.get("name", "") for c in (pap_get("categories") or [])}
+    except Exception as e:
+        log("paprika categories:", e)
+    have, changed = PAP["recipes"], 0
+    index = pap_get("recipes") or []
+    alive = set()
+    for it in index:
+        uid, h = it.get("uid"), it.get("hash")
+        alive.add(uid)
+        if uid in have and have[uid].get("hash") == h:
+            continue
+        try:
+            r = pap_get("recipe/" + uid) or {}
+        except Exception as e:
+            log("paprika recipe", uid, e)
+            continue
+        r["hash"] = h
+        pic = r.get("photo_url") or r.get("image_url")
+        r["has_photo"] = False
+        if pic:
+            try:
+                data = urllib.request.urlopen(urllib.request.Request(pic, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+                open(os.path.join(PAP_DIR, "photos", uid + ".jpg"), "wb").write(data)
+                r["has_photo"] = True
+            except Exception as e:
+                log("paprika photo", uid, e)
+        r.pop("photo_url", None)
+        r.pop("photo_data", None)
+        have[uid] = r
+        changed += 1
+    for uid in list(have):
+        if uid not in alive:
+            have.pop(uid, None)
+            changed += 1
+    if changed:
+        json.dump(have, open(cache_f, "w"))
+        log("paprika: %d recipes (%d updated)" % (len(have), changed))
+    PAP["list"] = sorted(({"uid": u, "name": r.get("name", ""), "cats": [PAP["cats"].get(c, "") for c in (r.get("categories") or []) if PAP["cats"].get(c)],
+                           "time": r.get("total_time") or r.get("cook_time") or "", "photo": r.get("has_photo", False), "fav": bool(r.get("on_favorites")), "rating": r.get("rating") or 0}
+                          for u, r in have.items() if not r.get("in_trash")), key=lambda x: x["name"].lower())
+    today = time.strftime("%Y-%m-%d")
+    meals = [m for m in (pap_get("meals") or []) if (m.get("date") or "")[:10] >= today]
+    PAP["meals"] = sorted(({"date": m.get("date", "")[:10], "type": m.get("type", 0), "name": m.get("name") or (have.get(m.get("recipe_uid") or "", {}).get("name", "")), "uid": m.get("recipe_uid") or ""} for m in meals),
+                          key=lambda m: (m["date"], m["type"]))[:40]
+    PAP["groceries"] = [{"name": g.get("name", ""), "aisle": g.get("aisle") or "", "recipe": g.get("recipe") or ""} for g in (pap_get("groceries") or []) if not g.get("purchased")]
+    PAP["at"], PAP["err"] = time.time(), ""
+
+
+class PapHandler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype="application/json"):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store" if ctype == "application/json" else "max-age=86400")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        p = urllib.parse.urlparse(self.path).path.rstrip("/")
+        if p == "/paprika/home":
+            return self.send(200, json.dumps({"recipes": PAP["list"], "meals": PAP["meals"], "groceries": PAP["groceries"], "at": PAP["at"], "err": PAP["err"]}).encode())
+        m = re.match(r"/paprika/recipe/([\w-]+)$", p)
+        if m and m.group(1) in PAP["recipes"]:
+            r = PAP["recipes"][m.group(1)]
+            keep = {k: r.get(k) for k in ("uid", "name", "ingredients", "directions", "notes", "servings", "prep_time", "cook_time", "total_time", "source", "source_url", "rating", "has_photo", "nutritional_info", "description")}
+            keep["cats"] = [PAP["cats"].get(c, "") for c in (r.get("categories") or []) if PAP["cats"].get(c)]
+            return self.send(200, json.dumps(keep).encode())
+        m = re.match(r"/paprika/photo/([\w-]+)\.jpg$", p)
+        if m:
+            f = os.path.join(PAP_DIR, "photos", m.group(1) + ".jpg")
+            if os.path.exists(f):
+                return self.send(200, open(f, "rb").read(), "image/jpeg")
+        self.send(404, b"{}")
+
+
+def paprika_worker():
+    if not S.get("PAPRIKA_EMAIL") or not S.get("PAPRIKA_PASSWORD"):
+        log("paprika: no PAPRIKA_EMAIL / PAPRIKA_PASSWORD in secrets.env, skipping")
+        return
+    try:
+        srv = ThreadingHTTPServer(("0.0.0.0", PAP_PORT), PapHandler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+    except Exception as e:
+        log("paprika server:", e)
+        return
+    while True:
+        try:
+            pap_sync()
+        except Exception as e:
+            PAP["err"] = str(e)[:200]
+            log("paprika:", e)
+        try:
+            ha("states/sensor.paprika", {"state": "ok" if not PAP["err"] else "error", "attributes": {
+                "friendly_name": "Paprika", "url": "http://%s:%d/paprika/" % (pap_lan_ip(), PAP_PORT), "recipes": len(PAP["list"]),
+                "groceries": len(PAP["groceries"]), "updated": int(PAP["at"]), "error": PAP["err"]}})
+        except Exception as e:
+            log("paprika sensor:", e)
+        time.sleep(600)
+
+
+threading.Thread(target=paprika_worker, daemon=True).start()
+
+
 def all_speakers():
     out = {}
     for e in ha("states") or []:
