@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 4:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 4:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5901,7 +5901,7 @@ window.kcStyle=v=>{st.ts=v;save();const f=document.getElementById('kcFloat');if(
 // Bars: each timer is a tall bar that drains as its time runs out; drag a bar that isn't running to set it; "+" adds the other timer
 const BARMAX=ms=>Math.max(3600000,ms);
 const shared=()=>t2.on&&(tm.end||tm.left>0||ringing||tm.idle);   // two bars: same scale (the longer timer), so 10 min reads about half of 21 min
-let SCLfix=0;const SCL=()=>Math.max(1000,tm.set*1000,tm.left,t2.set*1000,t2.left);   // the longer timer fills its bar; while a bar is being dragged, both use 0-60 min   // two bars: one 0-60 min (or longer) scale for both, so level bars = equal time
+let SCLfix=0;let SCLhold=0;const SCL=()=>SCLhold||Math.max(1000,tm.set*1000,tm.left,t2.set*1000,t2.left);   // the longer timer fills its bar; while a bar is being dragged, both use 0-60 min   // two bars: one 0-60 min (or longer) scale for both, so level bars = equal time
 const runScale=set=>shared()?SCL():Math.max(1,set);
 function barCol(k){const A=k==='a',T=A?tm:t2,ms=A?remain():remain2(),rg=A?ringing:ring2,run=!!T.end,[nm,c]=LBL(A?lab1():lab2()),set=T.set*1000;
   const pz=!run&&ms>0&&ms<set-500,dr=run||pz,fr=rg?0:shared()?Math.min(1,ms/SCL()):dr?Math.min(1,ms/runScale(set)):Math.min(1,ms/BARMAX(set)),sc=shared()?SCL():BARMAX(set),lbl=shared()||!dr;   // paused keeps its own scale; a bar being set uses 0-60 min
@@ -5919,10 +5919,11 @@ function barsHTML(){const a=tm.end||tm.left>0||ringing||tm.idle,live=tm.end||tm.
 function barsUpd(){const f=document.getElementById('kcFloat');if(!f||!f.classList.contains('bars'))return;f.querySelectorAll('.kbcol').forEach(cEl=>{const A=cEl.dataset.k==='a',T=A?tm:t2,ms=A?remain():remain2(),rg=A?ringing:ring2;if(rg)return;
   const t=cEl.querySelector('.kbt'),fl=cEl.querySelector('.kbfill'),set=T.set*1000;if(t)t.textContent=fmt(ms);if(fl&&T.end)fl.style.height=Math.min(1,ms/(shared()?SCL():runScale(set)))*100+'%'})}
 function barDrag(f,e){const col=e.target.closest('.kbcol'),trk=e.target.closest('.kbtrk');if(!col||!trk)return false;const A=col.dataset.k==='a',T=A?tm:t2;if(T.end||(A?ringing:ring2))return false;
+  SCLhold=shared()?SCL():0;   // the other bar keeps its scale until she lets go
   const r=trk.getBoundingClientRect(),mx=shared()?(SCLfix=BARMAX(Math.max(tm.set*1000,t2.set*1000))):BARMAX(T.set*1000);
   const mv=ev=>{const fr=Math.max(0,Math.min(1,(r.bottom-ev.clientY)/r.height)),ms=Math.round(fr*mx/15000)*15000;T.left=ms;T.set=Math.round(ms/1000);if(A)tm.idle=false;
     const t=col.querySelector('.kbt'),fl=col.querySelector('.kbfill');if(t)t.textContent=fmt(ms);if(fl)fl.style.height=fr*100+'%'};
-  const up=()=>{SCLfix=0;trk.removeEventListener('pointermove',mv);trk.removeEventListener('pointerup',up);trk.removeEventListener('pointercancel',up);A?tSave():t2Save();fPaint();tPaint()};
+  const up=()=>{SCLfix=0;SCLhold=0;trk.removeEventListener('pointermove',mv);trk.removeEventListener('pointerup',up);trk.removeEventListener('pointercancel',up);A?tSave():t2Save();fPaint();tPaint()};
   trk.setPointerCapture(e.pointerId);trk.addEventListener('pointermove',mv);trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);mv(e);return true}
 function fPaint(){let f=document.getElementById('kcFloat');const live=tm.end||tm.left>0||ringing,on=(live||tm.idle||t2.on)&&!document.getElementById('kcSheet'),bd=document.getElementById('kcBadge');
   if(bd){const L=[];if(tm.end||tm.left>0)L.push(remain());if(t2.on&&(t2.end||t2.left>0))L.push(remain2());const v=ringing||ring2?'Done':L.length?fmt(Math.min(...L)):'';bd.hidden=!v;bd.textContent=v}
