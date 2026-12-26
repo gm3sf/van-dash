@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 5:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 5:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5859,7 +5859,7 @@ const tSave=()=>lsS('kcTm',tm);
 // second timer (Oven + Cooktop): runs on its own, shown beside the first as a second bar
 let t2=lsG('kcTm2',{end:0,left:0,set:300,on:false}),ring2=false;const t2Save=()=>lsS('kcTm2',t2);
 const remain2=()=>t2.end?Math.max(0,t2.end-Date.now()):t2.left;
-const LBL=k=>k==='cook'?['Cooktop','var(--kccook)']:['Oven','#e0102e'];const lab1=()=>tm.lab||'oven',lab2=()=>lab1()==='oven'?'cook':'oven';
+const LBL=k=>k==='cook'?['Other','var(--kccook)']:['Oven','#e0102e'];const lab1=()=>tm.lab||'oven',lab2=()=>lab1()==='oven'?'cook':'oven';
 function startChime(){if(ringT)return;ringN=0;audio();chime();ringT=setInterval(chime,1800)}function stopChime(){if(!ringing&&!ring2){clearInterval(ringT);ringT=0}}
 const remain=()=>tm.end?Math.max(0,tm.end-Date.now()):tm.left;
 const fmt=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
@@ -5892,7 +5892,7 @@ function tPaint(){const el=document.getElementById('kcTimer');if(!el)return;setT
   if(run||paused){el.innerHTML=`<span class="kclbl2">Timer${paused?' · paused':''}</span><span class="kct" id="kcTT">${fmt(remain())}</span><span class="sp"></span><button class="btn" onclick="kcAdd(60)">+1 min</button>${run?'<button class="btn" onclick="kcPause()">Pause</button>':'<button class="btn on" onclick="kcStart()">Resume</button>'}<button class="btn" onclick="kcStop()">Cancel</button>`;return}
   if(!tLive())el.insertAdjacentHTML('beforeend','');
   const H=[0,1,2,3,4,5],M=[...Array(60).keys()],S=[0,5,10,15,20,25,30,35,40,45,50,55],h=Math.floor(tm.set/3600),m=Math.floor(tm.set%3600/60),s=tm.set%60;
-  el.innerHTML=`<span class="kclbl2">Timer</span><div class="kcwheels"><div class="kcw" id="kcH" style="width:44px!important"></div><span class="kcunitlbl" style="min-width:0">h</span><div class="kcw" id="kcM" style="width:54px!important"></div><span class="kcunitlbl" style="min-width:0">m</span><div class="kcw" id="kcS" style="width:54px!important"></div><span class="kcunitlbl" style="min-width:0">s</span></div><span class="sp"></span><div class="kcts"><span>For</span><div class="kclab"><button class="${lab1()==='oven'?'on':''}" onclick="kcLab('oven')">Oven</button><button class="${lab1()==='cook'?'on':''}" onclick="kcLab('cook')">Cooktop</button></div></div><div class="kcts"><span>Style</span><div class="kctsb">
+  el.innerHTML=`<span class="kclbl2">Timer</span><div class="kcwheels"><div class="kcw" id="kcH" style="width:44px!important"></div><span class="kcunitlbl" style="min-width:0">h</span><div class="kcw" id="kcM" style="width:54px!important"></div><span class="kcunitlbl" style="min-width:0">m</span><div class="kcw" id="kcS" style="width:54px!important"></div><span class="kcunitlbl" style="min-width:0">s</span></div><span class="sp"></span><div class="kcts"><span>For</span><div class="kclab"><button class="${lab1()==='oven'?'on':''}" onclick="kcLab('oven')">Oven</button><button class="${lab1()==='cook'?'on':''}" onclick="kcLab('cook')">Other</button></div></div><div class="kcts"><span>Style</span><div class="kctsb">
     <button class="${!st.ts||st.ts==='box'?'on':''}" onclick="kcStyle('box')" title="Bars"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="7" height="24" rx="3"/><rect x="18" y="4" width="7" height="24" rx="3"/><path d="M9.5 15h2v11h-2zM20.5 21h2v5h-2z" class="redf"/></svg><small>Bars</small></button>
     <button class="${st.ts==='dial'?'on':''}" onclick="kcStyle('dial')" title="Macan dial"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M8.5 23.5A10.5 10.5 0 1 1 23.5 23.5" class="red"/><path d="M16 16l5-6"/></svg><small>Dial</small></button>
     <button class="${st.ts==='wind'?'on':''}" onclick="kcStyle('wind')" title="Wind-up timer"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><rect x="13.5" y="6" width="5" height="20" rx="2.5"/><path d="M16 1.5l-2 3h4z" class="redf"/></svg><small>Wind-up</small></button></div></div><button class="btn on" style="min-width:90px" onclick="kcStart()">Start</button>`;
