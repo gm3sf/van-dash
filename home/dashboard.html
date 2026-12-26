@@ -5900,8 +5900,10 @@ function windUpd(){const f=document.getElementById('kcFloat');if(!f||!f.classLis
 window.kcStyle=v=>{st.ts=v;save();const f=document.getElementById('kcFloat');if(f)f.remove();tPaint();fPaint()};
 // Bars: each timer is a tall bar that drains as its time runs out; drag a bar that isn't running to set it; "+" adds the other timer
 const BARMAX=ms=>Math.max(3600000,ms);
+const shared=()=>t2.on&&(tm.end||tm.left>0||ringing||tm.idle);   // two bars: same scale (the longer timer), so 10 min reads about half of 21 min
+const runScale=set=>shared()?Math.max(tm.set,t2.set)*1000:Math.max(1,set);
 function barCol(k){const A=k==='a',T=A?tm:t2,ms=A?remain():remain2(),rg=A?ringing:ring2,run=!!T.end,[nm,c]=LBL(A?lab1():lab2()),set=T.set*1000;
-  const pz=!run&&ms>0&&ms<set-500,dr=run||pz,fr=rg?0:dr?Math.min(1,ms/Math.max(1,set)):Math.min(1,ms/BARMAX(set));   // paused keeps its own scale; a bar being set uses 0-60 min
+  const pz=!run&&ms>0&&ms<set-500,dr=run||pz,fr=rg?0:dr?Math.min(1,ms/runScale(set)):Math.min(1,ms/BARMAX(set));   // paused keeps its own scale; a bar being set uses 0-60 min
   const act=A?{p:'kcPause()',s:'kcStart()',x:'kcStop()',r:'kcRepeat()'}:{p:"kcB('pause')",s:"kcB('start')",x:"kcB('stop')",r:"kcB('repeat')"};
   const btn=rg?`<button class="btn on" data-b onclick="${act.x}">Stop</button><button class="btn" data-b onclick="${act.r}">Repeat</button>`:
     run?`<button class="btn" data-b onclick="${act.p}">Pause</button><button class="btn" data-b onclick="${act.x}">Stop</button>`:
@@ -5914,7 +5916,7 @@ function barsHTML(){const a=tm.end||tm.left>0||ringing||tm.idle,live=tm.end||tm.
   const add=!t2.on&&live?`<button class="kbadd" data-b onclick="kcB('add')" title="Add a ${LBL(lab2())[0].toLowerCase()} timer">+ ${LBL(lab2())[0]}</button>`:'';
   return `<div class="kbhd"><span class="grip"></span><span>Timers</span>${add}<button class="kfx" data-b onclick="event.stopPropagation();kcX()" title="Close the timers">✕</button></div><div class="kbcols">${a?barCol('a'):''}${t2.on?barCol('b'):''}</div>`}
 function barsUpd(){const f=document.getElementById('kcFloat');if(!f||!f.classList.contains('bars'))return;f.querySelectorAll('.kbcol').forEach(cEl=>{const A=cEl.dataset.k==='a',T=A?tm:t2,ms=A?remain():remain2(),rg=A?ringing:ring2;if(rg)return;
-  const t=cEl.querySelector('.kbt'),fl=cEl.querySelector('.kbfill'),set=T.set*1000;if(t)t.textContent=fmt(ms);if(fl&&T.end)fl.style.height=Math.min(1,ms/Math.max(1,set))*100+'%'})}
+  const t=cEl.querySelector('.kbt'),fl=cEl.querySelector('.kbfill'),set=T.set*1000;if(t)t.textContent=fmt(ms);if(fl&&T.end)fl.style.height=Math.min(1,ms/runScale(set))*100+'%'})}
 function barDrag(f,e){const col=e.target.closest('.kbcol'),trk=e.target.closest('.kbtrk');if(!col||!trk)return false;const A=col.dataset.k==='a',T=A?tm:t2;if(T.end||(A?ringing:ring2))return false;
   const r=trk.getBoundingClientRect(),mx=BARMAX(T.set*1000);
   const mv=ev=>{const fr=Math.max(0,Math.min(1,(r.bottom-ev.clientY)/r.height)),ms=Math.round(fr*mx/15000)*15000;T.left=ms;T.set=Math.round(ms/1000);if(A)tm.idle=false;
