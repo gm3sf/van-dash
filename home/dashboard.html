@@ -5363,7 +5363,7 @@ function addApts(){try{const f=[];APTS.forEach(([c,n,lo,la,k,rw])=>{f.push({type
     layout:{'text-field':['get','c'],'text-font':['Noto Sans Regular'],'text-size':sz,'text-offset':[0,1.05],'text-anchor':'top','text-letter-spacing':.04,'text-optional':true,'symbol-sort-key':['-',3,['get','k']]},
     paint:{'text-color':col,'text-halo-color':sat?'rgba(0,0,0,.85)':'rgba(255,255,255,.95)','text-halo-width':1.2}});
   // the regular map already draws the real runway shapes: darken them the same way, so fields we have no survey for still show their actual runway
-  if(!sat)map.getStyle().layers.filter(l=>/aeroway|runway|taxiway/i.test(l.id)&&(l.type==='line'||l.type==='fill')).forEach(l=>{try{
+  if(!sat)map.getStyle().layers.filter(l=>/runway|taxiway/i.test(l.id)&&!/area/i.test(l.id)&&(l.type==='line'||l.type==='fill')).forEach(l=>{try{
     if(l.type==='line')map.setPaintProperty(l.id,'line-color',col);else{map.setPaintProperty(l.id,'fill-color',col);map.setPaintProperty(l.id,'fill-opacity',.9)}}catch(e){}});
   lb('aplb2',['>=',['get','k'],2],0,12);lb('aplb1',['<',['get','k'],2],7.6,10.5)}catch(e){}}
 async function mountMap(){syncHome();const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
