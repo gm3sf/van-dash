@@ -1239,7 +1239,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 12:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 12:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button><button onclick="openThemes()">Theme</button></div>
 </footer>
 
@@ -5353,16 +5353,16 @@ const APTS=[["OAK","Oakland San Francisco Bay Airport",-122.22118,37.72008,3,[[-
 function addApts(){try{const f=[];APTS.forEach(([c,n,lo,la,k,rw])=>{f.push({type:'Feature',properties:{c,n,k},geometry:{type:'Point',coordinates:[lo,la]}});
     rw.forEach(r=>f.push({type:'Feature',properties:{k,rw:1},geometry:{type:'LineString',coordinates:[[r[0],r[1]],[r[2],r[3]]]}}))});
   map.addSource('apts',{type:'geojson',data:{type:'FeatureCollection',features:f}});map.addSource('aptl',{type:'geojson',data:{type:'FeatureCollection',features:f.filter(x=>x.geometry.type==='Point')}});   // labels on their own source: if the font can't load, the runways still draw
-  const sat=ovSatOn,col=['case',['>=',['get','k'],2],sat?'#7fb2ff':'#2f5fb3',sat?'#ff8fe0':'#a0307f'],W=(a,b)=>['interpolate',['linear'],['zoom'],7,a,13,b],BIG=['>=',['get','k'],2],Z=(a1,b1,a2,b2)=>W(['case',BIG,a1,a2],['case',BIG,b1,b2]);
-  map.addLayer({id:'aprwc',type:'line',source:'apts',filter:['==',['get','rw'],1],layout:{'line-cap':'round'},paint:{'line-color':sat?'#000':'#fff','line-opacity':sat?.55:.9,
+  const sat=ovSatOn,col=['interpolate',['linear'],['zoom'],7,sat?'rgba(255,255,255,.5)':'#c4c4c4',10,sat?'rgba(255,255,255,.75)':'#9a9a9a',13,sat?'rgba(255,255,255,.95)':'#555555'],W=(a,b)=>['interpolate',['linear'],['zoom'],7,a,13,b],BIG=['>=',['get','k'],2],Z=(a1,b1,a2,b2)=>W(['case',BIG,a1,a2],['case',BIG,b1,b2]);
+  map.addLayer({id:'aprwc',type:'line',source:'apts',filter:['==',['get','rw'],1],layout:{'line-cap':'round'},paint:{'line-color':sat?'#000':'#fff','line-opacity':sat?.35:.9,
     'line-width':Z(4.5,16,3.5,10)}});
   map.addLayer({id:'aprw',type:'line',source:'apts',filter:['==',['get','rw'],1],layout:{'line-cap':'round'},paint:{'line-color':col,'line-width':Z(2.6,12,1.8,7)}});
   map.addLayer({id:'appt',type:'circle',source:'apts',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':Z(4.5,7,3,5),
-    'circle-color':sat?'rgba(0,0,0,.35)':'rgba(255,255,255,.85)','circle-stroke-color':col,'circle-stroke-width':['case',['>=',['get','k'],2],2,1.5]}});
+    'circle-color':sat?'rgba(0,0,0,.35)':'rgba(255,255,255,.85)','circle-stroke-color':col,'circle-stroke-width':['case',['>=',['get','k'],2],1.4,1.1]}});
   const lb=(id,flt,mz,sz)=>map.addLayer({id,type:'symbol',source:'aptl',minzoom:mz,filter:['all',['==',['geometry-type'],'Point'],flt],
-    layout:{'text-field':['get','c'],'text-font':['Noto Sans Bold'],'text-size':sz,'text-offset':[0,1.05],'text-anchor':'top','text-letter-spacing':.06,'text-optional':true,'symbol-sort-key':['-',3,['get','k']]},
-    paint:{'text-color':col,'text-halo-color':sat?'rgba(0,0,0,.85)':'rgba(255,255,255,.95)','text-halo-width':1.6}});
-  lb('aplb2',['>=',['get','k'],2],0,13);lb('aplb1',['<',['get','k'],2],7.6,11)}catch(e){}}
+    layout:{'text-field':['get','c'],'text-font':['Noto Sans Regular'],'text-size':sz,'text-offset':[0,1.05],'text-anchor':'top','text-letter-spacing':.04,'text-optional':true,'symbol-sort-key':['-',3,['get','k']]},
+    paint:{'text-color':col,'text-halo-color':sat?'rgba(0,0,0,.85)':'rgba(255,255,255,.95)','text-halo-width':1.2}});
+  lb('aplb2',['>=',['get','k'],2],0,12);lb('aplb1',['<',['get','k'],2],7.6,10.5)}catch(e){}}
 async function mountMap(){syncHome();const el=document.getElementById('ovMap');if(map)return;if(map){Object.keys(mk).forEach(h=>{mk[h].remove();delete mk[h]});map.remove();map=null}
   try{const gl=await loadML();
     map=new gl.Map({container:el,style:mapStyle(),center:[HOME.lon,HOME.lat],zoom:8.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
