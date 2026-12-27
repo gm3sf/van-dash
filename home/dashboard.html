@@ -1241,7 +1241,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 2:25p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 2:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4045,8 +4045,10 @@ async function autoFresh(){try{
   if(haV&&haV!==mine&&ss('afR')!==haV){ss('afR',haV);location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now())}
 }catch(e){}}
 setTimeout(autoFresh,4000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoFresh,1500)});
-addEventListener('pageshow',e=>{if(e.persisted)setTimeout(autoFresh,1500)});
+// every time the app is opened (brought back to the screen), load the page fresh
+let hidAt=0;const freshLoad=()=>location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>2000)freshLoad();else setTimeout(autoFresh,1500)});
+addEventListener('pageshow',e=>{if(e.persisted)freshLoad()});
 
 connect();
 function pinHead(){const h=document.querySelector('header'),b=document.body;if(!h)return;
