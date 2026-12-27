@@ -1241,7 +1241,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 2:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 2:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4980,7 +4980,7 @@ async function guestWatch(){if(GUEST||!ws||ws.readyState!==1)return;try{const r=
   const b=$('gUp');if(!b)return;const up=sameMorning(G.awake);b.hidden=!up||innerWidth<561;if(up){const was=b.dataset.t;b.dataset.t=G.awake;b.textContent='☀ Guests up · '+fmtT(new Date(G.awake));if(was&&was!==String(G.awake))flash('The guests are up',6000)}
   const gm=G.gmsg;if(gm&&gm.at){const seen=+(localStorage.getItem('gmsgSeen')||0);if(gm.at>seen&&Date.now()-gm.at<6*36e5){localStorage.setItem('gmsgSeen',gm.at);flash('Message from the guests: '+gm.text,15000)}}
   paintNeed();
-  const nd=G.need;if(nd&&nd.at){const seen=+(localStorage.getItem('needSeen')||0);if(nd.at>seen&&Date.now()-nd.at<6*36e5){localStorage.setItem('needSeen',nd.at);flash('Guests need: '+(nd.items||[]).join(', ')+(nd.note?' · '+nd.note:''),12000)}}}
+  const nd=G.need;if(nd&&nd.at){const seen=+(localStorage.getItem('needSeen')||0);if(nd.at>seen){localStorage.setItem('needSeen',nd.at)}}}
 setInterval(guestWatch,30000);
 /* guests' supply request: a banner that stays until dismissed; tap it for the list */
 function paintNeed(){const b=$('needAlert');if(!b)return;const nd=G.need,ack=Math.max(+(localStorage.getItem('needAck')||0),+(G.needDone||0));
