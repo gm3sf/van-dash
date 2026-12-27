@@ -15,10 +15,12 @@ ALL_EVERY = 5      # seconds between checks of every speaker (sensor.sxm_now_pla
 CH_RE = r"\s*CH\s*(\d+)\s*[-\u2013\u2014]\s*(.*)"
 
 S = {}
-for l in open(os.path.join(HOME, "secrets.env")):
+# forgiving: CR or LF line ends, stray spaces, "export ", quotes and TextEdit's curly quotes are all fine
+for l in open(os.path.join(HOME, "secrets.env"), encoding="utf-8", errors="ignore").read().replace("\r", "\n").split("\n"):
     if "=" in l:
         k, v = l.strip().split("=", 1)
-        S[k] = v.strip()
+        k = k.strip().replace("export ", "").strip().upper()
+        S[k] = v.strip().strip('"\'\u201c\u201d\u2018\u2019')
 TIDBYT = "https://api.tidbyt.com/v0/devices/" + S["TIDBYT_DEVICE_ID"]
 
 
