@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 11:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 11:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5841,7 +5841,7 @@ function papLoad(force){const u=papUrl();if(!u)return;if(!force&&PD&&Date.now()-
 const MT=['Breakfast','Lunch','Dinner','Snack'];
 function dayName(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d+'T00:00');const n=Math.round((x-t)/864e5);return n===0?'Today':n===1?'Tomorrow':x.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
 const timeLinks=t=>esc(t).replace(/(\d+)(?:\s*(?:-|–|to)\s*(\d+))?\s*(minutes?|mins?|hours?|hrs?)\b/gi,(m,a,b,u)=>{const n=+(b||a),sec=/^h/i.test(u)?n*3600:n*60;return `<button class="rtime" onclick="kcTimeFor(${sec})" title="Start a ${m} timer">⏱ ${m}</button>`});
-window.kcTimeFor=sec=>{tm={end:0,left:0,set:sec};tSave();kcStart();flash('Timer started: '+fmt(sec*1000),2000)};
+window.kcTimeFor=sec=>{tm={end:0,left:0,set:sec};tSave();kcStart(true);flash('Timer started: '+fmt(sec*1000),2000)};
 // where the recipe came from (Paprika keeps the site's name and address when she shares a page to it)
 function srcLine(r){let url=(r.source_url||'').trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;let host='';try{host=url?new URL(url).hostname.replace(/^www\./,''):''}catch(e){url=''}
   const name=(r.source||'').trim()||host;if(!name)return '';
@@ -5971,7 +5971,10 @@ window.kcB=a=>{audio();if(a==='add'){t2={end:0,left:t2.set*1000||300000,set:t2.s
   t2Save();fPaint()};
 window.kcLab=k=>{tm.lab=k;tSave();tPaint()};
 window.kcDismiss=()=>{tm.idle=false;tSave();fPaint()};
-window.kcStart=()=>{audio();st.tray=true;if(kcNarrow()&&document.getElementById('kcSheet'))phT=true;save();setTimeout(trayApply,0);if(tm.left>0){tm.end=Date.now()+tm.left;tm.left=0}else{if(!tm.set)return;tm.end=Date.now()+tm.set*1000}tSave();tPaint();fPaint()};
+window.kcStart=keep=>{audio();const open=!!document.getElementById('kcSheet');if(tm.left>0){tm.end=Date.now()+tm.left;tm.left=0}else{if(!tm.set)return;tm.end=Date.now()+tm.set*1000}tSave();
+  // the running timer always lives in the floating window (Bars, Macan dial or wind-up), not in the Kitchen window
+  if(open&&keep!==true){st.tray=false;phT=false;save();kcClose();return}
+  st.tray=true;if(kcNarrow()&&open)phT=true;save();setTimeout(trayApply,0);tPaint();fPaint()};
 window.kcPause=()=>{if(!tm.end)return;tm.left=remain();tm.end=0;tSave();tPaint();fPaint()};
 window.kcAdd=s=>{if(tm.end)tm.end+=s*1000;else if(tm.left)tm.left+=s*1000;tSave();tPaint();fPaint()};
 function tPaint(){const el=document.getElementById('kcTimer');if(!el)return;setTimeout(trayApply,0);const tin=el.parentNode;let cx=tin.querySelector('.kctclose');if(!tLive()||kcNarrow()){if(!cx)tin.insertAdjacentHTML('afterbegin','<button class="kctclose" onclick="kcTray()" title="Put the timer away">‹</button>')}else if(cx)cx.remove();const run=!!tm.end,paused=!run&&tm.left>0;
