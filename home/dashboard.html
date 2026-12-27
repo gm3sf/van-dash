@@ -135,7 +135,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
     html.guest .days>div{min-width:52px!important}
     html.guest .gbedph svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}}html.guest #gHours{display:none!important}
   .gvolbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start}.gvolbtn b{margin-left:auto;font-weight:500;font-size:18px}
-  .gvwin{width:min(520px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
+  .gvwin{width:min(640px,100%)}.gvbig{text-align:center;font-size:96px;font-weight:200;line-height:1;padding:18px 0 10px;font-variant-numeric:tabular-nums}
   .gvrow{display:flex;align-items:center;gap:14px;padding:6px 20px 22px}.gvrow .btn{width:56px;height:56px;font-size:26px;flex:none;padding:0}
   .gvrow input[type=range]{flex:1;height:44px;-webkit-appearance:none;appearance:none;background:transparent}
   .gvrow input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--hair)}
@@ -1241,7 +1241,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 2:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 2:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4915,10 +4915,10 @@ function guestVolSheet(){const k=gSpk();if(!k)return;const v=Math.round((k.attri
   const el=document.createElement('div');el.id='gvsheet';el.className='sheet';const close=()=>{busy=0;el.remove()};el.onclick=e=>{if(e.target===el)close()};
   el.innerHTML=`<div class="win gvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Volume</div><b>${esc(nm(k))}</b></div>
     <div class="gvbig" id="gvNum">${v}</div>
-    <div class="gvrow"><button class="btn" onclick="guestVolStep(-2)">−</button><input type="range" id="gvR" min="0" max="60" value="${Math.min(v,60)}" oninput="busy=1;$('gvNum').textContent=this.value;guestVolLive(this.value)" onchange="guestVolLive(this.value,1)"><button class="btn" onclick="guestVolStep(2)">+</button></div>
+    <div class="gvrow"><button class="btn" onclick="guestVolStep(-1)">−</button><input type="range" id="gvR" min="0" max="40" value="${Math.min(v,40)}" oninput="busy=1;$('gvNum').textContent=this.value;guestVolLive(this.value)" onchange="guestVolLive(this.value,1)"><button class="btn" onclick="guestVolStep(1)">+</button></div>
     <div class="ft"><button class="btn on" id="gvDone">Done</button></div></div>`;
   document.body.appendChild(el);$('gvDone').onclick=close}
-function guestVolStep(d){const r=$('gvR');r.value=Math.max(0,Math.min(60,+r.value+d));$('gvNum').textContent=r.value;guestVolLive(r.value,1)}
+function guestVolStep(d){const r=$('gvR');r.value=Math.max(0,Math.min(40,+r.value+d));$('gvNum').textContent=r.value;guestVolLive(r.value,1)}
 function guestVolLive(v,now){clearTimeout(guestVolLive.t);if(now){guestVol(v);return}guestVolLive.t=setTimeout(()=>guestVol(v),150)}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
 function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
