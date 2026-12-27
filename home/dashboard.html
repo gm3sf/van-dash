@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 8:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 8:25p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4020,6 +4020,20 @@ async function updateDash(){
   try{await wsReq({type:'call_service',domain:'shell_command',service:'update_dashboard',service_data:sha?{sha}:{}});clearTimeout(done);setTimeout(go,400)}
   catch(e){call('shell_command','update_dashboard',sha?{sha}:{})}
 }
+
+// Keep every phone/iPad on the newest version without reinstalling: when the page opens or comes back to the front,
+// compare its version label with Home Assistant's copy (and GitHub's). Newer on GitHub -> update HA, then reload; newer on HA -> reload.
+async function autoFresh(){try{
+  const mine=(document.getElementById('ver')||{}).textContent||'',pick=t=>{const m=/<span id="ver" hidden>([^<]*)<\/span>/.exec(t||'');return m?m[1]:''};
+  const get=async u=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);const r=await fetch(u,{cache:'no-store',signal:c.signal});clearTimeout(t);return r.ok?await r.text():''}catch(e){return ''}};
+  const [ha,gh]=await Promise.all([get(location.pathname+'?t='+Date.now()),get('https://raw.githubusercontent.com/gm3sf/van-dash/main/home/dashboard.html?t='+Date.now())]);
+  const haV=pick(ha),ghV=pick(gh),ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}};
+  if(ghV&&haV&&ghV!==haV&&ws&&ws.readyState===1&&ss('afU')!==ghV){ss('afU',ghV);updateDash();return}
+  if(haV&&haV!==mine&&ss('afR')!==haV){ss('afR',haV);location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now())}
+}catch(e){}}
+setTimeout(autoFresh,4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoFresh,1500)});
+addEventListener('pageshow',e=>{if(e.persisted)setTimeout(autoFresh,1500)});
 
 connect();
 function pinHead(){const h=document.querySelector('header'),b=document.body;if(!h)return;
