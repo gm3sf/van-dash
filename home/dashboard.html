@@ -1241,7 +1241,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 2:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 2:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4234,7 +4234,7 @@ let G={target:70,note:'',noteAt:0,awake:0};    // stored in Home Assistant (key 
 async function guestLoad(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){}renderGuest()}
 // the guest iPad only owns its temperature, bedtime and "We're awake": it takes the latest note and video from the hub first, so it can't bring back old ones
 function guestSave(){const put=()=>wsReq({type:'frontend/set_user_data',key:'home_guest',value:G});if(!GUEST){put().catch(()=>{});return}
-  wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{if(r&&r.value)G=Object.assign(G,r.value,{target:G.target,awake:G.awake,bed:G.bed,need:G.need,gmsg:G.gmsg});return put()}).then(renderGuest).catch(()=>{})}
+  wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{if(r&&r.value){const hn=r.value.need;G=Object.assign(G,r.value,{target:G.target,awake:G.awake,bed:G.bed,gmsg:G.gmsg,need:(G.need&&(!hn||G.need.at>hn.at))?G.need:hn})}return put()}).then(renderGuest).catch(()=>{})}
 const gLG=()=>all('climate').filter(isLG).find(s=>/shop/i.test(nm(s)+s.entity_id)&&/living/i.test(nm(s)+s.entity_id));
 const gSpk=()=>sonosAll().find(s=>/kitchenette/i.test(nm(s)+s.entity_id));
 const gVacE=()=>vacs().find(s=>/shop/i.test(nm(s)+s.entity_id));
@@ -4259,7 +4259,7 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   const m=SHOP_MASK;const hs=document.querySelector('header .hsketch');if(hs)hs.setAttribute('aria-label','Sketch of the shop');
   if(m){const h=$('gHouse');h.style.webkitMaskImage=h.style.maskImage='url('+m+')'}
   {const w=$('gWelPh');if(w)w.textContent=GUEST_WELCOME}
-  setInterval(guestAuto,60000);setTimeout(gsInit,0)}
+  setInterval(guestAuto,60000);setInterval(()=>{if(ws&&ws.readyState===1)guestLoad()},60000);setTimeout(gsInit,0)}
 guestInit();
 /* ---- guest Simple view: big buttons, each opens just that control in a pop-up; Done comes back. "We're awake" and the
    morning message stay right on the page. The Full view switch is at the bottom. ---- */
@@ -4301,7 +4301,7 @@ function gsPaint(){if(!gsOn())return;gsPark();{const a=document.querySelector('.
   const c=gLG();set('clim',c?G.target+'° · '+(c.state==='cool'?'Cool':c.state==='heat'?'Heat':'Off'):'');
   const k=gSpk();if(k){const L=S[lead(k.entity_id)]||k,a=L.attributes;set('music',L.state==='playing'?chName(a.media_title||a.media_channel||'Playing'):'Nothing playing')}else set('music','');
   const tv=gTVe();set('tv',!tv?'':tv.state==='off'||tv.state==='standby'?'Off':tv.state==='playing'?'Playing':'On');
-  const v=gVacE();set('vac',v?vacState(v):'');set('cam','Live view');const gm=G.gmsg;set('msg',gm&&gm.at&&Date.now()-gm.at<864e5?'Sent '+fmtT(new Date(gm.at)):'Gus & Stephanie');const nd=G.need;set('need',nd&&nd.at&&Date.now()-nd.at<864e5?'Asked at '+fmtT(new Date(nd.at))+'':'We’ll bring it by');
+  const v=gVacE();set('vac',v?vacState(v):'');set('cam','Live view');const gm=G.gmsg;set('msg',gm&&gm.at&&Date.now()-gm.at<864e5?'Sent '+fmtT(new Date(gm.at)):'Gus & Stephanie');const nd=G.need;set('need',nd&&nd.at&&nd.at>(+G.needDone||0)&&Date.now()-nd.at<864e5?'Asked at '+fmtT(new Date(nd.at))+'':'We’ll bring it by');
   const wb=$('gsb_wifi');if(wb)wb.hidden=!GUEST_WIFI.ssid;set('wifi',GUEST_WIFI.ssid)}
 
 
@@ -4983,11 +4983,11 @@ async function guestWatch(){if(GUEST||!ws||ws.readyState!==1)return;try{const r=
   const nd=G.need;if(nd&&nd.at){const seen=+(localStorage.getItem('needSeen')||0);if(nd.at>seen&&Date.now()-nd.at<6*36e5){localStorage.setItem('needSeen',nd.at);flash('Guests need: '+(nd.items||[]).join(', ')+(nd.note?' · '+nd.note:''),12000)}}}
 setInterval(guestWatch,30000);
 /* guests' supply request: a banner that stays until dismissed; tap it for the list */
-function paintNeed(){const b=$('needAlert');if(!b)return;const nd=G.need,ack=+(localStorage.getItem('needAck')||0);
+function paintNeed(){const b=$('needAlert');if(!b)return;const nd=G.need,ack=Math.max(+(localStorage.getItem('needAck')||0),+(G.needDone||0));
   const on=!GUEST&&nd&&nd.at&&nd.at>ack&&Date.now()-nd.at<2*864e5&&((nd.items||[]).length||nd.note);b.hidden=!on;if(!on)return;
   const n=(nd.items||[]).length;$('needT').textContent='The guests need '+(n?n+' item'+(n>1?'s':''):'something');
   $('needS').textContent=((nd.items||[]).slice(0,4).join(', ')+(n>4?'…':''))+(nd.note?(n?' · ':'')+'“'+nd.note+'”':'')+' · '+fmtT(new Date(nd.at))+' · tap for the list'}
-window.needAck=()=>{const nd=G.need;if(nd&&nd.at)localStorage.setItem('needAck',nd.at);paintNeed();const sh=$('needView');if(sh)sh.remove()};
+window.needAck=()=>{const nd=G.need;if(nd&&nd.at){localStorage.setItem('needAck',nd.at);G.needDone=nd.at;wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{const v=Object.assign({},r&&r.value||{},{needDone:nd.at});return wsReq({type:'frontend/set_user_data',key:'home_guest',value:v})}).catch(()=>{})}paintNeed();const sh=$('needView');if(sh)sh.remove()};
 window.needView=()=>{const nd=G.need;if(!nd)return;const el=document.createElement('div');el.id='needView';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
   const d=new Date(nd.at);el.innerHTML=`<div class="win needlist"><div class="hd"><b>What the guests need</b><div class="muted" style="margin:4px 0 0;font-size:13px">Asked at ${fmtT(d)} · ${d.toLocaleDateString('en-US',{weekday:'long'})} · tap items as you gather them</div></div>
     <div class="bd">${(nd.items||[]).map(x=>`<button class="nlrow" onclick="this.classList.toggle('got')"><i></i><span>${esc(x)}</span></button>`).join('')}${nd.note?`<div class="nlnote"><div class="lbl" style="margin:0 0 4px">Their note</div>“${esc(nd.note)}”</div>`:''}</div>
