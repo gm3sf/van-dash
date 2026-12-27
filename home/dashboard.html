@@ -1246,7 +1246,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 3:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 3:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6096,12 +6096,29 @@ window.kcName=k=>{const old=document.getElementById('kcNm');if(old)old.remove();
   const done=v=>{if(v!==undefined){st.tn=Object.assign({},st.tn,{[k]:v});save();tPaint();const f=document.getElementById('kcFloat');if(f)f.remove();fPaint()}d.remove()};
   d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===d||a==='c')done();else if(a==='s')done(i.value.trim());else if(a==='r')done('')};
   i.onkeydown=e=>{if(e.key==='Enter')done(i.value.trim());else if(e.key==='Escape')done()}};const lab1=()=>tm.lab||'oven',lab2=()=>lab1()==='oven'?'cook':'oven';
-function startChime(){if(ringT)return;ringN=0;audio();chime();ringT=setInterval(chime,1800)}function stopChime(){if(!ringing&&!ring2){clearInterval(ringT);ringT=0}}
+function startChime(){if(ringT)return;ringN=0;audio();chime();ringT=setInterval(()=>{audio();chime()},1800);setTimeout(bellCheck,350)}
+function stopChime(){if(!ringing&&!ring2){clearInterval(ringT);ringT=0;try{bell&&bell.pause()}catch(e){}}}
+// backup bell: a real <audio> chime, unlocked on Start; plays if the iPad has put the page's sound to sleep
+let bell=null,wl=null;
+function bellWav(){const sr=22050,n=Math.round(sr*1.8),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=i/sr;let x=0;[[880,0],[1175,.18],[1568,.36]].forEach(([f,d])=>{if(t>=d){const u=t-d;x+=Math.sin(2*Math.PI*f*u)*Math.exp(-u*3.2)*Math.min(1,u/.02)}});v.setInt16(44+i*2,Math.max(-1,Math.min(1,x*.45))*32767,true)}
+  let bin='';const by=new Uint8Array(b);for(let i=0;i<by.length;i+=8192)bin+=String.fromCharCode.apply(null,by.subarray(i,i+8192));return 'data:audio/wav;base64,'+btoa(bin)}
+function bellUnlock(){try{if(!bell){bell=new Audio(bellWav());bell.loop=true;bell.preload='auto'}if(!bell.dataset.ok){bell.muted=true;const p=bell.play();const f=()=>{bell.pause();bell.currentTime=0;bell.muted=false;bell.dataset.ok=1};p&&p.then?p.then(f).catch(()=>{bell.muted=false}):f()}}catch(e){}}
+function bellCheck(){if(!(ringing||ring2))return;if(!ac||ac.state!=='running'){try{bell&&bell.paused&&bell.play().catch(()=>{})}catch(e){}}}
+// keep the iPad screen awake while a timer runs (so the page isn't put to sleep)
+function wakeOn(){try{if(navigator.wakeLock&&!wl&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{})}catch(e){}}
+function wakeOff(){try{wl&&wl.release()}catch(e){}wl=null}
+setInterval(()=>{const live=!!(tm.end||t2.end||ringing||ring2);if(live)wakeOn();else if(wl)wakeOff();if(live&&ac&&ac.state!=='running')audio()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(tm.end||t2.end||ringing||ring2)){audio();wakeOn();bellCheck()}});
 const remain=()=>tm.end?Math.max(0,tm.end-Date.now()):tm.left;
 const fmt=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
-function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}   // must start from a tap (iPad rule)
+function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.0001;o.connect(g);g.connect(ac.destination);o.start()}   // a silent tone keeps the sound awake between Start and time's up
+  if(ac.state!=='running')ac.resume()}catch(e){}}
+function unlockAll(){audio();bellUnlock();wakeOn()}   // must start from a tap (iPad rule)
 let ringN=0;
-function chime(){if(!ac)return;const t0=ac.currentTime,vol=Math.min(1,.12+ringN*.08);ringN++;   // starts soft and gets louder with every repeat
+function chime(){if(!ac)return;const t0=ac.currentTime,vol=Math.min(1,.4+ringN*.12);ringN++;   // starts soft and gets louder with every repeat
   if(st.ts==='wind'){for(let i=0;i<14;i++){const d=i*.085;[2350,3120].forEach(fq=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fq;   // old alarm-clock bell: fast metal strikes
       g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(vol*.45,t0+d+.004);g.gain.exponentialRampToValueAtTime(.001,t0+d+.08);o.connect(g);g.connect(ac.destination);o.start(t0+d);o.stop(t0+d+.1)})}return}
   [[880,0],[1175,.18],[1568,.36]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
@@ -6111,7 +6128,7 @@ function ringB(){if(ring2)return;ring2=true;startChime();fPaint()}   // keeps ch
 window.kcStop=()=>{ringing=false;stopChime();tm={end:0,left:0,set:tm.set,idle:true,lab:tm.lab};tSave();tPaint();fPaint()};   // stays on screen (quiet) so a tap starts the next one
 window.kcRepeat=()=>{ringing=false;stopChime();tm={end:0,left:0,set:tm.set,lab:tm.lab};kcStart()};   // same time again
 window.kcX=()=>{ringing=false;ring2=false;stopChime();tm={end:0,left:0,set:tm.set,idle:false,lab:tm.lab};t2={end:0,left:0,set:t2.set,on:false};tSave();t2Save();tPaint();fPaint()};   // ✕ on the floating timer: cancel it (if running) and close it
-window.kcB=a=>{audio();if(a==='add'){t2={end:0,left:t2.set*1000||300000,set:t2.set||300,on:true}}
+window.kcB=a=>{unlockAll();if(a==='add'){t2={end:0,left:t2.set*1000||300000,set:t2.set||300,on:true}}
   else if(a==='start'){const ms=t2.left>0?t2.left:t2.set*1000;if(!ms)return;t2.end=Date.now()+ms;t2.left=0}
   else if(a==='pause'){if(t2.end){t2.left=remain2();t2.end=0}}
   else if(a==='stop'){ring2=false;stopChime();t2.end=0;t2.left=0}
@@ -6120,7 +6137,7 @@ window.kcB=a=>{audio();if(a==='add'){t2={end:0,left:t2.set*1000||300000,set:t2.s
   t2Save();fPaint()};
 window.kcLab=k=>{tm.lab=k;tSave();tPaint()};
 window.kcDismiss=()=>{tm.idle=false;tSave();fPaint()};
-window.kcStart=keep=>{audio();const open=!!document.getElementById('kcSheet');if(tm.left>0){tm.end=Date.now()+tm.left;tm.left=0}else{if(!tm.set)return;tm.end=Date.now()+tm.set*1000}tSave();
+window.kcStart=keep=>{unlockAll();const open=!!document.getElementById('kcSheet');if(tm.left>0){tm.end=Date.now()+tm.left;tm.left=0}else{if(!tm.set)return;tm.end=Date.now()+tm.set*1000}tSave();
   // the running timer always lives in the floating window (Bars, Macan dial or wind-up), not in the Kitchen window
   st.tray=false;phT=false;save();setTimeout(trayApply,0);tPaint();fPaint()};
 window.kcPause=()=>{if(!tm.end)return;tm.left=remain();tm.end=0;tSave();tPaint();fPaint()};
@@ -6241,7 +6258,7 @@ setInterval(()=>{if(t2.end&&remain2()<=0&&!ring2){t2.end=0;t2.left=0;t2Save();ri
 // a timer that ran out while the page was closed still rings (the chime needs a tap first on iPad, so it shows Time's up and chimes once anything is tapped)
 if(tm.end&&remain()<=0){tm.end=0;tSave();setTimeout(()=>{ring()},500)}
 if(t2.end&&remain2()<=0){t2.end=0;t2Save();setTimeout(()=>{ringB()},600)}
-document.addEventListener('pointerdown',()=>{if((ringing||ring2)&&ac&&ac.state!=='running')audio()},true);
+document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')audio();if(tm.end||t2.end)bellUnlock()},true);
 setTimeout(fPaint,300);
 })();
 
