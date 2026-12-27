@@ -1241,7 +1241,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 2:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 2:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4990,7 +4990,7 @@ function paintNeed(){const b=$('needAlert');if(!b)return;const nd=G.need,ack=Mat
 window.needAck=()=>{const nd=G.need;if(nd&&nd.at){localStorage.setItem('needAck',nd.at);G.needDone=nd.at;wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{const v=Object.assign({},r&&r.value||{},{needDone:nd.at});return wsReq({type:'frontend/set_user_data',key:'home_guest',value:v})}).catch(()=>{})}paintNeed();const sh=$('needView');if(sh)sh.remove()};
 window.needView=()=>{const nd=G.need;if(!nd)return;const el=document.createElement('div');el.id='needView';el.className='sheet';el.onclick=e=>{if(e.target===el)el.remove()};
   const d=new Date(nd.at);el.innerHTML=`<div class="win needlist"><div class="hd"><b>What the guests need</b><div class="muted" style="margin:4px 0 0;font-size:13px">Asked at ${fmtT(d)} · ${d.toLocaleDateString('en-US',{weekday:'long'})} · tap items as you gather them</div></div>
-    <div class="bd">${(nd.items||[]).map(x=>`<button class="nlrow" onclick="this.classList.toggle('got')"><i></i><span>${esc(x)}</span></button>`).join('')}${nd.note?`<div class="nlnote"><div class="lbl" style="margin:0 0 4px">Their note</div>“${esc(nd.note)}”</div>`:''}</div>
+    <div class="bd">${(nd.items||[]).map(x=>`<button class="nlrow" onclick="this.classList.toggle('got')"><i></i><span>${esc(x)}</span></button>`).join('')}${nd.note?`<div class="nlnote"><div class="lbl" style="margin:0 0 2px">Their note</div><button class="nlrow" onclick="this.classList.toggle('got')"><i></i><span>“${esc(nd.note)}”</span></button></div>`:''}</div>
     <div class="ft"><button class="btn" onclick="$('needView').remove()">Close</button><button class="btn on" onclick="needAck()">All set ✓</button></div></div>`;
   document.body.appendChild(el)};
 
