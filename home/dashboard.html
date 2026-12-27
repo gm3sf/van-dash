@@ -703,8 +703,8 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .kctabs button.on{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--soft)!important;margin-bottom:-1.5px;padding-bottom:9px!important;box-shadow:none;font-weight:600;z-index:1}
 @media (max-width:560px){.kctabs{padding:0!important;gap:1px!important}.kctabs button{font-size:11px!important;padding:7px 1px!important;border-radius:8px 8px 0 0!important}.kctabs button.on{font-weight:500;padding-bottom:9px!important}}.sdf>span:first-child{text-align:left!important}@media (max-width:560px){/* phone: Kitchen window is one size on every tab (as tall as the tallest), content scrolls inside */
 #kcSheet .kcpair{max-height:none!important;overflow:visible!important}
-#kcSheet .kcpair:not(.phtimer) .kcwin{height:min(750px,calc(100dvh - 32px))!important;max-height:none!important;display:flex!important;flex-direction:column}
-#kcSheet .kcrow:has(#kcT) .kcwheels{flex:1 1 auto!important;min-width:0}#kcSheet #kcC{flex:none;font-size:30px;white-space:nowrap}#kcSheet .kcpair:not(.phtimer) .kcwin .bd{flex:1 1 auto;min-height:0;overflow:auto!important;-webkit-overflow-scrolling:touch}}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
+#kcSheet .kcpair:not(.phtimer){width:calc(100vw - 32px)!important}#kcSheet .kcpair:not(.phtimer) .kcwin{width:100%!important;min-width:0!important;height:min(750px,calc(100dvh - 32px))!important;max-height:none!important;display:flex!important;flex-direction:column}
+#kcSheet .kcrow:has(#kcT) .kcwheels{flex:1 1 auto!important;min-width:0}#kcSheet #kcC{flex:none;font-size:30px;white-space:nowrap}#kcSheet .kcpair:not(.phtimer) .kcwin .bd{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
   .bvtrack{position:relative;height:52px;border-radius:26px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize;opacity:.75}
@@ -1249,7 +1249,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 4:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 4:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
