@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 7:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 7:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6066,7 +6066,7 @@ window.openDetail=function(k,b){if(on()&&k!=='pool'){simpClose();simpPeek(true)}
 window.closeDetail=function(){const r=cD.apply(this,arguments);if(on())simpPeek(false);return r};
 const txt=id=>{const e=document.getElementById(id);return e?e.textContent.trim():''};
 function park(){const c=document.querySelector('#simp .sic:last-child'),r=c&&c.getBoundingClientRect(),h=document.documentElement.style;if(!r||!r.width)return;h.setProperty('--gx',r.left+2+'px');h.setProperty('--gy',r.top+2+'px');h.setProperty('--gw',r.width-4+'px');h.setProperty('--gh',r.height-4+'px')}
-addEventListener('scroll',()=>{if(on())park()},{passive:true});addEventListener('resize',()=>{if(on())park()});
+addEventListener('scroll',()=>{if(on())park()},{passive:true});try{const ro=new ResizeObserver(()=>{if(on())park()});ro.observe(document.body);ro.observe(el);const hd=document.querySelector('header');if(hd)ro.observe(hd)}catch(e){}document.addEventListener('transitionend',()=>{if(on())park()});document.addEventListener('click',()=>{if(on()){requestAnimationFrame(park);setTimeout(park,350)}},true);addEventListener('resize',()=>{if(on())park()});
 function paint(){if(!on())return;park();
   const t=txt('nowT'),c=(document.getElementById('nowD')||{}).firstChild;
   const set=(k,v)=>{const e=$('ss_'+k);if(e)e.textContent=v||' '};
