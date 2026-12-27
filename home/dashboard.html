@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 11:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 11:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5894,8 +5894,8 @@ window.kcOpen=()=>{phT=false;let el=document.getElementById('kcSheet');if(el)el.
 // the timer lives in a tray that slides out from the card's right edge; it can't be tucked away while a timer is running
 const tLive=()=>!!(tm.end||tm.left>0||ringing);
 const kcNarrow=()=>matchMedia('(max-width:720px)').matches;let phT=false;
-function trayApply(){const pr=document.querySelector('#kcSheet .kcpair');if(!pr)return;pr.classList.toggle('tray',!!st.tray||tLive());pr.classList.toggle('phtimer',kcNarrow()&&phT);if(!kcNarrow())setTimeout(kcPlace,320)}
-window.kcTray=()=>{if(kcNarrow()){phT=!phT;trayApply();tPaint();return}if(tLive()&&(st.tray||true)&&document.querySelector('#kcSheet .kcpair.tray')){flash('Stop the timer first to put it away',2200);return}st.tray=!document.querySelector('#kcSheet .kcpair.tray');save();trayApply()};
+function trayApply(){const pr=document.querySelector('#kcSheet .kcpair');if(!pr)return;pr.classList.toggle('tray',!!st.tray);pr.classList.toggle('phtimer',kcNarrow()&&phT);if(!kcNarrow())setTimeout(kcPlace,320)}
+window.kcTray=()=>{if(kcNarrow()){phT=!phT;trayApply();tPaint();return}st.tray=!document.querySelector('#kcSheet .kcpair.tray');save();trayApply()};
 // ---- floating calculator: drag it anywhere, stays until ✕ (shows a kitchen fraction under odd decimals) ----
 let cc={cur:'0',acc:null,op:null,fresh:true};
 const ccNum=()=>parseFloat(cc.cur)||0;
@@ -5973,8 +5973,7 @@ window.kcLab=k=>{tm.lab=k;tSave();tPaint()};
 window.kcDismiss=()=>{tm.idle=false;tSave();fPaint()};
 window.kcStart=keep=>{audio();const open=!!document.getElementById('kcSheet');if(tm.left>0){tm.end=Date.now()+tm.left;tm.left=0}else{if(!tm.set)return;tm.end=Date.now()+tm.set*1000}tSave();
   // the running timer always lives in the floating window (Bars, Macan dial or wind-up), not in the Kitchen window
-  if(open&&keep!==true){st.tray=false;phT=false;save();kcClose();return}
-  st.tray=true;if(kcNarrow()&&open)phT=true;save();setTimeout(trayApply,0);tPaint();fPaint()};
+  st.tray=false;phT=false;save();setTimeout(trayApply,0);tPaint();fPaint()};
 window.kcPause=()=>{if(!tm.end)return;tm.left=remain();tm.end=0;tSave();tPaint();fPaint()};
 window.kcAdd=s=>{if(tm.end)tm.end+=s*1000;else if(tm.left)tm.left+=s*1000;tSave();tPaint();fPaint()};
 function tPaint(){const el=document.getElementById('kcTimer');if(!el)return;setTimeout(trayApply,0);const tin=el.parentNode;let cx=tin.querySelector('.kctclose');if(!tLive()||kcNarrow()){if(!cx)tin.insertAdjacentHTML('afterbegin','<button class="kctclose" onclick="kcTray()" title="Put the timer away">‹</button>')}else if(cx)cx.remove();const run=!!tm.end,paused=!run&&tm.left>0;
@@ -6065,7 +6064,7 @@ function barDrag(f,e){const col=e.target.closest('.kbcol'),trk=e.target.closest(
     const t=col.querySelector('.kbt'),fl=col.querySelector('.kbfill');if(t)t.textContent=fmt(ms);if(fl)fl.style.height=fr*100+'%'};
   const up=()=>{SCLfix=0;SCLhold=0;trk.removeEventListener('pointermove',mv);trk.removeEventListener('pointerup',up);trk.removeEventListener('pointercancel',up);A?tSave():t2Save();fPaint();tPaint()};
   trk.setPointerCapture(e.pointerId);trk.addEventListener('pointermove',mv);trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);mv(e);return true}
-function fPaint(){let f=document.getElementById('kcFloat');const live=tm.end||tm.left>0||ringing,on=(live||tm.idle||t2.on)&&!document.getElementById('kcSheet'),bd=document.getElementById('kcBadge');
+function fPaint(){let f=document.getElementById('kcFloat');const live=tm.end||tm.left>0||ringing,on=(live||tm.idle||t2.on),bd=document.getElementById('kcBadge');
   if(bd){const L=[];if(tm.end||tm.left>0)L.push(remain());if(t2.on&&(t2.end||t2.left>0))L.push(remain2());const v=ringing||ring2?'Done':L.length?fmt(Math.min(...L)):'';bd.hidden=!v;bd.textContent=v}
   if(!on){if(f)f.remove();return}
   if(!f){f=document.createElement('div');f.id='kcFloat';document.body.appendChild(f);const p=lsG('kcFpos',null);if(p){f.style.left=p.x+'px';f.style.top=p.y+'px';f.style.right='auto'}drag(f)}
