@@ -1240,7 +1240,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-26 10:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-26 11:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5825,12 +5825,14 @@ const swRows=()=>{const q=swq.trim().toLowerCase(),L=SWAPS.filter(x=>!q||(x[0]+'
 function swapsTab(b){b.innerHTML=tabs()+`<div class="kcsearch"><input type="search" placeholder="Out of something? Search ${SWAPS.length} swaps" value="${esc(swq)}" oninput="kcSwq(this.value)"></div><div class="rlist" id="swList">${swRows()}</div>`}
 // ---- Temps: USDA safe minimum internal temperatures, plus doneness, baking, sugar and frying ----
 const fc=f=>Math.round((f-32)*5/9);
-const TEMPS=[['Safe to eat (USDA minimum, by thermometer)',[['Chicken, turkey, all poultry (incl. ground)',165],['Ground beef, pork, lamb; sausage',160],['Beef, pork, lamb, veal: steaks, chops, roasts',145,'then rest 3 min'],['Fish',145],['Raw ham',145,'then rest 3 min'],['Egg dishes (quiche, frittata)',160],['Leftovers and casseroles',165]]],
- ['Steak and roasts, by taste',[['Rare',125,'below USDA 145°F'],['Medium rare',135,'below USDA 145°F'],['Medium',145],['Medium well',150],['Well done',160]],'Take it off the heat about 5°F early; it keeps rising as it rests.'],
+const TEMPS=[['Steak, chops and roasts: pull at',[['Rare',120,'rises to about 125°F as it rests'],['Medium rare',[125,130],'rises to 130–135°F as it rests'],['Medium',[135,140],'rises to 140–145°F · USDA minimum 145°F'],['Medium well',145,'rises to about 150°F'],['Well done',155,'rises to about 160°F'],['Pork chops, tenderloin',140,'rises to 145°F (USDA) after a 3 min rest']],'Take it off the heat at these temperatures; it keeps rising 5–10°F while it rests.'],
+ ['Fish: pull at',[['Salmon',[120,125],'moist, just opaque · USDA 145°F'],['White fish (cod, halibut, sea bass)',[130,135],'flakes easily · USDA 145°F'],['Tuna, seared',[110,115],'rare center · USDA 145°F'],['Shrimp, scallops',[120,125],'just opaque · USDA 145°F']]],
+ ['Safe to eat (USDA minimum, by thermometer)',[['Chicken, turkey, all poultry (incl. ground)',165],['Ground beef, pork, lamb; sausage',160],['Beef, pork, lamb, veal: steaks, chops, roasts',145,'then rest 3 min'],['Fish',145],['Raw ham',145,'then rest 3 min'],['Egg dishes (quiche, frittata)',160],['Leftovers and casseroles',165]]],
  ['Baking',[['Enriched bread (milk, butter, eggs)',190],['Lean, crusty bread',205],['Cake',205],['Cheesecake (center)',150]]],
  ['Sugar stages',[['Soft ball: fudge, fondant',235],['Firm ball: caramels',245],['Hard ball: marshmallows, nougat',250],['Soft crack: taffy, butterscotch',270],['Hard crack: brittle, lollipops',300],['Caramel',320]]],
- ['Frying oil',[['Deep frying',350,'to 375°F']]]];
-function tempsTab(b){b.innerHTML=tabs()+`<div class="rlist" style="max-height:min(470px,58vh)">${TEMPS.map(([h,rows,note])=>`<div class="kcl">${esc(h)}</div>${rows.map(r=>`<div class="tpr"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><b>${r[1]}°F<small>${fc(r[1])}°C</small></b></div>`).join('')}${note?`<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(note)}</p>`:''}`).join('')}<p class="muted" style="font-size:11.5px;margin:12px 0 2px">Safe temperatures from USDA/FoodSafety.gov. Use a food thermometer in the thickest part.</p></div>`}
+ ['Frying oil',[['Deep frying',[350,375]]]]];
+const tF=v=>Array.isArray(v)?v[0]+'–'+v[1]:v,tC=v=>Array.isArray(v)?fc(v[0])+'–'+fc(v[1]):fc(v);
+function tempsTab(b){b.innerHTML=tabs()+`<div class="rlist" style="max-height:min(470px,58vh)">${TEMPS.map(([h,rows,note])=>`<div class="kcl">${esc(h)}</div>${rows.map(r=>`<div class="tpr"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><b>${tF(r[1])}°F<small>${tC(r[1])}°C</small></b></div>`).join('')}${note?`<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(note)}</p>`:''}`).join('')}<p class="muted" style="font-size:11.5px;margin:12px 0 2px">“Pull at” is when cooks take it off the heat; the USDA minimums are the official food-safety temperatures. Poultry and ground meat always go by the USDA number. Use a thermometer in the thickest part.</p></div>`}
 // ---- Recipes tab: Stephanie's Paprika recipes, meal plan and grocery list, read from the hub (sensor.paprika says where) ----
 let PD=null,PDat=0,PDerr='',RC={},rq='',rFav=false;const done={};
 const papUrl=()=>{const e=S['sensor.paprika'];return e&&e.attributes&&e.attributes.url||''};
