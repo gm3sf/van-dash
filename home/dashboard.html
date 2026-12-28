@@ -1249,7 +1249,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 4:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 5:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3024,7 +3024,7 @@ async function vpRooms(id){if(Array.isArray(vacRooms[id])&&vacRooms[id].length)r
 // the cleaned-area map in the panel's Full tab: our plan with Roborock's colours (house) or Roborock's own picture (others)
 function vpLive(keep){const slot=$('vpLiveSlot');if(!slot||!vp||!vp.L||!vp.L.length)return;const id=vp.id,F=vmFitFor(id),k=vp.L[0];
   let box=keep&&keep.dataset.k===k?keep:null;
-  if(!box){box=document.createElement('div');box.id='vpLive';box.dataset.k=k;const pu=PLAN_URL+'house';
+  if(!box){box=document.createElement('div');box.id='vpLive';box.dataset.k=k;const pu=PLAN_URL+(F?F.plan:'house');
     box.innerHTML=F?`<div class="vmap" onclick="vacMap('${id}')"><img src="${pu}.png" alt=""><canvas id="vpCv" width="${F.W*2}" height="${F.H*2}"></canvas><div class="vink" style="-webkit-mask-image:url('${pu}-a.png');mask-image:url('${pu}-a.png')"></div></div><img id="vpImg" data-k="${k}" hidden alt="">`
       :`<img id="vpImg" data-k="${k}" alt="Vacuum map" onclick="vacMap('${id}')" style="display:block;width:100%;max-height:300px;object-fit:contain">`;
     box.style.position='relative';box.insertAdjacentHTML('beforeend','<div class="vmload" id="vpLoad"><i></i><span>Loading map…</span></div><div class="muted" id="vpNote" style="font-size:11px;text-align:center;margin-top:6px"></div>');box.dataset.t='0';
@@ -3081,8 +3081,15 @@ async function vacMapIds(id){
    Lined up Dec 22 on walls with nothing in front of them: left wall, TV/closet wall, bedroom side wall, den/laundry wall, front wall, den & bath front wall.
    u,v = position across / down the Roborock picture's drawn area (0..1).  plan x = 1302.9 − 1417.9·v,  plan y = −193.2 + 860.6·u  (plan pixels, 1104×594) */
 const VM_FIT={house:{A:-1417.90,B:1302.86,C:860.57,D:-193.22,W:1104,H:594,
-  walls:[[62,72],[280,72],[280,20],[750,20],[750,72],[1072,72],[1072,553],[750,553],[750,457],[285,457],[285,553],[62,553]]}};
-const vmFitFor=id=>/house/i.test(vacName(S[id])||'')?VM_FIT.house:null;
+  walls:[[62,72],[280,72],[280,20],[750,20],[750,72],[1072,72],[1072,553],[750,553],[750,457],[285,457],[285,553],[62,553]],plan:'house'},
+  /* Shop: one rectangle, so Roborock's mapped area is stretched to the inside of the outer walls (plan pixels, 1020×720).
+     Which way the Roborock picture is turned is set with the Turn button on the map (0/90/180/270°), remembered on this device. */
+  shop:{auto:true,box:[93,30,915,648],W:1020,H:720,walls:[[93,30],[915,30],[915,648],[93,648]],plan:'shop'}};
+VM_FIT.house.plan='house';
+const vmFitFor=id=>{const n=vacName(S[id])||'';return /house/i.test(n)?VM_FIT.house:/shop/i.test(n)?VM_FIT.shop:null};
+const vmRotGet=id=>{try{const v=localStorage.getItem('vmRot:'+id);return v==null?null:+v}catch(e){return null}};
+function vmTurn(id){const r=((vmRotGet(id)??(VMC[id]&&VMC[id].rot)??0)+90)%360;try{localStorage.setItem('vmRot:'+id,r)}catch(e){}delete VMC[id];
+  ['vmCv','vpCv'].forEach(k=>{const c=$(k);if(c)delete c.dataset.vm});vmDraw(id);if($('vpCv'))vmDraw(id,{cv:'vpCv',img:'vpImg',note:'vpNote'})}
 let vmZ={s:1,x:0,y:0};
 function vmZoomSet(s,cx,cy){const box=$('vmZ');if(!box)return;const w=box.clientWidth,h=box.clientHeight;s=Math.max(1,Math.min(5,s));
   if(cx==null){cx=w/2;cy=h/2}const k=s/vmZ.s;vmZ.x=cx-(cx-vmZ.x)*k;vmZ.y=cy-(cy-vmZ.y)*k;vmZ.s=s;
@@ -3090,7 +3097,7 @@ function vmZoomSet(s,cx,cy){const box=$('vmZ');if(!box)return;const w=box.client
   const m=box.querySelector('.vmap');if(m)m.style.transform=`translate(${vmZ.x}px,${vmZ.y}px) scale(${vmZ.s})`}
 function vmGestures(box){const pts=new Map();let st=null,lastTap=0;
   const rel=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-  box.addEventListener('pointerdown',e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.vmzb'))return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));
     if(pts.size===1){const n=Date.now();if(n-lastTap<300){const [x,y]=rel(e);vmZoomSet(vmZ.s>1.5?1:2.5,x,y);lastTap=0}else lastTap=n}
     st={s:vmZ.s,x:vmZ.x,y:vmZ.y,p:[...pts.values()].map(q=>q.slice())}});
   box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,rel(e));const P=[...pts.values()];
@@ -3104,7 +3111,7 @@ function vmGestures(box){const pts=new Map();let st=null,lastTap=0;
 const VMC={};
 function vmNote(o,s){const t=Date.parse(s.state),nt=$(o.note);if(nt)nt.textContent=isNaN(t)?'':'Map updated '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 function vmDraw(id,o){o=o||{cv:'vmCv',img:'vmImg',note:'vmNote'};const cv=$(o.cv),i=$(o.img);if(!cv||!i)return;const F=vmFitFor(id),s=S[i.dataset.k];if(!F||!s||!s.attributes.entity_picture)return;
-  const key=String(s.attributes.entity_picture).replace(/[?&]token=[^&]*/,'')+'|'+s.state,hit=VMC[id];
+  const key=String(s.attributes.entity_picture).replace(/[?&]token=[^&]*/,'')+'|'+s.state+'|'+vmRotGet(id),hit=VMC[id];
   const unload=()=>{const l=$(o.cv.replace('Cv','Load'));if(l)l.remove()};
   if(hit&&hit.key===key&&hit.w===cv.width){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(hit.cv,0,0);vmNote(o,s);unload();return}
   if(hit&&hit.w===cv.width&&!cv.dataset.vm){const c=cv.getContext('2d');c.drawImage(hit.cv,0,0);unload()}   // show the old map while the new one loads
@@ -3132,16 +3139,22 @@ function vmDraw(id,o){o=o||{cv:'vmCv',img:'vmImg',note:'vmNote'};const cv=$(o.cv
         const tc=document.createElement('canvas');tc.width=W;tc.height=H;tc.getContext('2d').putImageData(new ImageData(td,W,H),0,0);trk=tc}}catch(e){}
     const bw=x1-x0+1,bh=y1-y0+1,k=cv.width/F.W,c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
     c.save();c.scale(k,k);c.beginPath();F.walls.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
-    c.globalAlpha=.7;c.imageSmoothingEnabled=false;c.transform(0,F.C/bw,F.A/bh,0,F.B-F.A*y0/bh,F.D-F.C*x0/bw);c.drawImage(base,0,0);
+    c.globalAlpha=.7;c.imageSmoothingEnabled=false;let rot=null;
+    if(F.auto){rot=vmRotGet(id);if(rot==null)rot=(bw>bh)===((F.box[2]-F.box[0])>(F.box[3]-F.box[1]))?0:90;
+      const X=F.box[0],Y=F.box[1],Bw=F.box[2]-F.box[0],Bh=F.box[3]-F.box[1],
+        M={0:[0,1,0,0,0,1],90:[1,0,-1,0,1,0],180:[1,-1,0,1,0,-1],270:[0,0,1,1,-1,0]}[rot],[p0,pu,pv,q0,qu,qv]=M;
+      c.transform(Bw*pu/bw,Bh*qu/bw,Bw*pv/bh,Bh*qv/bh,X+Bw*(p0-pu*x0/bw-pv*y0/bh),Y+Bh*(q0-qu*x0/bw-qv*y0/bh))}
+    else c.transform(0,F.C/bw,F.A/bh,0,F.B-F.A*y0/bh,F.D-F.C*x0/bw);
+    c.drawImage(base,0,0);
     if(trk){c.globalAlpha=1;c.imageSmoothingEnabled=true;c.drawImage(trk,0,0)}c.restore();
-    vmNote(o,s);unload();try{const sv=document.createElement('canvas');sv.width=cv.width;sv.height=cv.height;sv.getContext('2d').drawImage(cv,0,0);VMC[id]={key,cv:sv,w:cv.width};cv.dataset.vm='1'}catch(e){}};
+    vmNote(o,s);unload();try{const sv=document.createElement('canvas');sv.width=cv.width;sv.height=cv.height;sv.getContext('2d').drawImage(cv,0,0);VMC[id]={key,cv:sv,w:cv.width,rot};cv.dataset.vm='1'}catch(e){}};
   im.src=src}
 async function vacMap(id){const L=await vacMapIds(id),F=vmFitFor(id);
-  if(F&&L.length){vmZ={s:1,x:0,y:0};const pu=PLAN_URL+'house';
+  if(F&&L.length){vmZ={s:1,x:0,y:0};const pu=PLAN_URL+F.plan;
     const el=document.createElement('div');el.id='vmsheet';el.className='sheet';const close=()=>{clearInterval(vmT);el.remove()};el.onclick=e=>{if(e.target===el)close()};
     el.innerHTML=`<div class="win" style="max-width:980px;width:96vw"><div class="hd"><b>${esc(vacName(S[id]))} · map</b></div>
       <div class="list" style="padding:12px"><div class="vmz" id="vmZ"><div class="vmap"><img src="${pu}.png" alt=""><canvas id="vmCv" width="${F.W*2}" height="${F.H*2}"></canvas><div class="vink" style="-webkit-mask-image:url('${pu}-a.png');mask-image:url('${pu}-a.png')"></div></div>
-        <div class="vmzb"><button aria-label="Zoom in" onclick="vmZoomSet(vmZ.s*1.5)">+</button><button aria-label="Zoom out" onclick="vmZoomSet(vmZ.s/1.5)">−</button></div></div>
+        <div class="vmzb"><button aria-label="Zoom in" onclick="vmZoomSet(vmZ.s*1.5)">+</button><button aria-label="Zoom out" onclick="vmZoomSet(vmZ.s/1.5)">−</button>${F.auto?`<button aria-label="Turn the Roborock map" title="Turn the Roborock map to line up with the walls" onclick="vmTurn('${id}')" style="font-size:18px">⟳</button>`:''}</div></div>
         <img id="vmImg" data-k="${L[0]}" hidden alt=""><div class="muted" id="vmNote" style="font-size:12px;margin-top:8px;text-align:center"></div>
         <div style="text-align:center;margin-top:6px"><button class="xback" onclick="clearInterval(vmT);$('vmsheet').remove();vacMapRaw('${id}')">Roborock’s own view</button></div></div>
       <div class="ft"><button class="btn on" id="vmDone">Done</button></div></div>`;
