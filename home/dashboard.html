@@ -718,6 +718,17 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .gawi img{width:28px;height:28px;border-radius:7px;flex:none;opacity:.55}.gawi .tvi{width:24px;height:24px;flex:none}
 .gawi.on{color:var(--ink);font-size:18px}.gawi.on img{opacity:1}
 .gaw::before{content:none}.gawgo{flex:none;min-width:84px}
+.grm{gap:14px!important}
+.grmhd{display:flex;align-items:center;gap:14px}.grmhdt{display:flex;flex-direction:column;min-width:0}.grmhdt b{font-size:18px;font-weight:500}.grmhdt span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grm .grmpow{width:60px;height:60px;flex:none;border-radius:50%;border:1.5px solid var(--hair);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.grm .grmpow .tvi{width:26px!important;height:26px!important}
+.grm .grmpow.pwlit{border-color:var(--glow,var(--accent));color:var(--glow,var(--accent));box-shadow:0 0 16px 3px color-mix(in srgb,var(--glow,var(--accent)) 55%,transparent)}
+.gaw{width:100%!important}.gawgo{min-width:96px;height:48px}
+.grmpadw{width:min(320px,82vw)!important}.gstvwin .grmpadw{width:min(320px,82vw,calc(100dvh - 560px))!important}.gstvwin .grmrock{display:none}.gstvwin .ft{justify-content:space-between!important;align-items:center}.gstvwin .ft .grmrk .tvi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.gstvwin .ft .grmrk button{width:56px!important;height:48px!important}.gstvwin .ft .grmrk span{padding:0 8px!important}
+.grmrow{gap:0!important;justify-content:space-between!important;width:min(330px,100%);align-self:center}
+.grm .grmr{width:68px!important;height:68px!important;flex-direction:column;gap:2px!important;font-size:0}.grm .grmr .tvi{width:24px;height:24px}.grm .grmr small{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
+.grmrk button{width:66px!important;height:52px!important}.grmrk span{font-size:11px!important;letter-spacing:2px!important;padding:0 14px!important}
+.gstvwin{width:min(520px,100%)!important;max-height:calc(100dvh - 24px)!important}.gstvwin .ft>.btn{min-width:96px!important;flex:none!important;width:auto!important}
 .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
@@ -1263,7 +1274,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 6:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 6:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1337,7 +1348,7 @@ const GT=['','olive','slate','blueprint','macan','chalk','motorsport'];
 function renderThemes(){const g=$('thGrid');if(!g)return;const cur=document.body.className;
   if(GUEST){const gt=(()=>{try{return localStorage.getItem('gTheme')||'auto'}catch(e){return 'auto'}})(),pick=g.dataset.pick||gt;
     g.innerHTML=`<button class="thb ${pick==='auto'?'on':''}" onclick="$('thGrid').dataset.pick='auto';guestAutoNow();renderThemes()"><span class="thsw"><i style="background:#fafaf8"></i><i style="background:#fff"></i><i style="background:#1c1814"></i><i style="background:#d9a35b"></i></span><span class="thauto">Auto<small>Light by day<br>dark at night</small></span><span class="ck">✓</span></button>`+
-      GT.map(k=>THEMES.find(t=>t[0]===k)).filter(Boolean).map(([k,n,c])=>`<button class="thb ${pick===k?'on':''}" onclick="$('thGrid').dataset.pick='${k}';showTheme('${k}');renderThemes()"><span class="thsw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${n}</span><span class="ck">✓</span></button>`).join('');return}
+      GT.map(k=>THEMES.find(t=>t[0]===k)).filter(Boolean).map(([k,n,c])=>`<button class="thb ${pick===(k||'gallery')?'on':''}" onclick="$('thGrid').dataset.pick='${k||'gallery'}';showTheme('${k}');renderThemes()"><span class="thsw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${n}</span><span class="ck">✓</span></button>`).join('');return}
   g.innerHTML=THEMES.map(([k,n,c])=>`<button class="thb ${k===cur?'on':''}" onclick="showTheme('${k}');renderThemes()"><span class="thsw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${n}</span><span class="ck">✓</span></button>`).join('')}
 function closeThemes(keep){const el=$('thsheet'),g=$('thGrid'),pick=g&&g.dataset.pick;if(el)el.remove();if(GUEST){if(keep&&pick!=null)try{localStorage.setItem('gTheme',pick)}catch(e){}thPrev=null;guestAutoNow();return}keep?setTheme(document.body.className):showTheme(thPrev||'');thPrev=null}
 try{setTheme(localStorage.getItem('theme')||'')}catch(e){setTheme('')}
@@ -4293,7 +4304,7 @@ function guestInit(){if(!GUEST)return;document.documentElement.classList.add('gu
   const dk=SHOP_DK,DKT=['walnut','slate','blueprint','vice','macan','motorsport'];
   if(dk){const st=document.createElement('style');st.textContent=''+DKT.map(c=>'html.guest body.'+c+' .ghs,html.guest body.'+c+' .hsketch').join(',')+'{-webkit-mask:none!important;mask:none!important;background:url('+dk+') center/contain no-repeat!important;opacity:1!important}html.guest .hsketch{-webkit-mask-image:url('+SHOP_MASK+');mask-image:url('+SHOP_MASK+')}';document.head.appendChild(st)}
   // open straight in the right theme (no flash): use the last decision until the forecast loads
-  try{const gt=localStorage.getItem('gTheme')||'auto';if(gt!=='auto')showTheme(gt);else if(localStorage.getItem('guestDark')==='1')showTheme('walnut')}catch(e){}
+  try{const gt=localStorage.getItem('gTheme')||'auto';if(gt!=='auto')showTheme(gt==='gallery'?'':gt);else if(localStorage.getItem('guestDark')==='1')showTheme('walnut')}catch(e){}
   const hd=document.createElement('div');hd.className='ghead';hd.innerHTML='<div class="ghs" id="gHouse" ondblclick="location.href=location.pathname+\'?v=\'+Date.now()"></div><span class="gwel">'+esc(GUEST_WELCOME)+'</span><button class="btn gbed" onclick="guestBed(true)"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"/></svg>Bedtime</button>';
   document.querySelector('header').appendChild(hd);
   const m=SHOP_MASK;const hs=document.querySelector('header .hsketch');if(hs)hs.setAttribute('aria-label','Sketch of the shop');
@@ -4333,7 +4344,7 @@ window.gsClose=()=>{if(gsHeld){gsHeld.ph.parentNode.insertBefore(gsHeld.node,gsH
 window.gsOpen=k=>{if(k==='need'){gsClose();guestNeed();return}if(k==='msg'){gsClose();guestMsg();return}gsClose();const it=GS.find(x=>x[0]===k);if(!it)return;let node=$(it[3]);if(k==='cam')node=document.querySelector('.gateframe');if(k==='wifi')node=$('gWifi');if(!node)return;
   const ph=document.createComment('gs');node.parentNode.insertBefore(ph,node);gsHeld={node,ph};
   const sh=document.createElement('div');sh.id='gsSheet';sh.className='sheet';sh.onclick=e=>{if(e.target===sh)gsClose()};
-  sh.innerHTML=`<div class="win simpwin${k==='cam'?' gswide':''}"><div class="hd"><b>${it[1]}</b></div><div class="bd"></div><div class="ft"><button class="btn on" style="min-width:110px" onclick="gsClose()">Done</button></div></div>`;
+  sh.innerHTML=`<div class="win simpwin${k==='cam'?' gswide':''}${k==='tv'?' gstvwin':''}"><div class="hd"><b>${it[1]}</b></div><div class="bd"></div><div class="ft">${k==='tv'?`<div class="grmrk"><button title="Volume down" onclick="tvRock(-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span onclick="tvVolSheet()">VOLUME</span><button title="Volume up" onclick="tvRock(1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div><span style="flex:1"></span>`:''}<button class="btn on" style="min-width:110px" onclick="gsClose()">Done</button></div></div>`;
   document.body.appendChild(sh);sh.querySelector('.bd').appendChild(node)};
 // "We're awake" only shows from 6:00 to 10:30 am (and stays after that only to show a note or video from that morning); otherwise Need anything takes the whole row
 function gsWakeWin(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=360&&m<630}
@@ -4898,7 +4909,7 @@ function guestBed(on){G.bed=on;$('gNight').classList.toggle('on',!!on);guestNigh
 function guestNightPaint(){if(!$('gNight').classList.contains('on'))return;const d=new Date();$('gNightT').textContent=fmtT(d);
   const e=gLG(),room=e?roomTemp(e):null;$('gNightD').textContent=(room!=null?Math.round(room)+'° in the room · ':'')+'set to '+G.target+'°'}
 function guestAutoNow(){guestAuto.force=1;guestAuto()}
-function guestAuto(){if(!GUEST)return;guestNightPaint();{let gt='auto';try{gt=localStorage.getItem('gTheme')||'auto'}catch(e){}if(gt!=='auto'){showTheme(gt);return}}const d=OM&&OM.daily;if(!d||!d.time)return;const k=dayKey(new Date()),i=d.time.indexOf(k);if(i<0)return;
+function guestAuto(){if(!GUEST)return;guestNightPaint();{let gt='auto';try{gt=localStorage.getItem('gTheme')||'auto'}catch(e){}if(gt!=='auto'){showTheme(gt==='gallery'?'':gt);return}}const d=OM&&OM.daily;if(!d||!d.time)return;const k=dayKey(new Date()),i=d.time.indexOf(k);if(i<0)return;
   const now=Date.now(),dark=now>new Date(d.sunset[i]).getTime()+45*60000||now<new Date(d.sunrise[i]).getTime();
   // dark theme from 45 minutes after sunset until sunrise (not saved, so the guest iPad goes back to light by itself)
   showTheme(dark?'walnut':'');try{localStorage.setItem('guestDark',dark?'1':'0')}catch(e){}if(!dark&&G.bed)guestBed(false)}
@@ -4970,18 +4981,17 @@ function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volum
    Built once and kept (the guest page repaints often), only the power/status line updates. Same commands as the main remote. */
 function gRemote(tv){const box=$('gTV');if(!box)return;const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
   if(!$('gRm')){box.innerHTML=`<div class="grm" id="gRm">
-      <div class="grmtop"><button class="btn grmpow" id="gRmPow" onclick="gRmPower()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}<span id="gRmPowT">Turn on</span></button><button class="btn grmr" title="Home" onclick="tvHome()">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
-      <div class="grmst muted" id="gRmSt"></div>
+      <div class="grmhd"><button class="grmpow" id="gRmPow" onclick="gRmPower()" aria-label="Power">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}</button><div class="grmhdt"><b id="gRmPowT">Off</b><span class="muted" id="gRmSt"></span></div></div>
       <div class="gaw"><div class="gawbox"><div class="gawband"></div><div class="gawl" id="gAppW"></div></div><button class="btn on gawgo" id="gAppGo" onclick="gAppOpen()">Open</button></div>
       <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
       <div class="grmpadw"><div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · tap to select</span></div>
         <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')">${ic('M6 15l6-6 6 6')}</button><button class="dp dn" onclick="tvArrow('down')">${ic('M6 9l6 6 6-6')}</button><button class="dp lf" onclick="tvArrow('left')">${ic('M15 6l-6 6 6 6')}</button><button class="dp rt" onclick="tvArrow('right')">${ic('M9 6l6 6-6 6')}</button><button class="dpok" data-hold="select">OK</button></div></div>
-      <div class="grmrow"><button class="btn grmr" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button><button class="btn grmr grmpp" title="Play / pause" onclick="tvPP()">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button><button class="btn grmr" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
-      <div class="grmrock"><div class="grmrk"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><span onclick="tvVolSheet()">VOL</span><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div></div></div>`;
+      <div class="grmrow"><button class="btn grmr" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}<small>Back</small></button><button class="btn grmr" title="Home" data-hold="home">${ic('M4 5h16v11H4z M9 20h6')}<small>Home</small></button><button class="btn grmr" title="Play / pause" onclick="tvPP()">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}<small>Play</small></button><button class="btn grmr" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}<small>Mute</small></button></div>
+      <div class="grmrock"><div class="grmrk"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><span onclick="tvVolSheet()">VOLUME</span><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div></div></div>`;
     tvPadWire($('tvPad'));tvPadMode();tvHoldWire(box);gAppWheel()}
   const on=gSamOn()===true||!['off','standby','unavailable','unknown'].includes(tv.state),at=tv.attributes||{};
-  const t=$('gRmPowT');if(t)t.textContent=on?'Turn off':'Turn on';const pb=$('gRmPow');if(pb)pb.classList.toggle('pwlit',on);
-  const st=$('gRmSt');if(st)st.textContent=!on?'TV is off':[at.app_name,at.media_title].filter(Boolean).join(' · ')||'TV is on'}
+  const t=$('gRmPowT');if(t)t.textContent=on?'On':'Off';const pb=$('gRmPow');if(pb)pb.classList.toggle('pwlit',on);
+  const st=$('gRmSt');if(st)st.textContent=!on?'Tap the button to turn the TV on':[at.app_name,at.media_title].filter(Boolean).join(' · ')||'TV is on'}
 // app wheel: spin to an app (same list as the main remote), then tap Open. Spinning alone never launches anything.
 let gAppI=0;try{gAppI=Math.max(0,Math.min(TV_APPS.length-1,+localStorage.getItem('gAppI')||0))}catch(e){}
 function gAppWheel(){const el=$('gAppW');if(!el)return;loadAppIcons();
