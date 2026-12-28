@@ -1249,7 +1249,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 5:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 5:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4386,7 +4386,7 @@ function isATV(s){const p=PLAT[s.entity_id];if(p)return p==='apple_tv';return (/
 function tvSamsAll(){return all('media_player').filter(isSamTV)}
 const tvWords=a=>(tvRoomName(a)||'').toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2&&!['apple','the','room'].includes(w));
 function tvSamsFor(a){const L=tvSamsAll(),txt=s=>(s.entity_id+' '+nm(s)).toLowerCase();
-  if(!a||atvIsGreat(a)){const other=tvRooms().filter(r=>!atvIsGreat(r)).flatMap(tvWords);return L.filter(s=>!other.some(w=>txt(s).includes(w))).sort((x,y)=>/kitchen/i.test(x.entity_id+nm(x))?-1:1)}
+  if(!a||atvIsGreat(a)){const other=tvRooms().filter(r=>!atvIsGreat(r)).flatMap(tvWords);return L.filter(s=>!other.some(w=>txt(s).includes(w))).sort((x,y)=>/kitchen(?!ette)/i.test(x.entity_id+nm(x))?-1:1)}
   const w=tvWords(a);return L.filter(s=>w.some(x=>txt(s).includes(x)))}
 function tvSams(){return tvSamsFor(tvATV())}
 function tvRoomsAll(){return all('media_player').filter(isATV)}
@@ -4408,7 +4408,7 @@ function tvRoomNameFromId(k){const s=S[k];return s?tvRoomName(s):''}
 function tvIsGreat(){const a=tvATV();return !a||/great.?room/i.test(a.entity_id+nm(a))}
 function tvOn(s){return s.state==='on'||s.state==='playing'}
 function tvRemote(){const a=tvATV();const k=a&&a.entity_id.replace('media_player.','remote.');return (k&&S[k])?S[k]:a&&all('remote').find(s=>tvRoomName(a)&&new RegExp(tvRoomName(a).replace(/\s+/g,'.?'),'i').test(s.entity_id+nm(s)))}
-function tvShort(s){const k=s.entity_id+' '+nm(s);return /kitchen/i.test(k)?'Kitchen':/living/i.test(k)?'Living room':/gym|garage/i.test(k)?'Gym':/bed|master/i.test(k)?'Bedroom':/shop/i.test(k)?'Shop':nm(s)}
+function tvShort(s){const k=s.entity_id+' '+nm(s);return /shop|kitchenette/i.test(k)?'Shop · Guest':/kitchen/i.test(k)?'Kitchen':/living/i.test(k)?'Living room':/gym|garage/i.test(k)?'Gym':/bed|master/i.test(k)?'Bedroom':/shop/i.test(k)?'Shop':nm(s)}
 function tvArt(a){const at=a&&a.attributes||{};if(at.entity_picture)return /^https?:/.test(at.entity_picture)?at.entity_picture:haBase()+at.entity_picture;
   const app=TV_APPS.find(x=>x[1].includes((at.app_name||'').toLowerCase()));return app&&APPICON[app[0]]||''}
 let tvMem={};
@@ -4548,7 +4548,7 @@ function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(tvRooms().length>1)return 
 // turn a Samsung on and say so if it fails or never wakes.
 // A fully-off Samsung can't take 'turn_on' here, so it gets a Wake-on-LAN packet sent to its network address.
 const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98',gym:'f8:77:b8:89:b3:74',bedroom:'d0:c2:4e:d7:e1:74',shop:'d0:c2:4e:98:d2:6c'};   // shop = its Wi-Fi MAC (it's on Wi-Fi; 192.168.68.127 reserved)
-function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:/bedroom/.test(k)?TV_MAC.bedroom:/shop/.test(k)?TV_MAC.shop:null}
+function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return /shop|kitchenette/.test(k)?TV_MAC.shop:k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:/bedroom/.test(k)?TV_MAC.bedroom:/shop/.test(k)?TV_MAC.shop:null}
 function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.supported_features||0)&128,nmS=tvShort(s)+' TV: ';
   const svc=(domain,service,data,target)=>wsReq({type:'call_service',domain,service,service_data:data,...(target?{target:{entity_id:target}}:{})});
   // press Home Assistant's own Wake on LAN button for this TV (the way that's proven to work); fall back to a plain magic packet
