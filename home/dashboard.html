@@ -1249,7 +1249,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 5:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 5:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4259,7 +4259,8 @@ function guestSave(){const put=()=>wsReq({type:'frontend/set_user_data',key:'hom
 const gLG=()=>all('climate').filter(isLG).find(s=>/shop/i.test(nm(s)+s.entity_id)&&/living/i.test(nm(s)+s.entity_id));
 const gSpk=()=>sonosAll().find(s=>/kitchenette/i.test(nm(s)+s.entity_id));
 const gVacE=()=>vacs().find(s=>/shop/i.test(nm(s)+s.entity_id));
-const gTVe=()=>all('media_player').filter(ok).find(s=>/apple ?tv/i.test(nm(s)+s.entity_id+(s.attributes.device_class||''))&&/shop|guest|living/i.test(nm(s)+s.entity_id));
+const gTVe=()=>{const L=all('media_player').filter(ok).filter(s=>/apple ?tv/i.test(nm(s)+s.entity_id));return L.find(s=>/shop/i.test(nm(s)+s.entity_id))||L.find(s=>/guest/i.test(nm(s)+s.entity_id))};
+const gSamOn=()=>{const t=tvSams();return t.length?t.some(tvOn):null};
 const sameMorning=t=>{if(!t)return false;const a=new Date(t),n=new Date(),m=new Date(n);m.setHours(4,0,0,0);if(n<m)m.setDate(m.getDate()-1);return a>=m};
 function guestInit(){if(!GUEST)return;document.documentElement.classList.add('guest');$('guest').hidden=false;
   gateCam='shop_guest_porch';try{localStorage.setItem('gateCam',gateCam)}catch(e){}
@@ -4395,7 +4396,8 @@ function tvRoomName(a){return a&&atvIsGreat(a)?'Great Room':a?(nm(a).replace(/ap
 const tvActive=s=>!!s&&['playing','paused'].includes(s.state);
 function tvRoomShort(a){return !a?'':atvIsGreat(a)?'Great Room':/gym/i.test(nm(a)+a.entity_id)?'Gym':tvRoomName(a)}
 // the TV card follows whatever is actually playing: the picked room while it's playing (or picked in the last 2 minutes), else the room that is playing
-function tvATV(){const r=tvRooms();let k=null,at=0;try{k=localStorage.getItem('tvRoom');at=+localStorage.getItem('tvRoomAt')||0}catch(e){}
+function tvATV(){const r=tvRooms();if(GUEST){const sh=r.find(s=>/shop/i.test(s.entity_id+' '+nm(s)));if(sh)return sh}   // guests only ever control the shop pair
+  let k=null,at=0;try{k=localStorage.getItem('tvRoom');at=+localStorage.getItem('tvRoomAt')||0}catch(e){}
   const chosen=r.find(s=>s.entity_id===k)||(k&&r.find(s=>tvRoomName(s)===tvRoomNameFromId(k)));if(chosen)return chosen;   // a room you picked stays picked until you pick another
   const pick=r.find(atvIsGreat)||r[0],act=r.filter(tvActive);return act.find(atvIsGreat)||act[0]||pick}
 function tvRoomNameFromId(k){const s=S[k];return s?tvRoomName(s):''}
@@ -4541,8 +4543,8 @@ function tvPowerMenu(){const tv=tvSams(),a=tvATV();if(tvRooms().length>1)return 
 // then: after Done, run this (e.g. open an app). Selected = TVs that should be on.
 // turn a Samsung on and say so if it fails or never wakes.
 // A fully-off Samsung can't take 'turn_on' here, so it gets a Wake-on-LAN packet sent to its network address.
-const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98',gym:'f8:77:b8:89:b3:74',bedroom:'d0:c2:4e:d7:e1:74'};
-function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:/bedroom/.test(k)?TV_MAC.bedroom:null}
+const TV_MAC={living:'a0:d0:5b:64:8a:ef',kitchen:'d0:c2:4e:17:81:98',gym:'f8:77:b8:89:b3:74',bedroom:'d0:c2:4e:d7:e1:74',shop:'d0:c2:4e:98:d2:6c'};   // shop = its Wi-Fi MAC (it's on Wi-Fi; 192.168.68.127 reserved)
+function tvMac(s){const k=(s.entity_id+' '+nm(s)).toLowerCase();return k.includes('kitchen')?TV_MAC.kitchen:/living/.test(k)?TV_MAC.living:/gym|garage/.test(k)?TV_MAC.gym:/bedroom/.test(k)?TV_MAC.bedroom:/shop/.test(k)?TV_MAC.shop:null}
 function tvOnCall(s){const id=s.entity_id,mac=tvMac(s),canOn=(s.attributes.supported_features||0)&128,nmS=tvShort(s)+' TV: ';
   const svc=(domain,service,data,target)=>wsReq({type:'call_service',domain,service,service_data:data,...(target?{target:{entity_id:target}}:{})});
   // press Home Assistant's own Wake on LAN button for this TV (the way that's proven to work); fall back to a plain magic packet
@@ -4922,7 +4924,7 @@ function renderGuest(){if(!GUEST||!$('guest'))return;
     $('gVac').innerHTML=`<div class="grow2"><span class="muted" style="font-size:14px">${esc(vacState(v))}${b!=null?' · '+b+'%':''}</span><button class="btn go" id="gVacBtn" onclick="guestVac()" ${v.state==='cleaning'?'disabled':''}>${v.state==='cleaning'?'Cleaning…':'Clean the living space'}</button></div>`}
   // Apple TV basics
   const tv=gTVe();if(!tv)$('gTV').innerHTML='<div class="gsent" style="margin-top:4px">TV isn’t connected to the hub yet</div>';
-  if(tv)$('gTV').innerHTML=`<div class="gtv">${tv.state==='off'||tv.state==='standby'?'<button class="btn" onclick="guestTV(\'turn_on\')">Turn on</button>':''}<button class="btn" onclick="guestTV('select_source',{source:'YouTube TV'})">YouTube TV</button><button class="btn" onclick="guestTV('media_play_pause')" title="Play / pause"><svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg><svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="btn" onclick="guestTV('turn_off')">Off</button></div>`;
+  if(tv)$('gTV').innerHTML=`<div class="gtv">${(gSamOn()===false||tv.state==='off'||tv.state==='standby')?'<button class="btn" onclick="guestTV(\'turn_on\')">Turn on</button>':''}<button class="btn" onclick="guestTV('select_source',{source:'YouTube TV'})">YouTube TV</button><button class="btn" onclick="guestTV('media_play_pause')" title="Play / pause"><svg class="tic" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z"/></svg><svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="btn" onclick="guestTV('turn_off')">Off</button></div>`;
   // Wi-Fi
   $('gWifiWrap').style.display=GUEST_WIFI.ssid?'':'none';
   if(GUEST_WIFI.ssid)$('gWifi').innerHTML=`<div class="muted">Network</div><div style="font-size:16px">${esc(GUEST_WIFI.ssid)}</div><div class="muted" style="margin-top:6px">Password</div><div style="font-size:16px;letter-spacing:1px">${esc(GUEST_WIFI.pass)}</div>`;
@@ -4944,7 +4946,11 @@ function guestVolSheet(){const k=gSpk();if(!k)return;const v=Math.round((k.attri
 function guestVolStep(d){const r=$('gvR');r.value=Math.max(0,Math.min(40,+r.value+d));$('gvNum').textContent=r.value;guestVolLive(r.value,1)}
 function guestVolLive(v,now){clearTimeout(guestVolLive.t);if(now){guestVol(v);return}guestVolLive.t=setTimeout(()=>guestVol(v),150)}
 function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volume_level:v/100},k.entity_id)}
-function guestTV(svc,data){const tv=gTVe();if(tv)call('media_player',svc,data||{},tv.entity_id)}
+// on/off use the same steps as the bedroom: wake the shop Apple TV (it turns the Samsung on over HDMI, and presses Home if the screen stays dark),
+// plus the Samsung's own wake; off puts both to sleep (the Apple TV with turn_off, never remote.turn_off)
+function guestTV(svc,data){const tv=gTVe();if(!tv)return;if(svc==='turn_on')return tvPower(1);if(svc==='turn_off')return tvPower(0);
+  if(svc==='select_source'&&(tv.state==='off'||tv.state==='standby'||gSamOn()===false)){tvPower(1);setTimeout(()=>call('media_player',svc,data||{},tv.entity_id),6000);return}
+  call('media_player',svc,data||{},tv.entity_id)}
 /* ---- video message: recorded with the phone/iPad camera, saved in Home Assistant's own media folder (stays on your network) ---- */
 const haBase=()=>(location.protocol.startsWith('http')?location.protocol:'http:')+'//'+HA_HOST;
 // Home Assistant takes at most 10 MB per upload, so a full-quality clip goes up in 8 MB pieces (G.videoParts) and is joined again when it plays
