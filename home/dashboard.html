@@ -707,10 +707,17 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 #kcSheet .kcrow:has(#kcT) .kcwheels{flex:1 1 auto!important;min-width:0}#kcSheet #kcC{flex:none;font-size:30px;white-space:nowrap}#kcSheet .kcpair:not(.phtimer) .kcwin .bd{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}}.grm{display:flex;flex-direction:column;gap:12px;align-items:stretch}.grmtop{display:flex;gap:8px;align-items:center}.grmtop .btn{flex:1 1 auto;white-space:nowrap}.grmtop .grmr{flex:none}
 .grm .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}.grm .tvi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .grm .grmpow .tvi{width:18px!important;height:18px!important;flex:none}.grmpow.pwlit{border-color:var(--accent);color:var(--accent)}.grmst{text-align:center;font-size:13px;min-height:16px;margin-top:-4px}
-.grm .pmode{align-self:center}.grmpadw{width:min(250px,70vw);align-self:center}.grmpadw .rmpad,.grmpadw .rmdpad{width:100%;margin:0}
+.grm .pmode{align-self:center}.grmpadw{width:min(228px,60vw);align-self:center}.grmpadw .rmpad,.grmpadw .rmdpad{width:100%;margin:0}
 .grmrow{display:flex;justify-content:center;gap:18px}.grmr{width:54px;height:54px;border-radius:50%!important;padding:0!important}
 .grmrock{display:flex;justify-content:center;gap:16px}.grmrk{display:flex;align-items:center;border:1px solid var(--hair);border-radius:999px;overflow:hidden}
 .grmrk button{width:52px;height:46px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.grmrk span{font-size:12px;letter-spacing:1.5px;color:var(--soft);padding:0 4px;cursor:pointer}
+.gaw{display:flex;align-items:center;gap:12px;align-self:center;width:min(320px,100%)}
+.gawbox{position:relative;flex:1;min-width:0}.gawband{position:absolute;left:0;right:0;top:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);pointer-events:none}.gawl{position:relative;height:132px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 22%,#000 33%,#000 67%,rgba(0,0,0,.35) 78%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 22%,#000 33%,#000 67%,rgba(0,0,0,.35) 78%,transparent)}
+.gawl::-webkit-scrollbar{display:none}.gawpad{height:44px}
+.gawi{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;scroll-snap-align:center;color:var(--soft);font-size:16px;cursor:pointer;transition:color .15s}
+.gawi img{width:28px;height:28px;border-radius:7px;flex:none;opacity:.55}.gawi .tvi{width:24px;height:24px;flex:none}
+.gawi.on{color:var(--ink);font-size:18px}.gawi.on img{opacity:1}
+.gaw::before{content:none}.gawgo{flex:none;min-width:84px}
 .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
@@ -1256,7 +1263,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 6:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 6:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4963,18 +4970,31 @@ function guestVol(v){const k=gSpk();if(k)call('media_player','volume_set',{volum
    Built once and kept (the guest page repaints often), only the power/status line updates. Same commands as the main remote. */
 function gRemote(tv){const box=$('gTV');if(!box)return;const ic=d=>`<svg class="tvi" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
   if(!$('gRm')){box.innerHTML=`<div class="grm" id="gRm">
-      <div class="grmtop"><button class="btn grmpow" id="gRmPow" onclick="gRmPower()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}<span id="gRmPowT">Turn on</span></button><button class="btn" onclick="guestTV('select_source',{source:'YouTube TV'})">YouTube TV</button><button class="btn grmr" title="Home" onclick="tvHome()">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
+      <div class="grmtop"><button class="btn grmpow" id="gRmPow" onclick="gRmPower()">${ic('M12 3v8 M7 6.5a7 7 0 1 0 10 0')}<span id="gRmPowT">Turn on</span></button><button class="btn grmr" title="Home" onclick="tvHome()">${ic('M4 5h16v11H4z M9 20h6')}</button></div>
       <div class="grmst muted" id="gRmSt"></div>
+      <div class="gaw"><div class="gawbox"><div class="gawband"></div><div class="gawl" id="gAppW"></div></div><button class="btn on gawgo" id="gAppGo" onclick="gAppOpen()">Open</button></div>
       <div class="pmode" id="pMode"><button data-m="swipe" onclick="tvPadMode('swipe')">Swipe</button><button data-m="arrows" onclick="tvPadMode('arrows')">Arrows</button></div>
       <div class="grmpadw"><div class="rmpad" id="tvPad"><i style="top:12px;left:50%"></i><i style="bottom:12px;left:50%"></i><i style="left:12px;top:50%"></i><i style="right:12px;top:50%"></i><span>Swipe to move · tap to select</span></div>
         <div class="rmdpad" id="tvDpad"><button class="dp up" onclick="tvArrow('up')">${ic('M6 15l6-6 6 6')}</button><button class="dp dn" onclick="tvArrow('down')">${ic('M6 9l6 6 6-6')}</button><button class="dp lf" onclick="tvArrow('left')">${ic('M15 6l-6 6 6 6')}</button><button class="dp rt" onclick="tvArrow('right')">${ic('M9 6l6 6-6 6')}</button><button class="dpok" data-hold="select">OK</button></div></div>
       <div class="grmrow"><button class="btn grmr" title="Back" onclick="tvCmd('menu')">${ic('M15 5l-7 7 7 7')}</button><button class="btn grmr grmpp" title="Play / pause" onclick="tvPP()">${ic('M4 6v12l8-6z M15 6v12 M19 6v12')}</button><button class="btn grmr" title="Mute" onclick="tvMute()">${ic('M4 9h4l5-4v14l-5-4H4z M17 9l4 6 M21 9l-4 6')}</button></div>
-      <div class="grmrock"><div class="grmrk"><button title="Channel down" onclick="tvCmd('channel_down')">${ic('M6 9l6 6 6-6')}</button><span>CH</span><button title="Channel up" onclick="tvCmd('channel_up')">${ic('M6 15l6-6 6 6')}</button></div>
-        <div class="grmrk"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><span onclick="tvVolSheet()">VOL</span><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div></div></div>`;
-    tvPadWire($('tvPad'));tvPadMode();tvHoldWire(box)}
+      <div class="grmrock"><div class="grmrk"><button title="Volume down" onclick="tvRock(-1)">${ic('M6 12h12')}</button><span onclick="tvVolSheet()">VOL</span><button title="Volume up" onclick="tvRock(1)">${ic('M12 6v12 M6 12h12')}</button></div></div></div>`;
+    tvPadWire($('tvPad'));tvPadMode();tvHoldWire(box);gAppWheel()}
   const on=gSamOn()===true||!['off','standby','unavailable','unknown'].includes(tv.state),at=tv.attributes||{};
   const t=$('gRmPowT');if(t)t.textContent=on?'Turn off':'Turn on';const pb=$('gRmPow');if(pb)pb.classList.toggle('pwlit',on);
   const st=$('gRmSt');if(st)st.textContent=!on?'TV is off':[at.app_name,at.media_title].filter(Boolean).join(' · ')||'TV is on'}
+// app wheel: spin to an app (same list as the main remote), then tap Open. Spinning alone never launches anything.
+let gAppI=0;try{gAppI=Math.max(0,Math.min(TV_APPS.length-1,+localStorage.getItem('gAppI')||0))}catch(e){}
+function gAppWheel(){const el=$('gAppW');if(!el)return;loadAppIcons();
+  const row=(a,i)=>`<div class="gawi" data-i="${i}">${APPICON[a[0]]?`<img src="${APPICON[a[0]]}" alt="">`:`<svg class="tvi" viewBox="0 0 24 24"><path d="${a[2]}"/></svg>`}<span>${esc(a[0])}</span></div>`;
+  el.innerHTML='<div class="gawpad"></div>'+TV_APPS.map(row).join('')+'<div class="gawpad"></div>';
+  const H=44,paint=()=>{el.querySelectorAll('.gawi').forEach(d=>d.classList.toggle('on',+d.dataset.i===gAppI));const g=$('gAppGo');if(g)g.textContent='Open'};
+  requestAnimationFrame(()=>{el.scrollTop=gAppI*H;paint()});let t=0;
+  el.onscroll=()=>{const i=Math.max(0,Math.min(TV_APPS.length-1,Math.round(el.scrollTop/H)));if(i!==gAppI){gAppI=i;paint()}clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem('gAppI',gAppI)}catch(e){}},300)};
+  el.onclick=e=>{const d=e.target.closest('.gawi');if(d)el.scrollTo({top:+d.dataset.i*H,behavior:'smooth'})};
+  setTimeout(()=>{el.querySelectorAll('.gawi img').length||!Object.keys(APPICON).length||gAppWheel()},2500)}
+window.gAppOpen=()=>{const tv=gTVe();if(!tv)return;const go=()=>tvApp(gAppI),on=gSamOn()===true||!['off','standby','unavailable','unknown'].includes(tv.state);
+  const g=$('gAppGo');if(g){g.textContent='Opening…';setTimeout(()=>{if(g)g.textContent='Open'},2500)}
+  if(on)go();else{tvPower(1);setTimeout(go,6000)}};
 window.gRmPower=()=>{const tv=gTVe();if(!tv)return;const on=gSamOn()===true||!['off','standby','unavailable','unknown'].includes(tv.state);guestTV(on?'turn_off':'turn_on')};
 function guestTV(svc,data){const tv=gTVe();if(!tv)return;if(svc==='turn_on')return tvPower(1);if(svc==='turn_off')return tvPower(0);
   if(svc==='select_source'&&(tv.state==='off'||tv.state==='standby'||gSamOn()===false)){tvPower(1);setTimeout(()=>call('media_player',svc,data||{},tv.entity_id),6000);return}
