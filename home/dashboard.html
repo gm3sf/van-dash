@@ -1274,7 +1274,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 6:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 1:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4323,9 +4323,9 @@ const GS=[['clim','Temperature','<path d="M9 14.5V4.5a2 2 0 0 1 4 0v10a3.6 3.6 0
   ['wifi','Wi-Fi','<path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M11 18.5a2 2 0 0 1 2 0"/>','gWifi']];
 const gsOn=()=>document.documentElement.classList.contains('gsimp');
 function gsInit(){const g=$('guest');if(!g||$('gsimp'))return;const w=document.createElement('div');w.id='gsimp';
-  w.innerHTML=`<div class="gsact"><div id="gsAwake"></div><div class="gsneed"><button class="gsdark gsneedb" onclick="guestNeed()"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.4 11.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Need anything?</button><div class="muted" id="gss_need">We’ll bring it by</div></div></div><div id="gsPark"></div><div class="sgrid">${GS.map(([k,n,ic])=>`<button class="sic" id="gsb_${k}" onclick="gsOpen('${k}')"><svg viewBox="0 0 24 24">${ic}</svg><b>${n}</b><small id="gss_${k}">&nbsp;</small><i class="sarr">›</i></button>`).join('')}</div>`;
-  g.insertBefore(w,$('gFoot'));let on=true;try{on=localStorage.getItem('gSimple')!=='0'}catch(e){}gsSet(on);setInterval(gsPaint,2000)}
-function gsSet(on){document.documentElement.classList.toggle('gsimp',on);try{localStorage.setItem('gSimple',on?'1':'0')}catch(e){}gsAwakePlace();gsCamPlace();gsPaint()}
+  w.innerHTML=`<div class="gsact"><div id="gsAwake"></div><div class="gsneed"><button class="gsdark gsneedb" onclick="guestNeed()"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.4 11.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Need anything?</button><div class="muted" id="gss_need">We’ll bring it by</div></div></div><div id="gsPark"></div><div class="sgrid">${GS.map(([k,n,ic])=>`<button class="sic" id="gsb_${k}" onclick="gpOpen('${k}')"><svg viewBox="0 0 24 24">${ic}</svg><b>${n}</b><small id="gss_${k}">&nbsp;</small><i class="sarr">›</i></button>`).join('')}</div>`;
+  g.insertBefore(w,$('gFoot'));let on=true;try{on=localStorage.getItem('gSimple')!=='0'}catch(e){}gsSet(on);setInterval(gpPaint,2000)}
+function gsSet(on){document.documentElement.classList.toggle('gsimp',on);try{localStorage.setItem('gSimple',on?'1':'0')}catch(e){}gsAwakePlace();gsCamPlace();gpPaint()}
 // the porch camera keeps playing, invisible, tucked behind the Front porch button, so it opens instantly
 function gsCamPlace(){const gf=document.querySelector('.gateframe'),pk=$('gsPark'),gc=$('gCam');if(!gf||!pk||!gc||(gsHeld&&gsHeld.node===gf))return;
   if(gsOn()){if(gf.parentNode!==pk)pk.appendChild(gf);gsPark()}else if(gf.parentNode!==gc)gc.appendChild(gf)}
@@ -4334,21 +4334,21 @@ addEventListener('scroll',gsPark,{passive:true});addEventListener('resize',gsPar
 // keep it alive while hidden: restart if paused, reconnect if it stops moving
 let gsWT=-1,gsWS=0;setInterval(()=>{if(!GUEST||!gsOn())return;const v=document.getElementById('gateVid');if(!v)return;if(v.paused&&v.src)v.play().catch(()=>{});
   if(v.currentTime===gsWT){gsWS+=3;if(gsWS>=9){gsWS=0;try{loadGate()}catch(e){}}}else{gsWS=0;gsWT=v.currentTime}},3000);
-window.gsToggle=()=>{gsClose();gsSet(!gsOn())};
+window.gsToggle=()=>{gpClose();gsSet(!gsOn())};
 // the Good morning block (We're awake + the note/video) moves onto the Simple page and back
 let gsAwPh=null;function gsAwakePlace(){const a=$('gAwake'),slot=$('gsAwake');if(!a||!slot)return;
   if(gsOn()&&!gsAwPh){gsAwPh=document.createComment('gAwake');a.parentNode.insertBefore(gsAwPh,a);slot.appendChild(a)}
   else if(!gsOn()&&gsAwPh){gsAwPh.parentNode.insertBefore(a,gsAwPh);gsAwPh.remove();gsAwPh=null}}
 let gsHeld=null;
-window.gsClose=()=>{if(gsHeld){gsHeld.ph.parentNode.insertBefore(gsHeld.node,gsHeld.ph);gsHeld.ph.remove();gsHeld=null}const sh=$('gsSheet');if(sh)sh.remove()};
-window.gsOpen=k=>{if(k==='need'){gsClose();guestNeed();return}if(k==='msg'){gsClose();guestMsg();return}gsClose();const it=GS.find(x=>x[0]===k);if(!it)return;let node=$(it[3]);if(k==='cam')node=document.querySelector('.gateframe');if(k==='wifi')node=$('gWifi');if(!node)return;
+window.gpClose=()=>{if(gsHeld){gsHeld.ph.parentNode.insertBefore(gsHeld.node,gsHeld.ph);gsHeld.ph.remove();gsHeld=null}const sh=$('gsSheet');if(sh)sh.remove()};
+window.gpOpen=k=>{if(k==='need'){gpClose();guestNeed();return}if(k==='msg'){gpClose();guestMsg();return}gpClose();const it=GS.find(x=>x[0]===k);if(!it)return;let node=$(it[3]);if(k==='cam')node=document.querySelector('.gateframe');if(k==='wifi')node=$('gWifi');if(!node)return;
   const ph=document.createComment('gs');node.parentNode.insertBefore(ph,node);gsHeld={node,ph};
-  const sh=document.createElement('div');sh.id='gsSheet';sh.className='sheet';sh.onclick=e=>{if(e.target===sh)gsClose()};
-  sh.innerHTML=`<div class="win simpwin${k==='cam'?' gswide':''}${k==='tv'?' gstvwin':''}"><div class="hd"><b>${it[1]}</b></div><div class="bd"></div><div class="ft">${k==='tv'?`<div class="grmrk"><button title="Volume down" onclick="tvRock(-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span onclick="tvVolSheet()">VOLUME</span><button title="Volume up" onclick="tvRock(1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div><span style="flex:1"></span>`:''}<button class="btn on" style="min-width:110px" onclick="gsClose()">Done</button></div></div>`;
+  const sh=document.createElement('div');sh.id='gsSheet';sh.className='sheet';sh.onclick=e=>{if(e.target===sh)gpClose()};
+  sh.innerHTML=`<div class="win simpwin${k==='cam'?' gswide':''}${k==='tv'?' gstvwin':''}"><div class="hd"><b>${it[1]}</b></div><div class="bd"></div><div class="ft">${k==='tv'?`<div class="grmrk"><button title="Volume down" onclick="tvRock(-1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span onclick="tvVolSheet()">VOLUME</span><button title="Volume up" onclick="tvRock(1)"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></button></div><span style="flex:1"></span>`:''}<button class="btn on" style="min-width:110px" onclick="gpClose()">Done</button></div></div>`;
   document.body.appendChild(sh);sh.querySelector('.bd').appendChild(node)};
 // "We're awake" only shows from 6:00 to 10:30 am (and stays after that only to show a note or video from that morning); otherwise Need anything takes the whole row
 function gsWakeWin(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=360&&m<630}
-function gsPaint(){if(!gsOn())return;gsPark();{const a=document.querySelector('.gsact');if(a){const keep=sameMorning(G.awake)&&(String(G.note||'').trim()||G.video);a.classList.toggle('one',!(gsWakeWin()||keep))}}const set=(k,v)=>{const e=$('gss_'+k);if(e)e.textContent=v||' '};
+function gpPaint(){if(!gsOn())return;gsPark();{const a=document.querySelector('.gsact');if(a){const keep=sameMorning(G.awake)&&(String(G.note||'').trim()||G.video);a.classList.toggle('one',!(gsWakeWin()||keep))}}const set=(k,v)=>{const e=$('gss_'+k);if(e)e.textContent=v||' '};
   const c=gLG();set('clim',c?G.target+'° · '+(c.state==='cool'?'Cool':c.state==='heat'?'Heat':'Off'):'');
   const k=gSpk();if(k){const L=S[lead(k.entity_id)]||k,a=L.attributes;set('music',L.state==='playing'?chName(a.media_title||a.media_channel||'Playing'):'Nothing playing')}else set('music','');
   const tv=gTVe();set('tv',!tv?'':tv.state==='off'||tv.state==='standby'?'Off':tv.state==='playing'?'Playing':'On');
@@ -4374,7 +4374,7 @@ window.guestMsgSend=()=>{const t=(($('msgTxt')||{}).value||'').trim();if(!t)retu
   const sent=gNotify('Message from the guests',t);
   const w=document.querySelector('#msgSheet .win');if(w)w.innerHTML=`<div class="hd"><b id="msgHd">Sending…</b></div><div class="bd"><p style="font-size:16px;margin:4px 0 6px" id="msgP">One moment…</p><p class="muted" style="margin:0">“${esc(t)}”</p></div><div class="ft"><button class="btn on" onclick="$('msgSheet').remove()">Done</button></div>`;
   sent.then(ok=>{const h=$('msgHd'),p=$('msgP');if(h)h.textContent=ok?'Sent ✓':'Saved — sending soon';if(p)p.innerHTML=ok?'Gus &amp; Stephanie have your message.':'The connection dropped for a moment. We’ll keep trying and send it as soon as it’s back.'});
-  gsPaint()};
+  gpPaint()};
 /* ---- guests: "Need anything?" — tap what's running low, add a note, send; Gus & Stephanie get a notification ---- */
 const NEED_ITEMS=[['Bathroom',['Toilet paper','Towels','Washcloths','Toothpaste','Toothbrush','Shampoo','Conditioner','Body wash','Hand soap','Tissues','Hair dryer','Razor','Feminine products','Cotton swabs']],
   ['Bedroom',['Clean sheets','Extra blanket','Extra pillow','Phone charger','Hangers','Fan or heater']],
@@ -4394,7 +4394,7 @@ window.needSend=()=>{const items=[...needSel],note=(($('needNote')||{}).value||'
   const sent=gNotify('Guests need something',msg);
   const w=document.querySelector('#needSheet .win');if(w)w.innerHTML=`<div class="hd"><b id="needHd">Sending…</b></div><div class="bd"><p style="font-size:16px;margin:4px 0 6px" id="needP">One moment…</p><p class="muted" style="margin:0">${esc(msg)}</p></div><div class="ft"><button class="btn on" onclick="$('needSheet').remove()">Done</button></div>`;
   sent.then(ok=>{const h=$('needHd'),p=$('needP');if(h)h.textContent=ok?'Sent ✓':'Saved — sending soon';if(p)p.innerHTML=ok?'Gus &amp; Stephanie have your list and will bring it by.':'The connection dropped for a moment. We’ll keep trying and send it as soon as it’s back.'});
-  gsPaint()};
+  gpPaint()};
 function guestModeSheet(){const e=gLG();if(!e)return;const el=document.createElement('div');el.id='gmsheet';el.className='sheet';el.onclick=x=>{if(x.target===el)el.remove()};
   const opts=['heat','cool'].filter(m=>!e.attributes.hvac_modes||e.attributes.hvac_modes.includes(m));
   el.innerHTML=`<div class="win" style="width:min(360px,100%)"><div class="hd"><b>Mode</b></div>
