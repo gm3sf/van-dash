@@ -729,7 +729,7 @@ button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bot
 .grm .grmr{width:68px!important;height:68px!important;flex-direction:column;gap:2px!important;font-size:0}.grm .grmr .tvi{width:24px;height:24px}.grm .grmr small{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
 .grmrk button{width:66px!important;height:52px!important}.grmrk span{font-size:11px!important;letter-spacing:2px!important;padding:0 14px!important}
 .gstvwin{width:min(520px,100%)!important;max-height:calc(100dvh - 24px)!important}.gstvwin .ft>.btn{min-width:96px!important;flex:none!important;width:auto!important}
-.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
+@media (max-width:560px){html:not(.guest),html:not(.guest) body{overflow-x:clip;max-width:100vw}html:not(.guest){overscroll-behavior-x:none}}.bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
   .bvtrack{position:relative;height:52px;border-radius:26px;background:var(--hair);overflow:hidden;touch-action:none;cursor:ew-resize;opacity:.75}
@@ -1274,7 +1274,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-27 6:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-27 6:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5734,7 +5734,7 @@ window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').class
 window.ovOpen=()=>{full=true;cleared=false;document.documentElement.classList.toggle('ovdk',ovDark());const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide();
     // open centred on the plane the card was showing (the house when there isn't one)
     const go=()=>{const a=sel&&all.find(x=>x.hex===sel);map.jumpTo({center:a?[a.lon,a.lat]:[HOME.lon,HOME.lat],zoom:8.6})};if(!map)return;go();requestAnimationFrame(go)});drawSide();restart()};
-window.ovClose=()=>{full=false;frUnmark();frClose();ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
+window.ovClose=()=>{full=false;setTimeout(()=>{try{window.barGuard&&barGuard()}catch(e){}},300);frUnmark();frClose();ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
 // swipe right to go back
 (()=>{let x0=null,y0=0,t0=0;const el=document.getElementById('ovFull');
   el.addEventListener('touchstart',e=>{if(e.target.closest('#ovMap'))return x0=null;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
@@ -6380,6 +6380,14 @@ let rowEl=null;function placeRow(){const r=rowEl||(rowEl=document.querySelector(
   if(want&&!rowPh){rowPh=document.createComment('prow');r.parentNode.insertBefore(rowPh,r);document.body.appendChild(r);r.classList.add('simrow')}
   else if(!want&&rowPh){rowPh.parentNode.insertBefore(r,rowPh);rowPh.remove();rowPh=null;r.classList.remove('simrow')}}
 try{phoneQ.addEventListener('change',()=>{placeRow();setTimeout(park,50)})}catch(e){}
+// iPhone: keep the bottom bar pinned. If anything leaves the page nudged sideways or the view offset (a pop-up, the map, the keyboard),
+// put it back: bar back on the page's bottom edge, no sideways scroll, view reset once nothing is being typed.
+function barGuard(){if(GUEST||!phoneQ.matches)return;placeRow();const r=rowEl;if(r&&rowPh&&r.parentNode!==document.body)document.body.appendChild(r);
+  if(scrollX)scrollTo(0,scrollY);const vv=window.visualViewport,typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(vv&&!typing&&(Math.abs(vv.offsetLeft)>1||Math.abs(vv.scale-1)>0.01)){scrollTo(0,scrollY+1);scrollTo(0,scrollY-1)}}
+window.barGuard=barGuard;setInterval(barGuard,2000);['resize','orientationchange','pageshow','focusout'].forEach(ev=>addEventListener(ev,()=>setTimeout(barGuard,250)));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(barGuard,250)});
+try{window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(barGuard,300))}catch(e){}
 // a card moved into a pop-up goes back to its place on the dashboard when the pop-up closes
 let held=null;
 window.simpClose=()=>{const sh=document.getElementById('simpSheet');if(held){held.ph.parentNode.insertBefore(held.node,held.ph);held.ph.remove();held=null}if(sh)sh.remove()};
