@@ -1274,7 +1274,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 1:35a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 1:40a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3112,7 +3112,7 @@ const VM_FIT={house:{A:-1417.90,B:1302.86,C:860.57,D:-193.22,W:1104,H:594,
   /* Lined up Dec 27 on the Roborock app's own shop map (strays outside the bay doors and the van door included in its drawn area):
      its outer walls sit at u 0.1002–0.9497, v 0.3518–0.9641 of the drawn area, and our plan is that view turned 180°.
      plan x = 1015.66 − 974.69·u,  plan y = 1009.52 − 1019.11·v */
-  shop:{wallFit:[90,918,27,651],lin:[1015.66,-974.69,1009.52,-1019.11],W:1020,H:720,walls:[[90,27],[918,27],[918,651],[90,651]],plan:'shop'}};
+  shop:{wallFit:[90,918,27,651],auto:true,rot:90,box:[93,30,915,648],W:1020,H:720,walls:[[90,27],[918,27],[918,651],[90,651]],plan:'shop'}};
 VM_FIT.house.plan='house';
 const vmFitFor=id=>{const n=vacName(S[id])||'';return /house/i.test(n)?VM_FIT.house:/shop/i.test(n)?VM_FIT.shop:null};
 const vmRotGet=id=>{try{const v=localStorage.getItem('vmRot:'+id);return v==null?null:+v}catch(e){return null}};
@@ -3152,7 +3152,7 @@ function vmDraw(id,o){o=o||{cv:'vmCv',img:'vmImg',note:'vmNote'};const cv=$(o.cv
       // shop: find its four outer walls in the picture itself (the longest dark wall lines), so stray marks Roborock adds outside never shift the fit
       if(F.wallFit){const rw=new Int32Array(H),cl=new Int32Array(W);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=(y*W+x)*4;if(d[k+3]<200)continue;const r=d[k],g2=d[k+1],b2=d[k+2],mx=Math.max(r,g2,b2),mn=Math.min(r,g2,b2);if(mx-mn<42&&(r+g2+b2)/3<150){rw[y]++;cl[x]++}}
         const mr=Math.max(...rw),mc=Math.max(...cl);let t=-1,bo=-1,le=-1,ri=-1;for(let y=0;y<H;y++)if(rw[y]>=mr*.5){if(t<0)t=y;bo=y}for(let x=0;x<W;x++)if(cl[x]>=mc*.5){if(le<0)le=x;ri=x}
-        const ar=(ri-le)/Math.max(1,bo-t);F._wf=(mr>20&&mc>20&&ri-le>20&&ar>1.1&&ar<1.6)?[le+1,ri-1,t+1,bo-1]:null}
+        const ar=(ri-le)/Math.max(1,bo-t);F._wf=(mr>20&&mc>20&&ri-le>20&&bo-t>20&&((ar>1.1&&ar<1.6)||(ar>0.62&&ar<0.9)))?[le+1,ri-1,t+1,bo-1,ar<1]:null}
       // track lines: Roborock draws them as a lighter tint of the room colour, 1–2 pixels wide. A pixel clearly brighter than
       // the middle brightness around it is track: it goes white on its own layer (drawn thin and smooth on top), and the room
       // colour fills back in underneath.
@@ -3172,10 +3172,13 @@ function vmDraw(id,o){o=o||{cv:'vmCv',img:'vmImg',note:'vmNote'};const cv=$(o.cv
     const bw=x1-x0+1,bh=y1-y0+1,k=cv.width/F.W,c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
     c.save();c.scale(k,k);c.beginPath();F.walls.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
     c.globalAlpha=.7;c.imageSmoothingEnabled=false;let rot=null;
-    if(F.wallFit&&F._wf){const [le,ri,t,bo]=F._wf,[X0,X1,Y0,Y1]=F.wallFit;   // picture walls → plan walls (turned 180°)
-      c.transform((X0-X1)/(ri-le),0,0,(Y0-Y1)/(bo-t),X1-(X0-X1)*le/(ri-le),Y1-(Y0-Y1)*t/(bo-t))}
+    if(F.wallFit&&F._wf){const [le,ri,t,bo,tall]=F._wf,[X0,X1,Y0,Y1]=F.wallFit,Bw=X1-X0,Bh=Y1-Y0;
+      // Home Assistant's shop picture is the Roborock app's map turned a quarter turn, so it comes in taller than wide:
+      // its top edge becomes our right wall and its left edge our top wall. (If it ever arrives the app's way round, it's turned 180°.)
+      if(tall)c.transform(0,Bh/(ri-le),-Bw/(bo-t),0,X1+Bw*t/(bo-t),Y0-Bh*le/(ri-le));
+      else c.transform(-Bw/(ri-le),0,0,-Bh/(bo-t),X1+Bw*le/(ri-le),Y1+Bh*t/(bo-t))}
     else if(F.lin){const [a,b,cc,d]=F.lin;c.transform(b/bw,0,0,d/bh,a-b*x0/bw,cc-d*y0/bh)}
-    else if(F.auto){rot=vmRotGet(id);if(rot==null)rot=(bw>bh)===((F.box[2]-F.box[0])>(F.box[3]-F.box[1]))?0:90;
+    else if(F.auto){rot=F.rot!=null?F.rot:vmRotGet(id);if(rot==null)rot=(bw>bh)===((F.box[2]-F.box[0])>(F.box[3]-F.box[1]))?0:90;
       const X=F.box[0],Y=F.box[1],Bw=F.box[2]-F.box[0],Bh=F.box[3]-F.box[1],
         M={0:[0,1,0,0,0,1],90:[1,0,-1,0,1,0],180:[1,-1,0,1,0,-1],270:[0,0,1,1,-1,0]}[rot],[p0,pu,pv,q0,qu,qv]=M;
       c.transform(Bw*pu/bw,Bh*qu/bw,Bw*pv/bh,Bh*qv/bh,X+Bw*(p0-pu*x0/bw-pv*y0/bh),Y+Bh*(q0-qu*x0/bw-qv*y0/bh))}
