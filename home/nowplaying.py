@@ -1215,7 +1215,10 @@ while True:
                     url, src = pic, "sonos"
                 if url:
                     cover_to(url, artist, song, src)
-            if not pic and ts_on:
+            # Between Spotify songs Sonos drops its cover for 15-20 s; keep our looked-up cover up meanwhile
+            # (clearing here wiped it and made the Tuneshine wait for Sonos's cover)
+            have_lookup = (not m) and LAST_COVER.get("k") == (artist, song) and bool(LAST_COVER.get("url"))
+            if not pic and ts_on and not have_lookup:
                 tuneshine_clear()
                 ts_on, ts_song, ts_ck = False, None, None
         else:
