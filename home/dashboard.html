@@ -1296,7 +1296,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-29 12:15a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 12:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3230,7 +3230,8 @@ function vmDraw(id,o){o=o||{cv:'vmCv',img:'vmImg',note:'vmNote'};const cv=$(o.cv
       // covers too much of the map (a room happens to be that colour), fall back to the brighter-than-around rule only.
       let tol=4;const isTrk=k=>d[k+3]>100&&Math.abs(d[k]-147)<=tol&&Math.abs(d[k+1]-194)<=tol&&Math.abs(d[k+2]-238)<=tol;let cm=0,drawn=0;
       for(let k=0;k<d.length;k+=4){if(d[k+3]>20){drawn++;if(isTrk(k))cm++}}
-      if(cm<=20){tol=10;cm=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>20&&isTrk(k))cm++}   // a softer match if the exact blue isn't thereconst byColour=cm>20&&cm<drawn*.06,thin=cm>20&&!byColour;   // thin: a room is close to the track's blue, so only thin runs of that blue count as track
+      if(cm<=20){tol=10;cm=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>20&&isTrk(k))cm++}   // a softer match if the exact blue isn't there
+      const byColour=cm>20&&cm<drawn*.06,thin=cm>20&&!byColour;   // thin: a room is close to the track's blue, so only thin runs of that blue count as track
       for(let y=Math.max(2,y0);y<=Math.min(H-3,y1);y++)for(let x=Math.max(2,x0);x<=Math.min(W-3,x1);x++){const n=y*W+x;if(L[n]<0)continue;
         let m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const q=n+dy*W+dx;if(L[q]>=0){win[m]=L[q];idx[m]=q;m++}}
         if(m<9)continue;const ord=[...Array(m).keys()].sort((a,b)=>win[a]-win[b]);let mid=ord[m>>1];
