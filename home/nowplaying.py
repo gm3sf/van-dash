@@ -179,24 +179,47 @@ TUNESHINE = "http://192.168.68.120"
 TS = os.path.join(HOME, "ts")
 
 
-def tuneshine_show(url, artist, song):
-    hdr = {"User-Agent": "gus-nowplaying/1.0"}
-    if url.startswith("/"):
-        url, hdr["Authorization"] = HA + url, "Bearer " + S["HA_TOKEN"]
-    jpg, png, gif, webp = (os.path.join(TS, n) for n in ("art.jpg", "art.png", "back.gif", "flip.webp"))
-    open(jpg, "wb").write(urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=45).read())
-    subprocess.run(["sips", "-s", "format", "png", "-z", "64", "64", jpg, "--out", png], check=True, capture_output=True)
-    px = os.path.join(HOME, "pixlet")
-    subprocess.run([px, "render", os.path.join(TS, "back", "back.star"), "artist=" + artist, "song=" + song,
-                    "-w", "64", "-t", "64", "--gif", "-o", gif], check=True, capture_output=True)
-    b64 = lambda f: base64.b64encode(open(f, "rb").read()).decode()
-    subprocess.run([px, "render", os.path.join(TS, "flip", "flip.star"), "cover=" + b64(png), "back=" + b64(gif),
-                    "-w", "64", "-t", "64", "-d", "60000", "-o", webp], check=True, capture_output=True)
+COVER_STAR = """load("render.star", "render")
+load("encoding/base64.star", "base64")
+
+def main(config):
+    return render.Root(child = render.Image(src = base64.decode(config.get("cover")), width = 64, height = 64))
+"""
+
+
+def tuneshine_post(webp):
     bd = "gusboundary7MA4YWxk"
     body = (("--" + bd + "\r\nContent-Disposition: form-data; name=\"image\"; filename=\"art.webp\"\r\n"
              "Content-Type: image/webp\r\n\r\n").encode() + open(webp, "rb").read() + ("\r\n--" + bd + "--\r\n").encode())
     urllib.request.urlopen(urllib.request.Request(TUNESHINE + "/image", data=body, method="POST",
                            headers={"Content-Type": "multipart/form-data; boundary=" + bd}), timeout=20).read()
+
+
+def tuneshine_show(url, artist, song):
+    hdr = {"User-Agent": "gus-nowplaying/1.0"}
+    if url.startswith("/"):
+        url, hdr["Authorization"] = HA + url, "Bearer " + S["HA_TOKEN"]
+    jpg, png, gif, webp, still = (os.path.join(TS, n) for n in ("art.jpg", "art.png", "back.gif", "flip.webp", "still.webp"))
+    open(jpg, "wb").write(urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=45).read())
+    subprocess.run(["sips", "-s", "format", "png", "-z", "64", "64", jpg, "--out", png], check=True, capture_output=True)
+    px = os.path.join(HOME, "pixlet")
+    b64 = lambda f: base64.b64encode(open(f, "rb").read()).decode()
+    # The Tuneshine takes ~15 s to start a 60-second flip animation, so send the plain cover first (it shows at once),
+    # then the flip animation behind it.
+    try:
+        cs = os.path.join(TS, "cover", "cover.star")
+        if not os.path.exists(cs):
+            os.makedirs(os.path.dirname(cs), exist_ok=True)
+            open(cs, "w").write(COVER_STAR)
+        subprocess.run([px, "render", cs, "cover=" + b64(png), "-w", "64", "-t", "64", "-o", still], check=True, capture_output=True)
+        tuneshine_post(still)
+    except Exception as x:
+        log("Tuneshine plain cover error:", x)
+    subprocess.run([px, "render", os.path.join(TS, "back", "back.star"), "artist=" + artist, "song=" + song,
+                    "-w", "64", "-t", "64", "--gif", "-o", gif], check=True, capture_output=True)
+    subprocess.run([px, "render", os.path.join(TS, "flip", "flip.star"), "cover=" + b64(png), "back=" + b64(gif),
+                    "-w", "64", "-t", "64", "-d", "60000", "-o", webp], check=True, capture_output=True)
+    tuneshine_post(webp)
 
 
 def tuneshine_clear():
