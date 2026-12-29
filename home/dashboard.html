@@ -1292,7 +1292,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 9:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 9:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4493,7 +4493,7 @@ function findTeam1(n,pref){
   return pool.find(f('full'))||pool.find(t=>t.ab.toLowerCase()===n&&n.length<=4)||pool.find(f('short'))||pool.find(f('loc'))||pool.find(f('nick'))
     ||pool.find(t=>t.nick&&n.endsWith(' '+tnorm(t.nick))&&n.startsWith(tnorm(t.loc).split(' ')[0]))
     ||pool.find(t=>tnorm(t.full).startsWith(n+' '))||null}
-let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc6')||'{}');localStorage.removeItem('mtc5')}catch(e){}
+let MTC={};try{MTC=JSON.parse(localStorage.getItem('mtc7')||'{}');localStorage.removeItem('mtc6')}catch(e){}
 // backup team source: today's ESPN scoreboards (the game on TV is almost always on them)
 async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)return;boardsFill.at=n;
   const add=[];await Promise.all(['football/nfl','basketball/nba','football/college-football','basketball/mens-college-basketball'].map(l=>fetch(ESPN+l+'/scoreboard'+(TQ[l]?'?limit=300'+TQ[l]:'')).then(r=>r.ok?r.json():null).then(j=>{
@@ -4529,7 +4529,7 @@ function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
   const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i>${a.logo?`<img class="m1" src="${esc(a.logo)}" alt="" data-bg="${mtlBg(a)}" data-c2="${esc(a.c2||'')}" onload="mtlChk(this,0)" onerror="this.remove()">`:''}${b.logo?`<img class="m2" src="${esc(b.logo)}" alt="" data-bg="${mtlBg(b)}" data-c2="${esc(b.c2||'')}" onload="mtlChk(this,1)" onerror="this.remove()">`:''}</div>`;
   const r={name:names.join(' · '),k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
-  if(!games.some(g=>g[0]===NONE||g[1]===NONE))MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc6',JSON.stringify(MTC))}catch(e){}return r}
+  if(!games.some(g=>g[0]===NONE||g[1]===NONE))MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc7',JSON.stringify(MTC))}catch(e){}return r}
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
 
 // what the Apple TV says is playing (remembers the last title while an app goes quiet); used by the main card and the big remote
