@@ -1285,7 +1285,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 6:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 6:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4493,8 +4493,19 @@ async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)re
     ((j||{}).events||[]).forEach(e=>(((e.competitions||[])[0]||{}).competitors||[]).forEach(c=>{const tm=c.team||{};if(tm.displayName)add.push({l,full:tm.displayName,short:tm.shortDisplayName||'',nick:tm.name||'',ab:tm.abbreviation||'',loc:tm.location||'',c:tm.color||'444444',c2:tm.alternateColor||'888888',logo:tm.logo||''})}))}).catch(()=>{})));
   if(add.length){const m=new Map((TEAMDB||[]).map(x=>[x.l+x.ab,x]));add.forEach(x=>{if(!m.has(x.l+x.ab))m.set(x.l+x.ab,x)});TEAMDB=[...m.values()];renderTV()}}
 // teams whose logo is the same colour as their main colour: use their second colour behind the logo (add more as they turn up)
-const MTL_CLASH={'Indiana Hoosiers':'EEEDEB','Texas Tech Red Raiders':'7D8084'};
+const MTL_CLASH={'Indiana Hoosiers':'EEEDEB','Texas Tech Red Raiders':'7D8084','New York Giants':'B0B7BC'};
 function mtlBg(x){return MTL_CLASH[x.full]||x.c}
+// automatic contrast: look at the logo's own pixels; if most of it is close to the colour behind it (Giants blue on Giants blue),
+// put the team's second colour behind it instead — or light/dark grey, whichever lets the logo stand out most. Remembered per logo.
+let MTLK={};try{MTLK=JSON.parse(localStorage.getItem('mtlBgFix')||'{}')}catch(e){}
+function mtlChk(img,i){const half=img.parentNode&&img.parentNode.querySelectorAll('i')[i];if(!half)return;const src=img.currentSrc||img.src,set=h=>{half.style.background='#'+h};
+  if(MTLK[src]!==undefined){if(MTLK[src])set(MTLK[src]);return}
+  const p=new Image();p.crossOrigin='anonymous';p.onload=()=>{try{const N=40,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');g.drawImage(p,0,0,N,N);const d=g.getImageData(0,0,N,N).data,px=[];
+      for(let k=0;k<d.length;k+=4)if(d[k+3]>160)px.push([d[k],d[k+1],d[k+2]]);if(px.length<20){MTLK[src]='';return}
+      const rgb=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)],near=h=>{const c=rgb(h);let n=0;px.forEach(q=>{if(Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2])<80)n++});return n/px.length};
+      const bg=img.dataset.bg||'444444';let best='';if(near(bg)>.4){const c2=img.dataset.c2;if(/^[0-9a-f]{6}$/i.test(c2||'')&&near(c2)<.2)best=c2;else{let bn=near(bg);['EEEDEB','2B2F36'].forEach(h=>{const v=near(h);if(v<bn-.05){bn=v;best=h}})}}   // the team's second colour if the logo stands out on it, else light or dark grey
+      MTLK[src]=best;try{localStorage.setItem('mtlBgFix',JSON.stringify(MTLK))}catch(e){}if(best)set(best)}catch(e){MTLK[src]=''}};
+  p.onerror=()=>{};p.src=src}
 function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').trim();if(MTC[title])return MTC[title];if(!TEAMDB){loadTeamDB();boardsFill();return null}
   // keep only the pieces that look like 'Team at Team' (drops dates, 'Live', channel names...) and trim extra words around them
   const SEP=/\s+(?:•|·|vs\.?|v\.?|at|@)\s+/i;
@@ -4509,7 +4520,7 @@ function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').
     return a&&b?[a,b]:(a||b)&&!matchTile.strict?[a||NONE,b||NONE]:null});
   if(games.some(g=>g&&(g[0]===NONE||g[1]===NONE))&&Date.now()-(boardsFill.at||0)>120000)boardsFill();
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
-  const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i>${a.logo?`<img class="m1" src="${esc(a.logo)}" alt="" onerror="this.remove()">`:''}${b.logo?`<img class="m2" src="${esc(b.logo)}" alt="" onerror="this.remove()">`:''}</div>`;
+  const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i>${a.logo?`<img class="m1" src="${esc(a.logo)}" alt="" data-bg="${mtlBg(a)}" data-c2="${esc(a.c2||'')}" onload="mtlChk(this,0)" onerror="this.remove()">`:''}${b.logo?`<img class="m2" src="${esc(b.logo)}" alt="" data-bg="${mtlBg(b)}" data-c2="${esc(b.c2||'')}" onload="mtlChk(this,1)" onerror="this.remove()">`:''}</div>`;
   const r={name:names.join(' · '),k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
   if(!games.some(g=>g[0]===NONE||g[1]===NONE))MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc6',JSON.stringify(MTC))}catch(e){}return r}
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
