@@ -740,6 +740,10 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
 .eback{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}.kcclx{width:30px!important;height:30px!important;border-radius:50%!important;border:1px solid var(--hair)!important;background:var(--panel)!important;color:var(--ink)!important;display:grid!important;place-items:center!important;padding:0!important}.kcclx svg{width:14px!important;height:14px!important}
 .kcpk{border:1px solid var(--hair);border-radius:16px;padding:12px 14px;margin-bottom:10px}.kcpkh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.kcpkh b{font-weight:600;font-size:15px;white-space:nowrap}.kcpkh span{font-size:12px}
 .kcpkr{display:flex;gap:10px;align-items:center}.kcpkr input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--ink)}.kcpkr .btn{flex:none;min-width:84px}
+.tvmov svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.tvmovgo{display:inline-flex;align-items:center;gap:8px}.tvmovgo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.mvwin{width:min(460px,100%)}.mvvol{padding:4px 0}.mvvh{display:flex;justify-content:space-between;align-items:baseline}.mvvh b{font-size:34px;font-weight:300;font-variant-numeric:tabular-nums}
+.mvvr{display:flex;align-items:center;gap:10px;margin-top:6px}.mvvr input{flex:1;accent-color:var(--accent)}.mvpm{width:44px;height:40px;padding:0!important;font-size:20px;flex:none}
+.mvnote{font-size:12px;margin-top:6px}.mvmodes{display:flex;gap:8px;flex-wrap:wrap}.mvrow{display:flex;align-items:center;gap:10px;padding:6px 0}.mvrow span{flex:1}.mvrow b{min-width:64px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
@@ -1285,7 +1289,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 8:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 8:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4586,17 +4590,18 @@ function renderTV(){const b=$('tvBlock');if(!b)return;const tv=tvSams(),a=tvATV(
     const pp=!playing?'M3 6v12l8-6z M15 6v12 M20 6v12':a.state==='playing'?'M8 5v14M16 5v14':'M7 4.5 19 12 7 19.5Z';
     if(b.dataset.m!=='live'){b.dataset.m='live';
       b.innerHTML=`<div class="tvmini"><div class="mnow" onclick="if(Date.now()-(tvInfoHold.shown||0)>1500)openDetail('remote')" style="cursor:pointer"><div class="mart" id="tvcArt" oncontextmenu="event.preventDefault()" onpointerdown="tvInfoHold(event)" onpointerup="clearTimeout(tvInfoHold.t)" onpointerleave="clearTimeout(tvInfoHold.t)"></div><div class="mtt"><div id="tvcT"></div><div class="muted" id="tvcS"></div></div>
-          <div class="tvicos"><button class="btn tvico" id="tvcPw" onclick="event.stopPropagation();tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn tvico" onclick="event.stopPropagation();openDetail('remote')" title="Remote" aria-label="Remote"><svg viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="19" rx="4.5"/><circle cx="12" cy="8" r="2"/><path d="M12 13.5v.01 M12 17v.01"/></svg></button></div></div>
+          <div class="tvicos"><button class="btn tvico" id="tvcPw" onclick="event.stopPropagation();tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn tvico" onclick="event.stopPropagation();openDetail('remote')" title="Remote" aria-label="Remote"><svg viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="19" rx="4.5"/><circle cx="12" cy="8" r="2"/><path d="M12 13.5v.01 M12 17v.01"/></svg></button><button class="btn tvico tvmov" id="tvcMv" hidden onclick="event.stopPropagation();movieToggle()" title="Movie mode (Denon)" aria-label="Movie mode"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg></button></div></div>
         <div class="mctl"><button class="btn" title="Skip back (hold for ×3)" data-skip="skip_backward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-8 8 M12 2 9 5l3 3"/></svg></button><button class="btn go" id="tvcPPb" onclick="tvPP()"><svg class="tic" viewBox="0 0 24 24"><path id="tvcPP"/></svg></button><button class="btn" title="Skip forward (hold for ×3)" data-skip="skip_forward"><svg class="tvi" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 8 8 M12 2l3 3-3 3"/></svg></button></div>
         <div class="mvols" id="tvcV"></div>
         </div>`}
     const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};const ts=$('tvSt'),tst=(!playing?'On':a.state==='paused'?'Paused':'Playing')+(a?' ('+tvRoomName(a)+')':'');if(ts&&ts.textContent!==tst)ts.textContent=tst;set('tvcT',tvNice(title));set('tvcS',sub);
     tvPaintArt($('tvcArt'),n);
     const pe=$('tvcPP');if(pe&&pe.getAttribute('d')!==pp)pe.setAttribute('d',pp);{const pb=$('tvcPPb');if(pb)pb.classList.toggle('pulse',!!(a&&a.state==='playing'));const pw=$('tvcPw');if(pw)pw.classList.toggle('pwlit',a?tvRoomLit(a):!!onL.length)}
-    const vh=tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}<svg class="vtic vtv${on&&playing?' vplay':''}" viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/>${on?'<path class="w1" d="M14.2 10a2.6 2.6 0 0 1 0 4"/><path class="w2" d="M16.8 7.8a5.8 5.8 0 0 1 0 8.4"/><path class="w3" d="M19.4 5.6a9 9 0 0 1 0 12.8"/>':''}</svg></span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
+    {const mv=$('tvcMv');if(mv){const sh=movieHere();mv.hidden=!sh;mv.classList.toggle('pwlit',sh&&movieOn())}}
+    const vh=movieOn()&&movieHere()?movieVolRow(playing):tv.map(s=>{const on=tvOn(s),u=volUnknown(s.entity_id),v=on&&!u?tvVol(s):null;return `<button class="vtap${on?'':' off'}" onclick="tvVolSheet('${s.entity_id}')"><span>${tvShort(s)}<svg class="vtic vtv${on&&playing?' vplay':''}" viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/>${on?'<path class="w1" d="M14.2 10a2.6 2.6 0 0 1 0 4"/><path class="w2" d="M16.8 7.8a5.8 5.8 0 0 1 0 8.4"/><path class="w3" d="M19.4 5.6a9 9 0 0 1 0 12.8"/>':''}</svg></span><i class="vbar"><i style="width:${v||0}%"></i></i><b>${!on?'off':v==null?'±':v}</b></button>`}).join(''),ve=$('tvcV');if(ve&&ve.dataset.h!==vh){ve.dataset.h=vh;ve.innerHTML=vh}
     return}
-  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=isOn?`<div class="tvbtns"><button class="btn tvpw${(a?tvRoomLit(a):onL.length)?' pwlit':''}" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`
-    :`<div class="tvbtns"><button class="btn tvturnon" onclick="tvPowerMenu()" aria-label="Turn on ${esc(a?tvRoomShort(a):'TV')}"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg>Turn on</button><button class="btn" onclick="openDetail('remote')">Remote</button></div>`;
+  const st=onL.length?(at.app_name?esc(at.app_name):'On · '+onL.map(tvShort).join(' + ')):aOn&&!tv.length?'On':'Off',h=isOn?`<div class="tvbtns"><button class="btn tvpw${(a?tvRoomLit(a):onL.length)?' pwlit':''}" onclick="tvPowerMenu()" title="Power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg></button><button class="btn" onclick="tvVolSheet()">Volume</button><button class="btn" onclick="openDetail('remote')">Remote</button>${movieHere()?`<button class="btn tvpw tvmov${movieOn()?' pwlit':''}" onclick="movieToggle()" title="Movie mode (Denon)" aria-label="Movie mode"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg></button>`:''}</div>`
+    :`<div class="tvbtns"><button class="btn tvturnon" onclick="tvPowerMenu()" aria-label="Turn on ${esc(a?tvRoomShort(a):'TV')}"><svg viewBox="0 0 24 24"><path d="M12 3v8 M7 6.5a7 7 0 1 0 10 0"/></svg>Turn on</button><button class="btn" onclick="openDetail('remote')">Remote</button>${movieHere()?`<button class="btn tvmovgo" onclick="movieToggle()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg>Movie</button>`:''}</div>`;
   {const ts=$('tvSt'),v=st+(onL.length&&a?' ('+esc(tvRoomName(a))+')':'');if(ts&&ts.innerHTML!==v)ts.innerHTML=v}
   if(b.dataset.m!=='idle'||b.dataset.h!==h){b.dataset.m='idle';b.dataset.h=h;b.innerHTML=h}}
 const TVICO='<svg viewBox="0 0 24 24" class="spkp"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></svg>';
@@ -4687,7 +4692,7 @@ function tvPower(on){const tv=tvSams(),r=tvRemote();
   tv.forEach(s=>on?tvOnCall(s):call('media_player','turn_off',{},s.entity_id));
   if(on)tvAtvOn();else if(r)tvAtvOff();flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
-function tvVolSheet(id){const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
+function tvVolSheet(id){if(movieOn()&&movieHere())return movieSheet();const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
   let f=id||null;if(!f)try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
   bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:tvIsGreat()?'Kitchen and living room TVs':(tv.length>1?tvRoomName(tvATV())+' TVs':tvShort(tv[0])+' TV'),allLabel:tv.length>2?'All TVs together':'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
@@ -4864,7 +4869,50 @@ function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   let lt=0;pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy,dist=Math.hypot(dx,dy);if(dist>32){const now=Date.now(),v=dist/Math.max(16,now-(lt||st));
     const n=v>1.6?4:v>0.9?3:v>0.45?2:1;padHit();const sw=tvSwitcher();if(sw)tvSw=now+60000;tvCmd(Math.abs(dx)>Math.abs(dy)?((dx>0)!==sw?'right':'left'):(dy>0?'down':'up'),n);sx=e.clientX;sy=e.clientY;lt=now;moved=1}});
   pad.addEventListener('pointercancel',()=>{dn=0});pad.addEventListener('pointerup',()=>{dn=0;if(!moved&&Date.now()-st<450){padHit();tvCmd('select')}});pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
-function tvRock(d){const a2=tvSams(),o2=a2.filter(tvOn),tv=o2.length?o2:a2;if(!tv.length){const r=tvRemote();if(r)tvCmd(d>0?'volume_up':'volume_down');return}let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
+
+/* ---- Movie mode (Great Room / living room): the Denon DRA-800H plays the Apple TV (its CBL/SAT input) through the B&W pair + sub.
+   On: Denon on → CBL/SAT → Stereo, and the TV/Apple TV on. While it's on, every volume control here runs the Denon (its own 0–98 numbers),
+   and the volume window adds the Denon's sound settings. Off: Denon to standby; the picture and TV speakers carry on (HDMI pass-through). */
+function denEnt(){const L=all('media_player').filter(s=>/denon|heos|avr|receiver|dra.?800/i.test(s.entity_id+' '+nm(s))&&!/sonos/i.test(s.entity_id+' '+nm(s)));
+  return L.find(s=>(s.attributes.source_list||[]).some(x=>/cbl|sat|cable/i.test(x)))||L[0]||null}
+function denSrc(d){return (d&&d.attributes.source_list||[]).find(x=>/cbl|sat|cable/i.test(x))||'CBL/SAT'}
+function movieHere(){const a=tvATV();return !!(denEnt()&&a&&(atvIsGreat(a)||/living|great/i.test(a.entity_id+' '+nm(a))))}
+function movieOn(){const d=denEnt();if(!d||['off','standby','unavailable','unknown'].includes(d.state))return false;const src=d.attributes.source;return !src||/cbl|sat|cable/i.test(src)}
+const denNum=d=>{const v=d&&d.attributes.volume_level;return v==null?null:Math.round(v*200)/2};   // Denon's own scale: 0–98, half steps
+function movieToggle(){const d=denEnt();if(!d)return flash('The Denon isn’t in Home Assistant yet',3000);
+  if(movieOn()){call('media_player','turn_off',{},d.entity_id);flash('Movie mode off · sound back to the TV',2500);setTimeout(()=>{try{renderTV()}catch(e){}},400);return}
+  call('media_player','turn_on',{},d.entity_id);flash('Movie mode · Denon on',2500);
+  const a=tvATV();if(a&&['off','standby','unavailable'].includes(a.state))tvPower(1);
+  setTimeout(()=>{call('media_player','select_source',{source:denSrc(d)},d.entity_id)},1800);
+  setTimeout(()=>{const dd=denEnt(),ml=dd&&dd.attributes.sound_mode_list||[];const st=ml.find(x=>/^stereo$/i.test(x));if(st&&dd.attributes.sound_mode!==st)call('media_player','select_sound_mode',{sound_mode:st},dd.entity_id)},3500)}
+function movieStep(dir){const d=denEnt();if(!d)return;const n=denNum(d);if(n==null)return call('media_player',dir>0?'volume_up':'volume_down',{},d.entity_id);
+  const v=Math.max(0,Math.min(80,n+dir));call('media_player','volume_set',{volume_level:v/100},d.entity_id);flash('Denon '+v,900)}
+function movieVolRow(playing){const d=denEnt(),n=denNum(d),m=d.attributes.is_volume_muted;
+  return `<button class="vtap" onclick="movieSheet()"><span>Denon<svg class="vtic vtv${playing&&!m?' vplay':''}" viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/>${m?'':'<path class="w1" d="M14.2 10a2.6 2.6 0 0 1 0 4"/><path class="w2" d="M16.8 7.8a5.8 5.8 0 0 1 0 8.4"/><path class="w3" d="M19.4 5.6a9 9 0 0 1 0 12.8"/>'}</svg></span><i class="vbar"><i style="width:${n==null?0:Math.min(100,n/80*100)}%"></i></i><b>${m?'muted':n==null?'±':n}</b></button>`}
+// sound settings: tone and subwoofer go to the Denon as its own commands (Home Assistant's Denon AVR "get_command"); last values remembered here
+let denEQ={bass:0,treble:0,sub:0};try{Object.assign(denEQ,JSON.parse(localStorage.getItem('denEQ')||'{}'))}catch(e){}
+const DEN_EQ={bass:['Bass','PSBAS',-6,6],treble:['Treble','PSTRE',-6,6],sub:['Subwoofer','PSSWL',-12,12]};
+function denCmd(c){const d=denEnt();if(!d)return;
+  (typeof wsReq==='function'?wsReq({type:'call_service',domain:'denonavr',service:'get_command',service_data:{command:'/goform/formiPhoneAppDirect.xml?'+encodeURIComponent(c)},target:{entity_id:d.entity_id}}):Promise.reject())
+    .catch(()=>flash('The Denon didn’t take that setting — Home Assistant needs its Denon AVR connection for tone controls',4000))}
+let denEqT={};
+function denEqSet(k,v){const [,code,lo,hi]=DEN_EQ[k];v=Math.max(lo,Math.min(hi,v));denEQ[k]=v;try{localStorage.setItem('denEQ',JSON.stringify(denEQ))}catch(e){}
+  clearTimeout(denEqT[k]);denEqT[k]=setTimeout(()=>{if(k!=='sub')denCmd('PSTONE CTRL ON');setTimeout(()=>denCmd(code+' '+String(50+v).padStart(2,'0')),k!=='sub'?250:0)},250);moviePaint()}
+function movieSheet(){const d=denEnt();if(!d)return;let sh=$('mvSheet');if(sh)sh.remove();sh=document.createElement('div');sh.className='sheet';sh.id='mvSheet';sh.onclick=e=>{if(e.target===sh)sh.remove()};
+  sh.innerHTML=`<div class="win mvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Movie mode · Denon</div><b>Great Room sound</b></div><div class="bd list" id="mvBody"></div>
+    <div class="ft"><button class="btn" onclick="movieToggle();$('mvSheet').remove()">Movie mode off</button><span style="flex:1"></span><button class="btn on" onclick="$('mvSheet').remove()">Done</button></div></div>`;
+  document.body.appendChild(sh);moviePaint()}
+function moviePaint(){const b=$('mvBody'),d=denEnt();if(!b||!d)return;const n=denNum(d),ml=(d.attributes.sound_mode_list||[]),cur=d.attributes.sound_mode||'',pick=ml.filter(x=>/^(stereo|direct|pure direct)$/i.test(x)),modes=pick.length?pick:ml;
+  const row=k=>{const [lab,,lo,hi]=DEN_EQ[k],v=denEQ[k];return `<div class="mvrow"><span>${lab}</span><button class="btn mvpm" onclick="denEqSet('${k}',${v-1})" ${v<=lo?'disabled':''}>−</button><b>${v>0?'+':''}${v} dB</b><button class="btn mvpm" onclick="denEqSet('${k}',${v+1})" ${v>=hi?'disabled':''}>+</button></div>`};
+  const drag=$('mvVol')&&document.activeElement===$('mvVol');if(drag)return;
+  b.innerHTML=`<div class="mvvol"><div class="mvvh"><span>Volume</span><b id="mvVn">${n==null?'—':n}</b></div>
+      <div class="mvvr"><button class="btn mvpm" onclick="movieStep(-1);setTimeout(moviePaint,400)">−</button><input type="range" id="mvVol" min="0" max="80" step="0.5" value="${n||0}" oninput="$('mvVn').textContent=this.value" onchange="call('media_player','volume_set',{volume_level:this.value/100},'${d.entity_id}');this.blur()"><button class="btn mvpm" onclick="movieStep(1);setTimeout(moviePaint,400)">+</button></div>
+      <div class="muted mvnote">Everyday listening sits around 40–60 · capped at 80 here</div></div>
+    ${modes.length?`<div class="lbl" style="margin:14px 0 6px">Sound mode</div><div class="mvmodes">${modes.map(m=>`<button class="btn${m===cur?' on':''}" onclick="call('media_player','select_sound_mode',{sound_mode:'${esc(m)}'},'${d.entity_id}');setTimeout(moviePaint,800)">${esc(m.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()))}</button>`).join('')}</div><div class="muted mvnote">Stereo for movies (keeps bass, treble and the sub). Direct / Pure Direct skip the tone controls — for music.</div>`:''}
+    <div class="lbl" style="margin:14px 0 6px">Tone</div>${row('bass')}${row('treble')}${row('sub')}
+    <div class="mvrow" style="justify-content:flex-end"><button class="btn" onclick="['bass','treble','sub'].forEach(k=>denEqSet(k,0))">Flat</button></div>`}
+setInterval(()=>{if($('mvSheet'))moviePaint()},3000);
+function tvRock(d){if(movieOn()&&movieHere())return movieStep(d);const a2=tvSams(),o2=a2.filter(tvOn),tv=o2.length?o2:a2;if(!tv.length){const r=tvRemote();if(r)tvCmd(d>0?'volume_up':'volume_down');return}let both=false,f=null;try{both=localStorage.getItem('tvVolAll')==='1';f=localStorage.getItem('tvVolFocus')}catch(e){}
   const step=list=>list.forEach(s=>{const v=tvVol(s);if(v!=null&&v>0&&(s.attributes.supported_features&4))call('media_player','volume_set',{volume_level:Math.max(0,Math.min(100,v+d))/100},s.entity_id);else call('media_player',d>0?'volume_up':'volume_down',{},s.entity_id)});
   if(both||tv.length<2)return step(tv);const t=tv.find(x=>x.entity_id===f)||tv[0];step([t]);flash(tvShort(t)+' volume',900)}
 function tvSetRoom(k){try{localStorage.setItem('tvRoom',k);localStorage.setItem('tvRoomAt',Date.now())}catch(e){}renderTV();const b=$('dBody');if(b&&detailOpen==='remote')renderRemotePage(b)}
@@ -4880,7 +4928,7 @@ async function ytSheet(){let ch=YT_DEFAULT;try{const r=await wsReq({type:'fronte
   document.addEventListener('pointerup',e=>{if(!btn)return;const b=btn;btn=null;end();if(!fired&&e.target.closest('[data-skip]')===b){busy=Date.now()+350;tvCmd(b.dataset.skip)}});
   document.addEventListener('pointercancel',()=>{btn=null;end()});
   document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-skip]'))e.preventDefault()})})();
-function tvMute(){const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
+function tvMute(){if(movieOn()&&movieHere()){const d=denEnt();const m=!d.attributes.is_volume_muted;call('media_player','volume_mute',{is_volume_muted:m},d.entity_id);return flash(m?'Denon muted':'Denon sound on',1500)}const tv=tvSams(),m=!tv.some(s=>s.attributes.is_volume_muted);tv.forEach(s=>call('media_player','volume_mute',{is_volume_muted:m},s.entity_id));flash(m?'Muted':'Sound on',1500)}
 function tvWake(){const tv=tvSams(),r=tvRemote(),off=!tv.some(s=>s.state==='on'||s.state==='playing');if(off)tv.forEach(s=>tvOnCall(s));tvAtvOn();return off||(r&&r.state!=='on')}
 function tvApp(i){tvSw=0;const a=tvATV();if(!a)return flash('The Apple TV isn’t connected to the hub',3000);const [name,al]=TV_APPS[i],list=a.attributes.source_list||[];
   // (the old YouTube "My channels" test sheet is off: tapping YouTube just opens YouTube)
