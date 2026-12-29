@@ -1292,7 +1292,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 9:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 9:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2741,7 +2741,7 @@ function bvPaint(){document.querySelectorAll('#bvsheet .bvrow').forEach(r=>{cons
   r.querySelector('.bvtrack>i').style.width=bv.v[x]+'%';r.classList.toggle('foc',bv.all||x===bv.focus)})}
 // a TV that doesn't report its volume (Samsung when its sound goes elsewhere, or its UPnP link is down): step up/down instead of setting a level
 function volUnknown(x){const s=S[x];return !!s&&(s.attributes.volume_level==null||s.attributes.volume_level===0)&&!s.entity_id.includes('sonos')&&tvSams().some(t=>t.entity_id===x)}
-function bvSend(x){const st=S[x];if(st&&(volUnknown(x)||st.attributes.supported_features!=null&&!(st.attributes.supported_features&4))){const was=bv.last&&bv.last[x]!=null?bv.last[x]:Math.round((st.attributes.volume_level||0)*100);bv.last=bv.last||{};bv.last[x]=bv.v[x];if(bv.v[x]!==was)call('media_player',bv.v[x]>was?'volume_up':'volume_down',{},x);return}
+function bvSend(x){const st=S[x],isDen=typeof denEnt==='function'&&denEnt()&&denEnt().entity_id===x;if(st&&!isDen&&(volUnknown(x)||st.attributes.supported_features!=null&&!(st.attributes.supported_features&4))){const was=bv.last&&bv.last[x]!=null?bv.last[x]:Math.round((st.attributes.volume_level||0)*100);bv.last=bv.last||{};bv.last[x]=bv.v[x];if(bv.v[x]!==was)call('media_player',bv.v[x]>was?'volume_up':'volume_down',{},x);return}
   const go=()=>{bv.sent[x]=Date.now();call('media_player','volume_set',{volume_level:bv.v[x]/100},x)};
   clearTimeout(bv.t[x]);if(Date.now()-(bv.sent[x]||0)>350)go();else bv.t[x]=setTimeout(go,350)}
 function bvFlush(){bv.ids.forEach(x=>{if(bv.t[x]){clearTimeout(bv.t[x]);bv.t[x]=0;call('media_player','volume_set',{volume_level:bv.v[x]/100},x)}})}
