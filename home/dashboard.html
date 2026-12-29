@@ -892,6 +892,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .lyrsheet{position:absolute;inset:0;overflow-y:auto;padding:28px 26px 34px;color:var(--ink);text-align:center;-webkit-overflow-scrolling:touch}
   .lyrhd{margin:0 0 18px}.lyrhd b{display:block;font-weight:500;font-size:16px;letter-spacing:.16em;text-transform:uppercase}.lyrhd i{display:block;font-style:normal;font-size:12px;margin-top:5px;color:var(--soft);letter-spacing:.12em;text-transform:uppercase}
   .lyrhd:after{content:'';display:block;width:36px;height:1px;background:var(--accent);margin:14px auto 0}
+  .fcttx{text-align:left;font-size:14.5px;line-height:1.6;font-weight:300}.fcttx h4{margin:18px 0 6px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}.fcttx h4:first-child{margin-top:0}.fcttx p{margin:0 0 .9em}.fcttx .none{color:var(--soft);text-align:center;margin-top:30%}.fcttx .src{font-size:11px;color:var(--soft);text-align:center;margin-top:16px;letter-spacing:.06em}
   .lyrtx{font-size:15px;line-height:1.7;font-weight:300}.lyrtx,.lyrtx *{text-transform:none!important;letter-spacing:.01em}.lyrtx p{margin:0 0 1.1em}.lyrtx.none{color:var(--soft);margin-top:30%}
   .cvdots{display:flex;justify-content:center;gap:7px;height:8px;margin:10px 0 0}.cvdots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.22;transition:opacity .2s}.cvdots i.on{opacity:.8}
   .cvtt{padding:6px 18px 12px;text-align:center}.cvtt b{display:block;font-size:18px;font-weight:500}.cvtt span{display:block;margin-top:2px}
@@ -1295,7 +1296,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 11:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 12:10a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2793,11 +2794,12 @@ function coverClose(){const el=$('cvsheet');if(el)el.remove()}
 function coverPaint(){if(!$('cvsheet'))return;if(!mBig||(!mBig.pics.length&&!mBig.t)){coverClose();return}
   const k=mBig.pics.join('|')+'|'+mBig.t+'|'+mBig.ar;$('cvT').textContent=mBig.t;$('cvA').textContent=mBig.ar+(mBig.yr?' ('+mBig.yr+')':'');
   if(k===cvKey)return;cvKey=k;const box=$('cvBox');
-  const lyr=!!mBig.t,n=mBig.pics.length+(lyr?1:0);
+  const lyr=!!mBig.t,n=mBig.pics.length+(lyr?2:0);
   box.innerHTML=mBig.pics.map((u,i)=>`<div class="cvpg" onclick="coverFlip()"><img src="${esc(artURL(u))}" alt="${i?'Back cover':'Front cover'}" onerror="this.parentNode.classList.add('na')"></div>`).join('')
-    +(lyr?`<div class="cvpg lyrpg"><div class="lyrsheet" id="lyrSheet"><div class="lyrhd"><b>${esc(mBig.t)}</b><i>${esc(mBig.ar)}</i></div><div class="lyrtx" id="lyrTx">Finding the lyrics…</div></div></div>`:'');
+    +(lyr?`<div class="cvpg lyrpg"><div class="lyrsheet" id="lyrSheet"><div class="lyrhd"><b>${esc(mBig.t)}</b><i>${esc(mBig.ar)}</i></div><div class="lyrtx" id="lyrTx">Finding the lyrics…</div></div></div>`
+      +`<div class="cvpg lyrpg"><div class="lyrsheet fctsheet"><div class="lyrhd"><b>About the music</b><i>${esc(mBig.ar)}</i></div><div class="fcttx" id="fctTx"><p class="none">Looking up the band and the song…</p></div></div></div>`:'');
   $('cvDots').innerHTML=n>1?Array.from({length:n},(u,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
-  if(lyr)lyrLoad(mBig);
+  if(lyr){lyrLoad(mBig);fctLoad(mBig)}
   box.scrollLeft=0;box.onscroll=()=>{const i=Math.round(box.scrollLeft/box.clientWidth);$('cvDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))}}
 function coverFlip(){const box=$('cvBox');if(!box||box.children.length<2)return;const i=Math.round(box.scrollLeft/box.clientWidth),n=box.children.length;box.scrollTo({left:((i+1)%n)*box.clientWidth,behavior:'smooth'})}
 /* lyrics, the last page after the covers: from LRCLIB (free lyrics database), looked up by title + artist (album and length help it
@@ -2813,6 +2815,24 @@ async function lyrLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=(html,cls)=
     if(j){inst=!!j.instrumental;txt=j.plainLyrics||''}}catch(e){}
   const v=inst?{h:'Instrumental',c:'none'}:txt?{h:txt.split(/\n\s*\n/).map(st=>'<p>'+esc(st).replace(/\n/g,'<br>')+'</p>').join(''),c:''}:{h:'No lyrics found for this song.',c:'none'};
   LYR[key]=v;put(v.h,v.c)}
+/* facts page, after the lyrics: the band and the song from Wikipedia (the opening section of each article), e.g. who's in the band,
+   where they're from, how the song came about and how it charted. Looked up once per song. */
+const FCT={};
+async function fctLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=h=>{const x=$('fctTx');if(x&&mBig&&(mBig.ar+'|'+mBig.t).toLowerCase()===key)x.innerHTML=h};
+  if(FCT[key]!==undefined){put(FCT[key]);return}FCT[key]='<p class="none">Looking up the band and the song…</p>';
+  const clean=t=>String(t||'').replace(/\s*[\(\[][^)\]]*[\)\]]/g,'').replace(/\s+-\s+.*$/,'').trim();
+  const t=clean(m.t),ar=clean(m.ar).split(/\s*(,|&|feat\.?|ft\.)\s*/i)[0],low=x=>x.toLowerCase();
+  const wiki=async q=>{const r=await fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q,gsrlimit:'5',prop:'extracts',exintro:'1',explaintext:'1',exlimit:'5',redirects:'1'}));
+    const j=r.ok?await r.json():null;return Object.values((j&&j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index)};
+  const paras=(x,n)=>String(x||'').split(/\n+/).map(s=>s.trim()).filter(s=>s.length>40).slice(0,n);
+  let band=null,song=null;
+  const isBand=p=>/\b(band|musician|singer|rapper|group|duo|songwriter|composer|artist|dj|producer|trio|quartet)\b/i.test(p.extract||''),base=p=>low(p.title).replace(/\s*\(.*\)$/,'');
+  try{for(const q of [ar,ar+' band',ar+' singer']){const A=await wiki(q);band=A.find(p=>base(p)===low(ar)&&isBand(p))||A.find(p=>base(p).startsWith(low(ar))&&isBand(p));if(band)break}
+    const last=low(ar).split(' ').slice(-1)[0],isSong=p=>base(p)===low(t)&&/\b(song|single|track|recorded)\b/i.test(p.extract||'')&&low(p.extract||'').includes(last);
+    for(const q of [t+' '+ar+' song','"'+t+'" '+ar]){const B=await wiki(q);song=B.find(isSong);if(song)break}}catch(e){}
+  const sec=(h,p,n)=>p?`<h4>${esc(h)}</h4>`+paras(p.extract,n).map(x=>'<p>'+esc(x)+'</p>').join(''):'';
+  const html=(band||song)?sec(ar,band,4)+sec('“'+t+'”',song,3)+'<p class="src">From Wikipedia</p>':'<p class="none">No band or song facts found for this one.</p>';
+  FCT[key]=html;put(html)}
 function renderMusicTile(){
   const s=myRoom&&S[myRoom];
   if(!s){$('mArt').style.backgroundImage='none';$('mRoom').textContent='Choose a room';$('mTitle').textContent='Pick the room you\'re in';$('mSub').textContent='';$('mVols').innerHTML='';$('mMode').innerHTML='';$('mScenes').innerHTML=sceneBtns();return}
