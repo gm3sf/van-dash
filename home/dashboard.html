@@ -1274,7 +1274,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 1:45a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 5:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4793,7 +4793,7 @@ function renderRemotePage(b){const a0=tvATV(),on=tvSams().some(tvOn)||(!!a0&&!['
         </div>
         <div class="rmlog" id="rmLog"></div>
       </div></div>`;loadAppIcons();
-    tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b)}
+    tvPadWire($('tvPad'));tvPadMode();tvHoldWire(b);rmFit()}
   rmFit();
   const sel=$('rmRoom'),rooms=tvRooms().sort((x,y)=>tvRoomRank(x)-tvRoomRank(y)),cur=tvATV();if(sel){const want=rooms.map(r=>r.entity_id).join();if(sel.dataset.k!==want){sel.dataset.k=want;sel.innerHTML=rooms.map(r=>`<option value="${r.entity_id}">${esc(tvRoomName(r))}</option>`).join('')||'<option>No Apple TV</option>'}if(cur)sel.value=cur.entity_id}
   const n=tvNow(),a=n.a,dn=tvAtvDown(),set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};$('rmPow').classList.toggle('pwlit',a?tvRoomLit(a):!!on);
@@ -4831,6 +4831,12 @@ function openMyQ(){let sc=0;try{sc=localStorage.getItem('myqShortcut')==='1'}cat
 let tvSw=0,tvHomeT=0;
 function tvSwitcher(){return Date.now()<tvSw}
 function tvHome(){const n=Date.now();tvSw=n-tvHomeT<900?n+60000:0;tvHomeT=n;tvCmd('home')}
+// iPhone: shrink the trackpad / arrow pad just enough that everything down to the volume fits above the bottom bar
+function rmFit(){const pad=$('tvPad'),dp=$('tvDpad'),v=document.querySelector('#detail .hvol');if(!pad||!v)return;[pad,dp].forEach(e=>{if(e){e.style.height='';e.style.aspectRatio=''}});
+  if(!(window.phoneQ?phoneQ.matches:innerWidth<561)||GUEST)return;requestAnimationFrame(()=>{const d=$('detail');if(!d)return;
+    const bar=document.querySelector('body>.prow.simrow'),lim=(bar&&bar.offsetHeight?bar.getBoundingClientRect().top:innerHeight)-10,top=d.getBoundingClientRect().top,need=v.getBoundingClientRect().bottom-top,room=lim;
+    const cur=(pad.offsetHeight||dp&&dp.offsetHeight||0);if(need>room&&cur){const h=Math.max(140,Math.round(cur-(need-room)));[pad,dp].forEach(e=>{if(e){e.style.aspectRatio='auto';e.style.height=h+'px'}})}})}
+addEventListener('resize',()=>{if(document.documentElement.classList.contains('rmopen'))setTimeout(rmFit,150)});
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
   let lt=0;pad.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy,dist=Math.hypot(dx,dy);if(dist>32){const now=Date.now(),v=dist/Math.max(16,now-(lt||st));
