@@ -1296,7 +1296,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-29 12:10a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 12:15a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2826,8 +2826,15 @@ async function fctLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=h=>{const x
     const j=r.ok?await r.json():null;return Object.values((j&&j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index)};
   const paras=(x,n)=>String(x||'').split(/\n+/).map(s=>s.trim()).filter(s=>s.length>40).slice(0,n);
   let band=null,song=null;
-  const isBand=p=>/\b(band|musician|singer|rapper|group|duo|songwriter|composer|artist|dj|producer|trio|quartet)\b/i.test(p.extract||''),base=p=>low(p.title).replace(/\s*\(.*\)$/,'');
-  try{for(const q of [ar,ar+' band',ar+' singer']){const A=await wiki(q);band=A.find(p=>base(p)===low(ar)&&isBand(p))||A.find(p=>base(p).startsWith(low(ar))&&isBand(p));if(band)break}
+  // the band: look up the article by its exact name first, trying Wikipedia's music labels ("X (band)", "X (duo)", "X (singer)"…),
+  // and accept a page only if its opening sentence says it's a band or musician — so "New Constellations" can't come back as a book or a star chart
+  const MUS=/\b(band|duo|trio|quartet|singer|rapper|musician|songwriter|singer-songwriter|music(al)? (group|project|act)|DJ|record producer|composer|vocalist|guitarist)\b/i;
+  const isBand=p=>{const x=String(p.extract||'');return !p.missing&&!/may refer to|disambiguation/i.test(x.slice(0,300))&&MUS.test(x.slice(0,260))},base=p=>low(p.title).replace(/\s*\(.*\)$/,'');
+  const byTitle=async L=>{const r=await fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',titles:L.join('|'),prop:'extracts',exintro:'1',explaintext:'1',exlimit:'20',redirects:'1'}));
+    const j=r.ok?await r.json():null,pg=Object.values((j&&j.query&&j.query.pages)||{});return L.map(t=>pg.find(p=>low(p.title)===low(t))||pg.find(p=>{const rd=((j.query.redirects)||[]).find(x=>low(x.from)===low(t));return rd&&p.title===rd.to})).filter(Boolean)};
+  try{const tries=['band','duo','musician','singer','rapper','group','American band','British band','Canadian band'].map(w=>ar+' ('+w+')').concat([ar]);
+    band=(await byTitle(tries)).find(isBand);
+    if(!band)for(const q of [ar+' band',ar+' musician']){const A=await wiki(q);band=A.find(p=>base(p)===low(ar)&&isBand(p));if(band)break}
     const last=low(ar).split(' ').slice(-1)[0],isSong=p=>base(p)===low(t)&&/\b(song|single|track|recorded)\b/i.test(p.extract||'')&&low(p.extract||'').includes(last);
     for(const q of [t+' '+ar+' song','"'+t+'" '+ar]){const B=await wiki(q);song=B.find(isSong);if(song)break}}catch(e){}
   const sec=(h,p,n)=>p?`<h4>${esc(h)}</h4>`+paras(p.extract,n).map(x=>'<p>'+esc(x)+'</p>').join(''):'';
