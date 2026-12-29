@@ -766,7 +766,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .mnext .qt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.mnext .qt i{font-style:normal;color:var(--soft)}.mnext b{font-weight:400;color:var(--soft)}
   .qwin{width:min(460px,94vw)}.qrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;border:none;border-bottom:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .qrow .qn{width:22px;text-align:right;color:var(--soft);font-size:12px;flex:none}.qrow .qx{flex:1;min-width:0}.qrow .qx b{display:block;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qrow .qx span{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qrow.done{opacity:.4}.qrow.qnext .qx b::after{content:'Next';margin-left:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.qrow.qnext .qx b{display:flex!important;align-items:center}.qrow.now{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px}.qrow.now .qn{color:var(--accent)}.qsec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:14px 6px 4px}
+  .qrow.done{opacity:.4}.qrow.qnext .qx b::after{content:'Next';margin-left:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.qrow.qnext .qx b{display:flex!important;align-items:center}.qrow.now{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px}.qrow.now .qn{color:var(--accent);display:grid;place-items:center;margin-right:6px}.qrow .qn .spkp{width:18px;height:18px;stroke:currentColor;stroke-width:1.7}.qsec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:14px 6px 4px}
   .mmode button{position:absolute;top:0;left:calc((100% - 16px)/3.6 + 5.7px);margin-left:-26px;width:52px;height:36px;padding:0;border:none;background:none;color:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
   .mmode svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .mmode button.on{color:var(--accent)}.mmode button.on::after{content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
@@ -1295,7 +1295,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 11:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 11:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2876,7 +2876,7 @@ let QREV=false;try{QREV=!!localStorage.getItem('qRev')}catch(e){}
 const qOrd=a=>QREV?a.slice().reverse():a;
 function paintQueue(){const box=$('qList'),L=myRoom&&S[lead(myRoom)];if(!box||!L)return;const c=QC[L.entity_id],items=c&&c.items||[];
   if(!items.length){box.innerHTML=`<div class="muted vpnote">${c?'The queue is empty.':'Loading the queue…'}</div>`;return}
-  const sh=modeNow(L).shuffle,i=qNow(L,items),played=QPLAYED[L.entity_id]||new Set(),row=(x,n,cls)=>`<button class="qrow ${cls}" onclick="call('sonos','play_queue',{queue_position:${n}},'${L.entity_id}');setTimeout(()=>{qLoad(S['${L.entity_id}'],true)},1500)"><span class="qn">${cls==='now'?'▶':n+1}</span><span class="qx"><b>${esc(x.t)}</b><span>${esc([x.ar,x.al].filter(Boolean).join(' · '))}</span></span></button>`;
+  const sh=modeNow(L).shuffle,i=qNow(L,items),played=QPLAYED[L.entity_id]||new Set(),row=(x,n,cls)=>`<button class="qrow ${cls}" onclick="call('sonos','play_queue',{queue_position:${n}},'${L.entity_id}');setTimeout(()=>{qLoad(S['${L.entity_id}'],true)},1500)"><span class="qx"><b>${esc(x.t)}</b><span>${esc([x.ar,x.al].filter(Boolean).join(' · '))}</span></span>${/\bnow\b/.test(cls)?'<span class="qn">'+SPKP+'</span>':''}</button>`;
   const tot=Math.max(+L.attributes.queue_size||0,items.length),more=tot-items.length,fmt=n=>n.toLocaleString('en-US'),a=L.attributes,qp=+a.queue_position;
   const rb=$('qRev');if(rb){rb.classList.toggle('on',QREV);rb.querySelector('span').textContent=QREV?'Last song first':'Reverse order'}
   $('qSub').textContent=fmt(tot)+' songs'+(more>0?' · list shows the first '+fmt(items.length):'')+(sh?' · shuffle on':'');
