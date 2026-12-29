@@ -1285,7 +1285,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 6:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 6:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6217,8 +6217,13 @@ window.kcName=k=>{const old=document.getElementById('kcNm');if(old)old.remove();
   const done=v=>{if(v!==undefined){st.tn=Object.assign({},st.tn,{[k]:v});save();tPaint();const f=document.getElementById('kcFloat');if(f)f.remove();fPaint()}d.remove()};
   d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===d||a==='c')done();else if(a==='s')done(i.value.trim());else if(a==='r')done('')};
   i.onkeydown=e=>{if(e.key==='Enter')done(i.value.trim());else if(e.key==='Escape')done()}};const lab1=()=>tm.lab||'oven',lab2=()=>lab1()==='oven'?'cook':'oven';
-function startChime(){if(ringT)return;ringN=0;audio();chime();ringT=setInterval(()=>{audio();chime()},1800);setTimeout(bellCheck,350)}
-function stopChime(){if(!ringing&&!ring2){clearInterval(ringT);ringT=0;try{bell&&bell.pause()}catch(e){}}}
+// time's up: chime, then say the timer's name ("Lasagna"), chime, name… until Stop. Both ringing → both names.
+const canSay=()=>'speechSynthesis' in window;
+function sayNames(){if(!canSay())return;const n=[];if(ringing)n.push(tName(lab1()));if(ring2&&t2.on)n.push(tName(lab2()));if(!n.length)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(n.join(', and '));u.rate=.95;u.volume=1;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+function ringStep(){audio();chime();setTimeout(()=>{if(ringT)sayNames()},900)}
+function startChime(){if(ringT)return;ringN=0;ringStep();ringT=setInterval(ringStep,canSay()?3400:1800);setTimeout(bellCheck,350)}
+function stopChime(){if(!ringing&&!ring2){clearInterval(ringT);ringT=0;try{bell&&bell.pause()}catch(e){}try{canSay()&&speechSynthesis.cancel()}catch(e){}}}
 // backup bell: a real <audio> chime, unlocked on Start; plays if the iPad has put the page's sound to sleep
 let bell=null,wl=null;
 function bellWav(){const sr=22050,n=Math.round(sr*1.8),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
@@ -6237,7 +6242,7 @@ const fmt=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%36
 function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
     const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.0001;o.connect(g);g.connect(ac.destination);o.start()}   // a silent tone keeps the sound awake between Start and time's up
   if(ac.state!=='running')ac.resume()}catch(e){}}
-function unlockAll(){audio();bellUnlock();wakeOn()}   // must start from a tap (iPad rule)
+function unlockAll(){audio();bellUnlock();wakeOn();try{if(canSay()&&!unlockAll.s){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);unlockAll.s=1}}catch(e){}}   // must start from a tap (iPad rule)
 let ringN=0;
 function chime(){if(!ac)return;const t0=ac.currentTime,vol=Math.min(1,.4+ringN*.12);ringN++;   // starts soft and gets louder with every repeat
   if(st.ts==='wind'){for(let i=0;i<14;i++){const d=i*.085;[2350,3120].forEach(fq=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fq;   // old alarm-clock bell: fast metal strikes
