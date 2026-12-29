@@ -179,6 +179,37 @@ TUNESHINE = "http://192.168.68.120"
 TS = os.path.join(HOME, "ts")
 
 
+# The Tuneshine only switches pictures between frames, and the encoder merges identical frames, so the old flip
+# animation held the cover as ONE 20-second frame: a new song's cover waited up to 20 s. Here a corner pixel is
+# shaded a touch differently every second (invisible), so frames are at most 1 s long and a new cover shows within ~1 s.
+FLIP_STAR = """load("render.star", "render")
+load("encoding/base64.star", "base64")
+
+COVER_FRAMES = 200   # 20 seconds
+BACK_FRAMES = 70     # 7 seconds
+SQUEEZE = [58, 48, 34, 18, 6]
+TICK = ["#0000000a", "#00000016"]
+
+def face(src, w, i = 0):
+    if w >= 64:
+        img = render.Image(src = src, width = 64, height = 64)
+    else:
+        img = render.Box(width = 64, height = 64, color = "#000000", child = render.Image(src = src, width = w, height = 64))
+    return render.Stack(children = [img, render.Box(width = 1, height = 1, color = TICK[(i // 10) % 2])])
+
+def main(config):
+    cover = base64.decode(config.get("cover", ""))
+    back = base64.decode(config.get("back", ""))
+    f = [face(cover, 64, i) for i in range(COVER_FRAMES)]
+    f += [face(cover, w) for w in SQUEEZE]
+    f += [face(back, w) for w in reversed(SQUEEZE)]
+    f += [face(back, 64, i) for i in range(BACK_FRAMES)]
+    f += [face(back, w) for w in SQUEEZE]
+    f += [face(cover, w) for w in reversed(SQUEEZE)]
+    return render.Root(delay = 100, child = render.Animation(children = f))
+"""
+
+
 COVER_STAR = """load("render.star", "render")
 load("encoding/base64.star", "base64")
 
@@ -204,17 +235,10 @@ def tuneshine_show(url, artist, song):
     subprocess.run(["sips", "-s", "format", "png", "-z", "64", "64", jpg, "--out", png], check=True, capture_output=True)
     px = os.path.join(HOME, "pixlet")
     b64 = lambda f: base64.b64encode(open(f, "rb").read()).decode()
-    # The Tuneshine takes ~15 s to start a 60-second flip animation, so send the plain cover first (it shows at once),
-    # then the flip animation behind it.
-    try:
-        cs = os.path.join(TS, "cover", "cover.star")
-        if not os.path.exists(cs):
-            os.makedirs(os.path.dirname(cs), exist_ok=True)
-            open(cs, "w").write(COVER_STAR)
-        subprocess.run([px, "render", cs, "cover=" + b64(png), "-w", "64", "-t", "64", "-o", still], check=True, capture_output=True)
-        tuneshine_post(still)
-    except Exception as x:
-        log("Tuneshine plain cover error:", x)
+    fs = os.path.join(TS, "flip", "flip.star")
+    if not os.path.exists(fs) or open(fs).read() != FLIP_STAR:
+        os.makedirs(os.path.dirname(fs), exist_ok=True)
+        open(fs, "w").write(FLIP_STAR)
     subprocess.run([px, "render", os.path.join(TS, "back", "back.star"), "artist=" + artist, "song=" + song,
                     "-w", "64", "-t", "64", "--gif", "-o", gif], check=True, capture_output=True)
     subprocess.run([px, "render", os.path.join(TS, "flip", "flip.star"), "cover=" + b64(png), "back=" + b64(gif),
