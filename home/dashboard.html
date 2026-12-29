@@ -1294,7 +1294,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 10:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 10:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2874,10 +2874,13 @@ function queuePop(){const L=myRoom&&S[lead(myRoom)];if(!L)return;const el=docume
 function paintQueue(){const box=$('qList'),L=myRoom&&S[lead(myRoom)];if(!box||!L)return;const c=QC[L.entity_id],items=c&&c.items||[];
   if(!items.length){box.innerHTML=`<div class="muted vpnote">${c?'The queue is empty.':'Loading the queue…'}</div>`;return}
   const sh=modeNow(L).shuffle,i=qNow(L,items),played=QPLAYED[L.entity_id]||new Set(),row=(x,n,cls)=>`<button class="qrow ${cls}" onclick="call('sonos','play_queue',{queue_position:${n}},'${L.entity_id}');setTimeout(()=>{qLoad(S['${L.entity_id}'],true)},1500)"><span class="qn">${cls==='now'?'▶':n+1}</span><span class="qx"><b>${esc(x.t)}</b><span>${esc([x.ar,x.al].filter(Boolean).join(' · '))}</span></span></button>`;
-  $('qSub').textContent=items.length+' songs'+(sh?' · shuffle on':'');
-  if(!sh){box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+(items[i+1]?`<div class="qsec">Up next</div>`+items.slice(i+1).map((x,j)=>row(x,i+1+j,'')).join(''):'')+(i>0?`<div class="qsec">Played</div>`+items.slice(0,i).map((x,j)=>row(x,j,'done')).join(''):'');}
+  const tot=Math.max(+L.attributes.queue_size||0,items.length),more=tot-items.length,fmt=n=>n.toLocaleString('en-US'),a=L.attributes,qp=+a.queue_position;
+  $('qSub').textContent=fmt(tot)+' songs'+(more>0?' · list shows the first '+fmt(items.length):'')+(sh?' · shuffle on':'');
+  const tail=more>0?`<div class="muted vpnote" style="padding:12px 8px 4px;line-height:1.45">+ ${fmt(more)} more song${more>1?'s':''} in the queue. Sonos will play them all, but Home Assistant only hands the dashboard the first 1,000 to list.</div>`:'';
+  if(more>0&&qp>items.length){box.innerHTML=`<div class="qsec">Now playing · song ${fmt(qp)} of ${fmt(tot)}</div><div class="qrow now"><span class="qn">▶</span><span class="qx"><b>${esc(a.media_title||'')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · '))}</span></span></div>`+tail+`<div class="qsec">Earlier in the queue</div>`+items.map((x,j)=>row(x,j,'done')).join('');return}
+  if(!sh){box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+(items[i+1]?`<div class="qsec">Up next</div>`+items.slice(i+1).map((x,j)=>row(x,i+1+j,'')).join(''):'')+tail+(i>0?`<div class="qsec">Played</div>`+items.slice(0,i).map((x,j)=>row(x,j,'done')).join(''):'');}
   else{const done=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&played.has(o.x.t.toLowerCase())),rest=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&!played.has(o.x.t.toLowerCase()));
-    box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+`<div class="qsec">Coming up · shuffled, so in any order</div>`+rest.map(o=>row(o.x,o.n,'')).join('')+(done.length?`<div class="qsec">Played</div>`+done.map(o=>row(o.x,o.n,'done')).join(''):'')}}
+    box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+`<div class="qsec">Coming up · shuffled, so in any order</div>`+rest.map(o=>row(o.x,o.n,'')).join('')+tail+(done.length?`<div class="qsec">Played</div>`+done.map(o=>row(o.x,o.n,'done')).join(''):'')}}
 function modeTap(k){const L=myRoom&&S[lead(myRoom)];if(!L)return;
   if($('mMode').classList.contains('na')){flash(isLive(L)?'Shuffle and repeat work with playlists, not live stations':'Start a playlist first',3000);return}
   const id=L.entity_id,m=modeNow(L),v=k==='shuffle'?!m.shuffle:{off:'all',all:'one',one:'off'}[m.repeat]||'all';
