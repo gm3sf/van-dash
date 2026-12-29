@@ -876,6 +876,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .xstar.on{color:var(--accent)}.xstar.on svg{fill:currentColor}.xstar.wait{opacity:.35}
   .frow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .frow.fdrag{position:relative;z-index:2;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:none}
+  .qrev{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.qrev svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.qrev.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
   .fnm{flex:1;min-width:0}.fwho{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);color:var(--ink);opacity:.55}.fwho svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .fwhobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px 10px 64px;font-size:13px}.fwhobar span{opacity:.6;margin-right:2px}.fwhobar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink)}.fwhobar button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -1294,7 +1295,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 10:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 11:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2869,18 +2870,21 @@ function paintNext(){const el=$('mNext'),L=myRoom&&S[lead(myRoom)];if(!el)return
   el.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'+(sh?'<span class="qsh"><svg viewBox="0 0 24 24"><path d="M3 7h3c2 0 3.3.9 4.4 2.6l2.8 4.8c1.1 1.7 2.4 2.6 4.4 2.6H21M18 14l3 3-3 3M3 17h3c1.6 0 2.8-.6 3.8-1.7M14 8.7c1-1.1 2.2-1.7 3.8-1.7H21M18 4l3 3-3 3"/></svg></span>':'');
   el.hidden=false;el.style.display=''}
 function queuePop(){const L=myRoom&&S[lead(myRoom)];if(!L)return;const el=document.createElement('div');el.id='qsheet';el.className='sheet';const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
-  el.innerHTML=`<div class="win qwin"><div class="hd vphd"><div><b>Queue</b><div class="muted" id="qSub" style="font-size:13px;margin-top:3px"></div></div><div class="vpic"><button aria-label="Close" onclick="$('qsheet').remove()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="list" id="qList" style="padding:4px 12px 14px"></div></div>`;
+  el.innerHTML=`<div class="win qwin"><div class="hd vphd"><div><b>Queue</b><div class="muted" id="qSub" style="font-size:13px;margin-top:3px"></div><button class="qrev" id="qRev" onclick="QREV=!QREV;try{localStorage.setItem('qRev',QREV?'1':'')}catch(e){}paintQueue()"><svg viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg><span></span></button></div><div class="vpic"><button aria-label="Close" onclick="$('qsheet').remove()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="list" id="qList" style="padding:4px 12px 14px"></div></div>`;
   document.body.appendChild(el);paintQueue();qLoad(L,true)}
+let QREV=false;try{QREV=!!localStorage.getItem('qRev')}catch(e){}
+const qOrd=a=>QREV?a.slice().reverse():a;
 function paintQueue(){const box=$('qList'),L=myRoom&&S[lead(myRoom)];if(!box||!L)return;const c=QC[L.entity_id],items=c&&c.items||[];
   if(!items.length){box.innerHTML=`<div class="muted vpnote">${c?'The queue is empty.':'Loading the queue…'}</div>`;return}
   const sh=modeNow(L).shuffle,i=qNow(L,items),played=QPLAYED[L.entity_id]||new Set(),row=(x,n,cls)=>`<button class="qrow ${cls}" onclick="call('sonos','play_queue',{queue_position:${n}},'${L.entity_id}');setTimeout(()=>{qLoad(S['${L.entity_id}'],true)},1500)"><span class="qn">${cls==='now'?'▶':n+1}</span><span class="qx"><b>${esc(x.t)}</b><span>${esc([x.ar,x.al].filter(Boolean).join(' · '))}</span></span></button>`;
   const tot=Math.max(+L.attributes.queue_size||0,items.length),more=tot-items.length,fmt=n=>n.toLocaleString('en-US'),a=L.attributes,qp=+a.queue_position;
+  const rb=$('qRev');if(rb){rb.classList.toggle('on',QREV);rb.querySelector('span').textContent=QREV?'Last song first':'Reverse order'}
   $('qSub').textContent=fmt(tot)+' songs'+(more>0?' · list shows the first '+fmt(items.length):'')+(sh?' · shuffle on':'');
   const tail=more>0?`<div class="muted vpnote" style="padding:12px 8px 4px;line-height:1.45">+ ${fmt(more)} more song${more>1?'s':''} in the queue. Sonos will play them all, but Home Assistant only hands the dashboard the first 1,000 to list.</div>`:'';
-  if(more>0&&qp>items.length){box.innerHTML=`<div class="qsec">Now playing · song ${fmt(qp)} of ${fmt(tot)}</div><div class="qrow now"><span class="qn">▶</span><span class="qx"><b>${esc(a.media_title||'')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · '))}</span></span></div>`+tail+`<div class="qsec">Earlier in the queue</div>`+items.map((x,j)=>row(x,j,'done')).join('');return}
-  if(!sh){box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+(items[i+1]?`<div class="qsec">Up next</div>`+items.slice(i+1).map((x,j)=>row(x,i+1+j,'')).join(''):'')+tail+(i>0?`<div class="qsec">Played</div>`+items.slice(0,i).map((x,j)=>row(x,j,'done')).join(''):'');}
+  if(more>0&&qp>items.length){box.innerHTML=`<div class="qsec">Now playing · song ${fmt(qp)} of ${fmt(tot)}</div><div class="qrow now"><span class="qn">▶</span><span class="qx"><b>${esc(a.media_title||'')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · '))}</span></span></div>`+tail+`<div class="qsec">Earlier in the queue</div>`+qOrd(items.map((x,j)=>row(x,j,'done'))).join('');return}
+  if(!sh){box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+(items[i+1]?`<div class="qsec">Up next${QREV?' · last song first':''}</div>`+qOrd(items.slice(i+1).map((x,j)=>row(x,i+1+j,''))).join(''):'')+tail+(i>0?`<div class="qsec">Played</div>`+qOrd(items.slice(0,i).map((x,j)=>row(x,j,'done'))).join(''):'');}
   else{const done=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&played.has(o.x.t.toLowerCase())),rest=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&!played.has(o.x.t.toLowerCase()));
-    box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+`<div class="qsec">Coming up · shuffled, so in any order</div>`+rest.map(o=>row(o.x,o.n,'')).join('')+tail+(done.length?`<div class="qsec">Played</div>`+done.map(o=>row(o.x,o.n,'done')).join(''):'')}}
+    box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+`<div class="qsec">Coming up · shuffled, so in any order</div>`+qOrd(rest).map(o=>row(o.x,o.n,'')).join('')+tail+(done.length?`<div class="qsec">Played</div>`+qOrd(done).map(o=>row(o.x,o.n,'done')).join(''):'')}}
 function modeTap(k){const L=myRoom&&S[lead(myRoom)];if(!L)return;
   if($('mMode').classList.contains('na')){flash(isLive(L)?'Shuffle and repeat work with playlists, not live stations':'Start a playlist first',3000);return}
   const id=L.entity_id,m=modeNow(L),v=k==='shuffle'?!m.shuffle:{off:'all',all:'one',one:'off'}[m.repeat]||'all';
