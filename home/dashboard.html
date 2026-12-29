@@ -766,7 +766,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .mnext .qt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.mnext .qt i{font-style:normal;color:var(--soft)}.mnext b{font-weight:400;color:var(--soft)}
   .qwin{width:min(460px,94vw)}.qrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;border:none;border-bottom:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .qrow .qn{width:22px;text-align:right;color:var(--soft);font-size:12px;flex:none}.qrow .qx{flex:1;min-width:0}.qrow .qx b{display:block;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qrow .qx span{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qrow.done{opacity:.4}.qrow.now{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px}.qrow.now .qn{color:var(--accent)}.qsec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:14px 6px 4px}
+  .qrow.done{opacity:.4}.qhere{border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2px 0}.qhere .qrow{border-bottom:none;border-radius:0!important;background:none!important}.qrow.qnext .qx b::after{content:'Next';margin-left:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.qrow.qnext .qx b{display:flex!important;align-items:center}.qrow.now{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px}.qrow.now .qn{color:var(--accent)}.qsec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:14px 6px 4px}
   .mmode button{position:absolute;top:0;left:calc((100% - 16px)/3.6 + 5.7px);margin-left:-26px;width:52px;height:36px;padding:0;border:none;background:none;color:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
   .mmode svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .mmode button.on{color:var(--accent)}.mmode button.on::after{content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
@@ -1295,7 +1295,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 11:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 11:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2882,9 +2882,11 @@ function paintQueue(){const box=$('qList'),L=myRoom&&S[lead(myRoom)];if(!box||!L
   $('qSub').textContent=fmt(tot)+' songs'+(more>0?' · list shows the first '+fmt(items.length):'')+(sh?' · shuffle on':'');
   const tail=more>0?`<div class="muted vpnote" style="padding:12px 8px 4px;line-height:1.45">+ ${fmt(more)} more song${more>1?'s':''} in the queue. Sonos will play them all, but Home Assistant only hands the dashboard the first 1,000 to list.</div>`:'';
   if(more>0&&qp>items.length){box.innerHTML=`<div class="qsec">Now playing · song ${fmt(qp)} of ${fmt(tot)}</div><div class="qrow now"><span class="qn">▶</span><span class="qx"><b>${esc(a.media_title||'')}</b><span>${esc([a.media_artist,a.media_album_name].filter(Boolean).join(' · '))}</span></span></div>`+tail+`<div class="qsec">Earlier in the queue</div>`+qOrd(items.map((x,j)=>row(x,j,'done'))).join('');return}
-  if(!sh){box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+(items[i+1]?`<div class="qsec">Up next${QREV?' · last song first':''}</div>`+qOrd(items.slice(i+1).map((x,j)=>row(x,i+1+j,''))).join(''):'')+tail+(i>0?`<div class="qsec">Played</div>`+qOrd(items.slice(0,i).map((x,j)=>row(x,j,'done'))).join(''):'');}
-  else{const done=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&played.has(o.x.t.toLowerCase())),rest=items.map((x,n)=>({x,n})).filter(o=>o.n!==i&&!played.has(o.x.t.toLowerCase()));
-    box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now')}`:'')+`<div class="qsec">Coming up · shuffled, so in any order</div>`+qOrd(rest).map(o=>row(o.x,o.n,'')).join('')+tail+(done.length?`<div class="qsec">Played</div>`+qOrd(done).map(o=>row(o.x,o.n,'done')).join(''):'')}}
+  // one list in queue order (or flipped): the playing song pinned on top and also marked in its place with theme lines; only songs actually heard are dimmed
+  const nx=!sh&&i>=0&&items[i+1]?i+1:-1,heard=x=>played.has(x.t.toLowerCase());
+  const rows=qOrd(items.map((x,n)=>n===i?`<div class="qhere">${row(x,n,'now')}</div>`:row(x,n,(heard(x)?'done':'')+(n===nx?' qnext':''))));
+  box.innerHTML=(i>=0?`<div class="qsec">Now playing</div>${row(items[i],i,'now qtop')}`:'')
+    +`<div class="qsec">${sh?'Shuffled, so songs play in any order':QREV?'Queue · last song first':'Queue'}</div>`+rows.join('')+tail}
 function modeTap(k){const L=myRoom&&S[lead(myRoom)];if(!L)return;
   if($('mMode').classList.contains('na')){flash(isLive(L)?'Shuffle and repeat work with playlists, not live stations':'Start a playlist first',3000);return}
   const id=L.entity_id,m=modeNow(L),v=k==='shuffle'?!m.shuffle:{off:'all',all:'one',one:'off'}[m.repeat]||'all';
