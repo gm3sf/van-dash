@@ -745,7 +745,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
 .mvvr{display:flex;align-items:center;gap:10px;margin-top:6px}.mvvr input{flex:1;accent-color:var(--accent)}.mvpm{width:44px;height:40px;padding:0!important;font-size:20px;flex:none}
 .mvnote{font-size:12px;margin-top:6px}.mvmodes{display:flex;gap:8px;flex-wrap:wrap}.mvrow{display:flex;align-items:center;gap:10px;padding:6px 0}.mvrow span{flex:1}.mvrow b{min-width:64px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 .pmrow{display:flex;align-items:center;justify-content:center;gap:10px;align-self:center;margin-bottom:-6px}.pmrow .pmode{margin-bottom:0}
-.rmmov{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px!important}.rmmov svg{width:20px!important;height:20px!important;flex:none;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linejoin:round}.rmmov.pwlit{border-color:var(--glow,var(--accent));color:var(--glow,var(--accent));box-shadow:0 0 14px 2px color-mix(in srgb,var(--glow,var(--accent)) 45%,transparent)}
+.rmmov[hidden]{display:none!important}.rmmov{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px!important}.rmmov svg{width:20px!important;height:20px!important;flex:none;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linejoin:round}.rmmov.pwlit{border-color:var(--glow,var(--accent));color:var(--glow,var(--accent));box-shadow:0 0 14px 2px color-mix(in srgb,var(--glow,var(--accent)) 45%,transparent)}
 .mvmore{display:flex;justify-content:center;margin-top:12px}.mvmore .btn{display:inline-flex;align-items:center;gap:8px}.mvic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
@@ -1292,7 +1292,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 9:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 9:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4879,7 +4879,7 @@ function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
 function denEnt(){const L=all('media_player').filter(s=>/denon|heos|avr|receiver|dra.?800/i.test(s.entity_id+' '+nm(s))&&!/sonos/i.test(s.entity_id+' '+nm(s)));
   return L.find(s=>(s.attributes.source_list||[]).some(x=>/cbl|sat|cable/i.test(x)))||L[0]||null}
 function denSrc(d){return (d&&d.attributes.source_list||[]).find(x=>/cbl|sat|cable/i.test(x))||'CBL/SAT'}
-function movieHere(){const a=tvATV();return !!(denEnt()&&a&&(atvIsGreat(a)||/living|great/i.test(a.entity_id+' '+nm(a))))}
+function movieHere(){const a=tvATV();return !!(denEnt()&&a&&atvIsGreat(a))}
 function movieOn(){const d=denEnt();if(!d||['off','standby','unavailable','unknown'].includes(d.state))return false;const src=d.attributes.source;return !src||/cbl|sat|cable/i.test(src)}
 const denNum=d=>{const v=d&&d.attributes.volume_level;return v==null?null:Math.round(v*200)/2};   // Denon's own scale: 0–98, half steps
 function movieToggle(){const d=denEnt();if(!d)return flash('The Denon isn’t in Home Assistant yet',3000);
@@ -4889,7 +4889,7 @@ function movieToggle(){const d=denEnt();if(!d)return flash('The Denon isn’t in
   setTimeout(()=>{call('media_player','select_source',{source:denSrc(d)},d.entity_id)},1800);
   setTimeout(()=>{const dd=denEnt(),ml=dd&&dd.attributes.sound_mode_list||[];const st=ml.find(x=>/^stereo$/i.test(x));if(st&&dd.attributes.sound_mode!==st)call('media_player','select_sound_mode',{sound_mode:st},dd.entity_id)},3500)}
 const livingOn=()=>tvSams().some(t=>/living/i.test(t.entity_id+' '+nm(t))&&tvOn(t));
-function rmMovPaint(){const b=$('rmMov');if(!b)return;const sh=movieHere()&&(livingOn()||movieOn());b.hidden=!sh;b.classList.toggle('pwlit',sh&&movieOn())}
+function rmMovPaint(){const b=$('rmMov');if(!b)return;const sh=movieHere()&&livingOn();b.hidden=!sh;b.classList.toggle('pwlit',sh&&movieOn())}
 setInterval(rmMovPaint,1500);
 function movieStep(dir){const d=denEnt();if(!d)return;const n=denNum(d);if(n==null)return call('media_player',dir>0?'volume_up':'volume_down',{},d.entity_id);
   const v=Math.max(0,Math.min(80,n+dir));call('media_player','volume_set',{volume_level:v/100},d.entity_id);flash('Denon '+v,900)}
