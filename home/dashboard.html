@@ -746,7 +746,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
 .mvnote{font-size:12px;margin-top:6px}.mvmodes{display:flex;gap:8px;flex-wrap:wrap}.mvrow{display:flex;align-items:center;gap:10px;padding:6px 0}.mvrow span{flex:1}.mvrow b{min-width:64px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 .pmrow{display:flex;align-items:center;justify-content:center;gap:10px;align-self:center;margin-bottom:-6px}.pmrow .pmode{margin-bottom:0}
 .rmmov{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px!important}.rmmov svg{width:20px!important;height:20px!important;flex:none;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linejoin:round}.rmmov.pwlit{border-color:var(--glow,var(--accent));color:var(--glow,var(--accent));box-shadow:0 0 14px 2px color-mix(in srgb,var(--glow,var(--accent)) 45%,transparent)}
-.mvmore{display:flex;justify-content:center;margin-top:12px}
+.mvmore{display:flex;justify-content:center;margin-top:12px}.mvmore .btn{display:inline-flex;align-items:center;gap:8px}.mvic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
@@ -1292,7 +1292,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 9:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 9:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2695,7 +2695,7 @@ function bigVol(id,o){o=o||{};const L=myRoom&&lead(myRoom),ids=o.ids||volSort([i
     <div class="list" style="padding:6px 0 4px">${ids.map(x=>`<div class="bvrow" data-id="${x}"><div class="bvlab"><span>${esc(lab(x))}${typeof denSonos==='function'&&pnEnt()&&denSonos()&&denSonos().entity_id===x?`<button class="eqbtn" title="Den sound: bass, treble, subwoofer" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();denEq()"><svg viewBox="0 0 24 24"><path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v10M19 18v2M3 12h4M10 8h4M17 16h4"/></svg></button>`:''}</span><b></b></div><div class="bvtrack"><i></i></div></div>`).join('')}</div>
     ${ids.length>1?`<label class="bvall"><input type="checkbox" ${bv.all?'checked':''} onchange="bv.all=this.checked;try{localStorage.setItem(bv.key,this.checked?'1':'0')}catch(e){}bvPaint()"><span>${o.allLabel||'All rooms together'}</span></label>`:''}
     <div class="bvbtns"><button class="btn" onclick="bvStep(-1)">−</button><button class="btn" onclick="bvStep(1)">+</button></div>
-    <div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
+    ${o.extra||''}<div class="ft"><button class="btn on" style="min-width:90px" onclick="bvClose()">Done</button></div></div>`;
   document.body.appendChild(el);
   el.querySelectorAll('.bvrow').forEach(r=>{const x=r.dataset.id,t=r.querySelector('.bvtrack');let x0=0,base=null,down=0;
     r.querySelector('.bvlab').onclick=()=>{bv.focus=x;bvPaint()};
@@ -4694,7 +4694,7 @@ function tvPower(on){const tv=tvSams(),r=tvRemote();
   tv.forEach(s=>on?tvOnCall(s):call('media_player','turn_off',{},s.entity_id));
   if(on)tvAtvOn();else if(r)tvAtvOff();flash(on?'Turning the TVs on…':'Turning the TVs off…',2500)}
 function tvVol(s){return s.attributes.volume_level!=null?Math.round(s.attributes.volume_level*100):null}
-function tvVolSheet(id){if(movieOn()&&movieHere())return movieSheet();const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
+function tvVolSheet(id){if(movieOn()&&movieHere())return movieVol();const all2=tvSams(),onL=all2.filter(tvOn),tv=onL.length?onL:all2;if(!tv.length)return flash('The TVs aren’t connected to the hub',3000);
   let f=id||null;if(!f)try{f=localStorage.getItem('tvVolFocus')}catch(e){}if(!tv.some(x=>x.entity_id===f))f=tv[0].entity_id;
   bigVol(f,{ids:[f,...tv.map(x=>x.entity_id).filter(x=>x!==f)],title:tvIsGreat()?'Kitchen and living room TVs':(tv.length>1?tvRoomName(tvATV())+' TVs':tvShort(tv[0])+' TV'),allLabel:tv.length>2?'All TVs together':'Both TVs together',key:'tvVolAll',name:x=>tvShort(S[x])+((S[x].state==='on'||S[x].state==='playing')?'':' (off)')})}
 function tvSet(i,v){const s=tvSams()[i];if(s)call('media_player','volume_set',{volume_level:+v/100},s.entity_id)}
@@ -4861,10 +4861,10 @@ let tvSw=0,tvHomeT=0;
 function tvSwitcher(){return Date.now()<tvSw}
 function tvHome(){const n=Date.now();tvSw=n-tvHomeT<900?n+60000:0;tvHomeT=n;tvCmd('home')}
 // iPhone: shrink the trackpad / arrow pad just enough that everything down to the volume fits above the bottom bar
-function rmFit(){const pad=$('tvPad'),dp=$('tvDpad'),v=document.querySelector('#detail .hvol');if(!pad||!v)return;[pad,dp].forEach(e=>{if(e){e.style.height='';e.style.aspectRatio=''}});
+function rmFit(){const pad=$('tvPad'),dp=$('tvDpad'),v=document.querySelector('#detail .hvol');if(!pad||!v)return;[pad,dp].forEach(e=>{if(e){e.style.height='';e.style.aspectRatio='';e.style.width='';e.style.marginLeft=e.style.marginRight=''}});
   if(!(window.phoneQ?phoneQ.matches:innerWidth<561)||GUEST)return;requestAnimationFrame(()=>{const d=$('detail');if(!d)return;
     const bar=document.querySelector('body>.prow.simrow'),lim=(bar&&bar.offsetHeight?bar.getBoundingClientRect().top:innerHeight)-24,top=d.getBoundingClientRect().top,need=v.getBoundingClientRect().bottom-top,room=lim;
-    const cur=(pad.offsetHeight||dp&&dp.offsetHeight||0);if(need>room&&cur){const h=Math.max(140,Math.round(cur-(need-room)));[pad,dp].forEach(e=>{if(e){e.style.aspectRatio='auto';e.style.height=h+'px'}})}})}
+    const cur=(pad.offsetHeight||dp&&dp.offsetHeight||0);if(need>room&&cur){const h=Math.max(140,Math.round(cur-(need-room)));pad.style.aspectRatio='auto';pad.style.height=h+'px';if(dp){dp.style.aspectRatio='1';dp.style.height=h+'px';dp.style.width=h+'px';dp.style.marginLeft=dp.style.marginRight='auto'}}})}
 addEventListener('resize',()=>{if(document.documentElement.classList.contains('rmopen'))setTimeout(rmFit,150)});
 function tvPadWire(pad){let sx=0,sy=0,st=0,moved=0,dn=0;
   pad.addEventListener('pointerdown',e=>{dn=1;lt=0;sx=e.clientX;sy=e.clientY;st=Date.now();moved=0;pad.setPointerCapture(e.pointerId)});
@@ -4893,7 +4893,7 @@ setInterval(rmMovPaint,1500);
 function movieStep(dir){const d=denEnt();if(!d)return;const n=denNum(d);if(n==null)return call('media_player',dir>0?'volume_up':'volume_down',{},d.entity_id);
   const v=Math.max(0,Math.min(80,n+dir));call('media_player','volume_set',{volume_level:v/100},d.entity_id);flash('Denon '+v,900)}
 function movieVolRow(playing){const d=denEnt(),n=denNum(d),m=d.attributes.is_volume_muted;
-  return `<button class="vtap" onclick="movieSheet()"><span>Denon<svg class="vtic vtv${playing&&!m?' vplay':''}" viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/>${m?'':'<path class="w1" d="M14.2 10a2.6 2.6 0 0 1 0 4"/><path class="w2" d="M16.8 7.8a5.8 5.8 0 0 1 0 8.4"/><path class="w3" d="M19.4 5.6a9 9 0 0 1 0 12.8"/>'}</svg></span><i class="vbar"><i style="width:${n==null?0:Math.min(100,n/80*100)}%"></i></i><b>${m?'muted':n==null?'±':n}</b></button>`}
+  return `<button class="vtap" onclick="movieVol()"><span>Denon<svg class="vtic vtv${playing&&!m?' vplay':''}" viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/>${m?'':'<path class="w1" d="M14.2 10a2.6 2.6 0 0 1 0 4"/><path class="w2" d="M16.8 7.8a5.8 5.8 0 0 1 0 8.4"/><path class="w3" d="M19.4 5.6a9 9 0 0 1 0 12.8"/>'}</svg></span><i class="vbar"><i style="width:${n==null?0:Math.min(100,n/80*100)}%"></i></i><b>${m?'muted':n==null?'±':n}</b></button>`}
 // sound settings: tone and subwoofer go to the Denon as its own commands (Home Assistant's Denon AVR "get_command"); last values remembered here
 let denEQ={bass:0,treble:0,sub:0};try{Object.assign(denEQ,JSON.parse(localStorage.getItem('denEQ')||'{}'))}catch(e){}
 const DEN_EQ={bass:['Bass','PSBAS',-6,6],treble:['Treble','PSTRE',-6,6],sub:['Subwoofer','PSSWL',-12,12]};
@@ -4903,18 +4903,21 @@ function denCmd(c){const d=denEnt();if(!d)return;
 let denEqT={};
 function denEqSet(k,v){const [,code,lo,hi]=DEN_EQ[k];v=Math.max(lo,Math.min(hi,v));denEQ[k]=v;try{localStorage.setItem('denEQ',JSON.stringify(denEQ))}catch(e){}
   clearTimeout(denEqT[k]);denEqT[k]=setTimeout(()=>{if(k!=='sub')denCmd('PSTONE CTRL ON');setTimeout(()=>denCmd(code+' '+String(50+v).padStart(2,'0')),k!=='sub'?250:0)},250);moviePaint()}
-function movieSheet(){const d=denEnt();if(!d)return;moviePaint.more=false;let sh=$('mvSheet');if(sh)sh.remove();sh=document.createElement('div');sh.className='sheet';sh.id='mvSheet';sh.onclick=e=>{if(e.target===sh)sh.remove()};
-  sh.innerHTML=`<div class="win mvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Movie mode</div><b>Denon volume</b></div><div class="bd list" id="mvBody"></div>
+// Movie mode volume: the same volume window as every other room (Denon numbers), with a Sound settings button for the rest
+function movieVol(){const d=denEnt();if(!d)return;bigVol(d.entity_id,{ids:[d.entity_id],title:'Denon · Movie mode',name:()=>'Denon',key:'denVolAll',
+  extra:'<div class="mvmore" style="margin:2px 0 10px"><button class="btn" onclick="bvClose();movieSheet(true)"><svg class="mvic" viewBox="0 0 24 24"><path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v10M19 18v2M3 12h4M10 8h4M17 16h4"/></svg>Sound settings</button></div>'})}
+function movieSheet(only){const d=denEnt();if(!d)return;moviePaint.more=!!only;moviePaint.only=!!only;let sh=$('mvSheet');if(sh)sh.remove();sh=document.createElement('div');sh.className='sheet';sh.id='mvSheet';sh.onclick=e=>{if(e.target===sh)sh.remove()};
+  sh.innerHTML=`<div class="win mvwin"><div class="hd"><div class="lbl" style="margin:0 0 4px">Movie mode · Denon</div><b>${only?'Sound settings':'Denon volume'}</b></div><div class="bd list" id="mvBody"></div>
     <div class="ft"><span style="flex:1"></span><button class="btn on" onclick="$('mvSheet').remove()">Done</button></div></div>`;
   document.body.appendChild(sh);moviePaint()}
 function moviePaint(){const b=$('mvBody'),d=denEnt();if(!b||!d)return;const n=denNum(d),ml=(d.attributes.sound_mode_list||[]),cur=d.attributes.sound_mode||'',pick=ml.filter(x=>/^(stereo|direct|pure direct)$/i.test(x)),modes=pick.length?pick:ml;
   const row=k=>{const [lab,,lo,hi]=DEN_EQ[k],v=denEQ[k];return `<div class="mvrow"><span>${lab}</span><button class="btn mvpm" onclick="denEqSet('${k}',${v-1})" ${v<=lo?'disabled':''}>−</button><b>${v>0?'+':''}${v} dB</b><button class="btn mvpm" onclick="denEqSet('${k}',${v+1})" ${v>=hi?'disabled':''}>+</button></div>`};
   const drag=$('mvVol')&&document.activeElement===$('mvVol');if(drag)return;
-  const more=moviePaint.more;
-  b.innerHTML=`<div class="mvvol"><div class="mvvh"><span>Volume</span><b id="mvVn">${n==null?'—':n}</b></div>
+  const more=moviePaint.more,only=moviePaint.only;
+  b.innerHTML=(only?'':`<div class="mvvol"><div class="mvvh"><span>Volume</span><b id="mvVn">${n==null?'—':n}</b></div>
       <div class="mvvr"><button class="btn mvpm" onclick="movieStep(-1);setTimeout(moviePaint,400)">−</button><input type="range" id="mvVol" min="0" max="80" step="0.5" value="${n||0}" oninput="$('mvVn').textContent=this.value" onchange="call('media_player','volume_set',{volume_level:this.value/100},'${d.entity_id}');this.blur()"><button class="btn mvpm" onclick="movieStep(1);setTimeout(moviePaint,400)">+</button></div>
       </div>
-    <div class="mvmore"><button class="btn" onclick="moviePaint.more=!moviePaint.more;moviePaint()">${more?'Hide sound settings':'Sound settings'}</button></div>
+    <div class="mvmore"><button class="btn" onclick="moviePaint.more=!moviePaint.more;moviePaint()">${more?'Hide sound settings':'Sound settings'}</button></div>`)+`
     ${!more?'':((modes.length?`<div class="lbl" style="margin:14px 0 6px">Sound mode</div><div class="mvmodes">${modes.map(m=>`<button class="btn${m===cur?' on':''}" onclick="call('media_player','select_sound_mode',{sound_mode:'${esc(m)}'},'${d.entity_id}');setTimeout(moviePaint,800)">${esc(m.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()))}</button>`).join('')}</div><div class="muted mvnote">Stereo for movies (keeps bass, treble and the sub). Direct / Pure Direct skip the tone controls — for music.</div>`:'')+`
     <div class="lbl" style="margin:14px 0 6px">Tone</div>${row('bass')}${row('treble')}${row('sub')}
     <div class="mvrow" style="justify-content:flex-end"><button class="btn" onclick="['bass','treble','sub'].forEach(k=>denEqSet(k,0))">Flat</button></div>`)}`}
