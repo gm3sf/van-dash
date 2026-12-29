@@ -1296,7 +1296,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-29 3:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 4:00p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4382,7 +4382,8 @@ let G={target:70,note:'',noteAt:0,awake:0};    // stored in Home Assistant (key 
 async function guestLoad(){try{const r=await wsReq({type:'frontend/get_user_data',key:'home_guest'});if(r&&r.value)G=Object.assign(G,r.value)}catch(e){}renderGuest()}
 // the guest iPad only owns its temperature, bedtime and "We're awake": it takes the latest note and video from the hub first, so it can't bring back old ones
 function guestSave(){const put=()=>wsReq({type:'frontend/set_user_data',key:'home_guest',value:G});if(!GUEST){put().catch(()=>{});return}
-  wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{if(r&&r.value){const hn=r.value.need;G=Object.assign(G,r.value,{target:G.target,awake:G.awake,bed:G.bed,gmsg:G.gmsg,need:(G.need&&(!hn||G.need.at>hn.at))?G.need:hn})}return put()}).then(renderGuest).catch(()=>{})}
+  wsReq({type:'frontend/get_user_data',key:'home_guest'}).then(r=>{if(r&&r.value){const hn=r.value.need,rs=r.value.resetAt||0,fresh=x=>x&&x.at>rs?x:null;   // anything from before a Reset morning stays cleared
+      G=Object.assign(G,r.value,{target:G.target,awake:G.awake,bed:G.bed,gmsg:fresh(G.gmsg)||r.value.gmsg||null,need:fresh((G.need&&(!hn||G.need.at>hn.at))?G.need:hn)})}return put()}).then(renderGuest).catch(()=>{})}
 const gLG=()=>all('climate').filter(isLG).find(s=>/shop/i.test(nm(s)+s.entity_id)&&/living/i.test(nm(s)+s.entity_id));
 const gSpk=()=>sonosAll().find(s=>/kitchenette/i.test(nm(s)+s.entity_id));
 const gVacE=()=>vacs().find(s=>/shop/i.test(nm(s)+s.entity_id));
@@ -5261,7 +5262,7 @@ async function guestSheet(){try{const r=await wsReq({type:'frontend/get_user_dat
         <label class="btn" style="cursor:pointer;font-size:13px">Quick record<input type="file" accept="video/*" capture="user" hidden onchange="guestVideoUpload(this)"></label></div>
       <div class="muted" style="margin:8px 0 0;font-size:13px">For a sharp video, record it in the Camera app, then pick it with Choose from Photos. Quick record is lower quality.</div>
       <a href="?guest" style="display:inline-block;margin-top:12px;font-size:13px;color:var(--wood)">Open the guest page ›</a></div>
-    <div class="ft"><button class="btn" onclick="G.awake=0;G.note='';G.noteAt=0;guestSave();$('gsheet').remove();flash('Fresh start: note cleared'+(G.video?', video kept':''),3000);setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="const w=$('gWelIn').value.trim(),wc=w!==gWel();G.welcome=w;G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash((wc?'Welcome message and note':'Note')+' saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
+    <div class="ft"><button class="btn" onclick="G.awake=0;G.note='';G.noteAt=0;G.need=null;G.gmsg=null;G.resetAt=Date.now();guestSave();$('gsheet').remove();flash('Fresh start: note, requests and messages cleared'+(G.video?', video kept':''),3000);setTimeout(guestWatch,500)">Reset morning</button><button class="btn" onclick="$('gsheet').remove()">Cancel</button><button class="btn on" onclick="const w=$('gWelIn').value.trim(),wc=w!==gWel();G.welcome=w;G.note=$('gNote').value;G.noteAt=Date.now();guestSave();$('gsheet').remove();flash((wc?'Welcome message and note':'Note')+' saved for the guests',2500);setTimeout(guestWatch,500)">Save</button></div></div>`;
   document.body.appendChild(el)}
 /* ---- to-do list: a Home Assistant "Local To-do" list called House (shared by everyone on the main version; not on the guest page) ---- */
 let TD={items:[],busy:false};
