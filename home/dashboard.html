@@ -738,6 +738,8 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
 .vpic button,.ppic,.eback,.ovpx,#detail .top .back.bkx{width:38px!important;height:38px!important;min-width:0!important;border-radius:50%!important;border:1px solid var(--hair)!important;background:var(--panel)!important;color:var(--ink)!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;line-height:0!important;font-size:0!important;letter-spacing:0!important;box-shadow:none!important;transform:none!important;cursor:pointer}
 .vpic button svg,.ppic svg,.eback svg,.ovpx svg,#detail .top .back.bkx svg,.kcclx svg{display:block;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;margin:0}
 .eback{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}.kcclx{width:30px!important;height:30px!important;border-radius:50%!important;border:1px solid var(--hair)!important;background:var(--panel)!important;color:var(--ink)!important;display:grid!important;place-items:center!important;padding:0!important}.kcclx svg{width:14px!important;height:14px!important}
+.kcpk{border:1px solid var(--hair);border-radius:16px;padding:12px 14px;margin-bottom:10px}.kcpkh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.kcpkh b{font-weight:600;font-size:15px;white-space:nowrap}.kcpkh span{font-size:12px}
+.kcpkr{display:flex;gap:10px;align-items:center}.kcpkr input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--ink)}.kcpkr .btn{flex:none;min-width:84px}
 .bvrow{padding:6px 22px 10px}.bvlab{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;cursor:pointer}
   .bvlab span{font-size:15px;color:var(--soft)}.bvlab b{font-size:30px;font-weight:200}
   .bvrow.foc .bvlab span{color:var(--ink);font-weight:500}
@@ -1283,7 +1285,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-28 5:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-28 6:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6087,7 +6089,20 @@ function papLoad(force){const u=papUrl();if(!u)return;if(!force&&PD&&Date.now()-
 const MT=['Breakfast','Lunch','Dinner','Snack'];
 function dayName(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d+'T00:00');const n=Math.round((x-t)/864e5);return n===0?'Today':n===1?'Tomorrow':x.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
 const timeLinks=t=>esc(t).replace(/(\d+)(?:\s*(?:-|–|to)\s*(\d+))?\s*(minutes?|mins?|hours?|hrs?)\b/gi,(m,a,b,u)=>{const n=+(b||a),sec=/^h/i.test(u)?n*3600:n*60;return `<button class="rtime" onclick="kcTimeFor(${sec})" title="Start a ${m} timer">⏱ ${m}</button>`});
-window.kcTimeFor=sec=>{tm={end:0,left:0,set:sec};tSave();kcStart(true);flash('Timer started: '+fmt(sec*1000),2000)};
+// a time tapped in a recipe: choose Timer 1 or Timer 2, name it for what's cooking, and it starts
+window.kcTimeFor=sec=>{const old=document.getElementById('kcNm');if(old)old.remove();
+  const busy=w=>w===1?(tm.end?'running · '+fmt(remain())+' left':tm.left>0?'paused':''):(t2.on&&(t2.end||t2.left>0)?(t2.end?'running · '+fmt(remain2())+' left':'paused'):'');
+  const row=(w,k)=>`<div class="kcpk"><div class="kcpkh"><b>Timer ${w}</b><span class="muted">${busy(w)?esc(busy(w))+' — starting replaces it':''}</span></div>
+    <div class="kcpkr"><input id="kcPk${w}" maxlength="18" autocomplete="off" value="${esc(tName(k))}" placeholder="${TND[k]}"><button class="btn on" data-w="${w}">Start</button></div></div>`;
+  const d=document.createElement('div');d.id='kcNm';
+  d.innerHTML=`<div class="kcnmw"><h3>${fmt(sec*1000)} timer</h3><p class="muted" style="margin:-8px 0 14px;font-size:13px">Pick a timer — you can rename it for what's cooking.</p>${row(1,lab1())}${row(2,lab2())}<div class="kcnmb"><span style="flex:1"></span><button class="btn" data-a="c">Cancel</button></div></div>`;
+  document.body.appendChild(d);
+  const go=w=>{const k=w===1?lab1():lab2(),v=(d.querySelector('#kcPk'+w).value||'').trim();st.tn=Object.assign({},st.tn,{[k]:v});save();d.remove();
+    if(w===1){ringing=false;tm={end:0,left:0,set:sec,lab:tm.lab};tSave();kcStart(true)}
+    else{unlockAll();ring2=false;t2={end:Date.now()+sec*1000,left:0,set:sec,on:true};t2Save();st.tray=false;phT=false;save();setTimeout(trayApply,0);tPaint()}
+    const f=document.getElementById('kcFloat');if(f)f.remove();fPaint();flash((v||TND[k])+' · '+fmt(sec*1000)+' started',2000)};
+  d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.a==='c'))d.remove();else if(b&&b.dataset.w)go(+b.dataset.w)};
+  d.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go(+i.id.slice(-1));else if(e.key==='Escape')d.remove()})};
 // where the recipe came from (Paprika keeps the site's name and address when she shares a page to it)
 function srcLine(r){let url=(r.source_url||'').trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;let host='';try{host=url?new URL(url).hostname.replace(/^www\./,''):''}catch(e){url=''}
   const name=(r.source||'').trim()||host;if(!name)return '';
