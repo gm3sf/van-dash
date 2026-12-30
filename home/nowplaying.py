@@ -1500,7 +1500,7 @@ from html.parser import HTMLParser
 ART_CACHE = {}
 ART_SKIP = {"script", "style", "noscript", "svg", "form", "button", "iframe", "nav", "footer", "header", "aside", "video", "audio", "select", "template"}
 ART_VOID = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "param", "track"}
-ART_JUNK = re.compile(r"(^|[\s_-])(ad|ads|advert|promo|newsletter|related|recommend|share|social|comment|footer|nav|menu|subscribe|sidebar|outbrain|taboola|byline-share|video-player|playlist|cookie|signup|paywall-promo|most-popular|trending)([\s_-]|$)", re.I)
+ART_JUNK = re.compile(r"(^|[\s_-])(ad|ads|advert|promo|newsletter|related|recommend|share|social|comment|footer|nav|menu|subscribe|sidebar|outbrain|taboola|sponsor|sponsored|partner|partners|presented|byline-share|video-player|playlist|cookie|signup|paywall-promo|most-popular|trending)([\s_-]|$)", re.I)
 
 
 class ArtNode:
@@ -1577,11 +1577,35 @@ def art_img_src(n, base):
     return urllib.parse.urljoin(base, src)
 
 
-def art_blocks(root, base):
+ART_SPONSOR = re.compile(r"^(presented by|sponsored by|paid (content|post)|partner content|in partnership with)\b|any health claims made are|not those of \w+\.?$|consult a (physician|doctor) before", re.I)
+ART_SHORT = ("uncrate.com",)   # sites whose posts are naturally a paragraph or two: shown as the whole story
+
+
+def art_blocks(root, base, narrow=False):
+    # sponsor blocks ("Presented by ...", the disclaimer under it): the container they sit in is left out entirely
+    # (narrow: when that would leave nothing, only the sponsor lines and the ad paragraph right before them go)
+    bad = set()
+    def mark(n):
+        if isinstance(n, str):
+            return
+        if n.tag in ("p", "div", "span", "em", "small") and ART_SPONSOR.search(art_clean(art_text(n))) and len(art_clean(art_text(n))) < 300:
+            bad.add(id(n))
+            if n.parent is not None:
+                if not narrow:
+                    bad.add(id(n.parent))
+                else:
+                    sib = [k for k in n.parent.kids if not isinstance(k, str)]
+                    i = sib.index(n)
+                    if i > 0 and sib[i - 1].tag == "p" and not ART_SPONSOR.search(art_clean(art_text(sib[i - 1]))):
+                        bad.add(id(sib[i - 1]))
+            return
+        for k in n.kids:
+            mark(k)
+    mark(root)
     # find the element holding the most paragraph text: that's the story
     score = {}
     def walk(n, depth=0):
-        if isinstance(n, str):
+        if isinstance(n, str) or id(n) in bad:
             return
         if n.tag == "p":
             t = art_clean(art_text(n))
@@ -1599,7 +1623,7 @@ def art_blocks(root, base):
     main = max(score.values(), key=lambda x: x[1])[0]
     out, seen_img = [], set()
     def emit(n):
-        if isinstance(n, str):
+        if isinstance(n, str) or id(n) in bad:
             return
         t = n.tag
         if t == "p":
@@ -1705,9 +1729,12 @@ def art_fetch(url):
     except Exception:
         pass
     blocks = art_blocks(p.root, final)
+    if not any(b["k"] == "p" for b in blocks):
+        blocks = art_blocks(p.root, final, narrow=True)
     words = sum(len(b.get("t", "").split()) for b in blocks)
     # a story's first photo usually repeats the og image; keep it as the lead photo instead
-    out = {"url": final, "meta": meta, "blocks": blocks[:220], "words": words, "full": words >= 180, "got": time.time()}
+    short = any(h in urllib.parse.urlparse(final).netloc for h in ART_SHORT)
+    out = {"url": final, "meta": meta, "blocks": blocks[:220], "words": words, "full": words >= 180 or (short and words > 20), "got": time.time()}
     ART_CACHE[url] = out
     if len(ART_CACHE) > 120:
         for k in sorted(ART_CACHE, key=lambda k: ART_CACHE[k]["got"])[:40]:
