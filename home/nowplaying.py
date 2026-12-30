@@ -655,10 +655,14 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("ent", "Variety", "https://variety.com/feed/"),
     ("ent", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/"),
     ("ent", "NPR", "https://feeds.npr.org/1008/rss.xml"),
-    ("good", "Good News Network", "https://www.goodnewsnetwork.org/feed/"),
-    ("good", "Positive News", "https://www.positive.news/feed/"),
-    ("good", "Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/"),
-    ("gear", "Uncrate", "https://uncrate.com/feed/"),
+    # Good news comes from these outlets' science and health desks (plus their uplifting stories elsewhere), never shown as a tab of their own
+    ("goodpool", "NPR", "https://feeds.npr.org/1007/rss.xml"),
+    ("goodpool", "NPR", "https://feeds.npr.org/1128/rss.xml"),
+    ("goodpool", "CBS News", "https://www.cbsnews.com/latest/rss/science"),
+    ("goodpool", "CBS News", "https://www.cbsnews.com/latest/rss/healthwatch"),
+    ("goodpool", "CBS News", "https://www.cbsnews.com/latest/rss/technology"),
+    ("goodpool", "ABC News", "https://abcnews.go.com/abcnews/healthheadlines"),
+    ("gear", "Uncrate", "https://feeds.feedburner.com/uncrate"),
     ("gear", "Engadget", "https://www.engadget.com/rss.xml"),
     ("gear", "HiConsumption", "https://hiconsumption.com/feed/"),
     ("cars", "Road & Track", "https://www.roadandtrack.com/rss/all.xml/"),
@@ -670,6 +674,9 @@ NEWS_FEEDS = [   # (section, outlet, feed)
 NEWS_MAG = ("gear", "cars")
 # Good news switch on the dashboard: stories that read as hard news are flagged "neg" and hidden while it's on
 NEWS_NEG = re.compile(r"\b(kill(s|ed|ing)?|dead|deaths?|dies|died|dying|shoot(ing|ings|er)?|shot|murder\w*|homicide|stab\w*|war|wars|attack\w*|strikes?|airstrikes?|bomb\w*|missiles?|invasion|troops|military|terror\w*|hostages?|crash(es|ed)?|disaster\w*|flood\w*|wildfires?|earthquake|hurricane|tornado|storm|evacuat\w*|crime|criminal|arrest\w*|charged|indict\w*|trial|convicted|sentenced|prison|jail|lawsuits?|sued|sues|fraud|scandal|abuse\w*|assault\w*|police|protests?|riots?|trump|biden|vance|harris|congress|senate|white house|election|republicans?|democrats?|gop|tariffs?|recession|layoffs?|inflation|shutdown|outbreak|virus|pandemic|cancer|overdose|lawmakers|immigration|deport\w*|cuba|russia|ukraine|israel|gaza|iran|china)\b", re.I)
+# Good news: a story needs one of these (a positive angle) and none of the hard-news or sad-story words
+NEWS_POS = re.compile(r"\b(rescu\w*|saved?|saves|reunit\w*|found safe|surviv\w*|recover(s|ed|ing|y)?|heals?|healed|donat\w*|volunteer\w*|gives? back|pays? off|surprise[sd]?|good samaritan|rall(y|ies|ied)|fundrais\w*|kindness|generous|breakthrough|discover\w*|first[- ]ever|cures?|cured|new treatment|restor\w*|walks? again|sight|telescope|launch(es|ed)?|lands|landed|new species|fossils?|solar|clean energy|record[- ]breaking|record|wildlife|endangered|rebound\w*|conservation|reefs?|adopt\w*|sanctuary|newborn|baby (animal|elephant|giraffe|panda|gorilla|otter)|zoo|wins?|won|award\w*|graduat\w*|oldest|youngest|comeback|milestone|celebrat\w*|100th|birthday|reopen\w*|festival|museum|scholarships?|honou?red|hero|heroes|inspir\w*|joy|smiles?|heartwarming|uplifting|dream|thriv\w*|hope|hopeful)\b", re.I)
+NEWS_SAD = re.compile(r"\b(despite|amid|tragedy|tragic|mourn\w*|funeral|after the death|victims?|injur\w*|missing|grief|grieving|suicide|dies|loss|lost his|lost her|struggl\w*|warning|threat\w*|danger\w*|fear\w*|risk|concern\w*|cuts?|ban|banned)\b", re.I)
 NEWS_VOTES_FILE = os.path.join(HOME, "news_votes.json")   # thumbs up/down from the dashboard; the hub learns from them
 NEWS_KICK = threading.Event()
 
@@ -825,9 +832,7 @@ def news_build():
                     st["src"] = outlet
                 if sec == "miami" and not (NEWS_TEAMS.search(st["t"]) and (NEWS_TEAM_STRICT.search(st["t"] + " " + st["s"]) or trusted_only)):
                     continue
-                if sec == "good" and NEWS_NEG.search(st["t"] + " " + st["s"]):
-                    continue
-                if st["at"] and now - st["at"] > (5 if sec in NEWS_MAG else 4 if sec == "good" else 3 if sec in ("miami", "f1") else 1.5) * 86400:
+                if st["at"] and now - st["at"] > (5 if sec in NEWS_MAG else 4 if sec == "goodpool" else 3 if sec in ("miami", "f1") else 1.5) * 86400:
                     continue
                 raw.setdefault(sec, []).append(st)
         except Exception as x:
@@ -837,6 +842,18 @@ def news_build():
             for s, q in NEWS_SEARCH]
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: grab(*j), jobs))
+    # Good news: science/health desk stories with nothing hard or sad in them, and other desks' stories that also have a clear positive angle
+    good = []
+    for sec, lst in raw.items():
+        if sec in NEWS_MAG or sec in ("miami", "f1"):
+            continue
+        for st in lst:
+            txt = st["t"] + " " + st["s"]
+            if st["src"] == "Politico" or NEWS_NEG.search(txt) or NEWS_SAD.search(txt):
+                continue
+            if sec == "goodpool" or NEWS_POS.search(st["t"]):
+                good.append(dict(st))
+    raw["good"] = good
     sections, used = {}, []
     for sec in ("top", "us", "miami", "f1", "sports", "ent", "good") + NEWS_MAG:
         groups = []
@@ -860,7 +877,7 @@ def news_build():
                     more.append({"src": o["src"], "url": o["url"], "t": o["t"]})
             img = best["img"] or next((o["img"] for o in g["all"] if o["img"]), "")
             # a story already shown in an earlier section isn't repeated (Top stories wins)
-            if sec not in NEWS_MAG and any(news_same(g["w"], u) for u in used):
+            if sec not in NEWS_MAG and sec != "good" and any(news_same(g["w"], u) for u in used):
                 continue
             sc, hide = news_score(best, lw, lo)
             if hide:
