@@ -902,11 +902,13 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwbody{font-size:16.5px;line-height:1.62;color:var(--ink)}.nwbody::after{content:"";display:block;clear:both}
   .nwbody p{margin:0 0 14px}.nwbody h3{font-size:19px;margin:20px 0 8px;clear:none}.nwbody blockquote{margin:14px 0;padding-left:16px;border-left:3px solid var(--accent);font-style:italic;color:var(--soft)}
   .nwbody ul,.nwbody ol{margin:0 0 14px;padding-left:22px}.nwbody li{margin-bottom:6px}
-  .nwfig{float:right;width:34%;margin:4px 0 10px 22px}.nwfig img{width:100%;border-radius:6px;display:block}.nwfig figcaption{font-size:11.5px;color:var(--soft);line-height:1.4;margin-top:6px}
+  .nwfig{float:right;width:51%;margin:4px 0 10px 22px}.nwfig img{width:100%;border-radius:6px;display:block}.nwfig figcaption{font-size:11.5px;color:var(--soft);line-height:1.4;margin-top:6px}
   .nwfig.wide{float:none;width:100%;margin:6px 0 16px;clear:both}
   .nwtbl{clear:both;overflow-x:auto;margin:6px 0 16px;border:1px solid var(--hair);border-radius:8px;background:var(--panel)}.nwtbl table{border-collapse:collapse;width:100%;font-size:14px}
   .nwtbl th,.nwtbl td{padding:7px 12px;border-bottom:1px solid var(--hair);text-align:left}.nwtbl th{font-weight:600}
   .nwwait{color:var(--soft);font-style:italic}
+  .nwin-l{animation:nwinl .28s ease-out}.nwin-r{animation:nwinr .28s ease-out}
+  @keyframes nwinl{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}@keyframes nwinr{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
   .nwcsun{margin-left:auto;width:30px;height:30px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--soft);opacity:.55;cursor:pointer;padding:0}
   .nwcsun svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
   .nwcsun.on{opacity:1;color:#d08a10;background:color-mix(in srgb,#f6c343 22%,transparent)}.nwcsun.on svg{fill:color-mix(in srgb,#f6c343 55%,transparent)}
@@ -929,12 +931,12 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwchip button{border:0;background:var(--hair);border-radius:50%;width:22px;height:22px;font-size:11px;color:var(--ink);cursor:pointer}
   .nwnone{font-size:13px;color:var(--soft)}
   .nwleft{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--hair)}.nwleft .nwlist{flex:1;border-right:0}
-  .nwwheel{flex:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .nwwheel{flex:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
   .nwwheel::-webkit-scrollbar{display:none}
-  .nwwtrack{display:flex;align-items:center;gap:6px;padding:6px 50%;width:max-content}
-  .nwwheel button{scroll-snap-align:center;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);opacity:.45;padding:6px 14px;white-space:nowrap;cursor:pointer;transition:opacity .2s,color .2s,transform .2s}
+  .nwwtrack{display:flex;align-items:center;gap:6px;padding:6px 0 6px 6px;width:max-content}.nwwtrack::after{content:'';flex:none;width:calc(var(--ww,330px) - 90px)}
+  .nwwheel button{scroll-snap-align:start;scroll-margin-left:6px;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);opacity:.45;padding:6px 14px;white-space:nowrap;cursor:pointer;transition:opacity .2s,color .2s,transform .2s}
   .nwwheel button.near{opacity:.75}
-  .nwwheel button.on{color:var(--ink);opacity:1;font-weight:600;transform:scale(1.12)}
+  .nwwheel button.on{color:var(--ink);opacity:1;font-weight:600;transform:scale(1.12);transform-origin:left center}
   .nwfig img{cursor:zoom-in}
   .nwzoom{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:40px 60px;box-sizing:border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .nwzbox{max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
@@ -1394,7 +1396,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 1:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 2:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3116,11 +3118,16 @@ function nwSites(){const seen=[];for(const x of nwAll())if(x.src&&!seen.includes
 function nwList(){const l=nwAll();if(!NW_WHEEL.includes(NEWS_TAB))return l;const st=NEWS_SITE[NEWS_TAB];return st&&nwSites().includes(st)?l.filter(x=>x.src===st):l}
 function nwWheel(){if(!NW_WHEEL.includes(NEWS_TAB))return '';const sites=nwSites();if(sites.length<2)return '';const cur=sites.includes(NEWS_SITE[NEWS_TAB])?NEWS_SITE[NEWS_TAB]:'';
   return `<div class="nwwheel" id="nwWheel"><div class="nwwtrack">${['',...sites].map(n=>`<button class="${n===cur?'on':''}" data-site="${esc(n)}" onclick="nwSpin(this)">${n?esc(n):'All'}</button>`).join('')}</div></div>`}
-function nwSpin(b){const w=$('nwWheel');if(w)w.scrollTo({left:b.offsetLeft+b.offsetWidth/2-w.clientWidth/2,behavior:'smooth'})}
-function nwWheelInit(){const w=$('nwWheel');if(!w)return;const on=w.querySelector('button.on')||w.querySelector('button');w.scrollLeft=on.offsetLeft+on.offsetWidth/2-w.clientWidth/2;
-  let t=0;const mid=()=>{const c=w.scrollLeft+w.clientWidth/2;let best=null,d=1e9;w.querySelectorAll('button').forEach(b=>{const x=Math.abs(b.offsetLeft+b.offsetWidth/2-c);b.classList.toggle('near',x<b.offsetWidth*1.6);if(x<d){d=x;best=b}});return best};
+const NW_WPAD=6;function nwSpin(b){const w=$('nwWheel');if(w)w.scrollTo({left:b.offsetLeft-NW_WPAD,behavior:'smooth'})}   // the chosen site sits at the left edge
+function nwWheelInit(){const w=$('nwWheel');if(!w)return;const on=w.querySelector('button.on')||w.querySelector('button');w.scrollLeft=on.offsetLeft-NW_WPAD;
+  let t=0;const mid=()=>{const c=w.scrollLeft+NW_WPAD;let best=null,d=1e9;w.querySelectorAll('button').forEach(b=>{const x=Math.abs(b.offsetLeft-c);b.classList.toggle('near',x<b.offsetWidth*1.6);if(x<d){d=x;best=b}});return best};
   w.onscroll=()=>{const b=mid();w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));clearTimeout(t);t=setTimeout(()=>{const n=b.dataset.site;if((NEWS_SITE[NEWS_TAB]||'')===n)return;
     NEWS_SITE[NEWS_TAB]=n;try{localStorage.setItem('newsSite',JSON.stringify(NEWS_SITE))}catch(e){}NEWS_SEL[NEWS_TAB]=null;NW_ART_TOP=true;const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;renderDetail()},260)};mid()}
+// swipe the story: left for the next one, right for the previous; the highlight in the list follows
+function nwSwipe(el){let x0=0,y0=0,t0=0;el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  el.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-t0>800)return;
+    const l=nwList(),i=l.findIndex(x=>x.url===NEWS_SEL[NEWS_TAB]),j=i+(dx<0?1:-1);if(i<0||j<0||j>=l.length)return;NW_SLIDE=dx<0?'nwin-l':'nwin-r';nwPick(j)},{passive:true})}
+let NW_SLIDE='';
 function nwPick(i){const x=nwList()[i];if(!x)return;NEWS_SEL[NEWS_TAB]=x.url;NW_ART_TOP=true;renderDetail();if(nwPhone())scrollTo({top:$('detail').offsetTop,behavior:'smooth'})}
 let NW_ART_TOP=false,NW_LAST='';
 // iPad: the list and the story each scroll on their own, filling the screen below the tabs
@@ -3190,7 +3197,10 @@ function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},s
   b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1>
     <div class="nwtabs">${NEWS_SECS.filter(([k])=>nwSec(k).length&&(k!=='good'||NEWS_GOOD)).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;NW_ART_TOP=true;renderDetail();const l2=document.querySelector('.nwlist');if(l2)l2.scrollTop=0">${n}</button>`).join('')}</div><button class="nwgood${NEWS_GOOD?' on':''}" onclick="nwGoodToggle()" title="Only good news"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Good news</button>${x_}</div>
     <div class="nwsplit${showArt?' reading':''}"><div class="nwleft">${nwWheel()}<div class="nwlist">${items}</div></div>${showArt?nwArticle(sel,tabName):''}</div></div>`;
-  nwWheelInit();nwFit();const nL=b.querySelector('.nwlist'),nA=b.querySelector('.nwart');if(nL&&oL)nL.scrollTop=keepL;if(nA)nA.scrollTop=keepA}
+  nwWheelInit();nwFit();const nL=b.querySelector('.nwlist'),nA=b.querySelector('.nwart');if(nL&&oL)nL.scrollTop=keepL;if(nA)nA.scrollTop=keepA;
+  const lf=b.querySelector('.nwleft');if(lf)lf.style.setProperty('--ww',lf.clientWidth+'px');
+  if(nA&&!nwPhone()){nwSwipe(nA);if(NW_SLIDE){nA.classList.add(NW_SLIDE);const on=b.querySelector('.nwit.on');if(on&&nL){const r=on.offsetTop-nL.offsetTop;if(r<nL.scrollTop+10||r+on.offsetHeight>nL.scrollTop+nL.clientHeight-10)nL.scrollTo({top:Math.max(0,r-nL.clientHeight/3),behavior:'smooth'})}}}
+  NW_SLIDE=''}
 function renderDetail(){
   if(busy)return;
   const k=detailOpen, b=$('dBody');
