@@ -907,7 +907,8 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwtbl{clear:both;overflow-x:auto;margin:6px 0 16px;border:1px solid var(--hair);border-radius:8px;background:var(--panel)}.nwtbl table{border-collapse:collapse;width:100%;font-size:14px}
   .nwtbl th,.nwtbl td{padding:7px 12px;border-bottom:1px solid var(--hair);text-align:left}.nwtbl th{font-weight:600}
   .nwwait{color:var(--soft);font-style:italic}
-  .nwwheel{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .nwleft{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--hair)}.nwleft .nwlist{flex:1;border-right:0}
+  .nwwheel{flex:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
   .nwwheel::-webkit-scrollbar{display:none}
   .nwwtrack{display:flex;align-items:center;gap:6px;padding:6px 50%;width:max-content}
   .nwwheel button{scroll-snap-align:center;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);opacity:.45;padding:6px 14px;white-space:nowrap;cursor:pointer;transition:opacity .2s,color .2s,transform .2s}
@@ -921,7 +922,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwzoom .nwx{position:absolute;top:22px;right:22px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}.nwzoom .nwx svg{stroke:#fff}
   .nwfoot{clear:both;display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--hair);margin-top:10px;padding-top:12px}.nwfoot a{font-size:13px;color:var(--accent);text-decoration:none}.nwfoot a:first-child{font-weight:600}
   .nwback{display:inline-flex;align-items:center;gap:4px;background:none;border:0;font:inherit;font-size:14px;color:var(--accent);padding:0 0 10px;cursor:pointer}.nwback svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  @media(max-width:700px){.nwsplit{display:block;height:auto!important}.nwlist{overflow:visible;border-right:0}.nwsplit .nwart{overflow:visible}.nwsplit.reading .nwlist{display:none}.nwart{padding:14px 0 10px}.nwart h2{font-size:25px}.nwmast h1{font-size:26px}.nwmast{flex-wrap:wrap;row-gap:0}.nwtabs{order:3;flex-basis:100%;border-top:1px solid var(--hair)}.nwtabs button:first-child{padding-left:0}.nwmast span{display:none}.nwfig{width:44%;margin-left:14px}}
+  @media(max-width:700px){.nwsplit{display:block;height:auto!important}.nwlist{overflow:visible;border-right:0}.nwsplit .nwart{overflow:visible}.nwsplit.reading .nwleft{display:none}.nwleft{border-right:0}.nwart{padding:14px 0 10px}.nwart h2{font-size:25px}.nwmast h1{font-size:26px}.nwmast{flex-wrap:wrap;row-gap:0}.nwtabs{order:3;flex-basis:100%;border-top:1px solid var(--hair)}.nwtabs button:first-child{padding-left:0}.nwmast span{display:none}.nwfig{width:44%;margin-left:14px}}
   .fnm{flex:1;min-width:0}.fwho{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);color:var(--ink);opacity:.55}.fwho svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .fwhobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px 10px 64px;font-size:13px}.fwhobar span{opacity:.6;margin-right:2px}.fwhobar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink)}.fwhobar button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -1372,7 +1373,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 12:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 12:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3136,8 +3137,8 @@ function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},s
   const oL=b.querySelector('.nwlist'),oA=b.querySelector('.nwart'),keepL=oL?oL.scrollTop:0,keepA=oA&&!NW_ART_TOP&&NW_LAST===(sel&&sel.url)+NEWS_TAB?oA.scrollTop:0;
   NW_ART_TOP=false;NW_LAST=(sel&&sel.url)+NEWS_TAB;
   b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1>
-    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;NW_ART_TOP=true;renderDetail();const l2=document.querySelector('.nwlist');if(l2)l2.scrollTop=0">${n}</button>`).join('')}</div>${x_}</div>${nwWheel()}
-    <div class="nwsplit${showArt?' reading':''}"><div class="nwlist">${items}</div>${showArt?nwArticle(sel,tabName):''}</div></div>`;
+    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;NW_ART_TOP=true;renderDetail();const l2=document.querySelector('.nwlist');if(l2)l2.scrollTop=0">${n}</button>`).join('')}</div>${x_}</div>
+    <div class="nwsplit${showArt?' reading':''}"><div class="nwleft">${nwWheel()}<div class="nwlist">${items}</div></div>${showArt?nwArticle(sel,tabName):''}</div></div>`;
   nwWheelInit();nwFit();const nL=b.querySelector('.nwlist'),nA=b.querySelector('.nwart');if(nL&&oL)nL.scrollTop=keepL;if(nA)nA.scrollTop=keepA}
 function renderDetail(){
   if(busy)return;
