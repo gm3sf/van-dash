@@ -1396,7 +1396,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 2:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 3:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4453,13 +4453,20 @@ const ESPN='https://site.api.espn.com/apis/site/v2/sports/';
 let SPORT={},hideScores=false,reveal=new Set();try{hideScores=localStorage.getItem('hideScores')==='1'}catch(e){}
 const jget=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
 const scoreOf=c=>c&&c.score!=null?(typeof c.score==='object'?(c.score.displayValue??c.score.value):c.score):null;
+// the TV network(s) for a game: national first (ESPN, TNT, ABC, Prime Video...), then the local one if that's all there is
+function tvOf(c){const all=[...(c&&c.broadcasts||[]),...(c&&c.geoBroadcasts||[])];
+  const nm=b=>(b.media&&(b.media.shortName||b.media.name))||(b.names&&b.names.join(' / '))||b.shortName||'';
+  const nat=b=>/national/i.test(String((b.market&&(b.market.type||b.market))||b.market||''));
+  const out=[];[...all.filter(nat),...all.filter(b=>!nat(b))].forEach(b=>{const n=nm(b).trim();if(n&&!out.includes(n))out.push(n)});
+  const natN=all.filter(nat).map(nm).filter(Boolean);
+  return (natN.length?out.slice(0,natN.length):out).slice(0,2).join(' / ')}
 function gameOf(ev,t){const c=ev.competitions&&ev.competitions[0];if(!c)return null;const cs=c.competitors||[];
   const us=cs.find(x=>x.team&&(String(x.team.id)===t.id||x.team.abbreviation==='MIA'))||cs[0],them=cs.find(x=>x!==us)||{};
   const st=(c.status||ev.status||{}).type||{};
   const side=x=>{const tm=x.team||{},rec=(x.record||x.records||[])[0];return {name:tm.shortDisplayName||tm.name||tm.abbreviation||'',logo:tm.logo||(tm.logos&&tm.logos[0]&&tm.logos[0].href)||'',
     score:scoreOf(x),win:x.winner===true,rec:rec&&(rec.displayValue||rec.summary)||'',us:x===us,rk:x.curatedRank&&x.curatedRank.current>0&&x.curatedRank.current<=25?x.curatedRank.current:0}};
   const aw=cs.find(x=>x.homeAway==='away')||cs[0],hm=cs.find(x=>x.homeAway==='home')||cs[1]||{};
-  const bc=(c.broadcasts||[]).map(b=>(b.media&&b.media.shortName)||(b.names&&b.names[0])).filter(Boolean)[0]||'';
+  const bc=tvOf(c);
   const note=((c.notes||[])[0]||{}).headline||'';
   return {note,id:ev.id,path:t.path,away:side(aw),homeT:side(hm),tv:bc,date:new Date(ev.date),done:!!st.completed,live:st.state==='in',detail:st.shortDetail||'',home:us.homeAway==='home',
     opp:(them.team&&(them.team.abbreviation||them.team.shortDisplayName))||'',us:scoreOf(us),them:scoreOf(them),win:us.winner===true,loss:them.winner===true}}
@@ -4477,6 +4484,9 @@ async function loadSports(){
     const record=(recIt&&recIt.summary)||tm0.recordSummary||'';
     const past=G.filter(g=>g.done).sort((a,b)=>b.date-a.date).slice(0,2).reverse(),fut=G.filter(g=>!g.done&&g.date>=today).sort((a,b)=>a.date-b.date).slice(0,2);
     if(!fut.length&&next)fut.push(next);
+    // the team schedule often leaves the network off: ask the game's own page
+    await Promise.all([...fut,next].filter((g,i,a)=>g&&!g.tv&&a.indexOf(g)===i).map(async g=>{const sm=await jget(ESPN+t.path+'/summary?event='+g.id);
+      const c=sm&&sm.header&&sm.header.competitions&&sm.header.competitions[0];g.tv=tvOf({broadcasts:[...(c&&c.broadcasts||[]),...(sm&&sm.broadcasts||[])],geoBroadcasts:c&&c.geoBroadcasts})||''}));
     SPORT[t.k]={last,next,record,games:[...past,...fut],ok:lists.some(Boolean),logo:tm0.logo||(tm0.logos&&tm0.logos[0]&&tm0.logos[0].href)||''}}
   const f1=await jget(ESPN+'racing/f1/scoreboard');let race=null;
   if(f1){const now=Date.now(),cal=(f1.leagues&&f1.leagues[0]&&f1.leagues[0].calendar)||[];
