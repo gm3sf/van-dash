@@ -877,23 +877,38 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .frow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .frow.fdrag{position:relative;z-index:2;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:none}
   .qrev{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.qrev svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.qrev.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
-  .nwpaper{padding:4px 2px 30px}.nwmast{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:3px double var(--ink);padding-bottom:6px}
-  .nwmast h1{text-transform:none;letter-spacing:normal;font-family:Georgia,"Times New Roman",serif;font-size:36px;font-weight:700;margin:0;color:var(--ink)}.nwmast span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
-  .nwtabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--hair);padding:8px 0 0;scrollbar-width:none}.nwtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:4px 0 9px;font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap;cursor:pointer}
+  .nwpaper{padding:0 2px 30px}html.nwopen #detail .top{display:none!important}html.nwopen #detail{padding-top:0;margin-top:0}
+  .nwpaper,.nwpaper *{text-transform:none!important;letter-spacing:normal}.nwpaper :is(h1,h2,h3,h4,b,p){letter-spacing:normal!important}body.motorsport .nwpaper{font-family:"Helvetica Neue",Helvetica,sans-serif}
+  .nwmast{display:flex;align-items:center;gap:14px;border-bottom:3px double var(--ink);padding:8px 0 6px}
+  .nwmast h1{font-size:32px;font-weight:700;margin:0;color:var(--ink);line-height:1.1}.nwmast span{margin-left:auto;font-size:11px;letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--soft);white-space:nowrap}
+  .nwx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--hair);background:none;display:grid;place-items:center;cursor:pointer;padding:0}.nwx svg{width:13px;height:13px;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;fill:none}
+  .nwmast span+.nwx{margin-left:6px}.nwmast h1+.nwx{margin-left:auto}
+  .nwtabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--hair);padding:8px 0 0;scrollbar-width:none}.nwtabs::-webkit-scrollbar{display:none}
+  .nwtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:4px 0 9px;font:inherit;font-size:12px;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--soft);white-space:nowrap;cursor:pointer}
   .nwtabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
-  .nwgrid{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:26px;padding-top:16px}.nwcol+.nwcol{border-left:1px solid var(--hair);padding-left:26px}
-  .nwlead{cursor:pointer}.nwimg{height:240px;border-radius:8px;background:var(--hair) center/cover}.nwlead h2{text-transform:none!important;letter-spacing:normal!important;font-family:Georgia,serif;font-size:27px;line-height:1.15;margin:12px 0 6px;font-weight:700;color:var(--ink)}.nwlead p{font-size:14.5px;line-height:1.5;color:var(--soft);margin:0 0 8px}
-  .nwcol h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 4px;padding-bottom:6px;border-bottom:1px solid var(--hair)}.nwcol h3:not(:first-child){margin-top:16px}
-  .nwst{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair);cursor:pointer}.nwth{flex:none;width:64px;height:48px;border-radius:5px;background:var(--hair) center/cover}
-  .nwst h4{text-transform:none;letter-spacing:normal;font-family:Georgia,serif;font-size:15.5px;line-height:1.25;margin:0 0 4px;font-weight:700;color:var(--ink)}
-  .nwsrc{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
-  .nwmore{font:inherit;font-size:11px;letter-spacing:0;text-transform:none;color:var(--accent);border:1px solid var(--accent);background:none;border-radius:999px;padding:1px 8px;cursor:pointer}
-  .nwalso{margin:6px 0 2px;display:flex;flex-direction:column;gap:5px}.nwalso a{font-size:13px;color:var(--ink);text-decoration:none;line-height:1.3}.nwalso a b{color:var(--accent);font-weight:600;margin-right:4px}
-.nwmag{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-top:16px}.nwcard{cursor:pointer}.nwcard.big{grid-column:span 3;display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:center}
-  .nwcimg{aspect-ratio:3/2;border-radius:8px;background:var(--hair) center/cover}.nwcard.big .nwcimg{aspect-ratio:16/9}
-  .nwcard h4{text-transform:none;letter-spacing:normal;font-family:Georgia,serif;font-size:16px;line-height:1.25;margin:9px 0 5px;font-weight:700;color:var(--ink)}.nwcard.big h4{font-size:28px;line-height:1.15;margin-top:0}.nwcard p{font-size:14.5px;line-height:1.5;color:var(--soft);margin:0 0 8px}
-  @media(max-width:700px){.nwmag{grid-template-columns:1fr 1fr;gap:14px}.nwcard.big{grid-column:span 2;display:block}.nwcard.big h4{font-size:22px;margin-top:10px}.nwcard h4{font-size:14px}}
-  @media(max-width:700px){.nwgrid{grid-template-columns:1fr;gap:6px}.nwcol+.nwcol{border-left:0;padding-left:0}.nwmast h1{font-size:28px}.nwmast span{display:none}.nwimg{height:190px}}
+  .nwsplit{display:grid;grid-template-columns:330px 1fr;align-items:start}
+  .nwlist{position:sticky;top:0;max-height:calc(100vh - 20px);overflow-y:auto;border-right:1px solid var(--hair);-webkit-overflow-scrolling:touch}
+  .nwit{display:flex;gap:11px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:12px 16px 12px 4px;font:inherit;color:var(--ink);cursor:pointer}
+  .nwit.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent);padding-left:12px}
+  .nwth{flex:none;width:64px;height:48px;border-radius:5px;background:var(--hair) center/cover}
+  .nwit b{display:block;font-size:14.5px;line-height:1.25;font-weight:700;margin-bottom:4px}
+  .nwsrc{display:block;font-size:10.5px;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--soft)}
+  .nwart{padding:20px 6px 10px 34px;min-width:0}
+  .nwkick{font-size:11px;letter-spacing:.2em!important;text-transform:uppercase!important;color:var(--accent);margin-bottom:8px}
+  .nwart h2{font-size:31px;line-height:1.14;margin:0 0 10px;font-weight:700;color:var(--ink)}
+  .nwdek{font-size:17px;line-height:1.4;color:var(--soft);margin:0 0 12px;font-style:italic}
+  .nwby{font-size:11px;letter-spacing:.1em!important;text-transform:uppercase!important;color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--hair);margin-bottom:16px}
+  .nwbody{font-size:16.5px;line-height:1.62;color:var(--ink)}.nwbody::after{content:"";display:block;clear:both}
+  .nwbody p{margin:0 0 14px}.nwbody h3{font-size:19px;margin:20px 0 8px;clear:none}.nwbody blockquote{margin:14px 0;padding-left:16px;border-left:3px solid var(--accent);font-style:italic;color:var(--soft)}
+  .nwbody ul,.nwbody ol{margin:0 0 14px;padding-left:22px}.nwbody li{margin-bottom:6px}
+  .nwfig{float:right;width:34%;margin:4px 0 10px 22px}.nwfig img{width:100%;border-radius:6px;display:block}.nwfig figcaption{font-size:11.5px;color:var(--soft);line-height:1.4;margin-top:6px}
+  .nwfig.wide{float:none;width:100%;margin:6px 0 16px;clear:both}
+  .nwtbl{clear:both;overflow-x:auto;margin:6px 0 16px;border:1px solid var(--hair);border-radius:8px;background:var(--panel)}.nwtbl table{border-collapse:collapse;width:100%;font-size:14px}
+  .nwtbl th,.nwtbl td{padding:7px 12px;border-bottom:1px solid var(--hair);text-align:left}.nwtbl th{font-weight:600}
+  .nwwait{color:var(--soft);font-style:italic}
+  .nwfoot{clear:both;display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--hair);margin-top:10px;padding-top:12px}.nwfoot a{font-size:13px;color:var(--accent);text-decoration:none}.nwfoot a:first-child{font-weight:600}
+  .nwback{display:inline-flex;align-items:center;gap:4px;background:none;border:0;font:inherit;font-size:14px;color:var(--accent);padding:0 0 10px;cursor:pointer}.nwback svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  @media(max-width:700px){.nwsplit{display:block}.nwlist{position:static;max-height:none;border-right:0}.nwsplit.reading .nwlist{display:none}.nwart{padding:14px 0 10px}.nwart h2{font-size:25px}.nwmast h1{font-size:26px}.nwmast span{display:none}.nwfig{width:44%;margin-left:14px}}
   .fnm{flex:1;min-width:0}.fwho{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);color:var(--ink);opacity:.55}.fwho svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .fwhobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px 10px 64px;font-size:13px}.fwhobar span{opacity:.6;margin-right:2px}.fwhobar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink)}.fwhobar button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -1314,7 +1329,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:00a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:25a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2393,9 +2408,10 @@ function detPopOpen(){if(detPop)return;const d=$('detail'),ph=document.createCom
   sh.innerHTML='<div class="win detwin"></div>';document.body.appendChild(sh);sh.firstChild.appendChild(d);detPop={ph,sh};document.documentElement.classList.add('detpop')}
 function detPopClose(){if(!detPop)return;const d=$('detail');detPop.ph.parentNode.insertBefore(d,detPop.ph);detPop.ph.remove();detPop.sh.remove();detPop=null;document.documentElement.classList.remove('detpop')}
 function openDetail(k,back){if(k==='pool'){poolPop();return}
+  document.documentElement.classList.toggle('nwopen',k==='news');
   if(k==='climate'&&!detailOpen)detPopOpen();
   if(detPop){if(!back){if(detailOpen&&detailOpen!==k)detBack.push(detailOpen);else if(!detailOpen)detBack=[]}if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;$('detail').style.display='block';renderDetail();const w=document.querySelector('#detSheet .win');if(w)w.scrollTop=0;return}if(!back){if(detailOpen&&detailOpen!==k)detBack.push(detailOpen);else if(!detailOpen)detBack=[]}document.documentElement.classList.add('gdet');document.documentElement.classList.toggle('rmopen',k==='remote');document.documentElement.classList.toggle('wxopen',['weather','sun','wind'].includes(k));gateWake();if(detailOpen!==k)$('dBody').innerHTML='';detailOpen=k;{const bk=document.querySelector('#detail .top .back');if(bk){if(k==='remote')bk.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';else bk.textContent='Done';bk.classList.toggle('bkx',k==='remote');bk.style.marginRight='';bk.style.transform='';bk.setAttribute('aria-label','Close')}}$('tiles').style.display='none';$('detail').style.display='block';if(innerWidth>700)scrollTo(0,0);renderDetail();
-  if(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(k!=='news'&&(innerWidth<700||$('detail').getBoundingClientRect().bottom>innerHeight))$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
 // the gate video pauses while the header is hidden: start it again when the header is back
 function gateWake(){if(!document.documentElement.classList.contains('wxopen')){const v=$('gateVid');if(v&&v.paused&&v.src)v.play().catch(()=>{})}}
 // swipe right = back to the previous page (or the main screen)
@@ -2405,7 +2421,7 @@ function goBack(){const k=detBack.pop();k?openDetail(k,true):closeDetail()}
     for(let n=e.target;n&&n!==el;n=n.parentElement){const c=getComputedStyle(n);if(/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)||c.touchAction==='none'||(n.scrollLeft>0&&/auto|scroll/.test(c.overflowX))){ok=0;return}}},{passive:true});
   el.addEventListener('touchend',e=>{if(!ok||!detailOpen)return;ok=0;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);if(dx>80&&dy<dx*.5&&Date.now()-t0<700)goBack()},{passive:true});
   el.addEventListener('touchcancel',()=>{ok=0},{passive:true})})();
-function closeDetail(){if(detPop){detBack=[];detailOpen=null;$('dBody').innerHTML='';$('detail').style.display='none';detPopClose();return}detBack=[];document.documentElement.classList.remove('gdet','rmopen','wxopen');gateWake();detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
+function closeDetail(){document.documentElement.classList.remove("nwopen");if(detPop){detBack=[];detailOpen=null;$('dBody').innerHTML='';$('detail').style.display='none';detPopClose();return}detBack=[];document.documentElement.classList.remove('gdet','rmopen','wxopen');gateWake();detailOpen=null;$('dBody').innerHTML='';$('tiles').style.display='';$('detail').style.display='none';scrollTo({top:0,behavior:'smooth'})}
 /* ---------- Music tile: one room, big volume, saved scenes ---------- */
 const SPK='<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.4"/><circle cx="12" cy="7" r="1.2"/></svg>';
 let myRoom=null,mDrag=0,scenes=[];
@@ -2994,30 +3010,50 @@ let busy=0; // skip re-render while a slider is being dragged
 const NEWS_SECS=[['top','Top stories'],['world','World'],['us','U.S.'],['miami','Miami teams'],['f1','Formula 1'],['sports','Sports'],['ent','Entertainment'],['cars','Cars'],['gear','Gear']];
 let NEWS_TAB='top',NEWS_OPEN={};try{NEWS_TAB=localStorage.getItem('newsTab')||'top'}catch(e){}
 function nwAgo(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' d ago'}
-function nwStory(x,kind,key){const more=(x.more||[]).length,open=NEWS_OPEN[key];
-  const src=`<div class="nwsrc">${esc(x.src)} · ${nwAgo(x.at)}${more?`<button class="nwmore" onclick="event.stopPropagation();NEWS_OPEN['${key}']=!NEWS_OPEN['${key}'];renderDetail()">+${more} more source${more>1?'s':''}</button>`:''}</div>`
-    +(open?`<div class="nwalso">${x.more.map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><b>${esc(m.src)}</b> ${esc(m.t||'')}</a>`).join('')}</div>`:'');
-  const go=`onclick="window.open('${esc(x.url).replace(/'/g,'%27')}','_blank','noopener')"`;
-  if(kind==='lead')return `<article class="nwlead" ${go}>${x.img?`<div class="nwimg" style="background-image:url('${esc(x.img)}')"></div>`:''}<h2>${esc(x.t)}</h2>${x.s?`<p>${esc(x.s)}</p>`:''}${src}</article>`;
-  return `<article class="nwst${x.img&&kind==='thumb'?' th':''}" ${go}>${x.img&&kind==='thumb'?`<div class="nwth" style="background-image:url('${esc(x.img)}')"></div>`:''}<div><h4>${esc(x.t)}</h4>${src}</div></article>`}
+// the reader: the story list on the left, the open story on the right in our own style (the hub pulls the article's
+// text, photos and tables through its /article address). On a phone: the list, then the story full screen with a back arrow.
+let NEWS_SEL={},ART={};
+const nwPhone=()=>innerWidth<=700;
+function nwList(){const d=S['sensor.news_digest'];return ((d&&d.attributes.sections)||{})[NEWS_TAB]||[]}
+function nwPick(i){const x=nwList()[i];if(!x)return;NEWS_SEL[NEWS_TAB]=x.url;renderDetail();const a=document.querySelector('.nwart');if(a)(nwPhone()?scrollTo({top:$('detail').offsetTop,behavior:'smooth'}):a.scrollIntoView({block:'nearest'}))}
+function nwLoad(x){const d=S['sensor.news_digest'],rd=d&&d.attributes.reader;if(!rd||ART[x.url])return;ART[x.url]={loading:true};
+  fetch(rd+'?url='+encodeURIComponent(x.url)).then(r=>r.json()).then(j=>{ART[x.url]=j;if(detailOpen==='news')renderDetail()}).catch(e=>{ART[x.url]={err:String(e),blocks:[]};if(detailOpen==='news')renderDetail()})}
+function nwFig(src,cap,wide){return `<figure class="nwfig${wide?' wide':''}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.closest('figure').remove()">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`}
+function nwArticle(x,tabName){const A=ART[x.url]||{},m=A.meta||{},more=x.more||[];
+  const also=more.length?` · Also covered by ${esc(more.slice(0,2).map(o=>o.src).join(', '))}${more.length>2?' and '+(more.length-2)+' more':''}`:'';
+  let body='',lead=x.img||m.img,used=false;
+  const bl=A.blocks||[];
+  if(A.loading||!A.url&&!A.err){body=(lead?nwFig(lead,'',false):'')+(x.s?`<p>${esc(x.s)}</p>`:'')+`<p class="nwwait">Loading the story…</p>`;used=true}
+  else{let paras=0;
+    for(const k of bl){
+      if(k.k==='p'){if(!used&&lead&&!bl.some(b=>b.k==='img')){body+=nwFig(lead,'',false);used=true}body+=`<p>${esc(k.t)}</p>`;paras++}
+      else if(k.k==='h')body+=`<h3>${esc(k.t)}</h3>`;
+      else if(k.k==='q')body+=`<blockquote>${esc(k.t)}</blockquote>`;
+      else if(k.k==='ul'||k.k==='ol')body+=`<${k.k}>${k.items.map(i=>`<li>${esc(i)}</li>`).join('')}</${k.k}>`;
+      else if(k.k==='img'){body+=nwFig(k.src,k.cap,k.wide);used=true}
+      else if(k.k==='table')body+=`<div class="nwtbl"><table>${k.rows.map(rw=>`<tr>${rw.map(c=>c.h?`<th>${esc(c.t)}</th>`:`<td>${esc(c.t)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+    if(!paras){body=(lead?nwFig(lead,'',false):'')+(x.s?`<p>${esc(x.s)}</p>`:'')+`<p class="nwwait">${A.err?'The story couldn’t be loaded here.':'This site doesn’t share its story text.'}</p>`}
+    else if(!A.full)body+=`<p class="nwwait">This site only shares the start of its stories.</p>`}
+  return `<div class="nwart">${nwPhone()?`<button class="nwback" onclick="NEWS_SEL[NEWS_TAB]=null;renderDetail()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(tabName)}</button>`:''}
+    <div class="nwkick">${esc(tabName)}</div><h2>${esc(x.t)}</h2>${(m.dek||x.s)&&!(A.loading)?`<p class="nwdek">${esc(m.dek||x.s)}</p>`:''}
+    <div class="nwby">${esc(x.src)}${m.by?' · '+esc(m.by):''} · ${nwAgo(x.at)}${also}</div>
+    <div class="nwbody">${body}</div>
+    <div class="nwfoot"><a href="${esc(A.url||x.url)}" target="_blank" rel="noopener">Read on ${esc(x.src)} ›</a>${more.length?more.map(o=>`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.src)} ›</a>`).join(''):''}</div></div>`}
 function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},sec=a.sections||{};
-  if(!d||!Object.keys(sec).length){b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1></div><p class="muted" style="padding:30px 0">Waiting for the hub to send the first headlines. They refresh every 15 minutes.</p></div>`;return}
-  if(!sec[NEWS_TAB]||!sec[NEWS_TAB].length)NEWS_TAB='top';
-  const L=k=>sec[k]||[],col=(title,list,kind,k)=>list.length?`<h3>${title}</h3>`+list.map((x,i)=>nwStory(x,kind,k+i)).join(''):'';
-  let body;
-  if(NEWS_TAB==='top'){const t=L('top');
-    body=`<div class="nwgrid"><div>${t[0]?nwStory(t[0],'lead','top0'):''}</div>
-      <div class="nwcol">${col('Miami teams',L('miami').slice(0,3),'thumb','miami')}${col('Formula 1',L('f1').slice(0,2),'thumb','f1')}</div>
-      <div class="nwcol">${col('Top stories',t.slice(1,5),'text','top1')}${col('Entertainment',L('ent').slice(0,2),'text','ent')}</div></div>`}
-  else if(NEWS_TAB==='cars'||NEWS_TAB==='gear'){const t=L(NEWS_TAB);   // magazine layout: one big photo story, then a grid of photo cards
-    body=`<div class="nwmag">${t.map((x,i)=>`<article class="nwcard${i===0?' big':''}" onclick="window.open('${esc(x.url).replace(/'/g,'%27')}','_blank','noopener')"><div class="nwcimg" style="${x.img?`background-image:url('${esc(x.img)}')`:''}"></div><div class="nwctx"><h4>${esc(x.t)}</h4>${i===0&&x.s?`<p>${esc(x.s)}</p>`:''}<div class="nwsrc">${esc(x.src)} · ${nwAgo(x.at)}</div></div></article>`).join('')}</div>`}
-  else{const t=L(NEWS_TAB),half=Math.ceil((t.length-1)/2);
-    body=`<div class="nwgrid"><div>${t[0]?nwStory(t[0],'lead',NEWS_TAB+'0'):''}</div>
-      <div class="nwcol">${t.slice(1,1+half).map((x,i)=>nwStory(x,'thumb',NEWS_TAB+'a'+i)).join('')}</div>
-      <div class="nwcol">${t.slice(1+half).map((x,i)=>nwStory(x,'thumb',NEWS_TAB+'b'+i)).join('')}</div></div>`}
+  document.documentElement.classList.add('nwopen');
+  const x_=`<button class="nwx" aria-label="Close news" onclick="closeDetail()"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>`;
+  if(!d||!Object.keys(sec).length){b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1>${x_}</div><p class="muted" style="padding:30px 0">Waiting for the hub to send the first headlines. They refresh every 15 minutes.</p></div>`;return}
+  if(!(sec[NEWS_TAB]||[]).length)NEWS_TAB='top';
+  const list=sec[NEWS_TAB]||[],tabName=(NEWS_SECS.find(t=>t[0]===NEWS_TAB)||[0,''])[1];
+  let i=list.findIndex(x=>x.url===NEWS_SEL[NEWS_TAB]);if(i<0&&!nwPhone()){i=0;NEWS_SEL[NEWS_TAB]=list[0]&&list[0].url}
+  const sel=list[i];
   const up=a.updated?new Date(a.updated*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-  b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1><span>${up?'Updated '+up+' · ':''}${(a.outlets||[]).length} sources</span></div>
-    <div class="nwtabs">${NEWS_SECS.filter(([k])=>L(k).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}renderDetail()">${n}</button>`).join('')}</div>${body}</div>`}
+  const items=list.map((x,j)=>`<button class="nwit${j===i?' on':''}" onclick="nwPick(${j})">${x.img?`<span class="nwth" style="background-image:url('${esc(x.img)}')"></span>`:''}<span><b>${esc(x.t)}</b><span class="nwsrc">${esc(x.src)} · ${nwAgo(x.at)}${(x.more||[]).length?' · +'+x.more.length:''}</span></span></button>`).join('');
+  const showArt=sel&&(!nwPhone()||NEWS_SEL[NEWS_TAB]);
+  if(showArt)nwLoad(sel);
+  b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1><span>${up?'Updated '+up+' · ':''}${(a.outlets||[]).length} sources</span>${x_}</div>
+    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}renderDetail()">${n}</button>`).join('')}</div>
+    <div class="nwsplit${showArt?' reading':''}"><div class="nwlist">${items}</div>${showArt?nwArticle(sel,tabName):''}</div></div>`}
 function renderDetail(){
   if(busy)return;
   const k=detailOpen, b=$('dBody');

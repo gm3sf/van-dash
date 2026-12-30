@@ -722,6 +722,9 @@ def news_feed(url):
         link = news_text(e, "link") or next((c.get("href") for c in e if xml_tag(c) == "link" and c.get("href")), "")
         if not title or not link:
             continue
+        # video-only stories: the reader can't show them, so they're left out
+        if re.search(r"/(video|videos|live-video|watch)/", link, re.I) or re.match(r"(watch|video|listen)\b\s*[:|-]", title, re.I):
+            continue
         src = news_text(e, "source")
         out.append({"t": title, "s": news_text(e, "description", "summary")[:260], "url": link, "src": src,
                     "at": news_when(news_text(e, "pubDate", "published", "updated", "date")), "img": news_img(e)})
@@ -830,6 +833,13 @@ def news_build():
     return sections
 
 
+def news_reader_url():
+    try:
+        return "http://%s:%d/article" % (pap_lan_ip(), PAP_PORT)
+    except Exception:   # still starting up
+        return ""
+
+
 def news_worker():
     while True:
         try:
@@ -838,7 +848,8 @@ def news_worker():
             if total:
                 outlets = sorted({s["src"] for v in sec.values() for s in v})
                 ha("states/sensor.news_digest", {"state": str(total), "attributes": {
-                    "sections": sec, "outlets": outlets, "updated": int(time.time()), "friendly_name": "News digest"}})
+                    "sections": sec, "outlets": outlets, "updated": int(time.time()),
+                    "reader": news_reader_url(), "friendly_name": "News digest"}})
                 log("news:", total, "stories from", len(outlets), "outlets")
         except Exception as x:
             log("news error:", x)
@@ -1315,6 +1326,229 @@ def pap_sync():
     PAP["at"], PAP["err"] = time.time(), ""
 
 
+# ---------- News reader: pull an article's own text, photos and tables onto the dashboard's page ----------
+# The dashboard asks http://<hub>:8788/article?url=...; the answer is the story as plain blocks
+# (paragraphs, subheads, photos with captions, tables, lists), with the site's menus, ads and video left out.
+from html.parser import HTMLParser
+
+ART_CACHE = {}
+ART_SKIP = {"script", "style", "noscript", "svg", "form", "button", "iframe", "nav", "footer", "header", "aside", "video", "audio", "select", "template"}
+ART_VOID = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "param", "track"}
+ART_JUNK = re.compile(r"(^|[\s_-])(ad|ads|advert|promo|newsletter|related|recommend|share|social|comment|footer|nav|menu|subscribe|sidebar|outbrain|taboola|byline-share|video-player|playlist|cookie|signup|paywall-promo|most-popular|trending)([\s_-]|$)", re.I)
+
+
+class ArtNode:
+    __slots__ = ("tag", "attrs", "kids", "text", "parent")
+
+    def __init__(self, tag, attrs, parent):
+        self.tag, self.attrs, self.kids, self.text, self.parent = tag, attrs, [], "", parent
+
+
+class ArtParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = ArtNode("root", {}, None)
+        self.cur = self.root
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict((k, v or "") for k, v in attrs)
+        if self.skip:
+            if tag not in ART_VOID:
+                self.skip += 1
+            return
+        junk = ART_JUNK.search(a.get("class", "") + " " + a.get("id", "")) and tag in ("div", "section", "ul", "aside", "span")
+        if tag in ART_SKIP or junk or a.get("aria-hidden") == "true" and tag != "img":
+            if tag not in ART_VOID:
+                self.skip = 1
+            return
+        n = ArtNode(tag, a, self.cur)
+        self.cur.kids.append(n)
+        if tag not in ART_VOID:
+            self.cur = n
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            self.skip -= 1
+            return
+        n = self.cur
+        while n is not self.root and n.tag != tag:
+            n = n.parent
+        if n is not self.root:
+            self.cur = n.parent
+
+    def handle_data(self, d):
+        if not self.skip and d.strip():
+            self.cur.kids.append(d)
+
+
+def art_text(n):
+    if isinstance(n, str):
+        return n
+    if n.tag == "br":
+        return "\n"
+    return "".join(art_text(k) for k in n.kids)
+
+
+def art_clean(t):
+    return re.sub(r"[ \t\r\f\v]+", " ", re.sub(r"\s*\n\s*", "\n", t)).strip()
+
+
+def art_img_src(n, base):
+    a = n.attrs
+    src = a.get("data-src") or a.get("data-lazy-src") or a.get("data-original") or a.get("src") or ""
+    ss = a.get("srcset") or a.get("data-srcset") or ""
+    if ss:   # the largest picture in the srcset
+        best = 0
+        for part in ss.split(","):
+            bits = part.strip().split()
+            if bits:
+                w = int(re.sub(r"\D", "", bits[1]) or 0) if len(bits) > 1 else 1
+                if w >= best:
+                    best, src = w, bits[0]
+    if not src or src.startswith("data:"):
+        return ""
+    return urllib.parse.urljoin(base, src)
+
+
+def art_blocks(root, base):
+    # find the element holding the most paragraph text: that's the story
+    score = {}
+    def walk(n, depth=0):
+        if isinstance(n, str):
+            return
+        if n.tag == "p":
+            t = art_clean(art_text(n))
+            if len(t) > 50:
+                p, up = n.parent, 0
+                while p is not None and up < 3:
+                    e = score.setdefault(id(p), [p, 0])
+                    e[1] += len(t) / (1 + up * 0.5)
+                    p, up = p.parent, up + 1
+        for k in n.kids:
+            walk(k, depth + 1)
+    walk(root)
+    if not score:
+        return []
+    main = max(score.values(), key=lambda x: x[1])[0]
+    out, seen_img = [], set()
+    def emit(n):
+        if isinstance(n, str):
+            return
+        t = n.tag
+        if t == "p":
+            imgs = [k for k in n.kids if not isinstance(k, str) and k.tag in ("img", "picture")]
+            txt = art_clean(art_text(n))
+            if txt and len(txt) > 1:
+                out.append({"k": "p", "t": txt})
+            for i in imgs:
+                emit(i)
+            return
+        if t in ("h2", "h3", "h4"):
+            txt = art_clean(art_text(n))
+            if 2 < len(txt) < 160:
+                out.append({"k": "h", "t": txt})
+            return
+        if t == "blockquote":
+            txt = art_clean(art_text(n))
+            if txt:
+                out.append({"k": "q", "t": txt})
+            return
+        if t in ("ul", "ol"):
+            items = [art_clean(art_text(k)) for k in n.kids if not isinstance(k, str) and k.tag == "li"]
+            items = [i for i in items if i]
+            if items and sum(len(i) for i in items) > 40:
+                out.append({"k": "ol" if t == "ol" else "ul", "items": items[:40]})
+            return
+        if t == "table":
+            rows = []
+            def rowwalk(x):
+                for k in x.kids:
+                    if isinstance(k, str):
+                        continue
+                    if k.tag == "tr":
+                        cells = [{"t": art_clean(art_text(c)), "h": c.tag == "th"} for c in k.kids if not isinstance(c, str) and c.tag in ("td", "th")]
+                        if cells:
+                            rows.append(cells)
+                    else:
+                        rowwalk(k)
+            rowwalk(n)
+            if rows and len(rows) <= 60:
+                out.append({"k": "table", "rows": rows})
+            return
+        if t in ("figure", "picture", "img"):
+            img = n if t == "img" else None
+            if img is None:
+                stack = [n]
+                while stack and img is None:
+                    x = stack.pop(0)
+                    for k in x.kids:
+                        if not isinstance(k, str):
+                            if k.tag == "img":
+                                img = k
+                                break
+                            stack.append(k)
+            cap = ""
+            if t == "figure":
+                for k in n.kids:
+                    if not isinstance(k, str) and k.tag == "figcaption":
+                        cap = art_clean(art_text(k))
+            if img is not None:
+                src = art_img_src(img, base)
+                w = int(re.sub(r"\D", "", img.attrs.get("width", "") or "0") or 0)
+                if src and src not in seen_img and not (0 < w < 200) and not re.search(r"(logo|icon|sprite|avatar|pixel|1x1|spacer)", src, re.I):
+                    seen_img.add(src)
+                    out.append({"k": "img", "src": src, "cap": cap[:300] or art_clean(img.attrs.get("alt", ""))[:200], "wide": bool(re.search(r"chart|graph|map|infographic|table", (cap + " " + img.attrs.get("alt", "") + " " + src), re.I))})
+            return
+        for k in n.kids:
+            emit(k)
+    emit(main)
+    # drop leftovers like "Advertisement", "Read more" and lone credit lines
+    out = [b for b in out if not (b["k"] == "p" and re.fullmatch(r"(advertisement|ad|read more.*|watch.*|listen.*|copyright.*|©.*|getty images|ap photo.*|\w+ photo)", b["t"], re.I))]
+    return out
+
+
+def art_meta(html_text, base):
+    def m(prop):
+        r = re.search(r'<meta[^>]+(?:property|name)=["\']' + prop + r'["\'][^>]+content=["\']([^"\']*)', html_text, re.I) or \
+            re.search(r'<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']' + prop + r'["\']', html_text, re.I)
+        return html.unescape(r.group(1)).strip() if r else ""
+    by = m("author") or m("article:author")
+    if by.startswith("http"):
+        by = ""
+    return {"title": m("og:title") or m("twitter:title"), "dek": m("og:description") or m("description"),
+            "img": urllib.parse.urljoin(base, m("og:image")) if m("og:image") else "", "by": by[:120],
+            "site": m("og:site_name"), "at": m("article:published_time")}
+
+
+def art_fetch(url):
+    hit = ART_CACHE.get(url)
+    if hit and time.time() - hit["got"] < 6 * 3600:
+        return hit
+    r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+                                             "Accept-Language": "en-US,en;q=0.9"})
+    with urllib.request.urlopen(r, timeout=15) as resp:
+        final = resp.geturl()
+        raw = resp.read(4_000_000)
+        cs = resp.headers.get_content_charset() or "utf-8"
+    page = raw.decode(cs, "ignore")
+    meta = art_meta(page, final)
+    p = ArtParser()
+    try:
+        p.feed(page)
+    except Exception:
+        pass
+    blocks = art_blocks(p.root, final)
+    words = sum(len(b.get("t", "").split()) for b in blocks)
+    # a story's first photo usually repeats the og image; keep it as the lead photo instead
+    out = {"url": final, "meta": meta, "blocks": blocks[:220], "words": words, "full": words >= 180, "got": time.time()}
+    ART_CACHE[url] = out
+    if len(ART_CACHE) > 120:
+        for k in sorted(ART_CACHE, key=lambda k: ART_CACHE[k]["got"])[:40]:
+            ART_CACHE.pop(k, None)
+    return out
+
+
 class PapHandler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -1329,6 +1563,16 @@ class PapHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = urllib.parse.urlparse(self.path).path.rstrip("/")
+        if p == "/article":   # the news reader: an article's text, photos and tables
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            u = (q.get("url") or [""])[0]
+            if not re.match(r"https?://", u):
+                return self.send(400, b'{"err":"no url"}')
+            try:
+                a = art_fetch(u)
+                return self.send(200, json.dumps({k: v for k, v in a.items() if k != "got"}).encode())
+            except Exception as x:
+                return self.send(200, json.dumps({"url": u, "err": str(x)[:200], "blocks": [], "full": False}).encode())
         if p == "/paprika/home":
             return self.send(200, json.dumps({"recipes": PAP["list"], "meals": PAP["meals"], "groceries": PAP["groceries"], "at": PAP["at"], "err": PAP["err"]}).encode())
         m = re.match(r"/paprika/recipe/([\w-]+)$", p)
