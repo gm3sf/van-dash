@@ -640,9 +640,9 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("us", "Politico", "https://rss.politico.com/politics-news.xml"),
     ("us", "CBS News", "https://www.cbsnews.com/latest/rss/us"),
     ("us", "ABC News", "https://abcnews.go.com/abcnews/usheadlines"),
-    ("world", "CBS News", "https://www.cbsnews.com/latest/rss/world"),
-    ("world", "ABC News", "https://abcnews.go.com/abcnews/internationalheadlines"),
-    ("world", "NPR", "https://feeds.npr.org/1004/rss.xml"),
+    ("top", "CBS News", "https://www.cbsnews.com/latest/rss/world"),
+    ("top", "ABC News", "https://abcnews.go.com/abcnews/internationalheadlines"),
+    ("top", "NPR", "https://feeds.npr.org/1004/rss.xml"),
     ("sports", "ESPN", "https://www.espn.com/espn/rss/news"),
     ("sports", "CBS Sports", "https://www.cbssports.com/rss/headlines/"),
     ("miami", "ESPN", "https://www.espn.com/espn/rss/nba/news"),
@@ -655,6 +655,9 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("ent", "Variety", "https://variety.com/feed/"),
     ("ent", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/"),
     ("ent", "NPR", "https://feeds.npr.org/1008/rss.xml"),
+    ("good", "Good News Network", "https://www.goodnewsnetwork.org/feed/"),
+    ("good", "Positive News", "https://www.positive.news/feed/"),
+    ("good", "Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/"),
     ("gear", "Uncrate", "https://uncrate.com/feed/"),
     ("gear", "Engadget", "https://www.engadget.com/rss.xml"),
     ("gear", "HiConsumption", "https://hiconsumption.com/feed/"),
@@ -664,7 +667,43 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("cars", "Petrolicious", "https://petrolicious.com/blogs/articles.atom"),
     ("cars", "Flatsixes", "https://flatsixes.com/feed/"),
 ]
-NEWS_MAG = ("gear", "cars")   # picture-led magazine tabs: older stories allowed, every story gets a photo if its page has one
+NEWS_MAG = ("gear", "cars")
+# Good news switch on the dashboard: stories that read as hard news are flagged "neg" and hidden while it's on
+NEWS_NEG = re.compile(r"\b(kill(s|ed|ing)?|dead|deaths?|dies|died|dying|shoot(ing|ings|er)?|shot|murder\w*|homicide|stab\w*|war|wars|attack\w*|strikes?|airstrikes?|bomb\w*|missiles?|invasion|troops|military|terror\w*|hostages?|crash(es|ed)?|disaster\w*|flood\w*|wildfires?|earthquake|hurricane|tornado|storm|evacuat\w*|crime|criminal|arrest\w*|charged|indict\w*|trial|convicted|sentenced|prison|jail|lawsuits?|sued|sues|fraud|scandal|abuse\w*|assault\w*|police|protests?|riots?|trump|biden|vance|harris|congress|senate|white house|election|republicans?|democrats?|gop|tariffs?|recession|layoffs?|inflation|shutdown|outbreak|virus|pandemic|cancer|overdose|lawmakers|immigration|deport\w*|cuba|russia|ukraine|israel|gaza|iran|china)\b", re.I)
+NEWS_VOTES_FILE = os.path.join(HOME, "news_votes.json")   # thumbs up/down from the dashboard; the hub learns from them
+NEWS_KICK = threading.Event()
+
+
+def news_votes():
+    try:
+        with open(NEWS_VOTES_FILE) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def news_votes_save(v):
+    with open(NEWS_VOTES_FILE, "w") as f:
+        json.dump(v, f)
+
+
+def news_learned():
+    """Word and outlet weights from the votes: each thumbs up adds 1 to the words in its headline and its outlet, each thumbs down takes 1 off."""
+    words, outlets = {}, {}
+    for v in news_votes().values():
+        for w in news_words(v.get("t", "")):
+            words[w] = words.get(w, 0) + v["v"]
+        if v.get("src"):
+            outlets[v["src"]] = outlets.get(v["src"], 0) + v["v"]
+    return words, outlets
+
+
+def news_score(st, words, outlets):
+    ws = [words[w] for w in news_words(st["t"]) if w in words]
+    sc = (sum(ws) / max(3, len(news_words(st["t"])))) * 2 + outlets.get(st["src"], 0) * 0.15
+    # several thumbs down on the same kind of story, with nothing liked about it: it stops showing up
+    hide = (any(x <= -3 for x in ws) and not any(x >= 2 for x in ws)) or outlets.get(st["src"], 0) <= -6
+    return sc, hide   # picture-led magazine tabs: older stories allowed, every story gets a photo if its page has one
 NEWS_SEARCH = [   # (section, Bing News search) — only trusted outlets are kept; Bing links go straight to the article
     ("miami", '"Miami Heat"'), ("miami", '"Miami Dolphins"'), ("miami", '"Miami Hurricanes" football'),
     ("f1", '"Formula 1"'),
@@ -786,7 +825,9 @@ def news_build():
                     st["src"] = outlet
                 if sec == "miami" and not (NEWS_TEAMS.search(st["t"]) and (NEWS_TEAM_STRICT.search(st["t"] + " " + st["s"]) or trusted_only)):
                     continue
-                if st["at"] and now - st["at"] > (5 if sec in NEWS_MAG else 3 if sec in ("miami", "f1") else 1.5) * 86400:
+                if sec == "good" and NEWS_NEG.search(st["t"] + " " + st["s"]):
+                    continue
+                if st["at"] and now - st["at"] > (5 if sec in NEWS_MAG else 4 if sec == "good" else 3 if sec in ("miami", "f1") else 1.5) * 86400:
                     continue
                 raw.setdefault(sec, []).append(st)
         except Exception as x:
@@ -797,7 +838,7 @@ def news_build():
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: grab(*j), jobs))
     sections, used = {}, []
-    for sec in ("top", "us", "world", "miami", "f1", "sports", "ent") + NEWS_MAG:
+    for sec in ("top", "us", "miami", "f1", "sports", "ent", "good") + NEWS_MAG:
         groups = []
         for st in sorted(raw.get(sec, []), key=lambda x: -x["at"]):
             w = news_words(st["t"])
@@ -807,6 +848,7 @@ def news_build():
             else:
                 groups.append({"w": w, "all": [st]})
         out = []
+        lw, lo = news_learned()
         for g in groups:
             # the lead of each group: the newest story, unless an older one tells more (a longer summary)
             best = max(g["all"], key=lambda x: (len(x["s"]) > 80, x["at"]))
@@ -820,10 +862,16 @@ def news_build():
             # a story already shown in an earlier section isn't repeated (Top stories wins)
             if sec not in NEWS_MAG and any(news_same(g["w"], u) for u in used):
                 continue
-            out.append({"t": best["t"], "s": best["s"], "src": best["src"], "url": best["url"], "at": best["at"] or now,
-                        "img": img, "more": more[:6], "n": len(g["all"])})
+            sc, hide = news_score(best, lw, lo)
+            if hide:
+                continue
+            item = {"t": best["t"], "s": best["s"], "src": best["src"], "url": best["url"], "at": best["at"] or now,
+                    "img": img, "more": more[:6], "n": len(g["all"]), "sc": round(sc, 2)}
+            if sec != "good" and NEWS_NEG.search(best["t"] + " " + best["s"]):
+                item["neg"] = 1
+            out.append(item)
         # stories covered by more outlets rise; within that, newest first
-        if sec in NEWS_MAG:   # magazine tabs: the sites take turns (a busy site like Engadget can't fill the tab), newest first within each
+        if sec in NEWS_MAG or sec == "good":   # magazine tabs (and Good news): the sites take turns (a busy site like Engadget can't fill the tab), newest first within each
             by = {}
             for x in sorted(out, key=lambda x: -x["at"]):
                 by.setdefault(x["src"], []).append(x)
@@ -834,8 +882,8 @@ def news_build():
             out = mixed
             log("news:", sec, ", ".join("%s %d" % (k, sum(1 for x in raw.get(sec, []) if x["src"] == k)) for k in sorted({x["src"] for x in raw.get(sec, [])})) or "no stories")
         else:
-            out.sort(key=lambda x: (-(min(x["n"], 4)), -x["at"]))
-        out = out[:30 if sec in NEWS_MAG else 12]   # Gear/Cars: room for several stories from each site (the dashboard picks a site)
+            out.sort(key=lambda x: (-(min(x["n"], 4) + x["sc"] * 1.5), -x["at"]))   # more outlets, and more like what he's liked, rise
+        out = out[:30 if sec in NEWS_MAG else 20 if sec == "top" else 12]   # Gear/Cars: room for several stories from each site (the dashboard picks a site)
         used += [news_words(x["t"]) for x in out]
         sections[sec] = out
     # the lead story, and every magazine story, gets a picture from its page if the feed had none
@@ -864,12 +912,23 @@ def news_worker():
             if total:
                 outlets = sorted({s["src"] for v in sec.values() for s in v})
                 ha("states/sensor.news_digest", {"state": str(total), "attributes": {
-                    "sections": sec, "outlets": outlets, "updated": int(time.time()),
+                    "sections": sec, "outlets": outlets, "updated": int(time.time()), "prefs": news_prefs(),
                     "reader": news_reader_url(), "friendly_name": "News digest"}})
                 log("news:", total, "stories from", len(outlets), "outlets")
         except Exception as x:
             log("news error:", x)
-        time.sleep(900)
+        NEWS_KICK.wait(900)
+        NEWS_KICK.clear()
+
+
+def news_prefs():
+    """What the dashboard's "Your picks" page shows, and each voted story's thumb."""
+    words, outlets = news_learned()
+    top = lambda d, sign: [[k, v] for k, v in sorted(d.items(), key=lambda kv: -sign * kv[1]) if v * sign >= 2][:14]
+    votes = news_votes()
+    recent = dict(sorted(votes.items(), key=lambda kv: -kv[1].get("at", 0))[:400])
+    return {"likes": top(words, 1), "skips": top(words, -1), "outlets_like": top(outlets, 1), "outlets_skip": top(outlets, -1),
+            "votes": {u: v["v"] for u, v in recent.items()}, "count": len(votes)}
 
 
 threading.Thread(target=news_worker, daemon=True).start()
@@ -1579,6 +1638,20 @@ class PapHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = urllib.parse.urlparse(self.path).path.rstrip("/")
+        if p in ("/news/vote", "/news/forget"):   # thumbs from the dashboard, and the undo on its "Your picks" page
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).items()}
+            votes = news_votes()
+            if p == "/news/vote" and q.get("url"):
+                if q.get("v") in ("1", "-1"):
+                    votes[q["url"]] = {"v": int(q["v"]), "t": q.get("t", "")[:300], "src": q.get("src", "")[:80], "at": int(time.time())}
+                else:
+                    votes.pop(q["url"], None)
+            elif p == "/news/forget":
+                term, src = q.get("term", "").lower(), q.get("src", "")
+                votes = {u: v for u, v in votes.items() if not ((term and term in news_words(v.get("t", ""))) or (src and v.get("src") == src))}
+            news_votes_save(votes)
+            threading.Timer(3, NEWS_KICK.set).start()   # rebuild the digest soon so the list reflects it
+            return self.send(200, json.dumps(news_prefs()).encode())
         if p == "/article":   # the news reader: an article's text, photos and tables
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             u = (q.get("url") or [""])[0]
