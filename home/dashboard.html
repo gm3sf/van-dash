@@ -1296,7 +1296,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-29 8:55p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 11:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5996,7 +5996,7 @@ const SV_SEED={
   macan:[E('macan',1,'2024-11-18','oil',21454,{filt:true}),E('macan',2,'2025-04-07','tires',25152,{},"America's Tire"),E('macan',3,'2025-08-01','oil',30321,{filt:true}),
     E('macan',4,'2026-02-14','oil',34965,{filt:true}),E('macan',5,'2026-02-14','air',34965,{},'Engine air filter'),E('macan',6,'2026-02-14','cabin',34965),
     E('macan',7,'2026-03-21','plugs',36302),E('macan',8,'2026-06-25','brakes',38799,{what:'Pads and wear sensors',pos:'Front and rear'}),E('macan',9,'2026-07-12','oil',39956,{filt:true})],
-  '911':[E('911',1,'2024-12-22','oil',35311,{filt:true}),E('911',2,'2025-10-19','oil',37182,{filt:true}),E('911',3,'2025-10-19','air',37182),E('911',4,'2025-10-19','plugs',37182)],
+  '911':[E('911',5,'2024-03-20','tires',34230,{brand:'Pirelli P Zero 245/35 R20',pos:'Front (2 new)'},"America's Tire, Jackson · tire coverage on all four tires ($311) · $1,270.29 total"),E('911',1,'2024-12-22','oil',35311,{filt:true}),E('911',2,'2025-10-19','oil',37182,{filt:true}),E('911',3,'2025-10-19','air',37182),E('911',4,'2025-10-19','plugs',37182)],
   z3:[E('z3',1,'2025-03-02','other',44700,{what:'Differential oil'}),E('z3',2,'2025-03-08','oil',44800,{filt:true}),
     E('z3',3,'2025-04-08','part',45144,{part:"Customer's muffler installed"},'Muffler Tech, Sacramento · $247.50 labor'),
     E('z3',4,'2025-04-08','other',45144,{what:'Rebuilt E-pipe sections in front of the mufflers to reposition them'},'Muffler Tech, Sacramento · $185 labor'),
@@ -6008,7 +6008,8 @@ const SV_SEED={
 const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const K=c=>'mdSvc_'+c,log=c=>lsG(K(c),[]),tok=()=>{try{return localStorage.getItem('carLogsKey')||''}catch(e){return ''}};
 const sortL=l=>l.sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:(b.mi||0)-(a.mi||0));
-function seed(){if(lsG('svSeed',0)>=1)return;SV_CARS.forEach(([c])=>{const l=log(c),have=new Set(l.map(e=>e.id)),del=new Set(lsG(K(c)+'_del',[]));(SV_SEED[c]||[]).forEach(e=>{if(!have.has(e.id)&&!del.has(e.id))l.push(e)});lsS(K(c),sortL(l))});lsS('svSeed',1)}
+function seed(){if(lsG('svSeed',0)>=2)return;   // bump to add new book entries; only ones not already there (or deleted) are added
+  SV_CARS.forEach(([c])=>{const l=log(c),have=new Set(l.map(e=>e.id)),del=new Set(lsG(K(c)+'_del',[]));(SV_SEED[c]||[]).forEach(e=>{if(!have.has(e.id)&&!del.has(e.id))l.push(e)});lsS(K(c),sortL(l))});lsS('svSeed',2)}
 const fmtD=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return d}};
 const jname=e=>{const f=e.f||{};return e.t==='other'&&f.what?f.what:e.t==='part'&&f.part?f.part:JOB[e.t]?JOB[e.t][1]:e.t};
 const num=n=>n==null?'':Number(n).toLocaleString('en-US');
