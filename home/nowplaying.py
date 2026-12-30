@@ -823,8 +823,16 @@ def news_build():
             out.append({"t": best["t"], "s": best["s"], "src": best["src"], "url": best["url"], "at": best["at"] or now,
                         "img": img, "more": more[:6], "n": len(g["all"])})
         # stories covered by more outlets rise; within that, newest first
-        if sec in NEWS_MAG:   # magazine tabs: newest first, mixing the sites
-            out.sort(key=lambda x: -x["at"])
+        if sec in NEWS_MAG:   # magazine tabs: the sites take turns (a busy site like Engadget can't fill the tab), newest first within each
+            by = {}
+            for x in sorted(out, key=lambda x: -x["at"]):
+                by.setdefault(x["src"], []).append(x)
+            mixed = []
+            while any(by.values()):
+                rnd = [v.pop(0) for v in by.values() if v]
+                mixed += sorted(rnd, key=lambda x: -x["at"])
+            out = mixed
+            log("news:", sec, ", ".join("%s %d" % (k, sum(1 for x in raw.get(sec, []) if x["src"] == k)) for k in sorted({x["src"] for x in raw.get(sec, [])})) or "no stories")
         else:
             out.sort(key=lambda x: (-(min(x["n"], 4)), -x["at"]))
         out = out[:12]

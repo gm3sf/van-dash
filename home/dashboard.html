@@ -1059,6 +1059,11 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
     html:not(.guest) header{gap:clamp(16px,2.3vw,32px)}html:not(.guest) .wx{padding-left:22px}
     html:not(.guest) header .gate{width:clamp(214px,calc(27vw + 14px),314px)}
   }
+  @media (min-width:901px) and (max-width:1150px){   /* smaller iPads (10.2"): a little less camera, rain line under the condition, so the sun times don't slide under the gate */
+    html:not(.guest) header .gate{width:calc(27vw - 26px)}
+    html:not(.guest) #nowD .rsoon{display:block!important;margin:2px 0 1px!important;font-size:12.5px!important;line-height:1.25!important;vertical-align:0!important}
+    html:not(.guest) #nowD{height:auto!important;max-height:none!important;overflow:visible!important}
+  }
   /* volume rows sit closer together; mini TV remote */
   .vtap{padding-top:2px;padding-bottom:2px}
   .vtap.off{opacity:.5}
@@ -1330,7 +1335,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:55a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 12:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
