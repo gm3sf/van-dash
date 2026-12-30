@@ -1500,7 +1500,7 @@ from html.parser import HTMLParser
 ART_CACHE = {}
 ART_SKIP = {"script", "style", "noscript", "svg", "form", "button", "iframe", "nav", "footer", "header", "aside", "video", "audio", "select", "template"}
 ART_VOID = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "param", "track"}
-ART_JUNK = re.compile(r"(^|[\s_-])(ad|ads|advert|promo|newsletter|related|recommend|share|social|comment|footer|nav|menu|subscribe|sidebar|outbrain|taboola|sponsor|sponsored|partner|partners|presented|byline-share|video-player|playlist|cookie|signup|paywall-promo|most-popular|trending)([\s_-]|$)", re.I)
+ART_JUNK = re.compile(r"(^|[\s_-])(ad|ads|advert|promo|newsletter|related|recommend|share|social|comment|footer|nav|menu|subscribe|sidebar|outbrain|taboola|sponsor|sponsored|partner|partners|presented|author|authors|author-bio|bio|contributors|byline|byline-share|video-player|playlist|cookie|signup|paywall-promo|most-popular|trending)([\s_-]|$)", re.I)
 
 
 class ArtNode:
@@ -1693,6 +1693,10 @@ def art_blocks(root, base, narrow=False):
         for k in n.kids:
             emit(k)
     emit(main)
+    # writer bio boxes (ESPN's "Name ... Staff Writer ... joined ESPN in 2017 ... Follow on X") are not the story
+    bio = re.compile(r"follow on (x|twitter)|staff writer|senior writer|\bcovers the .{3,40} for \w+|joined \w+ in (19|20)\d\d|is a proud parent|\bcontributor\b", re.I)
+    out = [b for b in out if not (b["k"] in ("ul", "ol") and sum(1 for i in b["items"] if bio.search(i)) * 2 >= len(b["items"]))]
+    out = [b for b in out if not (b["k"] == "p" and len(re.findall(bio, b["t"])) >= 2)]
     # drop leftovers like "Advertisement", "Read more" and lone credit lines
     out = [b for b in out if not (b["k"] == "p" and re.fullmatch(r"(advertisement|ad|read more.*|watch.*|listen.*|copyright.*|©.*|getty images|ap photo.*|\w+ photo)", b["t"], re.I))]
     return out
