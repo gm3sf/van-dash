@@ -1698,6 +1698,30 @@ def art_blocks(root, base, narrow=False):
     return out
 
 
+def art_lead_from_dek(root, dek):
+    """Short-post sites (Uncrate): the page's teaser is the start of the write-up, so the write-up is the
+    smallest block whose text begins with it. Shipping notices, sponsor blocks and related items never do."""
+    key = re.sub(r"\W+", " ", re.sub(r"(\.\.\.|…)\s*$", "", dek)).strip().lower()[:70]
+    if len(key) < 30:
+        return []
+    found = []
+    def walk(n):
+        if isinstance(n, str):
+            return
+        t = art_clean(art_text(n))
+        if re.sub(r"\W+", " ", t).strip().lower().startswith(key) and len(t) >= len(key):
+            found.append(t)
+        for k in n.kids:
+            walk(k)
+    walk(root)
+    if not found:
+        return []
+    t = min(found, key=len)   # the innermost block: just the write-up
+    t = re.sub(r"\s*((buy|shop|get it|see it)\b[^\n]{0,60}?(\$[\d,.]+\+?)?|\$[\d,.]+\+?)\s*$", "", t, flags=re.I)   # the store link under it
+    t = re.sub(r"([a-z0-9\)])(?=(buy|shop) (from|at|now)\b)", r"\1 ", t)
+    return [{"k": "p", "t": x.strip()} for x in t.split("\n") if len(x.strip()) > 1]
+
+
 def art_meta(html_text, base):
     def m(prop):
         r = re.search(r'<meta[^>]+(?:property|name)=["\']' + prop + r'["\'][^>]+content=["\']([^"\']*)', html_text, re.I) or \
@@ -1728,12 +1752,14 @@ def art_fetch(url):
         p.feed(page)
     except Exception:
         pass
-    blocks = art_blocks(p.root, final)
+    short = any(h in urllib.parse.urlparse(final).netloc for h in ART_SHORT)
+    blocks = art_lead_from_dek(p.root, meta.get("dek", "")) if short else []
+    if not blocks:
+        blocks = art_blocks(p.root, final)
     if not any(b["k"] == "p" for b in blocks):
         blocks = art_blocks(p.root, final, narrow=True)
     words = sum(len(b.get("t", "").split()) for b in blocks)
     # a story's first photo usually repeats the og image; keep it as the lead photo instead
-    short = any(h in urllib.parse.urlparse(final).netloc for h in ART_SHORT)
     out = {"url": final, "meta": meta, "blocks": blocks[:220], "words": words, "full": words >= 180 or (short and words > 20), "got": time.time()}
     ART_CACHE[url] = out
     if len(ART_CACHE) > 120:
