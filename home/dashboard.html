@@ -1083,7 +1083,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
     html:not(.guest) #wRing{width:92px!important;height:92px!important;margin:0!important;align-self:center}
     html:not(.guest) .sunst{gap:4px 7px!important;margin-top:0!important}
     html:not(.guest) .days{margin:0 -4px!important}
-    html:not(.guest) .days>div{column-gap:3px!important;flex:1 1 0!important;min-width:0}
+    html:not(.guest) .days>div{column-gap:3px!important}
     html:not(.guest) .days .hi,html:not(.guest) .days .lo{font-size:12px!important}
     #pTile .ovsub{border-top:1px solid var(--line);margin:18px -22px 0;padding:18px 22px 0}
   }
@@ -1366,7 +1366,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 12:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 12:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1781,7 +1781,7 @@ async function loadOM(){
 }
 loadOM();setInterval(loadOM,10*60000);setInterval(()=>{if(!document.hidden)loadRain()},5*60000);
 // whole days only: as many as fit the row, swipe for the rest
-function dayFit(){const d=$('days');if(d&&d.clientWidth)d.style.setProperty('--dn',Math.max(4,Math.min(10,Math.floor(d.clientWidth/62))))}
+function dayFit(){const d=$('days');if(d&&d.clientWidth)d.style.setProperty('--dn',!GUEST&&innerWidth>=901?(d.clientWidth>=440?8:7):Math.max(4,Math.min(10,Math.floor(d.clientWidth/62))))}   // iPad: 8 days across (7 on the 10.2in), swipe for the rest
 addEventListener('resize',()=>setTimeout(dayFit,60));
 let hrFrom=null,hrJump=false;
 function toggleDay(k){if(openDay===k){openDay=null;hrFrom=null}else{openDay=k;hrFrom=k;hrJump=true}renderWeather()}
@@ -3093,7 +3093,7 @@ function nwArticle(x,tabName){const A=ART[x.url]||{},m=A.meta||{},more=x.more||[
 // the camera grows (keeping its shape) until its bottom meets the bottom of the forecast days; iPad layout only
 function gFit(){const g=document.querySelector('header .gate'),d=$('days');if(!g||!d)return;g.style.removeProperty('width');
   if(GUEST||innerWidth<901||!d.offsetHeight)return;const h=d.getBoundingClientRect().bottom-g.getBoundingClientRect().top;
-  if(h>120&&h<330)g.style.setProperty('width',Math.round(h*16/9)+'px','important')}
+  if(h>120&&h<330)g.style.setProperty('width',Math.round(h*16/9)+'px','important');dayFit()}   // the days row got narrower: recount the days shown
 // News card: four top headlines; a tap opens that story in the reader
 function nwCard(){const el=$('nwCard');if(!el)return;const d=S['sensor.news_digest'],top=d&&d.attributes.sections&&d.attributes.sections.top||[];
   if(!top.length)return;const k=top.slice(0,4).map(x=>x.url).join('|')+'|'+Math.floor(Date.now()/60000);if(el._k===k)return;el._k=k;
