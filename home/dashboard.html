@@ -1296,7 +1296,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-29 4:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-29 8:55p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1497,10 +1497,10 @@ function loadML(){if(ML)return ML;ML=new Promise((res,rej)=>{const c=document.cr
   setTimeout(()=>{if(!window.maplibregl){ML=null;rej(new Error('timeout'))}},10000)});return ML}
 let radarAnim=null,RVF=null;
 async function rvFrames(){if(RVF&&Date.now()-RVF.at<5*60000)return RVF;const r=await fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json());
-  RVF={host:r.host||'https://tilecache.rainviewer.com',fr:((r.radar&&r.radar.past)||[]).slice(-10),at:Date.now()};return RVF}
+  RVF={host:r.host||'https://tilecache.rainviewer.com',fr:((r.radar&&r.radar.past)||[]).concat((r.radar&&r.radar.nowcast)||[]),at:Date.now()};return RVF}
 function addRadar(m){if(!RVF)return;RVF.fr.forEach((f,k)=>{const id='rv'+k;if(m.getSource(id))return;
   m.addSource(id,{type:'raster',tiles:[RVF.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'],tileSize:256,maxzoom:7,attribution:'Weather data by <a href="https://www.rainviewer.com" target="_blank">RainViewer</a>'});
-  m.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0}}})});m._rvShow&&m._rvShow(m._rvI??RVF.fr.length-1)}
+  m.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:650,delay:0}}})});m._rvShow&&m._rvShow(m._rvI??RVF.fr.length-1)}
 async function mountRadar(el,big){if(!el)return;
   try{const gl=await loadML();if(el._map){el._map.remove();el._map=null}el.innerHTML='';
     const sty=(()=>{try{return localStorage.getItem('radarSty')||'map'}catch(e){return 'map'}})();
@@ -1514,7 +1514,7 @@ async function mountRadar(el,big){if(!el)return;
       const t=$('rTime');if(big&&t){const d=new Date(RVF.fr[i].time*1000),mins=Math.round((Date.now()/1000-RVF.fr[i].time)/60);t.textContent=fmtT(d)+(d.getHours()<12?' AM':' PM')+(mins>1?` · ${mins} min ago`:' · now')}};
     m.on('style.load',()=>addRadar(m));if(m.isStyleLoaded())addRadar(m);
     if(big&&RVF&&RVF.fr.length){let i=RVF.fr.length-1;clearInterval(radarAnim);delete el.dataset.paused;$('rPlay').innerHTML='<svg class="tic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
-      radarAnim=setInterval(()=>{if(el.dataset.paused||!el._map)return;i=(i+1)%RVF.fr.length;m._rvShow(i)},700)}
+      let hold=0;radarAnim=setInterval(()=>{if(el.dataset.paused||!el._map)return;if(i===RVF.fr.length-1&&hold++<3)return;hold=0;i=(i+1)%RVF.fr.length;m._rvShow(i)},650)}   // every frame RainViewer has, cross-faded; rests on the newest
   }catch(e){el.innerHTML=`<iframe src="${radarURL()}" style="position:absolute;inset:0;width:100%;height:100%;border:0;${big?'':'pointer-events:none'}"></iframe>`}}
 function radarStyle(s){try{localStorage.setItem('radarSty',s)}catch(e){}document.querySelectorAll('.rsty [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
   [$('radarMap'),$('wxRadar')].forEach(el=>{if(el&&el._map)el._map.setStyle(s==='sat'?SAT_STYLE:LIB_STYLE)})}
