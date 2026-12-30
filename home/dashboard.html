@@ -907,6 +907,10 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwtbl{clear:both;overflow-x:auto;margin:6px 0 16px;border:1px solid var(--hair);border-radius:8px;background:var(--panel)}.nwtbl table{border-collapse:collapse;width:100%;font-size:14px}
   .nwtbl th,.nwtbl td{padding:7px 12px;border-bottom:1px solid var(--hair);text-align:left}.nwtbl th{font-weight:600}
   .nwwait{color:var(--soft);font-style:italic}
+  .nwcsun{margin-left:auto;width:30px;height:30px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--soft);opacity:.55;cursor:pointer;padding:0}
+  .nwcsun svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  .nwcsun.on{opacity:1;color:#d08a10;background:color-mix(in srgb,#f6c343 22%,transparent)}.nwcsun.on svg{fill:color-mix(in srgb,#f6c343 55%,transparent)}
+  .nwsub>h2{display:flex;align-items:center}
   .nwgood{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);background:none;border-radius:999px;padding:5px 11px;margin-bottom:4px;font:inherit;font-size:12px;color:var(--soft);cursor:pointer;white-space:nowrap}
   .nwgood svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
   .nwgood.on{color:#b7791f;border-color:#e3b341;background:color-mix(in srgb,#f6c343 16%,transparent)}
@@ -1355,7 +1359,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div class="ltrow" onclick="event.stopPropagation();openDetail('lights')"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg><span>Lights</span><small><b id="lBig">0</b> on · All off ›</small><div id="lRows" hidden></div></div>
   </section>
   <section class="sub lsub nwsub" onclick="openDetail('news')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="1.6"/><path d="M6 7.4h12" stroke-width="2.6"/><rect x="6" y="10.3" width="5" height="4.4" rx=".4"/><path d="M13.3 10.8H18M13.3 14.2H18M6 17.6h12"/></svg>News</h2>
+    <h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="1.6"/><path d="M6 7.4h12" stroke-width="2.6"/><rect x="6" y="10.3" width="5" height="4.4" rx=".4"/><path d="M13.3 10.8H18M13.3 14.2H18M6 17.6h12"/></svg>News<button class="nwcsun" id="nwSun" title="Only good news" onclick="event.stopPropagation();nwGoodToggle()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button></h2>
     <div id="nwCard"><div class="muted" style="margin:4px 0">Waiting for headlines…</div></div>
   </section>
   </div>
@@ -1390,7 +1394,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 1:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 1:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3082,7 +3086,7 @@ function nwAll(){return nwSec(NEWS_TAB)}
 // Good news switch (this device): only uplifting stories, with a Good news tab first
 let NEWS_GOOD=false;try{NEWS_GOOD=localStorage.getItem('newsGood')==='1'}catch(e){}
 function nwGoodToggle(){NEWS_GOOD=!NEWS_GOOD;try{localStorage.setItem('newsGood',NEWS_GOOD?'1':'0')}catch(e){}
-  NEWS_TAB=NEWS_GOOD&&nwSec('good').length?'good':(NEWS_TAB==='good'?'top':NEWS_TAB);NW_ART_TOP=true;renderDetail();try{const c=$('nwCard');if(c)c._k='';nwCard()}catch(e){}}
+  NEWS_TAB=NEWS_GOOD&&nwSec('good').length?'good':(NEWS_TAB==='good'?'top':NEWS_TAB);NW_ART_TOP=true;if(detailOpen==='news')renderDetail();try{const c=$('nwCard');if(c)c._k='';nwCard()}catch(e){}}
 // Thumbs: votes go to the hub, which learns the words and outlets he likes and skips (shared by every screen)
 let NW_HIDE=new Set(),NW_MY={},NW_PREFS=null;
 const nwHub=()=>{const d=S['sensor.news_digest'],r=d&&d.attributes.reader;return r?r.replace(/\/article$/,''):''};
@@ -3160,7 +3164,7 @@ function gFit(){const g=document.querySelector('header .gate'),d=$('days');if(!g
   if(GUEST||innerWidth<901||!d.offsetHeight)return;const h=d.getBoundingClientRect().bottom-g.getBoundingClientRect().top;
   if(h>120&&h<330)g.style.setProperty('width',Math.round(h*16/9)+'px','important');dayFit()}   // the days row got narrower: recount the days shown
 // News card: four top headlines; a tap opens that story in the reader
-function nwCard(){const el=$('nwCard');if(!el)return;const ck=NEWS_GOOD&&nwSec('good').length?'good':'top',top=nwSec(ck);
+function nwCard(){const el=$('nwCard');if(!el)return;const sn=$('nwSun');if(sn)sn.classList.toggle('on',NEWS_GOOD);const ck=NEWS_GOOD&&nwSec('good').length?'good':'top',top=nwSec(ck);
   if(!top.length)return;const k=top.slice(0,4).map(x=>x.url).join('|')+'|'+Math.floor(Date.now()/60000);if(el._k===k)return;el._k=k;
   el.innerHTML=top.slice(0,4).map(x=>`<button class="nwh" onclick="event.stopPropagation();NEWS_TAB='${ck}';NEWS_SEL['${ck}']=${esc(JSON.stringify(x.url))};NW_ART_TOP=true;openDetail('news')"><b>${esc(x.t)}</b><small>${esc(x.src)} · ${nwAgo(x.at)}</small></button>`).join('')}
 // tap a story photo: it opens large over the article; ✕ or a tap outside closes it

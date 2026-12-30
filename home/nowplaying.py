@@ -662,7 +662,7 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("goodpool", "CBS News", "https://www.cbsnews.com/latest/rss/healthwatch"),
     ("goodpool", "CBS News", "https://www.cbsnews.com/latest/rss/technology"),
     ("goodpool", "ABC News", "https://abcnews.go.com/abcnews/healthheadlines"),
-    ("gear", "Uncrate", "https://feeds.feedburner.com/uncrate"),
+    ("gear", "Uncrate", "scrape:https://uncrate.com/"),   # no working feed: the hub reads the homepage itself
     ("gear", "Engadget", "https://www.engadget.com/rss.xml"),
     ("gear", "HiConsumption", "https://hiconsumption.com/feed/"),
     ("cars", "Road & Track", "https://www.roadandtrack.com/rss/all.xml/"),
@@ -790,6 +790,80 @@ def news_feed(url):
     return out
 
 
+import html.parser
+NEWS_SEEN_AT = {}   # scraped posts have no dates: the first time the hub saw each one stands in
+
+
+class ScrapeParser(html.parser.HTMLParser):
+    """A site's homepage: each link with its headline text and any photo inside it (lazy-loaded photos included)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links, self.cur, self.head = [], None, 0
+
+    def handle_starttag(self, tag, a):
+        a = dict(a)
+        if tag == "h1":   # post titles are the main headlines; categories sit in smaller ones
+            self.head += 1
+        elif tag == "a" and a.get("href"):
+            self.cur = {"href": a["href"], "text": "", "img": "", "alt": "", "head": self.head > 0}
+            self.links.append(self.cur)
+        elif tag in ("img", "source") and self.cur is not None:
+            for k in ("data-src", "data-lazy-src", "data-original", "data-srcset", "srcset", "src"):
+                v = (a.get(k) or "").split(",")[0].split(" ")[0]
+                if v and not v.startswith("data:") and "vig-gray" not in v and "placeholder" not in v:
+                    self.cur["img"] = self.cur["img"] or v
+                    break
+            self.cur["alt"] = self.cur["alt"] or a.get("alt") or a.get("title") or ""
+
+    def handle_endtag(self, tag):
+        if tag == "h1":
+            self.head = max(0, self.head - 1)
+        elif tag == "a":
+            self.cur = None
+
+    def handle_data(self, d):
+        if self.cur is not None:
+            self.cur["text"] += d
+
+
+def news_scrape(url):
+    r = urllib.request.Request(url, headers={"User-Agent": NEWS_UA, "Accept": "text/html"})
+    with urllib.request.urlopen(r, timeout=15) as resp:
+        page = resp.read().decode("utf-8", "ignore")
+    p = ScrapeParser()
+    p.feed(page)
+    host = urllib.parse.urlparse(url).netloc
+    posts, order = {}, []
+    for l in p.links:
+        u = urllib.parse.urljoin(url, l["href"]).split("#")[0]
+        pu = urllib.parse.urlparse(u)
+        # a post is a one-level page on the site itself (not a category, the shop or an ad)
+        if pu.netloc != host or pu.path.count("/") != 2 or len(pu.path) < 12:
+            continue
+        x = posts.get(u)
+        if not x:
+            x = posts[u] = {"t": "", "img": "", "head": False}
+            order.append(u)
+        t = " ".join(l["text"].split())
+        if l["head"] and t:
+            x["t"], x["head"] = t, True
+        elif not x["t"] and l["alt"]:
+            x["t"] = l["alt"].strip()
+        if l["img"]:
+            x["img"] = x["img"] or urllib.parse.urljoin(url, l["img"])
+    now = int(time.time())
+    out = []
+    for i, u in enumerate(order):
+        x = posts[u]
+        if not x["head"] or not x["t"]:   # only links that have a headline: real posts
+            continue
+        at = NEWS_SEEN_AT.setdefault(u, now - i * 60)   # keeps the homepage's order on the first visit
+        out.append({"t": html.unescape(x["t"]), "s": "", "url": u, "src": "", "at": at, "img": x["img"]})
+    if len(NEWS_SEEN_AT) > 2000:
+        NEWS_SEEN_AT.clear()
+    return out[:30]
+
+
 def news_words(t):
     return {w for w in re.findall(r"[a-z0-9']+", t.lower()) if len(w) > 2 and w not in NEWS_STOP}
 
@@ -823,7 +897,7 @@ def news_build():
     raw = {}   # section -> stories
     def grab(sec, outlet, url, trusted_only=False):
         try:
-            for st in news_feed(url):
+            for st in (news_scrape(url[7:]) if url.startswith("scrape:") else news_feed(url)):
                 if trusted_only:   # Bing News: outlet in <News:Source>
                     name = st["src"]
                     if not any(name.lower().startswith(t.lower()) for t in NEWS_TRUSTED):
