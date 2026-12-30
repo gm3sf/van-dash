@@ -712,15 +712,29 @@ def news_score(st, words, outlets):
     hide = (any(x <= -3 for x in ws) and not any(x >= 2 for x in ws)) or outlets.get(st["src"], 0) <= -6
     return sc, hide   # picture-led magazine tabs: older stories allowed, every story gets a photo if its page has one
 NEWS_SEARCH = [   # (section, Bing News search) — only trusted outlets are kept; Bing links go straight to the article
-    ("miami", '"Miami Heat"'), ("miami", '"Miami Dolphins"'), ("miami", '"Miami Hurricanes" football'),
+    ("miami", '"Miami Heat"'), ("miami", '"Miami Dolphins"'), ("miami", '"Miami Hurricanes" football'), ("miami", '"Miami Hurricanes"'),
+    ("miami", '"Miami Marlins"'), ("miami", '"Miami Grand Prix"'),
     ("f1", '"Formula 1"'),
 ]
 NEWS_TRUSTED = ["AP News", "Associated Press", "Reuters", "CBS News", "CBS Sports", "ABC News", "NBC News", "CNN", "Politico",
                 "NPR", "ESPN", "The Athletic", "New York Times", "Washington Post", "Wall Street Journal", "BBC", "Bloomberg",
                 "USA Today", "Miami Herald", "Sun Sentinel", "NFL.com", "NBA.com", "Formula 1", "Autosport", "The Race",
                 "Sky Sports", "Variety", "The Hollywood Reporter", "Entertainment Weekly", "Axios", "PBS"]
-NEWS_TEAMS = re.compile(r"\b(heat|dolphins|hurricanes|canes|tua|spoelstra|butler|herro|adebayo|tagovailoa)\b", re.I)
-NEWS_TEAM_STRICT = re.compile(r"\bmiami\b|\bheat\b|\bdolphins\b|\bhurricanes\b", re.I)
+# Miami teams tab: Heat, Dolphins, Hurricanes, Marlins and the Miami Grand Prix (not the Panthers)
+NEWS_MIA_FULL = re.compile(r"\bmiami (heat|dolphins|hurricanes|marlins|grand prix|gp)\b|\b(miami|hard rock) (international )?autodrome\b", re.I)
+NEWS_MIA_NICK = re.compile(r"\b(dolphins|hurricanes|canes|marlins|spoelstra|herro|adebayo|tagovailoa|mcdaniel|cristobal|mensah|loandepot|kaseya center)\b|\btua\b|\bheat\b(?! wave| index| advisory| warning)", re.I)
+NEWS_SPORTWORD = re.compile(r"\b(nba|nfl|mlb|ncaa|acc|cfp|college football|basketball|football|baseball|playoffs?|bowl|game|season|coach|quarterback|qb|win|wins|beat|loss|lose|draft|trade|roster|injur\w*|score[sd]?|recap|grand prix|f1|formula 1|race)\b", re.I)
+
+
+def news_is_miami(st, sporty=False):
+    t = st["t"] + " " + st["s"]
+    if re.search(r"\bpanthers\b", t, re.I) and not NEWS_MIA_FULL.search(t) and not re.search(r"\b(heat|dolphins|hurricanes|marlins)\b", t, re.I):
+        return False
+    if NEWS_MIA_FULL.search(t):
+        return True
+    if NEWS_MIA_NICK.search(st["t"]) and (sporty or NEWS_SPORTWORD.search(t)):
+        return True
+    return bool(re.search(r"\bmiami\b", st["t"], re.I) and NEWS_SPORTWORD.search(t))
 NEWS_STOP = set("a an the and or of to in on for at by with from as is are was were be been it its this that these those "
                 "after before over into about up out new says say said will can could would just more than amid".split())
 NEWS_SEEN_IMG = {}
@@ -904,7 +918,7 @@ def news_build():
                         continue
                 else:
                     st["src"] = outlet
-                if sec == "miami" and not (NEWS_TEAMS.search(st["t"]) and (NEWS_TEAM_STRICT.search(st["t"] + " " + st["s"]) or trusted_only)):
+                if sec == "miami" and not news_is_miami(st, sporty=True):
                     continue
                 if st["at"] and now - st["at"] > (5 if sec in NEWS_MAG else 4 if sec == "goodpool" else 3 if sec in ("miami", "f1") else 1.5) * 86400:
                     continue
@@ -916,6 +930,13 @@ def news_build():
             for s, q in NEWS_SEARCH]
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: grab(*j), jobs))
+    # Miami stories that came in through other desks (Sports, Top stories, Formula 1) also show under Miami teams
+    have = {x["url"] for x in raw.get("miami", [])}
+    for sec in ("sports", "top", "us", "f1"):
+        for st in raw.get(sec, []):
+            if st["url"] not in have and news_is_miami(st, sporty=sec in ("sports", "f1")):
+                have.add(st["url"])
+                raw.setdefault("miami", []).append(dict(st))
     # Good news: science/health desk stories with nothing hard or sad in them, and other desks' stories that also have a clear positive angle
     good = []
     for sec, lst in raw.items():
@@ -975,7 +996,8 @@ def news_build():
         else:
             out.sort(key=lambda x: (-(min(x["n"], 4) + x["sc"] * 1.5), -x["at"]))   # more outlets, and more like what he's liked, rise
         out = out[:30 if sec in NEWS_MAG else 20 if sec == "top" else 12]   # Gear/Cars: room for several stories from each site (the dashboard picks a site)
-        used += [news_words(x["t"]) for x in out]
+        if sec != "miami":   # Miami stories still show in Sports / Formula 1 too
+            used += [news_words(x["t"]) for x in out]
         sections[sec] = out
     # the lead story, and every magazine story, gets a picture from its page if the feed had none
     # every listed story without a picture in its feed gets its page's main photo (remembered, so each page is read once)
