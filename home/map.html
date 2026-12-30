@@ -116,12 +116,12 @@ function topSym(){const l=map.getStyle().layers.find(x=>x.type==='symbol');retur
 /* ---- rain radar (RainViewer), animated like Macan Dash ---- */
 let rdOn=ls.get('homeMapRadar',true),RV=null,rI=0,rPlay=true,rLast=0;
 function rvLoad(){if(RV&&Date.now()-RV.at<600000)return Promise.resolve(RV);
-  return fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(j=>{rvDrop();RV={host:j.host||'https://tilecache.rainviewer.com',fr:(j.radar&&j.radar.past||[]).slice(-8),at:Date.now()};rI=RV.fr.length-1;rvAdd();return RV})
+  return fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(j=>{rvDrop();RV={host:j.host||'https://tilecache.rainviewer.com',fr:(j.radar&&j.radar.past||[]).concat(j.radar&&j.radar.nowcast||[]),at:Date.now()};rI=RV.fr.length-1;rvAdd();return RV})
   .catch(()=>{$('rvT').textContent='Radar offline'})}
 function rvDrop(){for(let i=0;i<12;i++){try{if(map.getLayer('rv'+i))map.removeLayer('rv'+i);if(map.getSource('rv'+i))map.removeSource('rv'+i)}catch(e){}}}
 function rvAdd(){if(!rdOn||!RV||!ready())return;RV.fr.forEach((f,i)=>{const id='rv'+i;if(map.getSource(id))return;
   try{map.addSource(id,{type:'raster',tiles:[RV.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'],tileSize:256,maxzoom:7,attribution:'RainViewer'});
-    map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:0,delay:0},'raster-fade-duration':0}},topSym())}catch(e){}});rvShow()}
+    map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:650,delay:0},'raster-fade-duration':0}},topSym())}catch(e){}});rvShow()}
 function rvShow(){if(!RV||!RV.fr.length)return;RV.fr.forEach((f,i)=>{try{map.setPaintProperty('rv'+i,'raster-opacity',i===rI?0.72:0)}catch(e){}});
   const f=RV.fr[rI],d=new Date(f.time*1000),ago=Math.round((Date.now()/1000-f.time)/60);
   $('rvT').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(rI===RV.fr.length-1?' · latest':' · '+ago+' min ago')}
