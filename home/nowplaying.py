@@ -185,7 +185,7 @@ TS = os.path.join(HOME, "ts")
 FLIP_STAR = """load("render.star", "render")
 load("encoding/base64.star", "base64")
 
-COVER_FRAMES = 200   # 20 seconds
+COVER_FRAMES = 150   # 15 seconds on the album cover before it flips to the name side
 BACK_FRAMES = 70     # 7 seconds
 SQUEEZE = [58, 48, 34, 18, 6]
 TICK = ["#0000000a", "#00000016"]
