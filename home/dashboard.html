@@ -907,6 +907,12 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwtbl{clear:both;overflow-x:auto;margin:6px 0 16px;border:1px solid var(--hair);border-radius:8px;background:var(--panel)}.nwtbl table{border-collapse:collapse;width:100%;font-size:14px}
   .nwtbl th,.nwtbl td{padding:7px 12px;border-bottom:1px solid var(--hair);text-align:left}.nwtbl th{font-weight:600}
   .nwwait{color:var(--soft);font-style:italic}
+  .nwwheel{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .nwwheel::-webkit-scrollbar{display:none}
+  .nwwtrack{display:flex;align-items:center;gap:6px;padding:6px 50%;width:max-content}
+  .nwwheel button{scroll-snap-align:center;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);opacity:.45;padding:6px 14px;white-space:nowrap;cursor:pointer;transition:opacity .2s,color .2s,transform .2s}
+  .nwwheel button.near{opacity:.75}
+  .nwwheel button.on{color:var(--ink);opacity:1;font-weight:600;transform:scale(1.12)}
   .nwfig img{cursor:zoom-in}
   .nwzoom{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:40px 60px;box-sizing:border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .nwzbox{max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
@@ -1366,7 +1372,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 12:40p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 12:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3052,7 +3058,18 @@ function nwAgo(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return 
 // text, photos and tables through its /article address). On a phone: the list, then the story full screen with a back arrow.
 let NEWS_SEL={},ART={};
 const nwPhone=()=>innerWidth<=700;
-function nwList(){const d=S['sensor.news_digest'];return ((d&&d.attributes.sections)||{})[NEWS_TAB]||[]}
+function nwAll(){const d=S['sensor.news_digest'];return ((d&&d.attributes.sections)||{})[NEWS_TAB]||[]}
+// Gear and Cars: a sideways wheel of site names; the stories below are the site in the middle ("All" mixes them)
+const NW_WHEEL=['gear','cars'];let NEWS_SITE={};try{NEWS_SITE=JSON.parse(localStorage.getItem('newsSite')||'{}')}catch(e){}
+function nwSites(){const seen=[];for(const x of nwAll())if(x.src&&!seen.includes(x.src))seen.push(x.src);return seen.sort((a,b)=>a.localeCompare(b))}
+function nwList(){const l=nwAll();if(!NW_WHEEL.includes(NEWS_TAB))return l;const st=NEWS_SITE[NEWS_TAB];return st&&nwSites().includes(st)?l.filter(x=>x.src===st):l}
+function nwWheel(){if(!NW_WHEEL.includes(NEWS_TAB))return '';const sites=nwSites();if(sites.length<2)return '';const cur=sites.includes(NEWS_SITE[NEWS_TAB])?NEWS_SITE[NEWS_TAB]:'';
+  return `<div class="nwwheel" id="nwWheel"><div class="nwwtrack">${['',...sites].map(n=>`<button class="${n===cur?'on':''}" data-site="${esc(n)}" onclick="nwSpin(this)">${n?esc(n):'All'}</button>`).join('')}</div></div>`}
+function nwSpin(b){const w=$('nwWheel');if(w)w.scrollTo({left:b.offsetLeft+b.offsetWidth/2-w.clientWidth/2,behavior:'smooth'})}
+function nwWheelInit(){const w=$('nwWheel');if(!w)return;const on=w.querySelector('button.on')||w.querySelector('button');w.scrollLeft=on.offsetLeft+on.offsetWidth/2-w.clientWidth/2;
+  let t=0;const mid=()=>{const c=w.scrollLeft+w.clientWidth/2;let best=null,d=1e9;w.querySelectorAll('button').forEach(b=>{const x=Math.abs(b.offsetLeft+b.offsetWidth/2-c);b.classList.toggle('near',x<b.offsetWidth*1.6);if(x<d){d=x;best=b}});return best};
+  w.onscroll=()=>{const b=mid();w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));clearTimeout(t);t=setTimeout(()=>{const n=b.dataset.site;if((NEWS_SITE[NEWS_TAB]||'')===n)return;
+    NEWS_SITE[NEWS_TAB]=n;try{localStorage.setItem('newsSite',JSON.stringify(NEWS_SITE))}catch(e){}NEWS_SEL[NEWS_TAB]=null;NW_ART_TOP=true;const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;renderDetail()},260)};mid()}
 function nwPick(i){const x=nwList()[i];if(!x)return;NEWS_SEL[NEWS_TAB]=x.url;NW_ART_TOP=true;renderDetail();if(nwPhone())scrollTo({top:$('detail').offsetTop,behavior:'smooth'})}
 let NW_ART_TOP=false,NW_LAST='';
 // iPad: the list and the story each scroll on their own, filling the screen below the tabs
@@ -3107,21 +3124,21 @@ function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},s
   const x_=`<button class="nwx" aria-label="Close news" onclick="closeDetail()"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>`;
   if(!d||!Object.keys(sec).length){b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1>${x_}</div><p class="muted" style="padding:30px 0">Waiting for the hub to send the first headlines. They refresh every 15 minutes.</p></div>`;return}
   if(!(sec[NEWS_TAB]||[]).length)NEWS_TAB='top';
-  const list=sec[NEWS_TAB]||[],tabName=(NEWS_SECS.find(t=>t[0]===NEWS_TAB)||[0,''])[1];
+  const list=nwList(),tabName=(NEWS_SECS.find(t=>t[0]===NEWS_TAB)||[0,''])[1];
   let i=list.findIndex(x=>x.url===NEWS_SEL[NEWS_TAB]);if(i<0&&!nwPhone()){i=0;NEWS_SEL[NEWS_TAB]=list[0]&&list[0].url}
   const sel=list[i];
   const up=a.updated?new Date(a.updated*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
   const items=list.map((x,j)=>`<button class="nwit${j===i?' on':''}" onclick="nwPick(${j})">${x.img?`<span class="nwth" style="background-image:url('${esc(x.img)}')"></span>`:''}<span><b>${esc(x.t)}</b><span class="nwsrc">${esc(x.src)} · ${nwAgo(x.at)}${(x.more||[]).length?' · +'+x.more.length:''}</span></span></button>`).join('');
   const showArt=sel&&(!nwPhone()||NEWS_SEL[NEWS_TAB]);
   if(showArt)nwLoad(sel);
-  const html_=`${NEWS_TAB}|${sel&&sel.url}|${a.updated}|${list.length}:${list.map(x=>x.url.length).join('.')}|${showArt&&JSON.stringify(ART[sel.url]||{}).length}|${innerWidth>700}`;
+  const html_=`${NEWS_TAB}|${NEWS_SITE[NEWS_TAB]||''}|${sel&&sel.url}|${a.updated}|${list.length}:${list.map(x=>x.url.length).join('.')}|${showArt&&JSON.stringify(ART[sel.url]||{}).length}|${innerWidth>700}`;
   if(b._nw===html_&&b.querySelector('.nwpaper')){nwFit();return}b._nw=html_;
   const oL=b.querySelector('.nwlist'),oA=b.querySelector('.nwart'),keepL=oL?oL.scrollTop:0,keepA=oA&&!NW_ART_TOP&&NW_LAST===(sel&&sel.url)+NEWS_TAB?oA.scrollTop:0;
   NW_ART_TOP=false;NW_LAST=(sel&&sel.url)+NEWS_TAB;
   b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1>
-    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;NW_ART_TOP=true;renderDetail();const l2=document.querySelector('.nwlist');if(l2)l2.scrollTop=0">${n}</button>`).join('')}</div>${x_}</div>
+    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;NW_ART_TOP=true;renderDetail();const l2=document.querySelector('.nwlist');if(l2)l2.scrollTop=0">${n}</button>`).join('')}</div>${x_}</div>${nwWheel()}
     <div class="nwsplit${showArt?' reading':''}"><div class="nwlist">${items}</div>${showArt?nwArticle(sel,tabName):''}</div></div>`;
-  nwFit();const nL=b.querySelector('.nwlist'),nA=b.querySelector('.nwart');if(nL&&oL)nL.scrollTop=keepL;if(nA)nA.scrollTop=keepA}
+  nwWheelInit();nwFit();const nL=b.querySelector('.nwlist'),nA=b.querySelector('.nwart');if(nL&&oL)nL.scrollTop=keepL;if(nA)nA.scrollTop=keepA}
 function renderDetail(){
   if(busy)return;
   const k=detailOpen, b=$('dBody');

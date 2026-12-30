@@ -835,7 +835,7 @@ def news_build():
             log("news:", sec, ", ".join("%s %d" % (k, sum(1 for x in raw.get(sec, []) if x["src"] == k)) for k in sorted({x["src"] for x in raw.get(sec, [])})) or "no stories")
         else:
             out.sort(key=lambda x: (-(min(x["n"], 4)), -x["at"]))
-        out = out[:12]
+        out = out[:30 if sec in NEWS_MAG else 12]   # Gear/Cars: room for several stories from each site (the dashboard picks a site)
         used += [news_words(x["t"]) for x in out]
         sections[sec] = out
     # the lead story, and every magazine story, gets a picture from its page if the feed had none
