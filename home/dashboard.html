@@ -886,8 +886,9 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwtabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--hair);padding:8px 0 0;scrollbar-width:none}.nwtabs::-webkit-scrollbar{display:none}
   .nwtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:4px 0 9px;font:inherit;font-size:12px;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--soft);white-space:nowrap;cursor:pointer}
   .nwtabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
-  .nwsplit{display:grid;grid-template-columns:330px 1fr;align-items:start}
-  .nwlist{position:sticky;top:0;max-height:calc(100vh - 20px);overflow-y:auto;border-right:1px solid var(--hair);-webkit-overflow-scrolling:touch}
+  .nwsplit{display:grid;grid-template-columns:330px 1fr;align-items:stretch;min-height:0}
+  .nwlist{overflow-y:auto;border-right:1px solid var(--hair);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
+  .nwsplit .nwart{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
   .nwit{display:flex;gap:11px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:12px 16px 12px 4px;font:inherit;color:var(--ink);cursor:pointer}
   .nwit.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent);padding-left:12px}
   .nwth{flex:none;width:64px;height:48px;border-radius:5px;background:var(--hair) center/cover}
@@ -908,7 +909,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwwait{color:var(--soft);font-style:italic}
   .nwfoot{clear:both;display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--hair);margin-top:10px;padding-top:12px}.nwfoot a{font-size:13px;color:var(--accent);text-decoration:none}.nwfoot a:first-child{font-weight:600}
   .nwback{display:inline-flex;align-items:center;gap:4px;background:none;border:0;font:inherit;font-size:14px;color:var(--accent);padding:0 0 10px;cursor:pointer}.nwback svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  @media(max-width:700px){.nwsplit{display:block}.nwlist{position:static;max-height:none;border-right:0}.nwsplit.reading .nwlist{display:none}.nwart{padding:14px 0 10px}.nwart h2{font-size:25px}.nwmast h1{font-size:26px}.nwmast span{display:none}.nwfig{width:44%;margin-left:14px}}
+  @media(max-width:700px){.nwsplit{display:block;height:auto!important}.nwlist{overflow:visible;border-right:0}.nwsplit .nwart{overflow:visible}.nwsplit.reading .nwlist{display:none}.nwart{padding:14px 0 10px}.nwart h2{font-size:25px}.nwmast h1{font-size:26px}.nwmast span{display:none}.nwfig{width:44%;margin-left:14px}}
   .fnm{flex:1;min-width:0}.fwho{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);color:var(--ink);opacity:.55}.fwho svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .fwhobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px 10px 64px;font-size:13px}.fwhobar span{opacity:.6;margin-right:2px}.fwhobar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink)}.fwhobar button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
   .fth{width:44px;height:44px;border-radius:8px;flex:none;background:var(--hair) center/cover no-repeat}
@@ -1329,7 +1330,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:25a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:30a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3015,7 +3016,12 @@ function nwAgo(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return 
 let NEWS_SEL={},ART={};
 const nwPhone=()=>innerWidth<=700;
 function nwList(){const d=S['sensor.news_digest'];return ((d&&d.attributes.sections)||{})[NEWS_TAB]||[]}
-function nwPick(i){const x=nwList()[i];if(!x)return;NEWS_SEL[NEWS_TAB]=x.url;renderDetail();const a=document.querySelector('.nwart');if(a)(nwPhone()?scrollTo({top:$('detail').offsetTop,behavior:'smooth'}):a.scrollIntoView({block:'nearest'}))}
+function nwPick(i){const x=nwList()[i];if(!x)return;NEWS_SEL[NEWS_TAB]=x.url;NW_ART_TOP=true;renderDetail();if(nwPhone())scrollTo({top:$('detail').offsetTop,behavior:'smooth'})}
+let NW_ART_TOP=false,NW_LAST='';
+// iPad: the list and the story each scroll on their own, filling the screen below the tabs
+function nwFit(){const sp=document.querySelector('.nwsplit');if(!sp)return;if(nwPhone()){sp.style.height='';return}
+  const top=sp.getBoundingClientRect().top+scrollY;sp.style.height=Math.max(320,innerHeight-top-12)+'px';if(scrollY>0&&detailOpen==='news')scrollTo(0,0)}
+addEventListener('resize',()=>{if(detailOpen==='news')nwFit()});
 function nwLoad(x){const d=S['sensor.news_digest'],rd=d&&d.attributes.reader;if(!rd||ART[x.url])return;ART[x.url]={loading:true};
   fetch(rd+'?url='+encodeURIComponent(x.url)).then(r=>r.json()).then(j=>{ART[x.url]=j;if(detailOpen==='news')renderDetail()}).catch(e=>{ART[x.url]={err:String(e),blocks:[]};if(detailOpen==='news')renderDetail()})}
 function nwFig(src,cap,wide){return `<figure class="nwfig${wide?' wide':''}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.closest('figure').remove()">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`}
@@ -3051,9 +3057,12 @@ function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},s
   const items=list.map((x,j)=>`<button class="nwit${j===i?' on':''}" onclick="nwPick(${j})">${x.img?`<span class="nwth" style="background-image:url('${esc(x.img)}')"></span>`:''}<span><b>${esc(x.t)}</b><span class="nwsrc">${esc(x.src)} · ${nwAgo(x.at)}${(x.more||[]).length?' · +'+x.more.length:''}</span></span></button>`).join('');
   const showArt=sel&&(!nwPhone()||NEWS_SEL[NEWS_TAB]);
   if(showArt)nwLoad(sel);
+  const oL=b.querySelector('.nwlist'),oA=b.querySelector('.nwart'),keepL=oL?oL.scrollTop:0,keepA=oA&&!NW_ART_TOP&&NW_LAST===(sel&&sel.url)+NEWS_TAB?oA.scrollTop:0;
+  NW_ART_TOP=false;NW_LAST=(sel&&sel.url)+NEWS_TAB;
   b.innerHTML=`<div class="nwpaper"><div class="nwmast"><h1>The Morning Edition</h1><span>${up?'Updated '+up+' · ':''}${(a.outlets||[]).length} sources</span>${x_}</div>
-    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}renderDetail()">${n}</button>`).join('')}</div>
-    <div class="nwsplit${showArt?' reading':''}"><div class="nwlist">${items}</div>${showArt?nwArticle(sel,tabName):''}</div></div>`}
+    <div class="nwtabs">${NEWS_SECS.filter(([k])=>(sec[k]||[]).length).map(([k,n])=>`<button class="${k===NEWS_TAB?'on':''}" onclick="NEWS_TAB='${k}';try{localStorage.setItem('newsTab','${k}')}catch(e){}const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;NW_ART_TOP=true;renderDetail();const l2=document.querySelector('.nwlist');if(l2)l2.scrollTop=0">${n}</button>`).join('')}</div>
+    <div class="nwsplit${showArt?' reading':''}"><div class="nwlist">${items}</div>${showArt?nwArticle(sel,tabName):''}</div></div>`;
+  nwFit();const nL=b.querySelector('.nwlist'),nA=b.querySelector('.nwart');if(nL&&oL)nL.scrollTop=keepL;if(nA)nA.scrollTop=keepA}
 function renderDetail(){
   if(busy)return;
   const k=detailOpen, b=$('dBody');
