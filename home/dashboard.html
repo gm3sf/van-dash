@@ -931,7 +931,7 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwchip button{border:0;background:var(--hair);border-radius:50%;width:22px;height:22px;font-size:11px;color:var(--ink);cursor:pointer}
   .nwnone{font-size:13px;color:var(--soft)}
   .nwleft{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--hair)}.nwleft .nwlist{flex:1;border-right:0}
-  .nwwheel{flex:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+  .nwwheel{position:relative;flex:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
   .nwwheel::-webkit-scrollbar{display:none}
   .nwwtrack{display:flex;align-items:center;gap:6px;padding:6px 0 6px 6px;width:max-content}.nwwtrack::after{content:'';flex:none;width:calc(var(--ww,330px) - 90px)}
   .nwwheel button{scroll-snap-align:start;scroll-margin-left:6px;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);opacity:.45;padding:6px 14px;white-space:nowrap;cursor:pointer;transition:opacity .2s,color .2s,transform .2s}
@@ -1396,7 +1396,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 2:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 2:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
