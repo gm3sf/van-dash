@@ -652,6 +652,9 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("f1", "Autosport", "https://www.autosport.com/rss/f1/news/"),
     ("ent", "CBS News", "https://www.cbsnews.com/latest/rss/entertainment"),
     ("ent", "ABC News", "https://abcnews.go.com/abcnews/entertainmentheadlines"),
+    ("ent", "Variety", "https://variety.com/feed/"),
+    ("ent", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/"),
+    ("ent", "NPR", "https://feeds.npr.org/1008/rss.xml"),
     ("gear", "Uncrate", "https://uncrate.com/feed/"),
     ("gear", "Engadget", "https://www.engadget.com/rss.xml"),
     ("gear", "HiConsumption", "https://hiconsumption.com/feed/"),
@@ -662,7 +665,7 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("cars", "Flatsixes", "https://flatsixes.com/feed/"),
 ]
 NEWS_MAG = ("gear", "cars")   # picture-led magazine tabs: older stories allowed, every story gets a photo if its page has one
-NEWS_SEARCH = [   # (section, Google News search) — only trusted outlets are kept
+NEWS_SEARCH = [   # (section, Bing News search) — only trusted outlets are kept; Bing links go straight to the article
     ("miami", '"Miami Heat"'), ("miami", '"Miami Dolphins"'), ("miami", '"Miami Hurricanes" football'),
     ("f1", '"Formula 1"'),
 ]
@@ -675,6 +678,10 @@ NEWS_TEAM_STRICT = re.compile(r"\bmiami\b|\bheat\b|\bdolphins\b|\bhurricanes\b",
 NEWS_STOP = set("a an the and or of to in on for at by with from as is are was were be been it its this that these those "
                 "after before over into about up out new says say said will can could would just more than amid".split())
 NEWS_SEEN_IMG = {}
+# a regular Safari name: some sites (Uncrate, HiConsumption) turn away unknown readers
+NEWS_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+# clips, highlight reels and listing pages aren't articles
+NEWS_JUNK = re.compile(r"\b(highlights?|full game|game recap video|condensed game|live stream|livestream|watch live|photos?:|gallery|podcast|newsletter|quiz)\b", re.I)
 
 
 def news_text(e, *names):
@@ -688,6 +695,8 @@ def news_text(e, *names):
 def news_img(e):
     for c in e.iter():
         t = xml_tag(c)
+        if t == "Image" and (c.text or "").startswith("http"):   # Bing News
+            return c.text.strip()
         if t in ("thumbnail", "content") and c.get("url") and not str(c.get("medium", "image")).startswith("video"):
             return c.get("url")
         if t == "enclosure" and (c.get("type") or "").startswith("image") and c.get("url"):
@@ -712,7 +721,7 @@ def news_when(s):
 
 
 def news_feed(url):
-    r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh) gus-dashboard-news/1.0"})
+    r = urllib.request.Request(url, headers={"User-Agent": NEWS_UA, "Accept": "application/rss+xml, application/xml, text/xml, */*"})
     with urllib.request.urlopen(r, timeout=15) as resp:
         root = ET.fromstring(resp.read())
     items = [e for e in root.iter() if xml_tag(e) in ("item", "entry")]
@@ -722,10 +731,14 @@ def news_feed(url):
         link = news_text(e, "link") or next((c.get("href") for c in e if xml_tag(c) == "link" and c.get("href")), "")
         if not title or not link:
             continue
-        # video-only stories: the reader can't show them, so they're left out
-        if re.search(r"/(video|videos|live-video|watch)/", link, re.I) or re.match(r"(watch|video|listen)\b\s*[:|-]", title, re.I):
+        # video-only stories, highlight reels and listing pages: the reader can't show them, so they're left out
+        if re.search(r"/(video|videos|live-video|watch|highlights|gallery|photos|podcasts?)/", link, re.I) or re.match(r"(watch|video|listen)\b\s*[:|-]", title, re.I) \
+                or NEWS_JUNK.search(title) or "news.google.com" in link:
             continue
-        src = news_text(e, "source")
+        # Bing News wraps the real address in its own click link: keep only the article's address
+        if "bing.com/news/apiclick" in link:
+            link = (urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url") or [link])[0]
+        src = news_text(e, "source", "Source")
         out.append({"t": title, "s": news_text(e, "description", "summary")[:260], "url": link, "src": src,
                     "at": news_when(news_text(e, "pubDate", "published", "updated", "date")), "img": news_img(e)})
     return out
@@ -747,7 +760,7 @@ def news_og_image(url):
         return NEWS_SEEN_IMG[url]
     img = ""
     try:
-        r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh) gus-dashboard-news/1.0"})
+        r = urllib.request.Request(url, headers={"User-Agent": NEWS_UA})
         with urllib.request.urlopen(r, timeout=10) as resp:
             head = resp.read(200000).decode("utf-8", "ignore")
         m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', head) or \
@@ -765,14 +778,10 @@ def news_build():
     def grab(sec, outlet, url, trusted_only=False):
         try:
             for st in news_feed(url):
-                if trusted_only:   # Google News: "Title - Outlet", outlet in <source>
-                    name = st["src"] or (st["t"].rsplit(" - ", 1)[-1] if " - " in st["t"] else "")
+                if trusted_only:   # Bing News: outlet in <News:Source>
+                    name = st["src"]
                     if not any(name.lower().startswith(t.lower()) for t in NEWS_TRUSTED):
                         continue
-                    st["src"] = name
-                    if " - " in st["t"]:
-                        st["t"] = st["t"].rsplit(" - ", 1)[0]
-                    st["s"] = ""   # Google's summary is just the headline again
                 else:
                     st["src"] = outlet
                 if sec == "miami" and not (NEWS_TEAMS.search(st["t"]) and (NEWS_TEAM_STRICT.search(st["t"] + " " + st["s"]) or trusted_only)):
@@ -783,7 +792,7 @@ def news_build():
         except Exception as x:
             log("news feed error:", outlet, url[:60], x)
     jobs = [(s, o, u, False) for s, o, u in NEWS_FEEDS] + \
-           [(s, "", "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:3d", "hl": "en-US", "gl": "US", "ceid": "US:en"}), True)
+           [(s, "", "https://www.bing.com/news/search?" + urllib.parse.urlencode({"q": q, "format": "rss", "setlang": "en-US", "cc": "US"}), True)
             for s, q in NEWS_SEARCH]
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: grab(*j), jobs))
