@@ -628,6 +628,208 @@ def stations_worker():
 threading.Thread(target=stations_worker, daemon=True).start()
 
 
+# ---------- News: headlines from trusted outlets for the dashboard's newspaper page ----------
+# Every 15 minutes: read each outlet's RSS feed, sort stories into sections, fold together stories that several
+# outlets wrote about the same event (keeping the newest, fullest one and listing the rest), and publish it all as
+# sensor.news_digest. Team and F1 stories also come from Google News searches, kept only from the trusted outlets.
+NEWS_FEEDS = [   # (section, outlet, feed)
+    ("top", "CBS News", "https://www.cbsnews.com/latest/rss/main"),
+    ("top", "ABC News", "https://abcnews.go.com/abcnews/topstories"),
+    ("top", "NPR", "https://feeds.npr.org/1001/rss.xml"),
+    ("top", "CNN", "http://rss.cnn.com/rss/cnn_topstories.rss"),
+    ("us", "Politico", "https://rss.politico.com/politics-news.xml"),
+    ("us", "CBS News", "https://www.cbsnews.com/latest/rss/us"),
+    ("us", "ABC News", "https://abcnews.go.com/abcnews/usheadlines"),
+    ("world", "CBS News", "https://www.cbsnews.com/latest/rss/world"),
+    ("world", "ABC News", "https://abcnews.go.com/abcnews/internationalheadlines"),
+    ("world", "NPR", "https://feeds.npr.org/1004/rss.xml"),
+    ("sports", "ESPN", "https://www.espn.com/espn/rss/news"),
+    ("sports", "CBS Sports", "https://www.cbssports.com/rss/headlines/"),
+    ("miami", "ESPN", "https://www.espn.com/espn/rss/nba/news"),
+    ("miami", "ESPN", "https://www.espn.com/espn/rss/nfl/news"),
+    ("miami", "ESPN", "https://www.espn.com/espn/rss/ncf/news"),
+    ("f1", "Formula 1", "https://www.formula1.com/content/fom-website/en/latest/all.xml"),
+    ("f1", "Autosport", "https://www.autosport.com/rss/f1/news/"),
+    ("ent", "CBS News", "https://www.cbsnews.com/latest/rss/entertainment"),
+    ("ent", "ABC News", "https://abcnews.go.com/abcnews/entertainmentheadlines"),
+]
+NEWS_SEARCH = [   # (section, Google News search) — only trusted outlets are kept
+    ("miami", '"Miami Heat"'), ("miami", '"Miami Dolphins"'), ("miami", '"Miami Hurricanes" football'),
+    ("f1", '"Formula 1"'),
+]
+NEWS_TRUSTED = ["AP News", "Associated Press", "Reuters", "CBS News", "CBS Sports", "ABC News", "NBC News", "CNN", "Politico",
+                "NPR", "ESPN", "The Athletic", "New York Times", "Washington Post", "Wall Street Journal", "BBC", "Bloomberg",
+                "USA Today", "Miami Herald", "Sun Sentinel", "NFL.com", "NBA.com", "Formula 1", "Autosport", "The Race",
+                "Sky Sports", "Variety", "The Hollywood Reporter", "Entertainment Weekly", "Axios", "PBS"]
+NEWS_TEAMS = re.compile(r"\b(heat|dolphins|hurricanes|canes|tua|spoelstra|butler|herro|adebayo|tagovailoa)\b", re.I)
+NEWS_TEAM_STRICT = re.compile(r"\bmiami\b|\bheat\b|\bdolphins\b|\bhurricanes\b", re.I)
+NEWS_STOP = set("a an the and or of to in on for at by with from as is are was were be been it its this that these those "
+                "after before over into about up out new says say said will can could would just more than amid".split())
+NEWS_SEEN_IMG = {}
+
+
+def news_text(e, *names):
+    for n in names:
+        for c in e:
+            if xml_tag(c) == n and (c.text or "").strip():
+                return html.unescape(re.sub(r"<[^>]+>", " ", c.text)).strip()
+    return ""
+
+
+def news_img(e):
+    for c in e.iter():
+        t = xml_tag(c)
+        if t in ("thumbnail", "content") and c.get("url") and not str(c.get("medium", "image")).startswith("video"):
+            return c.get("url")
+        if t == "enclosure" and (c.get("type") or "").startswith("image") and c.get("url"):
+            return c.get("url")
+    m = re.search(r'<img[^>]+src="([^"]+)"', "".join(c.text or "" for c in e if xml_tag(c) in ("description", "encoded")))
+    return m.group(1) if m else ""
+
+
+def news_when(s):
+    import email.utils, datetime
+    s = (s or "").strip()
+    if not s:
+        return 0
+    try:
+        return int(email.utils.parsedate_to_datetime(s).timestamp())
+    except Exception:
+        pass
+    try:
+        return int(datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
+    except Exception:
+        return 0
+
+
+def news_feed(url):
+    r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh) gus-dashboard-news/1.0"})
+    with urllib.request.urlopen(r, timeout=15) as resp:
+        root = ET.fromstring(resp.read())
+    items = [e for e in root.iter() if xml_tag(e) in ("item", "entry")]
+    out = []
+    for e in items[:40]:
+        title = news_text(e, "title")
+        link = news_text(e, "link") or next((c.get("href") for c in e if xml_tag(c) == "link" and c.get("href")), "")
+        if not title or not link:
+            continue
+        src = news_text(e, "source")
+        out.append({"t": title, "s": news_text(e, "description", "summary")[:260], "url": link, "src": src,
+                    "at": news_when(news_text(e, "pubDate", "published", "updated", "date")), "img": news_img(e)})
+    return out
+
+
+def news_words(t):
+    return {w for w in re.findall(r"[a-z0-9']+", t.lower()) if len(w) > 2 and w not in NEWS_STOP}
+
+
+def news_same(a, b):
+    if not a or not b:
+        return False
+    common = len(a & b)
+    return common >= 4 or common / min(len(a), len(b)) >= 0.5
+
+
+def news_og_image(url):
+    if url in NEWS_SEEN_IMG:
+        return NEWS_SEEN_IMG[url]
+    img = ""
+    try:
+        r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh) gus-dashboard-news/1.0"})
+        with urllib.request.urlopen(r, timeout=10) as resp:
+            head = resp.read(200000).decode("utf-8", "ignore")
+        m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', head) or \
+            re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', head)
+        img = html.unescape(m.group(1)) if m else ""
+    except Exception:
+        pass
+    NEWS_SEEN_IMG[url] = img
+    return img
+
+
+def news_build():
+    now = int(time.time())
+    raw = {}   # section -> stories
+    def grab(sec, outlet, url, trusted_only=False):
+        try:
+            for st in news_feed(url):
+                if trusted_only:   # Google News: "Title - Outlet", outlet in <source>
+                    name = st["src"] or (st["t"].rsplit(" - ", 1)[-1] if " - " in st["t"] else "")
+                    if not any(name.lower().startswith(t.lower()) for t in NEWS_TRUSTED):
+                        continue
+                    st["src"] = name
+                    if " - " in st["t"]:
+                        st["t"] = st["t"].rsplit(" - ", 1)[0]
+                    st["s"] = ""   # Google's summary is just the headline again
+                else:
+                    st["src"] = outlet
+                if sec == "miami" and not (NEWS_TEAMS.search(st["t"]) and (NEWS_TEAM_STRICT.search(st["t"] + " " + st["s"]) or trusted_only)):
+                    continue
+                if st["at"] and now - st["at"] > (3 if sec in ("miami", "f1") else 1.5) * 86400:
+                    continue
+                raw.setdefault(sec, []).append(st)
+        except Exception as x:
+            log("news feed error:", outlet, url[:60], x)
+    jobs = [(s, o, u, False) for s, o, u in NEWS_FEEDS] + \
+           [(s, "", "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:3d", "hl": "en-US", "gl": "US", "ceid": "US:en"}), True)
+            for s, q in NEWS_SEARCH]
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        list(ex.map(lambda j: grab(*j), jobs))
+    sections, used = {}, []
+    for sec in ("top", "us", "world", "miami", "f1", "sports", "ent"):
+        groups = []
+        for st in sorted(raw.get(sec, []), key=lambda x: -x["at"]):
+            w = news_words(st["t"])
+            g = next((g for g in groups if news_same(g["w"], w)), None)
+            if g:
+                g["all"].append(st)
+            else:
+                groups.append({"w": w, "all": [st]})
+        out = []
+        for g in groups:
+            # the lead of each group: the newest story, unless an older one tells more (a longer summary)
+            best = max(g["all"], key=lambda x: (len(x["s"]) > 80, x["at"]))
+            seen_src = {best["src"]}
+            more = []
+            for o in g["all"]:
+                if o is not best and o["src"] not in seen_src:
+                    seen_src.add(o["src"])
+                    more.append({"src": o["src"], "url": o["url"], "t": o["t"]})
+            img = best["img"] or next((o["img"] for o in g["all"] if o["img"]), "")
+            # a story already shown in an earlier section isn't repeated (Top stories wins)
+            if any(news_same(g["w"], u) for u in used):
+                continue
+            out.append({"t": best["t"], "s": best["s"], "src": best["src"], "url": best["url"], "at": best["at"] or now,
+                        "img": img, "more": more[:6], "n": len(g["all"])})
+        # stories covered by more outlets rise; within that, newest first
+        out.sort(key=lambda x: (-(min(x["n"], 4)), -x["at"]))
+        out = out[:12]
+        used += [news_words(x["t"]) for x in out]
+        sections[sec] = out
+    for sec in ("top",):   # the lead story gets a picture from its page if the feed had none
+        if sections.get(sec) and not sections[sec][0]["img"]:
+            sections[sec][0]["img"] = news_og_image(sections[sec][0]["url"])
+    return sections
+
+
+def news_worker():
+    while True:
+        try:
+            sec = news_build()
+            total = sum(len(v) for v in sec.values())
+            if total:
+                outlets = sorted({s["src"] for v in sec.values() for s in v})
+                ha("states/sensor.news_digest", {"state": str(total), "attributes": {
+                    "sections": sec, "outlets": outlets, "updated": int(time.time()), "friendly_name": "News digest"}})
+                log("news:", total, "stories from", len(outlets), "outlets")
+        except Exception as x:
+            log("news error:", x)
+        time.sleep(900)
+
+
+threading.Thread(target=news_worker, daemon=True).start()
+
+
 # ---------- tap-to-play for any SiriusXM channel, and saving one to Sonos favorites (the dashboard's channel search) ----------
 # The dashboard leaves a request in sensor.dash_sxm_request; the answer goes back in sensor.sxm_player.
 # The account details each channel needs are copied from a SiriusXM channel already in the Sonos favorites.
