@@ -839,13 +839,12 @@ def news_build():
         used += [news_words(x["t"]) for x in out]
         sections[sec] = out
     # the lead story, and every magazine story, gets a picture from its page if the feed had none
-    need = [sections["top"][0]] if sections.get("top") else []
-    need += [x for m in NEWS_MAG for x in sections.get(m, [])]
-    need = [x for x in need if not x["img"]]
+    # every listed story without a picture in its feed gets its page's main photo (remembered, so each page is read once)
+    need = [x for v in sections.values() for x in v if not x["img"]]
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         for x, img in zip(need, ex.map(lambda x: news_og_image(x["url"]), need)):
             x["img"] = img
-    if len(NEWS_SEEN_IMG) > 600:
+    if len(NEWS_SEEN_IMG) > 1500:
         NEWS_SEEN_IMG.clear()
     return sections
 
