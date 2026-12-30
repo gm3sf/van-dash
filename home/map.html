@@ -29,6 +29,8 @@
   #rvBar{position:absolute;left:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:10px;border-radius:999px;padding:5px 14px 5px 5px;font-size:13px}
   #rvP{width:34px;height:34px;border-radius:50%;border:0;background:var(--ac);color:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer}
   #rvP svg{width:16px;height:16px;fill:currentColor}
+  .rvb{height:30px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+  .rvb:active{background:var(--hair)}
   #pinC{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;display:none;align-items:center;gap:10px;border-radius:18px;padding:9px 9px 9px 16px;width:min(440px,calc(100% - 24px));box-sizing:border-box}
   #pinC.on{display:flex}#pinC .t{flex:1;min-width:0}#pinC b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pinC span{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pinD{color:var(--ac);margin-right:6px;font-style:normal}#pinA{font-style:normal}#pinD:empty{display:none}
@@ -66,7 +68,7 @@
 <div id="dwBar" class="glass"><div class="dwk"><button data-k="pave" class="on">Driveway</button><button data-k="bld">Building</button></div><div id="dwMsg"></div>
   <div class="dwb"><button id="dwClr" style="margin-right:auto">Clear all</button><button id="dwX">Copy saved</button><button id="dwDelS" class="warn">Delete</button><button id="dwU">Undo</button><button id="dwC">Done</button><button id="dwS" class="pri">Save</button></div></div>
 <div id="dwOut" class="glass"><b id="dwOutT">Saved on this device</b><div class="muted">To put it on every screen and in the Macan app, tap Copy and paste it to Claude.</div><textarea id="dwTxt" readonly></textarea><div class="dwb"><button id="dwOk">Close</button><button id="dwCp" class="pri">Copy</button></div></div>
-<div id="rvBar" class="glass"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span></div>
+<div id="rvBar" class="glass"><button id="rvP" aria-label="Pause radar"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span id="rvT">Radar</span><button class="rvb" id="rvL" aria-label="Go to the latest radar">Latest</button><button class="rvb" id="rvS" aria-label="Radar speed">1×</button></div>
 <div id="bar">
   <button class="glass" data-k="pd">Light<br>grey</button>
   <button class="glass" data-k="md">Slate<br>blue</button>
@@ -114,22 +116,28 @@ $('zIn').onclick=()=>map.zoomIn();$('zOut').onclick=()=>map.zoomOut();
 $('meB').onclick=()=>map.flyTo({center:HOME,zoom:Math.max(map.getZoom(),8),pitch:map.getPitch(),duration:1200});
 function topSym(){const l=map.getStyle().layers.find(x=>x.type==='symbol');return l?l.id:undefined}
 /* ---- rain radar (RainViewer), animated like Macan Dash ---- */
-let rdOn=ls.get('homeMapRadar',true),RV=null,rI=0,rPlay=true,rLast=0;
+let rdOn=ls.get('homeMapRadar',true),RV=null,rI=0,rPlay=true,rLast=0,rSpd=ls.get('homeMapRadarSpd',1);
 function rvLoad(){if(RV&&Date.now()-RV.at<600000)return Promise.resolve(RV);
   return fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(j=>{rvDrop();RV={host:j.host||'https://tilecache.rainviewer.com',fr:(j.radar&&j.radar.past||[]).concat(j.radar&&j.radar.nowcast||[]),at:Date.now()};rI=RV.fr.length-1;rvAdd();return RV})
   .catch(()=>{$('rvT').textContent='Radar offline'})}
 function rvDrop(){for(let i=0;i<12;i++){try{if(map.getLayer('rv'+i))map.removeLayer('rv'+i);if(map.getSource('rv'+i))map.removeSource('rv'+i)}catch(e){}}}
 function rvAdd(){if(!rdOn||!RV||!ready())return;RV.fr.forEach((f,i)=>{const id='rv'+i;if(map.getSource(id))return;
   try{map.addSource(id,{type:'raster',tiles:[RV.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'],tileSize:256,maxzoom:7,attribution:'RainViewer'});
-    map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:650,delay:0},'raster-fade-duration':0}},topSym())}catch(e){}});rvShow()}
+    map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:Math.round(650/rSpd),delay:0},'raster-fade-duration':0}},topSym())}catch(e){}});rvShow()}
 function rvShow(){if(!RV||!RV.fr.length)return;RV.fr.forEach((f,i)=>{try{map.setPaintProperty('rv'+i,'raster-opacity',i===rI?0.72:0)}catch(e){}});
   const f=RV.fr[rI],d=new Date(f.time*1000),ago=Math.round((Date.now()/1000-f.time)/60);
   $('rvT').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(rI===RV.fr.length-1?' · latest':' · '+ago+' min ago')}
-setInterval(()=>{if(!rdOn||!RV||!rPlay||document.hidden)return;const now=Date.now(),last=rI===RV.fr.length-1;if(now-rLast>=(last?1600:650)){rLast=now;rI=(rI+1)%RV.fr.length;rvShow()}},200);
+setInterval(()=>{if(!rdOn||!RV||!rPlay||document.hidden)return;const now=Date.now(),last=rI===RV.fr.length-1;if(now-rLast>=(last?1600:650)/rSpd){rLast=now;rI=(rI+1)%RV.fr.length;rvShow()}},200);
 setInterval(()=>{if(rdOn){RV=null;rvLoad()}},300000);
 function rvSync(){$('rdB').classList.toggle('on',rdOn);$('rvBar').style.display=rdOn?'flex':'none';document.body.classList.toggle('rvOn',rdOn);if(rdOn)rvLoad().then(rvAdd);else rvDrop()}
 $('rdB').onclick=()=>{rdOn=!rdOn;ls.set('homeMapRadar',rdOn);rvSync()};
-$('rvP').onclick=()=>{rPlay=!rPlay;$('rvP').querySelector('path').setAttribute('d',rPlay?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5v14l11-7z')};
+const rvPaintP=()=>$('rvP').querySelector('path').setAttribute('d',rPlay?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5v14l11-7z');
+$('rvP').onclick=()=>{rPlay=!rPlay;rvPaintP()};
+// Latest: jump to the newest picture and stop there (play starts the loop again); speed: 1x, 2x, 3x, remembered
+$('rvL').onclick=()=>{if(!RV||!RV.fr.length)return;rPlay=false;rvPaintP();rI=RV.fr.length-1;rvShow()};
+const rvPaintS=()=>{$('rvS').textContent=rSpd+'×'};rvPaintS();
+const rvFade=()=>{if(RV)RV.fr.forEach((f,i)=>{try{map.setPaintProperty('rv'+i,'raster-opacity-transition',{duration:Math.round(650/rSpd),delay:0})}catch(e){}})};
+$('rvS').onclick=()=>{rSpd=rSpd%3+1;ls.set('homeMapRadarSpd',rSpd);rvPaintS();rvFade()};
 rvSync();
 /* ---- traffic (TomTom), same as Macan Dash ---- */
 let trOn=ls.get('homeMapTraf',false);
