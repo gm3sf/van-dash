@@ -652,7 +652,16 @@ NEWS_FEEDS = [   # (section, outlet, feed)
     ("f1", "Autosport", "https://www.autosport.com/rss/f1/news/"),
     ("ent", "CBS News", "https://www.cbsnews.com/latest/rss/entertainment"),
     ("ent", "ABC News", "https://abcnews.go.com/abcnews/entertainmentheadlines"),
+    ("gear", "Uncrate", "https://uncrate.com/feed/"),
+    ("gear", "Engadget", "https://www.engadget.com/rss.xml"),
+    ("gear", "HiConsumption", "https://hiconsumption.com/feed/"),
+    ("cars", "Road & Track", "https://www.roadandtrack.com/rss/all.xml/"),
+    ("cars", "Car and Driver", "https://www.caranddriver.com/rss/all.xml/"),
+    ("cars", "Hagerty", "https://www.hagerty.com/media/feed/"),
+    ("cars", "Petrolicious", "https://petrolicious.com/blogs/articles.atom"),
+    ("cars", "Flatsixes", "https://flatsixes.com/feed/"),
 ]
+NEWS_MAG = ("gear", "cars")   # picture-led magazine tabs: older stories allowed, every story gets a photo if its page has one
 NEWS_SEARCH = [   # (section, Google News search) — only trusted outlets are kept
     ("miami", '"Miami Heat"'), ("miami", '"Miami Dolphins"'), ("miami", '"Miami Hurricanes" football'),
     ("f1", '"Formula 1"'),
@@ -765,7 +774,7 @@ def news_build():
                     st["src"] = outlet
                 if sec == "miami" and not (NEWS_TEAMS.search(st["t"]) and (NEWS_TEAM_STRICT.search(st["t"] + " " + st["s"]) or trusted_only)):
                     continue
-                if st["at"] and now - st["at"] > (3 if sec in ("miami", "f1") else 1.5) * 86400:
+                if st["at"] and now - st["at"] > (5 if sec in NEWS_MAG else 3 if sec in ("miami", "f1") else 1.5) * 86400:
                     continue
                 raw.setdefault(sec, []).append(st)
         except Exception as x:
@@ -776,7 +785,7 @@ def news_build():
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: grab(*j), jobs))
     sections, used = {}, []
-    for sec in ("top", "us", "world", "miami", "f1", "sports", "ent"):
+    for sec in ("top", "us", "world", "miami", "f1", "sports", "ent") + NEWS_MAG:
         groups = []
         for st in sorted(raw.get(sec, []), key=lambda x: -x["at"]):
             w = news_words(st["t"])
@@ -797,18 +806,27 @@ def news_build():
                     more.append({"src": o["src"], "url": o["url"], "t": o["t"]})
             img = best["img"] or next((o["img"] for o in g["all"] if o["img"]), "")
             # a story already shown in an earlier section isn't repeated (Top stories wins)
-            if any(news_same(g["w"], u) for u in used):
+            if sec not in NEWS_MAG and any(news_same(g["w"], u) for u in used):
                 continue
             out.append({"t": best["t"], "s": best["s"], "src": best["src"], "url": best["url"], "at": best["at"] or now,
                         "img": img, "more": more[:6], "n": len(g["all"])})
         # stories covered by more outlets rise; within that, newest first
-        out.sort(key=lambda x: (-(min(x["n"], 4)), -x["at"]))
+        if sec in NEWS_MAG:   # magazine tabs: newest first, mixing the sites
+            out.sort(key=lambda x: -x["at"])
+        else:
+            out.sort(key=lambda x: (-(min(x["n"], 4)), -x["at"]))
         out = out[:12]
         used += [news_words(x["t"]) for x in out]
         sections[sec] = out
-    for sec in ("top",):   # the lead story gets a picture from its page if the feed had none
-        if sections.get(sec) and not sections[sec][0]["img"]:
-            sections[sec][0]["img"] = news_og_image(sections[sec][0]["url"])
+    # the lead story, and every magazine story, gets a picture from its page if the feed had none
+    need = [sections["top"][0]] if sections.get("top") else []
+    need += [x for m in NEWS_MAG for x in sections.get(m, [])]
+    need = [x for x in need if not x["img"]]
+    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+        for x, img in zip(need, ex.map(lambda x: news_og_image(x["url"]), need)):
+            x["img"] = img
+    if len(NEWS_SEEN_IMG) > 600:
+        NEWS_SEEN_IMG.clear()
     return sections
 
 

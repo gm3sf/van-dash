@@ -889,6 +889,10 @@ html.rmopen:not(.guest) .detail{padding-top:6px!important}}
   .nwsrc{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
   .nwmore{font:inherit;font-size:11px;letter-spacing:0;text-transform:none;color:var(--accent);border:1px solid var(--accent);background:none;border-radius:999px;padding:1px 8px;cursor:pointer}
   .nwalso{margin:6px 0 2px;display:flex;flex-direction:column;gap:5px}.nwalso a{font-size:13px;color:var(--ink);text-decoration:none;line-height:1.3}.nwalso a b{color:var(--accent);font-weight:600;margin-right:4px}
+.nwmag{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-top:16px}.nwcard{cursor:pointer}.nwcard.big{grid-column:span 3;display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:center}
+  .nwcimg{aspect-ratio:3/2;border-radius:8px;background:var(--hair) center/cover}.nwcard.big .nwcimg{aspect-ratio:16/9}
+  .nwcard h4{text-transform:none;letter-spacing:normal;font-family:Georgia,serif;font-size:16px;line-height:1.25;margin:9px 0 5px;font-weight:700;color:var(--ink)}.nwcard.big h4{font-size:28px;line-height:1.15;margin-top:0}.nwcard p{font-size:14.5px;line-height:1.5;color:var(--soft);margin:0 0 8px}
+  @media(max-width:700px){.nwmag{grid-template-columns:1fr 1fr;gap:14px}.nwcard.big{grid-column:span 2;display:block}.nwcard.big h4{font-size:22px;margin-top:10px}.nwcard h4{font-size:14px}}
   @media(max-width:700px){.nwgrid{grid-template-columns:1fr;gap:6px}.nwcol+.nwcol{border-left:0;padding-left:0}.nwmast h1{font-size:28px}.nwmast span{display:none}.nwimg{height:190px}}
   .fnm{flex:1;min-width:0}.fwho{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);color:var(--ink);opacity:.55}.fwho svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .fwhobar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px 10px 64px;font-size:13px}.fwhobar span{opacity:.6;margin-right:2px}.fwhobar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink)}.fwhobar button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
@@ -1310,7 +1314,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 10:50a</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:00a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2987,7 +2991,7 @@ function saveEdit(){const e=sceneSheet.edit,n=$('scName').value.trim()||e.name;s
 let busy=0; // skip re-render while a slider is being dragged
 /* ---------- News: a newspaper page from sensor.news_digest (the hub reads trusted outlets' feeds every 15 minutes,
    folds together stories several outlets wrote about the same event, and keeps the newest, fullest one) ---------- */
-const NEWS_SECS=[['top','Top stories'],['world','World'],['us','U.S.'],['miami','Miami teams'],['f1','Formula 1'],['sports','Sports'],['ent','Entertainment']];
+const NEWS_SECS=[['top','Top stories'],['world','World'],['us','U.S.'],['miami','Miami teams'],['f1','Formula 1'],['sports','Sports'],['ent','Entertainment'],['cars','Cars'],['gear','Gear']];
 let NEWS_TAB='top',NEWS_OPEN={};try{NEWS_TAB=localStorage.getItem('newsTab')||'top'}catch(e){}
 function nwAgo(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' d ago'}
 function nwStory(x,kind,key){const more=(x.more||[]).length,open=NEWS_OPEN[key];
@@ -3005,6 +3009,8 @@ function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},s
     body=`<div class="nwgrid"><div>${t[0]?nwStory(t[0],'lead','top0'):''}</div>
       <div class="nwcol">${col('Miami teams',L('miami').slice(0,3),'thumb','miami')}${col('Formula 1',L('f1').slice(0,2),'thumb','f1')}</div>
       <div class="nwcol">${col('Top stories',t.slice(1,5),'text','top1')}${col('Entertainment',L('ent').slice(0,2),'text','ent')}</div></div>`}
+  else if(NEWS_TAB==='cars'||NEWS_TAB==='gear'){const t=L(NEWS_TAB);   // magazine layout: one big photo story, then a grid of photo cards
+    body=`<div class="nwmag">${t.map((x,i)=>`<article class="nwcard${i===0?' big':''}" onclick="window.open('${esc(x.url).replace(/'/g,'%27')}','_blank','noopener')"><div class="nwcimg" style="${x.img?`background-image:url('${esc(x.img)}')`:''}"></div><div class="nwctx"><h4>${esc(x.t)}</h4>${i===0&&x.s?`<p>${esc(x.s)}</p>`:''}<div class="nwsrc">${esc(x.src)} · ${nwAgo(x.at)}</div></div></article>`).join('')}</div>`}
   else{const t=L(NEWS_TAB),half=Math.ceil((t.length-1)/2);
     body=`<div class="nwgrid"><div>${t[0]?nwStory(t[0],'lead',NEWS_TAB+'0'):''}</div>
       <div class="nwcol">${t.slice(1,1+half).map((x,i)=>nwStory(x,'thumb',NEWS_TAB+'a'+i)).join('')}</div>
