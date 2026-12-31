@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 9:56p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 9:57p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6936,13 +6936,13 @@ try{if(localStorage.getItem('simple')==='1')setOn(true)}catch(e){}placeRow();
     const ph=left<=0?'hny':left<=10000?'ten':now>=start?'phil':left<=15*60000?'soon':'far';
     if(ph!==lastPh){if(ph==='soon'||ph==='ten'||ph==='hny')big=big===false&&now-shut<20000?false:true;if(ph==='hny'){big=true;confetti()}lastPh=ph}
     el.hidden=false;const isBig=big===true||(big===null&&ph!=='far');el.classList.toggle('big',isBig);el.classList.toggle('hit',ph==='hny');
-    const tag=ev.test?'Drum fill test':'Drum fill countdown';
+    const tag=ev.test?'Countdown to Phil · test':'Countdown to Phil';
     if(!isBig){el.innerHTML=`<div class="nyb"><svg viewBox="0 0 24 24"><path d="M4 20 L13 7"/><path d="M20 20 L11 7"/><circle cx="13" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/></svg><div><small>${tag}</small><b>${left>0?fmtLong(left):'Happy New Year!'}</b></div></div>`;return}
     let body;
     if(ph==='hny')body=`${STX}<div class="nyhny">Happy New Year ${yr}!</div><p>${ev.test?'Test run: that was the drum fill. See you at midnight tomorrow.':'Cue the drums.'}</p>`;
     else if(ph==='ten')body=`<h3>${tag}</h3><div class="nyt ten">${Math.ceil(left/1000)}</div><p>Here it comes…</p>`;
     else if(ph==='phil')body=`${STX}<h3>Phil's warming up…</h3><div class="nyt">${fmt(left)}</div><p>“In the Air Tonight” is playing. The drum fill hits right on ${ev.test?'the test time':'midnight'}.</p>`;
-    else body=`${STX}<h3>${ev.test?'The drum fill countdown · test':'The drum fill countdown'}</h3><div class="nyt">${fmt(left)}</div><p>${ev.test?'The song starts at '+new Date(start).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'Phil Collins starts at 11:56:20 PM'} · the drums land on ${ev.test?new Date(ev.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'midnight'}</p>`;
+    else body=`${STX}<h3>${tag}</h3><div class="nyt">${fmt(left)}</div><p>${ev.test?'The song starts at '+new Date(start).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'Phil Collins starts at 11:56:20 PM'} · the drums land on ${ev.test?new Date(ev.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'midnight'}</p>`;
     el.innerHTML=`<div class="nyw">${body}<button class="nyx" aria-label="Make it small">✕</button></div>`}
   paint();setInterval(paint,250)})();
 </script>
