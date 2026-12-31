@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2941,6 +2941,7 @@ async function lyrLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=(html,cls)=
     let r=await fetch('https://lrclib.net/api/get?'+q);let j=r.ok?await r.json():null;
     if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:t,artist_name:ar}));j=r.ok?await r.json():null}   // without album/length, which can mismatch
     if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:t,artist_name:ar}));const L=r.ok?await r.json():[];j=(L||[]).find(x=>x.plainLyrics)||(L||[]).find(x=>x.instrumental)||null}
+    if((!j||(!j.plainLyrics&&!j.instrumental))&&!/^the\s/i.test(ar)){r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:t,artist_name:'The '+ar}));j=r.ok?await r.json():null}   // "Police" → "The Police"
     if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q:t+' '+ar}));const L=r.ok?await r.json():[];j=(L||[]).find(x=>x.plainLyrics)||null}   // loose search
     if(j){inst=!!j.instrumental;txt=j.plainLyrics||''}}catch(e){}
   const v=inst?{h:'Instrumental',c:'none'}:txt?{h:txt.split(/\n\s*\n/).map(st=>'<p>'+esc(st).replace(/\n/g,'<br>')+'</p>').join(''),c:''}:{h:'No lyrics found for this song.',c:'none'};
@@ -2962,7 +2963,8 @@ async function fctLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=h=>{const x
   const isBand=p=>{const x=String(p.extract||'');return !p.missing&&!/may refer to|disambiguation/i.test(x.slice(0,300))&&MUS.test(x.slice(0,260))},base=p=>low(p.title).replace(/\s*\(.*\)$/,'');
   const byTitle=async L=>{const r=await fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',titles:L.join('|'),prop:'extracts',exintro:'1',explaintext:'1',exlimit:'20',redirects:'1'}));
     const j=r.ok?await r.json():null,pg=Object.values((j&&j.query&&j.query.pages)||{});return L.map(t=>pg.find(p=>low(p.title)===low(t))||pg.find(p=>{const rd=((j.query.redirects)||[]).find(x=>low(x.from)===low(t));return rd&&p.title===rd.to})).filter(Boolean)};
-  try{const tries=['band','duo','musician','singer','rapper','group','American band','British band','Canadian band'].map(w=>ar+' ('+w+')').concat([ar]);
+  try{const names=/^the\s/i.test(ar)?[ar]:[ar,'The '+ar];   // SiriusXM says "Police" for The Police
+    const tries=names.flatMap(n=>['band','duo','musician','singer','rapper','group','American band','British band','Canadian band'].map(w=>n+' ('+w+')').concat([n]));
     band=(await byTitle(tries)).find(isBand);
     if(!band)for(const q of [ar+' band',ar+' musician']){const A=await wiki(q);band=A.find(p=>base(p)===low(ar)&&isBand(p));if(band)break}
     const last=low(ar).split(' ').slice(-1)[0],isSong=p=>base(p)===low(t)&&/\b(song|single|track|recorded)\b/i.test(p.extract||'')&&low(p.extract||'').includes(last);
@@ -2990,7 +2992,8 @@ function renderMusicTile(){
   // what the big cover window shows: the original album's front and back (Cover Art Archive) when the script found them,
   // otherwise a large copy of the cover (for SiriusXM the song's album, not the channel logo)
   const mine=yA&&(xm||lead(NP_SPK)===L.entity_id&&yA.title===a.media_title);
-  mBig=on?{t:xm?xm.title:chName(a.media_title||''),ar:(xm?xm.artist:a.media_artist)||'',yr:mine&&yA.year||'',al:xm?'':(a.media_album_name||''),dur:xm?0:(a.media_duration||0),
+  mBig=on?{t:xm?String(xm.title||'').replace(/\s*\(\s*'?\d{2}\s*\)\s*$/,''):chName(a.media_title||''),   // SiriusXM adds the year: "Song (84)"
+    ar:(xm?xm.artist:a.media_artist)||'',yr:mine&&yA.year||'',al:xm?'':(a.media_album_name||''),dur:xm?0:(a.media_duration||0),
     pics:mine&&yA.front_hi?[yA.front_hi,yA.back_hi].filter(Boolean):[bigArt(xm?(mine&&yA.entity_picture)||art:art)].filter(Boolean)}:null;
   if($('cvsheet'))coverPaint();
   // one slider per room playing together, your room first; leave them alone while a finger is on one
@@ -6926,7 +6929,8 @@ try{if(localStorage.getItem('simple')==='1')setOn(true)}catch(e){}placeRow();
 // ---- New Year's drum-fill countdown: a small badge all the time, the big window in the last 15 minutes, confetti on the drum hit ----
 (()=>{const NY=new Date('2027-01-01T00:00:00-08:00').getTime();
   // the hub tells us a test run's drum time (sensor.drum_fill); otherwise it's midnight
-  const evs=()=>{const d=S['sensor.drum_fill'],a=d&&d.attributes,out=[];if(a&&a.test&&a.drum)out.push({t:a.drum,test:1,aud:a.audible});out.push({t:NY});return out};
+  const seen={};   // a test this page watched counting down; an old test's time left in Home Assistant is ignored on reload
+  const evs=()=>{const d=S['sensor.drum_fill'],a=d&&d.attributes,out=[];if(a&&a.test&&a.drum){if(Date.now()<a.drum)seen[a.drum]=1;if(seen[a.drum])out.push({t:a.drum,test:1,aud:a.audible})}out.push({t:NY});return out};
   const INTO=220000,el=document.getElementById('nye');let big=null,shut=0,conf=null,lastPh='';
   const STX='<svg class="sticks" viewBox="0 0 120 60"><path d="M10 52 L62 14"/><path d="M110 52 L58 14"/><circle cx="62" cy="13" r="4"/><circle cx="58" cy="13" r="4"/><ellipse cx="60" cy="54" rx="46" ry="5" opacity=".5"/></svg>';
   const two=n=>String(n).padStart(2,'0');

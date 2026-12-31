@@ -1170,9 +1170,9 @@ def drum_run(when, label, jump=0.0):
             err = a - want(tm)
             got = target + (tm - ts) - a          # the delay this jump really had
             if 0 < got < 10:
-                lag = got
+                lag = (lag + got) / 2 if k else got   # it varies by a second or so: aim at the average
             log("drum fill: jump %d took %.1fs; song %+.2fs off" % (k + 1, got, err))
-            if abs(err) < 0.35:
+            if abs(err) < 0.6 or k >= 4:   # close enough (the jump delay itself varies ±1 s), and at most 5 jumps
                 log("drum fill: locked in; drums at %s" % time.strftime("%H:%M:%S", time.localtime(when)))
                 break
             if when - time.time() < (150 if jump == 0 else lag + 12):   # jumps only in the quiet intro
