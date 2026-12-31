@@ -1050,9 +1050,10 @@ threading.Thread(target=news_worker, daemon=True).start()
 # ---- New Year's drum fill: "In the Air Tonight" started so Phil's drum fill lands right on the moment ----
 # The fill comes 3:40 into the song. The rooms are grouped at his volumes a minute early, the song is started from
 # his Sonos favorites (a beat early, for Sonos's start-up), then its position is checked and nudged if it's off.
-DRUM_TIMES = [(2026, 12, 30, 22, 5, 0, "test"), (2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
+DRUM_TIMES = [(2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
+DRUM_TEST_UNTIL = (2026, 12, 30, 23, 30, 0)   # until then, each hub start runs a quick test: the drums ~100 s later
 DRUM_INTO = 220.0          # seconds into the song
-DRUM_ROOMS = [("kitchen", 13), ("living room", 16), ("den", 12), ("master bath", 22), ("guest bath", 24), ("gym", 15)]   # every speaker with "gym" in its name
+DRUM_ROOMS = [("kitchen", 13), ("living room", 16)]
 DRUM_SONG = re.compile(r"in the air tonight", re.I)
 
 
@@ -1078,87 +1079,103 @@ def drum_players():
     return out
 
 
-def drum_run(when, label):
-    """A minute early the song is started with every room muted, so the Sonos has already switched over to Spotify and
-    loaded it. At the start time it jumps back to the top and unmutes, then its position is checked and nudged."""
-    start = when - DRUM_INTO
+def drum_run(when, label, jump=0.0):
+    """Lands Phil's drum fill (3:40 in) on `when`. The song is loaded muted ahead of time (the Sonos switch-over to Spotify
+    takes seconds), then jumped to `jump` (the top; the test jumps in near the end) and unmuted. Every jump makes the Sonos
+    re-buffer for a few seconds, so the hub measures that delay and aims ahead by it, repeating until the song is within a
+    third of a second, all done well before the drums."""
+    import datetime
     svc = lambda name, data: ha("services/media_player/" + name, data)
-    def each(fn, ids):   # the same call to every speaker at once
+    want = lambda t: DRUM_INTO - (when - t)          # where the song should be at time t
+    audible = when - (DRUM_INTO - jump)              # when it should be heard from `jump`
+    def each(fn, ids):
         ts = [threading.Thread(target=fn, args=(e,), daemon=True) for e in ids]
         [t.start() for t in ts]
         [t.join(4) for t in ts]
+    def mute(e, on=True):
+        try:
+            svc("volume_mute", {"entity_id": e, "is_volume_muted": on})
+        except Exception as x:
+            log("drum fill: couldn't", "mute" if on else "unmute", e, x)
+    def where(lead):
+        st = ha("states/" + lead) or {}
+        a = st.get("attributes", {})
+        pos, upd = a.get("media_position"), a.get("media_position_updated_at")
+        if pos is None or not upd:
+            return None
+        at = datetime.datetime.fromisoformat(upd.replace("Z", "+00:00")).timestamp()
+        return pos + (time.time() - at) if st.get("state") == "playing" else pos
     try:
+        ha("states/sensor.drum_fill", {"state": label, "attributes": {"drum": int(when * 1000), "audible": int(audible * 1000), "test": label == "test"}})
         players = drum_players()
         if not players:
             return
-        lead = players[0][0]["entity_id"]
-        ids = [p[0]["entity_id"] for p in players]
+        lead, ids = players[0][0]["entity_id"], [p[0]["entity_id"] for p in players]
         song = next((x for x in players[0][0]["attributes"].get("source_list", []) if DRUM_SONG.search(x)), None)
         if not song:
             log("drum fill: 'In the Air Tonight' isn't in the Sonos favorites")
             return
-        log("drum fill (%s): speakers %s" % (label, ", ".join(ids)))
+        log("drum fill (%s): speakers %s; drums at %s" % (label, ", ".join(ids), time.strftime("%H:%M:%S", time.localtime(when))))
         if len(ids) > 1:
             try:
                 svc("join", {"entity_id": lead, "group_members": ids[1:]})
             except Exception as x:
                 log("drum fill: grouping error", x)
-        time.sleep(3)
-        def mute(e, on=True):
-            try:
-                svc("volume_mute", {"entity_id": e, "is_volume_muted": on})
-            except Exception as x:
-                log("drum fill: couldn't", "mute" if on else "unmute", e, x)
+        time.sleep(2)
         each(mute, ids)
-        for st, vol in players:   # a speaker with a fixed volume (the Den Connect) just keeps its own
+        for st, vol in players:
             try:
                 svc("volume_set", {"entity_id": st["entity_id"], "volume_level": vol / 100})
             except Exception as x:
                 log("drum fill: volume not set for", st["entity_id"], x)
-        while time.time() < start - 60:
+        while time.time() < audible - 40:
             time.sleep(0.2)
-        svc("select_source", {"entity_id": lead, "source": song})   # muted: the switch-over happens now, not at the start
-        log("drum fill: song loaded (muted); it starts for real at", time.strftime("%H:%M:%S", time.localtime(start)))
-        time.sleep(4)
+        svc("select_source", {"entity_id": lead, "source": song})   # muted: the switch-over happens now
+        log("drum fill: song loaded (muted)")
+        time.sleep(5)
         if (ha("states/" + lead) or {}).get("state") != "playing":
             svc("media_play", {"entity_id": lead})
-        while time.time() < start - 0.35:   # the seek takes a moment to land
-            time.sleep(0.02)
-        svc("media_seek", {"entity_id": lead, "seek_position": 0})
-        each(lambda e: mute(e, False), ids)
-        log("drum fill: playing from the top at", time.strftime("%H:%M:%S"))
-        import datetime
-        for _ in range(3):   # check where the song really is and nudge it so the fill lands on the moment
-            time.sleep(6)
-            st = ha("states/" + lead) or {}
-            a = st.get("attributes", {})
-            pos, upd = a.get("media_position"), a.get("media_position_updated_at")
-            if pos is None or not upd:
+        lag = 3.0   # how long a jump takes to be heard; learned below
+        for k in range(10):
+            if k == 0:   # the first jump: to `jump`, timed so it's heard right on `audible`
+                while time.time() < audible - lag:
+                    time.sleep(0.02)
+            ts = time.time()
+            target = max(0.0, want(ts + lag))
+            svc("media_seek", {"entity_id": lead, "seek_position": round(target, 2)})
+            if k == 0:
+                each(lambda e: mute(e, False), ids)
+            time.sleep(lag + 3)
+            tm, a = time.time(), where(lead)
+            if a is None:
                 continue
-            try:
-                at = datetime.datetime.fromisoformat(upd.replace("Z", "+00:00")).timestamp()
-            except Exception:
-                continue
-            now = time.time()
-            actual = pos + (now - at) if st.get("state") == "playing" else pos
-            want = now - start
-            log("drum fill: song at %.1fs, should be %.1fs" % (actual, want))
-            if abs(actual - want) < 0.5:
+            err = a - want(tm)
+            got = target + (tm - ts) - a          # the delay this jump really had
+            if 0 < got < 10:
+                lag = got
+            log("drum fill: jump %d took %.1fs; song %+.2fs off" % (k + 1, got, err))
+            if abs(err) < 0.35:
+                log("drum fill: locked in; drums at %s" % time.strftime("%H:%M:%S", time.localtime(when)))
                 break
-            svc("media_seek", {"entity_id": lead, "seek_position": round(want + 0.35, 1)})
+            if when - time.time() < lag + 12:   # never jump close to the drums
+                break
     except Exception as x:
         log("drum fill error:", x)
 
 
 def drum_worker():
     done = set()
+    tu = time.mktime(DRUM_TEST_UNTIL + (0, 0, -1))
+    if time.time() < tu:   # quick test on each hub start tonight: jump in 45 s before the drums, drums ~100 s from now
+        t = time.time() + 100
+        threading.Thread(target=drum_run, args=(t, "test", DRUM_INTO - 45), daemon=True).start()
     while True:
         now = time.time()
         for y, mo, d, h, mi, se, label in DRUM_TIMES:
             when = time.mktime((y, mo, d, h, mi, se, 0, 0, -1))
-            if label in done or now > when - DRUM_INTO + 5:
+            if label in done or now > when - DRUM_INTO - 30:
                 continue
-            if when - DRUM_INTO - now < 100:   # get ready well before the muted pre-start (a minute before the song)
+            if when - DRUM_INTO - now < 90:   # get ready before the muted pre-load (40 s before the song)
                 done.add(label)
                 threading.Thread(target=drum_run, args=(when, label), daemon=True).start()
         time.sleep(5)

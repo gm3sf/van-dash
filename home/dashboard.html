@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 9:57p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 10:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6920,7 +6920,9 @@ try{if(localStorage.getItem('simple')==='1')setOn(true)}catch(e){}placeRow();
 </style>
 <script>
 // ---- New Year's drum-fill countdown: a small badge all the time, the big window in the last 15 minutes, confetti on the drum hit ----
-(()=>{const EV=[{t:new Date('2026-12-30T22:05:00-08:00').getTime(),test:1},{t:new Date('2027-01-01T00:00:00-08:00').getTime()}];
+(()=>{const NY=new Date('2027-01-01T00:00:00-08:00').getTime();
+  // the hub tells us a test run's drum time (sensor.drum_fill); otherwise it's midnight
+  const evs=()=>{const d=S['sensor.drum_fill'],a=d&&d.attributes,out=[];if(a&&a.test&&a.drum)out.push({t:a.drum,test:1,aud:a.audible});out.push({t:NY});return out};
   const INTO=220000,el=document.getElementById('nye');let big=null,shut=0,conf=null,lastPh='';
   const STX='<svg class="sticks" viewBox="0 0 120 60"><path d="M10 52 L62 14"/><path d="M110 52 L58 14"/><circle cx="62" cy="13" r="4"/><circle cx="58" cy="13" r="4"/><ellipse cx="60" cy="54" rx="46" ry="5" opacity=".5"/></svg>';
   const two=n=>String(n).padStart(2,'0');
@@ -6931,8 +6933,8 @@ try{if(localStorage.getItem('simple')==='1')setOn(true)}catch(e){}placeRow();
     const t0=performance.now();conf=c;(function f(t){g.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=H*.00035;p.vx*=.995;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2.4,p.r*2,p.r/1.2);g.restore()});
       if(t-t0<9000)requestAnimationFrame(f);else{c.remove();conf=null}})(t0)}
   el.addEventListener('click',e=>{if(e.target.closest('.nyx')){big=false;shut=Date.now();paint();return}if(!el.classList.contains('big')){big=true;paint()}});
-  function paint(){const now=Date.now(),ev=EV.find(e=>now<e.t+60000);if(!ev||document.documentElement.classList.contains('guest')&&false){el.hidden=true;return}
-    const left=ev.t-now,start=ev.t-INTO,yr=new Date(ev.t).getFullYear()+(ev.test?1:0);
+  function paint(){const now=Date.now(),ev=evs().find(e=>now<e.t+60000);if(!ev||document.documentElement.classList.contains('guest')&&false){el.hidden=true;return}
+    const left=ev.t-now,start=ev.aud||ev.t-INTO,yr=new Date(ev.t).getFullYear()+(ev.test?1:0);
     const ph=left<=0?'hny':left<=10000?'ten':now>=start?'phil':left<=15*60000?'soon':'far';
     if(ph!==lastPh){if(ph==='soon'||ph==='ten'||ph==='hny')big=big===false&&now-shut<20000?false:true;if(ph==='hny'){big=true;confetti()}lastPh=ph}
     el.hidden=false;const isBig=big===true||(big===null&&ph!=='far');el.classList.toggle('big',isBig);el.classList.toggle('hit',ph==='hny');
