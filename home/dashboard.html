@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -6905,56 +6905,6 @@ let wT=-1,wS=0;setInterval(()=>{if(!on())return;const v=document.getElementById(
   if(v.currentTime===wT){wS+=3;if(wS>=9){wS=0;try{loadGate()}catch(e){}}}else{wS=0;wT=v.currentTime}},3000);
 try{if(localStorage.getItem('simple')==='1')setOn(true)}catch(e){}placeRow();
 })();
-</script>
-<div id="nye" class="nye" hidden></div>
-<style>
-  .nye{position:fixed;z-index:95;right:18px;bottom:18px;font-variant-numeric:tabular-nums;color:#fff;cursor:pointer;-webkit-user-select:none;user-select:none}
-  .nye .nyb{display:flex;align-items:center;gap:10px;background:rgba(14,16,22,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 16px 8px 12px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-  .nye .nyb svg{width:22px;height:22px;fill:none;stroke:#f4c45a;stroke-width:1.6;stroke-linecap:round}
-  .nye .nyb small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-  .nye .nyb b{font-size:18px;font-weight:600;letter-spacing:.02em}
-  .nye.big{inset:0;right:auto;bottom:auto;width:100vw;height:100vh;display:grid;place-items:center;background:rgba(8,9,13,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:default}
-  .nye .nyw{position:relative;text-align:center;background:linear-gradient(160deg,#17191f,#0c0d11);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:34px 54px 38px;min-width:min(560px,86vw);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
-  .nye .nyw h3{margin:0 0 4px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#f4c45a;font-weight:600}
-  .nye .nyw p{margin:0;color:rgba(255,255,255,.65);font-size:15px}
-  .nye .nyt{font-size:clamp(64px,13vw,150px);font-weight:200;line-height:1.05;margin:10px 0 6px;letter-spacing:.01em}
-  .nye .nyt.ten{font-size:clamp(120px,30vw,300px);font-weight:600;color:#f4c45a}
-  .nye .nyw .sticks{width:120px;height:60px;margin:0 auto 6px;display:block;fill:none;stroke:#f4c45a;stroke-width:3;stroke-linecap:round}
-  .nye.hit .sticks{animation:nyhit .18s ease-in-out infinite alternate}@keyframes nyhit{to{transform:rotate(-8deg) translateY(4px)}}
-  .nye .nyx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer}
-  .nye .nyhny{font-size:clamp(46px,9vw,100px);font-weight:700;line-height:1.05;margin:8px 0;background:linear-gradient(90deg,#f4c45a,#ff7a59,#c86bfa,#5aa9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .nye canvas{position:fixed;inset:0;pointer-events:none;z-index:96}
-</style>
-<script>
-// ---- New Year's drum-fill countdown: a small badge all the time, the big window in the last 15 minutes, confetti on the drum hit ----
-(()=>{const NY=new Date('2027-01-01T00:00:00-08:00').getTime();
-  // the hub tells us a test run's drum time (sensor.drum_fill); otherwise it's midnight
-  const seen={};   // a test this page watched counting down; an old test's time left in Home Assistant is ignored on reload
-  const evs=()=>{const d=S['sensor.drum_fill'],a=d&&d.attributes,out=[];if(a&&a.test&&a.drum){if(Date.now()<a.drum)seen[a.drum]=1;if(seen[a.drum])out.push({t:a.drum,test:1,aud:a.audible})}out.push({t:NY});return out};
-  const INTO=220000,el=document.getElementById('nye');let big=null,shut=0,conf=null,lastPh='';
-  const STX='<svg class="sticks" viewBox="0 0 120 60"><path d="M10 52 L62 14"/><path d="M110 52 L58 14"/><circle cx="62" cy="13" r="4"/><circle cx="58" cy="13" r="4"/><ellipse cx="60" cy="54" rx="46" ry="5" opacity=".5"/></svg>';
-  const two=n=>String(n).padStart(2,'0');
-  const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+two(m)+':'+two(x):m+':'+two(x)};
-  const fmtLong=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+two(m)+'m '+two(x)+'s'};
-  function confetti(){if(conf)return;const c=document.createElement('canvas');document.body.appendChild(c);const g=c.getContext('2d');const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio;c.style.width='100vw';c.style.height='100vh';
-    const C=['#f4c45a','#ff7a59','#c86bfa','#5aa9ff','#4fd18b','#fff'],P=[...Array(260)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*W*.018,vy:-Math.random()*H*.022-H*.006,r:4+Math.random()*7,c:C[Math.random()*C.length|0],a:Math.random()*6,s:(Math.random()-.5)*.3}));
-    const t0=performance.now();conf=c;(function f(t){g.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=H*.00035;p.vx*=.995;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2.4,p.r*2,p.r/1.2);g.restore()});
-      if(t-t0<9000)requestAnimationFrame(f);else{c.remove();conf=null}})(t0)}
-  el.addEventListener('click',e=>{if(e.target.closest('.nyx')){big=false;shut=Date.now();paint();return}if(!el.classList.contains('big')){big=true;paint()}});
-  function paint(){const now=Date.now(),ev=evs().find(e=>now<e.t+60000);if(!ev||document.documentElement.classList.contains('guest')&&false){el.hidden=true;return}
-    const left=ev.t-now,start=ev.aud||ev.t-INTO,yr=new Date(ev.t).getFullYear()+(ev.test?1:0);
-    const ph=left<=0?'hny':left<=10000?'ten':now>=start?'phil':left<=15*60000?'soon':'far';
-    if(ph!==lastPh){if(ph==='soon'||ph==='ten'||ph==='hny')big=big===false&&now-shut<20000?false:true;if(ph==='hny'){big=true;confetti()}lastPh=ph}
-    el.hidden=false;const isBig=big===true||(big===null&&ph!=='far');el.classList.toggle('big',isBig);el.classList.toggle('hit',ph==='hny');
-    const tag=ev.test?'Countdown to Phil · test':'Countdown to Phil';
-    if(!isBig){el.innerHTML=`<div class="nyb"><svg viewBox="0 0 24 24"><path d="M4 20 L13 7"/><path d="M20 20 L11 7"/><circle cx="13" cy="6" r="1.6"/><circle cx="11" cy="6" r="1.6"/></svg><div><small>${tag}</small><b>${left>0?fmtLong(left):'Happy New Year!'}</b></div></div>`;return}
-    let body;
-    if(ph==='hny')body=`${STX}<div class="nyhny">Happy New Year ${yr}!</div><p>${ev.test?'Test run: that was the drum fill. See you at midnight tomorrow.':'Cue the drums.'}</p>`;
-    else if(ph==='ten')body=`<h3>${tag}</h3><div class="nyt ten">${Math.ceil(left/1000)}</div><p>Here it comes…</p>`;
-    else if(ph==='phil')body=`${STX}<h3>Phil's warming up…</h3><div class="nyt">${fmt(left)}</div><p>“In the Air Tonight” is playing. The drum fill hits right on ${ev.test?'the test time':'midnight'}.</p>`;
-    else body=`${STX}<h3>${tag}</h3><div class="nyt">${fmt(left)}</div><p>${ev.test?'The song starts at '+new Date(start).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'Phil Collins starts at 11:56:20 PM'} · the drums land on ${ev.test?new Date(ev.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'midnight'}</p>`;
-    el.innerHTML=`<div class="nyw">${body}<button class="nyx" aria-label="Make it small">✕</button></div>`}
-  paint();setInterval(paint,250)})();
 </script>
 </body>
 </html>
