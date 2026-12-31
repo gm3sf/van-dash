@@ -1396,7 +1396,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 3:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 6:30p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2486,6 +2486,7 @@ function gateWake(){if(!document.documentElement.classList.contains('wxopen')){c
 function goBack(){const k=detBack.pop();k?openDetail(k,true):closeDetail()}
 (function(){const el=$('detail');let x0=0,y0=0,t0=0,ok=0;
   el.addEventListener('touchstart',e=>{ok=e.touches.length===1;if(!ok)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();
+    if(x0>30&&e.target.closest&&e.target.closest('.nwart,.nwwheel')){ok=0;return}   // on a news story, swipes move between stories (from the screen's edge still goes back)
     for(let n=e.target;n&&n!==el;n=n.parentElement){const c=getComputedStyle(n);if(/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)||c.touchAction==='none'||(n.scrollLeft>0&&/auto|scroll/.test(c.overflowX))){ok=0;return}}},{passive:true});
   el.addEventListener('touchend',e=>{if(!ok||!detailOpen)return;ok=0;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);if(dx>80&&dy<dx*.5&&Date.now()-t0<700)goBack()},{passive:true});
   el.addEventListener('touchcancel',()=>{ok=0},{passive:true})})();
@@ -3124,8 +3125,8 @@ function nwWheelInit(){const w=$('nwWheel');if(!w)return;const on=w.querySelecto
   w.onscroll=()=>{const b=mid();w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));clearTimeout(t);t=setTimeout(()=>{const n=b.dataset.site;if((NEWS_SITE[NEWS_TAB]||'')===n)return;
     NEWS_SITE[NEWS_TAB]=n;try{localStorage.setItem('newsSite',JSON.stringify(NEWS_SITE))}catch(e){}NEWS_SEL[NEWS_TAB]=null;NW_ART_TOP=true;const l=document.querySelector('.nwlist');if(l)l.scrollTop=0;renderDetail()},260)};mid()}
 // swipe the story: left for the next one, right for the previous; the highlight in the list follows
-function nwSwipe(el){let x0=0,y0=0,t0=0;el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
-  el.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-t0>800)return;
+function nwSwipe(el){let x0=0,y0=0,t0=0;el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});   // (a swipe from the screen's very edge is the go-back gesture)
+  el.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(x0<=30||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-t0>800)return;
     const l=nwList(),i=l.findIndex(x=>x.url===NEWS_SEL[NEWS_TAB]),j=i+(dx<0?1:-1);if(i<0||j<0||j>=l.length)return;NW_SLIDE=dx<0?'nwin-l':'nwin-r';nwPick(j)},{passive:true})}
 let NW_SLIDE='';
 function nwPick(i){const x=nwList()[i];if(!x)return;NEWS_SEL[NEWS_TAB]=x.url;NW_ART_TOP=true;renderDetail();if(nwPhone())scrollTo({top:$('detail').offsetTop,behavior:'smooth'})}
