@@ -1050,30 +1050,31 @@ threading.Thread(target=news_worker, daemon=True).start()
 # ---- New Year's drum fill: "In the Air Tonight" started so Phil's drum fill lands right on the moment ----
 # The fill comes 3:40 into the song. The rooms are grouped at his volumes a minute early, the song is started from
 # his Sonos favorites (a beat early, for Sonos's start-up), then its position is checked and nudged if it's off.
-DRUM_TIMES = [(2026, 12, 30, 21, 35, 0, "test"), (2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
+DRUM_TIMES = [(2026, 12, 30, 21, 50, 0, "test"), (2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
 DRUM_INTO = 220.0          # seconds into the song
-DRUM_ROOMS = [("kitchen", 13), ("living room", 16), ("den", 12), ("master bath", 22), ("guest bath", 24)]
+DRUM_ROOMS = [("kitchen", 13), ("living room", 16), ("den", 12), ("master bath", 22), ("guest bath", 24), ("gym", 15)]   # every speaker with "gym" in its name
 DRUM_SONG = re.compile(r"in the air tonight", re.I)
 
 
 def drum_players():
-    """The Sonos speaker for each room (Sonos players are the ones that can be grouped)."""
-    out = []
-    states = ha("states") or []
+    """The Sonos speaker(s) for each room: matched by the room's words anywhere in the name (Guest Bathroom, Gym - Soundbar...),
+    Sonos ones first (they can be grouped). "gym" takes every gym speaker."""
+    out, used = [], set()
+    states = [st for st in (ha("states") or []) if st["entity_id"].startswith("media_player.")]
+    name = lambda st: (st.get("attributes", {}).get("friendly_name") or st["entity_id"]).lower()
     for room, vol in DRUM_ROOMS:
-        best = None
-        for st in states:
-            e, a = st["entity_id"], st.get("attributes", {})
-            if not e.startswith("media_player.") or "group_members" not in a:
-                continue
-            name = (a.get("friendly_name") or "").lower()
-            if name == room or name.startswith(room):
-                best = st
-                break
-        if best:
-            out.append((best, vol))
-        else:
-            log("drum fill: no Sonos speaker found for", room)
+        pat = re.compile(r"\b" + r"\s*".join(re.escape(w) for w in room.split()) , re.I)
+        hits = [st for st in states if pat.search(name(st)) and st["entity_id"] not in used
+                and "kitchenette" not in name(st) and not re.search(r"\b(tv|apple tv|television|samsung|sony|lg)\b", name(st))]
+        sonos = [st for st in hits if "group_members" in st.get("attributes", {}) or "sonos" in st["entity_id"]]
+        hits = sonos or hits
+        if room != "gym":
+            hits = sorted(hits, key=lambda st: len(name(st)))[:1]   # the plainest name: "Kitchen" over "Kitchen Soundbar"
+        if not hits:
+            log("drum fill: no speaker found for", room, "| speakers:", ", ".join(name(st) for st in states))
+        for st in hits:
+            used.add(st["entity_id"])
+            out.append((st, vol))
     return out
 
 
@@ -1089,11 +1090,18 @@ def drum_run(when, label):
             log("drum fill: 'In the Air Tonight' isn't in the Sonos favorites")
             return
         others = [p[0]["entity_id"] for p in players[1:]]
+        log("drum fill: speakers", ", ".join(p[0]["entity_id"] for p in players))
         if others:
-            ha("services/media_player/join", {"entity_id": lead, "group_members": others})
+            try:
+                ha("services/media_player/join", {"entity_id": lead, "group_members": others})
+            except Exception as x:
+                log("drum fill: grouping error", x)
         time.sleep(3)
-        for st, vol in players:
-            ha("services/media_player/volume_set", {"entity_id": st["entity_id"], "volume_level": vol / 100})
+        for st, vol in players:   # a speaker with a fixed volume (the Den Connect) just keeps its own
+            try:
+                ha("services/media_player/volume_set", {"entity_id": st["entity_id"], "volume_level": vol / 100})
+            except Exception as x:
+                log("drum fill: volume not set for", st["entity_id"], x)
         log("drum fill (%s): %s grouped, starting '%s' at %s" % (label, lead, song, time.strftime("%H:%M:%S", time.localtime(start))))
         while time.time() < start - 1.5:   # a beat early: Sonos takes a moment to begin
             time.sleep(0.05)
