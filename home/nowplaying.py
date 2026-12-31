@@ -1880,12 +1880,22 @@ def paprika_worker():
 threading.Thread(target=paprika_worker, daemon=True).start()
 
 
+ALL_PAUSED = {}
+
+
 def all_speakers():
     out = {}
     for e in ha("states") or []:
         eid = e.get("entity_id", "")
-        if not eid.startswith("media_player.") or e.get("state") not in ("playing", "paused"):   # paused keeps its song, so play brings it right back
+        if not eid.startswith("media_player."):
             continue
+        if e.get("state") == "paused":   # paused keeps its song for 2 min, so play brings it right back
+            if time.time() - ALL_PAUSED.setdefault(eid, time.time()) > 120:
+                continue
+        else:
+            ALL_PAUSED.pop(eid, None)
+            if e.get("state") != "playing":
+                continue
         a = e.get("attributes", {})
         g = a.get("group_members") or [eid]
         if g[0] != eid:   # only the speaker leading a group (or playing alone)
