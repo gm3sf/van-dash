@@ -1808,6 +1808,9 @@ class PapHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = urllib.parse.urlparse(self.path).path.rstrip("/")
+        if p == "/news/refresh":   # the dashboard's refresh button: fetch every feed now
+            NEWS_KICK.set()
+            return self.send(200, b'{"ok":true}')
         if p in ("/news/vote", "/news/forget"):   # thumbs from the dashboard, and the undo on its "Your picks" page
             q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).items()}
             votes = news_votes()
