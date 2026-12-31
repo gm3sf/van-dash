@@ -1051,7 +1051,7 @@ threading.Thread(target=news_worker, daemon=True).start()
 # The fill comes 3:40 into the song. The rooms are grouped at his volumes a minute early, the song is started from
 # his Sonos favorites (a beat early, for Sonos's start-up), then its position is checked and nudged if it's off.
 DRUM_TIMES = [(2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
-DRUM_TEST_UNTIL = (2026, 12, 30, 23, 30, 0)   # until then, each hub start runs a quick test: the drums ~100 s later
+DRUM_TEST_UNTIL = (2026, 12, 30, 23, 30, 0)   # until then, each hub start runs a full test from the top (drums ~5 min later)
 DRUM_INTO = 220.0          # seconds into the song
 DRUM_ROOMS = [("kitchen", 13), ("living room", 16)]
 DRUM_SONG = re.compile(r"in the air tonight", re.I)
@@ -1116,6 +1116,16 @@ def drum_run(when, label, jump=0.0):
             log("drum fill: 'In the Air Tonight' isn't in the Sonos favorites")
             return
         log("drum fill (%s): speakers %s; drums at %s" % (label, ", ".join(ids), time.strftime("%H:%M:%S", time.localtime(when))))
+        # only these rooms: anyone else in the group (the den, the baths, the gym...) is taken out first
+        for st in [ha("states/" + e) or {} for e in ids]:
+            for m in st.get("attributes", {}).get("group_members", []) or []:
+                if m not in ids:
+                    try:
+                        svc("unjoin", {"entity_id": m})
+                        log("drum fill: took", m, "out of the group")
+                    except Exception as x:
+                        log("drum fill: couldn't take", m, "out", x)
+        time.sleep(1)
         if len(ids) > 1:
             try:
                 svc("join", {"entity_id": lead, "group_members": ids[1:]})
@@ -1123,11 +1133,13 @@ def drum_run(when, label, jump=0.0):
                 log("drum fill: grouping error", x)
         time.sleep(2)
         each(mute, ids)
-        for st, vol in players:
-            try:
-                svc("volume_set", {"entity_id": st["entity_id"], "volume_level": vol / 100})
-            except Exception as x:
-                log("drum fill: volume not set for", st["entity_id"], x)
+        def vols(f):   # every room at a share of its own level (f=1: his levels)
+            for st, vol in players:
+                try:
+                    svc("volume_set", {"entity_id": st["entity_id"], "volume_level": max(1, round(vol * f)) / 100})
+                except Exception as x:
+                    log("drum fill: volume not set for", st["entity_id"], x)
+        vols(0.2)   # a whisper while the timing gets locked in, so the jumps can't be heard
         while time.time() < audible - 40:
             time.sleep(0.2)
         svc("select_source", {"entity_id": lead, "source": song})   # muted: the switch-over happens now
@@ -1157,8 +1169,12 @@ def drum_run(when, label, jump=0.0):
             if abs(err) < 0.35:
                 log("drum fill: locked in; drums at %s" % time.strftime("%H:%M:%S", time.localtime(when)))
                 break
-            if when - time.time() < lag + 12:   # never jump close to the drums
+            if when - time.time() < (150 if jump == 0 else lag + 12):   # jumps only in the quiet intro
                 break
+        for f in (0.35, 0.5, 0.65, 0.8, 0.9, 1.0):   # fade up to his levels
+            vols(f)
+            time.sleep(1.2)
+        log("drum fill: up to full volume")
     except Exception as x:
         log("drum fill error:", x)
 
@@ -1166,9 +1182,9 @@ def drum_run(when, label, jump=0.0):
 def drum_worker():
     done = set()
     tu = time.mktime(DRUM_TEST_UNTIL + (0, 0, -1))
-    if time.time() < tu:   # quick test on each hub start tonight: jump in 45 s before the drums, drums ~100 s from now
-        t = time.time() + 100
-        threading.Thread(target=drum_run, args=(t, "test", DRUM_INTO - 45), daemon=True).start()
+    if time.time() < tu:   # a full test on each hub start tonight: from the top, drums about 5 minutes from now
+        t = time.time() + DRUM_INTO + 60
+        threading.Thread(target=drum_run, args=(t, "test"), daemon=True).start()
     while True:
         now = time.time()
         for y, mo, d, h, mi, se, label in DRUM_TIMES:
