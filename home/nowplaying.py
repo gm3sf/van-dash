@@ -1997,8 +1997,8 @@ while True:
             if not pic and ts_on and not have_lookup:
                 tuneshine_clear()
                 ts_on, ts_song, ts_ck = False, None, None
-        elif e.get("state") == "paused" and shown and time.time() - paused_at.setdefault("t", time.time()) < 600:
-            pass   # paused: keep the song up (up to 10 min) so pressing play shows it again right away
+        elif e.get("state") == "paused" and shown and time.time() - paused_at.setdefault("t", time.time()) < 120:
+            pass   # paused: keep the song up (up to 2 min) so pressing play shows it again right away
         else:
             not_playing += 1
             if shown and not_playing >= 2:
