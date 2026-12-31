@@ -1406,7 +1406,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 6:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 6:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5802,7 +5802,7 @@ const ALIAS={C5:'C5M',K46:'KC46',KC46A:'KC46',KC135:'K35R',K35E:'K35R',C30:'C130
 // Wikipedia page for each type: its lead photo is the fallback when there's no photo of the exact plane
 const WIKI={C17:'Boeing_C-17_Globemaster_III',C5M:'Lockheed_C-5_Galaxy',KC46:'Boeing_KC-46_Pegasus',K35R:'Boeing_KC-135_Stratotanker',KC10:'McDonnell_Douglas_KC-10_Extender',C130:'Lockheed_C-130_Hercules',C30J:'Lockheed_Martin_C-130J_Super_Hercules',U2:'Lockheed_U-2',Q4:'Northrop_Grumman_RQ-4_Global_Hawk',F35:'Lockheed_Martin_F-35_Lightning_II',F18S:'Boeing_F/A-18E/F_Super_Hornet',F18H:'McDonnell_Douglas_F/A-18_Hornet',E18G:'Boeing_EA-18G_Growler',P8:'Boeing_P-8_Poseidon',E2:'Northrop_Grumman_E-2_Hawkeye',C2:'Grumman_C-2_Greyhound',V22:'Bell_Boeing_V-22_Osprey',H60:'Sikorsky_UH-60_Black_Hawk',H47:'Boeing_CH-47_Chinook',B52:'Boeing_B-52_Stratofortress',B1:'Rockwell_B-1_Lancer',B2:'Northrop_B-2_Spirit',T38:'Northrop_T-38_Talon',B738:'Boeing_737_Next_Generation',B739:'Boeing_737_Next_Generation',B737:'Boeing_737_Next_Generation',B38M:'Boeing_737_MAX',B39M:'Boeing_737_MAX',A320:'Airbus_A320_family',A321:'Airbus_A321',A20N:'Airbus_A320neo_family',A21N:'Airbus_A321neo',A319:'Airbus_A319',B752:'Boeing_757',B763:'Boeing_767',B772:'Boeing_777',B77W:'Boeing_777',B788:'Boeing_787_Dreamliner',B789:'Boeing_787_Dreamliner',E75L:'Embraer_E-Jet_family',CRJ9:'Bombardier_CRJ700_series',C172:'Cessna_172',PC12:'Pilatus_PC-12'};
 // common civil types and helicopters, so the search can't wander off (AS50 once matched the .50 BMG cartridge)
-const WIKI_CIV={AS50:'Eurocopter_AS350_Écureuil',AS55:'Eurocopter_AS355_Écureuil_2',AS65:'Eurocopter_AS365_Dauphin',EC30:'Eurocopter_EC130',EC35:'Eurocopter_EC135',EC45:'Eurocopter_EC145',EC55:'Eurocopter_EC155',H160:'Airbus_Helicopters_H160',
+const WIKI_CIV={E6:'Boeing_E-6_Mercury',E3TF:'Boeing_E-3_Sentry',E3CF:'Boeing_E-3_Sentry',E8:'Northrop_Grumman_E-8_Joint_STARS',R135:'Boeing_RC-135',F16:'General_Dynamics_F-16_Fighting_Falcon',A10:'Fairchild_Republic_A-10_Thunderbolt_II',F22:'Lockheed_Martin_F-22_Raptor',F15:'McDonnell_Douglas_F-15_Eagle',F15E:'McDonnell_Douglas_F-15E_Strike_Eagle',MQ9:'General_Atomics_MQ-9_Reaper',E2:'Northrop_Grumman_E-2_Hawkeye',C2:'Grumman_C-2_Greyhound',EA18:'Boeing_EA-18G_Growler',   AS50:'Eurocopter_AS350_Écureuil',AS55:'Eurocopter_AS355_Écureuil_2',AS65:'Eurocopter_AS365_Dauphin',EC30:'Eurocopter_EC130',EC35:'Eurocopter_EC135',EC45:'Eurocopter_EC145',EC55:'Eurocopter_EC155',H160:'Airbus_Helicopters_H160',
   B06:'Bell_206',B407:'Bell_407',B412:'Bell_412',B429:'Bell_429',B505:'Bell_505_Jet_Ranger_X',A109:'AgustaWestland_AW109',A139:'AgustaWestland_AW139',A169:'AgustaWestland_AW169',S76:'Sikorsky_S-76',R22:'Robinson_R22',R44:'Robinson_R44',R66:'Robinson_R66',H500:'MD_Helicopters_MD_500',UH1:'Bell_UH-1_Iroquois',H60:'Sikorsky_UH-60_Black_Hawk',
   C172:'Cessna_172',C182:'Cessna_182_Skylane',C152:'Cessna_152',C150:'Cessna_150',C206:'Cessna_206',C208:'Cessna_208_Caravan',C210:'Cessna_210_Centurion',C310:'Cessna_310',C414:'Cessna_414',C510:'Cessna_Citation_Mustang',C525:'Cessna_CitationJet/M2',C560:'Cessna_Citation_V',C56X:'Cessna_Citation_Excel',C680:'Cessna_Citation_Sovereign',C68A:'Cessna_Citation_Latitude',C700:'Cessna_Citation_Longitude',C750:'Cessna_Citation_X',
   SR20:'Cirrus_SR20',SR22:'Cirrus_SR22',S22T:'Cirrus_SR22',SF50:'Cirrus_Vision_SF50',P28A:'Piper_PA-28_Cherokee',P28R:'Piper_PA-28R_Cherokee_Arrow',PA32:'Piper_PA-32',PA34:'Piper_PA-34_Seneca',PA44:'Piper_PA-44_Seminole',PA46:'Piper_PA-46',M600:'Piper_M600',BE35:'Beechcraft_Bonanza',BE36:'Beechcraft_Bonanza',BE58:'Beechcraft_Baron',BE20:'Beechcraft_Super_King_Air',BE9L:'Beechcraft_King_Air',B350:'Beechcraft_King_Air_350',PC12:'Pilatus_PC-12',PC24:'Pilatus_PC-24',TBM7:'SOCATA_TBM',TBM8:'SOCATA_TBM',TBM9:'Daher_TBM_900',
@@ -5810,6 +5810,10 @@ const WIKI_CIV={AS50:'Eurocopter_AS350_Écureuil',AS55:'Eurocopter_AS355_Écureu
   B737:'Boeing_737',B738:'Boeing_737_Next_Generation',B739:'Boeing_737_Next_Generation',B38M:'Boeing_737_MAX',B39M:'Boeing_737_MAX',B752:'Boeing_757',B763:'Boeing_767',B772:'Boeing_777',B77W:'Boeing_777',B788:'Boeing_787_Dreamliner',B789:'Boeing_787_Dreamliner',B744:'Boeing_747-400',B748:'Boeing_747-8',
   A319:'Airbus_A320_family',A320:'Airbus_A320_family',A321:'Airbus_A321',A20N:'Airbus_A320neo_family',A21N:'Airbus_A321neo',A332:'Airbus_A330',A333:'Airbus_A330',A359:'Airbus_A350',E170:'Embraer_E-Jet_family',E175:'Embraer_E-Jet_family',E75L:'Embraer_E-Jet_family',CRJ2:'Bombardier_CRJ100/200',CRJ7:'Bombardier_CRJ700_series',CRJ9:'Bombardier_CRJ700_series',DH8D:'De_Havilland_Canada_Dash_8',AT76:'ATR_72',MD11:'McDonnell_Douglas_MD-11'};
 const AIRY=/aircraft|airplane|aeroplane|airliner|helicopter|rotorcraft|\bjet\b|jetliner|business jet|turboprop|airlifter|airship|glider|biplane|monoplane|bomber|fighter|tanker|transport plane|light plane|trainer|utility plane/i;
+// an article about an engine, a missile or a part mentions "aircraft" too: not the plane itself
+// ("The Eggenfellner E6 is a series of American aircraft engines..." for an E-6 Mercury)
+const NOT_PLANE=w=>{const lead=((w.extract||'').split(/[.;]/)[0].match(/\b(?:is|was|are) (?:an?|the) ([^,(]+)/i)||[])[1]||'';
+  return /(^|\s)(engines?|motors?|missiles?|rocket motors?|propellers?|avionics|radar|weapons? system|turbines?)\b/i.test((w.description||'')+' '+lead)&&!/\b(airplane|airliner|helicopter|fighter|bomber|tanker|transport|command post|jet aircraft)\b/i.test(lead)};
 function wikiTitle(a){const t=String(a.t||'').toUpperCase(),k=TYPES[t]?t:ALIAS[t];return WIKI[k]||WIKI_CIV[t]||null}
 function typeInfo(t){if(!t)return null;t=String(t).toUpperCase();return TYPES[t]||TYPES[ALIAS[t]]||null}
 
@@ -5937,7 +5941,7 @@ function wikiInfo(a){const key=String(a.t||a.desc||'').toUpperCase();if(!key)ret
       const hits=(j&&j.query&&j.query.search||[]).filter(h=>AIRY.test(h.title+' '+(h.snippet||'').replace(/<[^>]+>/g,'')));
       // only accept a search hit whose own article says it's an aircraft
       for(const h of hits.slice(0,3)){const t=h.title.replace(/ /g,'_');const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(r=>r.json()).catch(()=>null);
-        if(w&&w.type!=='disambiguation'&&AIRY.test((w.description||'')+' '+(w.extract||'').slice(0,300))){title=t;break}}}
+        if(w&&w.type!=='disambiguation'&&AIRY.test((w.description||'')+' '+(w.extract||'').slice(0,300))&&!NOT_PLANE(w)){title=t;break}}}
     if(!title)return null;const w=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(r=>r.json());if(!w||w.type==='disambiguation')return null;
     const th=w.thumbnail&&w.thumbnail.source,og=w.originalimage&&w.originalimage.source;
     const sent=(w.extract||'').split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0,3).join(' ');
