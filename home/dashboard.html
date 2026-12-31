@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 9:38p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 9:56p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1517,7 +1517,7 @@ function fitDate(){
     el.style.marginRight='-'+el.style.letterSpacing})}
 addEventListener('resize',tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(tick);
-tick();setInterval(tick,10000);
+tick();(function onMin(){setTimeout(()=>{tick();onMin()},60050-Date.now()%60000)})();setInterval(tick,10000);   // the big clock turns over right on the minute, with the iPad's
 
 /* ---------- gate feed with self-healing ---------- */
 // Safari's own player (HLS) so the picture fills the frame and freezes can be detected
@@ -6920,7 +6920,7 @@ try{if(localStorage.getItem('simple')==='1')setOn(true)}catch(e){}placeRow();
 </style>
 <script>
 // ---- New Year's drum-fill countdown: a small badge all the time, the big window in the last 15 minutes, confetti on the drum hit ----
-(()=>{const EV=[{t:new Date('2026-12-30T21:50:00-08:00').getTime(),test:1},{t:new Date('2027-01-01T00:00:00-08:00').getTime()}];
+(()=>{const EV=[{t:new Date('2026-12-30T22:05:00-08:00').getTime(),test:1},{t:new Date('2027-01-01T00:00:00-08:00').getTime()}];
   const INTO=220000,el=document.getElementById('nye');let big=null,shut=0,conf=null,lastPh='';
   const STX='<svg class="sticks" viewBox="0 0 120 60"><path d="M10 52 L62 14"/><path d="M110 52 L58 14"/><circle cx="62" cy="13" r="4"/><circle cx="58" cy="13" r="4"/><ellipse cx="60" cy="54" rx="46" ry="5" opacity=".5"/></svg>';
   const two=n=>String(n).padStart(2,'0');
