@@ -50,6 +50,7 @@ def tidbyt(path="", data=None, method=None):
 
 
 stations, stations_at = {}, 0
+MB_LOCK, MB_LAST = threading.Lock(), [0.0]   # one MusicBrainz request at a time, 1.2 s apart
 
 
 def station_for(number):
@@ -358,15 +359,20 @@ def song_info(artist, song, album=""):
         log("year (apple):", x)
     q = 'recording:"' + t.replace('"', "") + '" AND artist:"' + a0.replace('"', "") + '"'
     d, mb_ok, err = {}, False, ""
-    for attempt in range(3):   # MusicBrainz sometimes says "busy" (503): wait and ask again
+    for attempt in range(4):   # MusicBrainz says "busy" (503) above about one request a second: space them out, back off
         try:
-            d = call("https://musicbrainz.org/ws/2/recording?" + urllib.parse.urlencode({"fmt": "json", "limit": 50, "query": q}),
-                     {"User-Agent": "gus-home-nowplaying/1.0 (home dashboard)"})
+            with MB_LOCK:
+                wait = MB_LAST[0] + 1.2 - time.time()
+                if wait > 0:
+                    time.sleep(wait)
+                MB_LAST[0] = time.time()
+                d = call("https://musicbrainz.org/ws/2/recording?" + urllib.parse.urlencode({"fmt": "json", "limit": 50, "query": q}),
+                         {"User-Agent": "GusHomeDashboard/1.1 ( home dashboard; github.com/gm3sf/van-dash )"})
             mb_ok = True
             break
         except Exception as x:
             err = x
-            time.sleep(2)
+            time.sleep(3 * (attempt + 1))
     if not mb_ok:
         log("year (musicbrainz):", err)
     for r in d.get("recordings") or []:

@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2932,15 +2932,19 @@ function coverFlip(){const box=$('cvBox');if(!box||box.children.length<2)return;
    pick the right version). Shown like the printed lyric sheet in an LP sleeve. */
 const LYR={};
 async function lyrLoad(m){const key=(m.ar+'|'+m.t).toLowerCase(),put=(html,cls)=>{const x=$('lyrTx');if(x&&mBig&&(mBig.ar+'|'+mBig.t).toLowerCase()===key){x.innerHTML=html;x.className='lyrtx'+(cls?' '+cls:'')}};
-  if(LYR[key]!==undefined){put(LYR[key].h,LYR[key].c);return}LYR[key]={h:'Finding the lyrics…',c:''};
-  const clean=t=>String(t||'').replace(/\s*[\(\[][^)\]]*(remaster|live|version|edit|mono|stereo|feat\.?|ft\.)[^)\]]*[\)\]]/ig,'').replace(/\s+-\s+(remaster|live|single|radio).*$/i,'').trim();
+  if(LYR[key]!==undefined&&!(LYR[key].c==='none'&&LYR[key].h.startsWith('No lyrics')&&Date.now()-(LYR[key].at||0)>60000)){put(LYR[key].h,LYR[key].c);return}LYR[key]={h:'Finding the lyrics…',c:''};
+  // "In the Air Tonight - 2015 Remaster", "Song EXCLUSIVE", "Song (Acoustic)", "Song (feat. X)" → the plain title
+  const clean=t=>String(t||'').replace(/\s*[\(\[][^)\]]*(remaster|live|version|edit|mono|stereo|feat\.?|ft\.|acoustic|demo|mix|cover|bonus|deluxe)[^)\]]*[\)\]]/ig,'')
+    .replace(/\s+-\s+((\d{4}\s+)?(digital(ly)?\s+)?remaster|live|single|radio|mono|stereo|acoustic|demo|\d{4}\s+mix|from ).*$/i,'').replace(/\s+(EXCLUSIVE|\(explicit\)|explicit)\s*$/,'').trim();
   const t=clean(m.t),ar=clean(m.ar).split(/\s*(,|&|feat\.?|ft\.)\s*/i)[0];let txt='',inst=false;
   try{const q=new URLSearchParams({track_name:t,artist_name:ar});if(m.al)q.set('album_name',clean(m.al));if(m.dur)q.set('duration',Math.round(m.dur));
     let r=await fetch('https://lrclib.net/api/get?'+q);let j=r.ok?await r.json():null;
+    if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:t,artist_name:ar}));j=r.ok?await r.json():null}   // without album/length, which can mismatch
     if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:t,artist_name:ar}));const L=r.ok?await r.json():[];j=(L||[]).find(x=>x.plainLyrics)||(L||[]).find(x=>x.instrumental)||null}
+    if(!j||(!j.plainLyrics&&!j.instrumental)){r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q:t+' '+ar}));const L=r.ok?await r.json():[];j=(L||[]).find(x=>x.plainLyrics)||null}   // loose search
     if(j){inst=!!j.instrumental;txt=j.plainLyrics||''}}catch(e){}
   const v=inst?{h:'Instrumental',c:'none'}:txt?{h:txt.split(/\n\s*\n/).map(st=>'<p>'+esc(st).replace(/\n/g,'<br>')+'</p>').join(''),c:''}:{h:'No lyrics found for this song.',c:'none'};
-  LYR[key]=v;put(v.h,v.c)}
+  v.at=Date.now();LYR[key]=v;put(v.h,v.c)}
 /* facts page, after the lyrics: the band and the song from Wikipedia (the opening section of each article), e.g. who's in the band,
    where they're from, how the song came about and how it charted. Looked up once per song. */
 const FCT={};
