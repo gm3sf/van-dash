@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 10:15p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 11:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1531,8 +1531,8 @@ function gateBig(on){const g=document.querySelector('.gate.big')||document.query
     const el=document.createElement('div');el.id='gbsheet';el.className='sheet';el.onclick=e=>{if(e.target===el)gateBig(false)};
     const lb=$('gateLbl'),c=CAMERAS.find(x=>x[0]===gateCam);
     el.innerHTML=`<div class="win gbw" style="width:${Math.round(w)}px"><div class="hd vphd"><b>${esc(c?c[1]:(lb?lb.textContent:'Camera'))}</b><div class="vpic"><button aria-label="Close" onclick="gateBig(false)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="gbbody"></div></div>`;
-    document.body.appendChild(el);el.querySelector('.gbbody').appendChild(g);g.classList.add('big')}
-  else{const ph=$('gbHold'),el=$('gbsheet');g.classList.remove('big');if(ph){ph.parentElement.insertBefore(g,ph);ph.remove()}if(el)el.remove()}
+    document.body.appendChild(el);el.querySelector('.gbbody').appendChild(g);g.style.removeProperty('width');g.classList.add('big')}   // the top-row size (gFit) doesn't apply in the big view
+  else{const ph=$('gbHold'),el=$('gbsheet');g.classList.remove('big');if(ph){ph.parentElement.insertBefore(g,ph);ph.remove()}if(el)el.remove();setTimeout(()=>{try{gFit()}catch(e){}},0)}
   const v=$('gateVid');if(v&&v.src)v.play().catch(()=>{})}
 addEventListener('resize',()=>{if($('gbsheet')){gateBig(false);gateBig(true)}});
 function loadGate(){play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
