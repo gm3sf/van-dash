@@ -1047,6 +1047,97 @@ def news_prefs():
 threading.Thread(target=news_worker, daemon=True).start()
 
 
+# ---- New Year's drum fill: "In the Air Tonight" started so Phil's drum fill lands right on the moment ----
+# The fill comes 3:40 into the song. The rooms are grouped at his volumes a minute early, the song is started from
+# his Sonos favorites (a beat early, for Sonos's start-up), then its position is checked and nudged if it's off.
+DRUM_TIMES = [(2026, 12, 30, 21, 35, 0, "test"), (2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
+DRUM_INTO = 220.0          # seconds into the song
+DRUM_ROOMS = [("kitchen", 13), ("living room", 16), ("den", 12), ("master bath", 22), ("guest bath", 24)]
+DRUM_SONG = re.compile(r"in the air tonight", re.I)
+
+
+def drum_players():
+    """The Sonos speaker for each room (Sonos players are the ones that can be grouped)."""
+    out = []
+    states = ha("states") or []
+    for room, vol in DRUM_ROOMS:
+        best = None
+        for st in states:
+            e, a = st["entity_id"], st.get("attributes", {})
+            if not e.startswith("media_player.") or "group_members" not in a:
+                continue
+            name = (a.get("friendly_name") or "").lower()
+            if name == room or name.startswith(room):
+                best = st
+                break
+        if best:
+            out.append((best, vol))
+        else:
+            log("drum fill: no Sonos speaker found for", room)
+    return out
+
+
+def drum_run(when, label):
+    start = when - DRUM_INTO
+    try:
+        players = drum_players()
+        if not players:
+            return
+        lead = players[0][0]["entity_id"]
+        song = next((x for x in players[0][0]["attributes"].get("source_list", []) if DRUM_SONG.search(x)), None)
+        if not song:
+            log("drum fill: 'In the Air Tonight' isn't in the Sonos favorites")
+            return
+        others = [p[0]["entity_id"] for p in players[1:]]
+        if others:
+            ha("services/media_player/join", {"entity_id": lead, "group_members": others})
+        time.sleep(3)
+        for st, vol in players:
+            ha("services/media_player/volume_set", {"entity_id": st["entity_id"], "volume_level": vol / 100})
+        log("drum fill (%s): %s grouped, starting '%s' at %s" % (label, lead, song, time.strftime("%H:%M:%S", time.localtime(start))))
+        while time.time() < start - 1.5:   # a beat early: Sonos takes a moment to begin
+            time.sleep(0.05)
+        ha("services/media_player/select_source", {"entity_id": lead, "source": song})
+        for _ in range(3):   # check where the song really is and nudge it so the fill lands on the moment
+            time.sleep(8)
+            st = ha("states/" + lead) or {}
+            a = st.get("attributes", {})
+            pos, upd = a.get("media_position"), a.get("media_position_updated_at")
+            if pos is None or not upd:
+                continue
+            try:
+                import datetime
+                at = datetime.datetime.fromisoformat(upd.replace("Z", "+00:00")).timestamp()
+            except Exception:
+                continue
+            now = time.time()
+            actual = pos + (now - at) if st.get("state") == "playing" else pos
+            want = now - start
+            log("drum fill: song at %.1fs, should be %.1fs" % (actual, want))
+            if abs(actual - want) < 0.6:
+                break
+            ha("services/media_player/media_seek", {"entity_id": lead, "seek_position": round(want + 0.35, 1)})
+    except Exception as x:
+        log("drum fill error:", x)
+
+
+def drum_worker():
+    done = set()
+    while True:
+        now = time.time()
+        for y, mo, d, h, mi, se, label in DRUM_TIMES:
+            when = time.mktime((y, mo, d, h, mi, se, 0, 0, -1))
+            if label in done or now > when - DRUM_INTO + 5:
+                continue
+            if when - DRUM_INTO - now < 75:   # get ready about a minute before the song starts
+                done.add(label)
+                threading.Thread(target=drum_run, args=(when, label), daemon=True).start()
+        time.sleep(5)
+
+
+threading.Thread(target=drum_worker, daemon=True).start()
+
+
 # ---------- tap-to-play for any SiriusXM channel, and saving one to Sonos favorites (the dashboard's channel search) ----------
 # The dashboard leaves a request in sensor.dash_sxm_request; the answer goes back in sensor.sxm_player.
 # The account details each channel needs are copied from a SiriusXM channel already in the Sonos favorites.
