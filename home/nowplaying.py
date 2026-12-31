@@ -1057,7 +1057,7 @@ threading.Thread(target=news_worker, daemon=True).start()
 # The fill comes 3:40 into the song. The rooms are grouped at his volumes a minute early, the song is started from
 # his Sonos favorites (a beat early, for Sonos's start-up), then its position is checked and nudged if it's off.
 DRUM_TIMES = [(2027, 1, 1, 0, 0, 0, "new year")]   # local time of the drum hit
-DRUM_TEST_UNTIL = (2026, 12, 30, 23, 30, 0)   # until then, each hub start runs a full test from the top (drums ~5 min later)
+DRUM_TEST_UNTIL = (2026, 12, 30, 23, 0, 0)   # test runs are over: a hub restart no longer plays the song (only midnight does)
 DRUM_INTO = 220.0          # seconds into the song
 DRUM_ROOMS = [("kitchen", 13), ("living room", 16)]
 DRUM_SONG = re.compile(r"in the air tonight", re.I)
