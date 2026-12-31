@@ -257,6 +257,13 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
     .plan{flex-basis:100%;max-width:none}.winfo{flex-direction:row;align-items:center;gap:28px}
   }
   @media (max-width:900px) and (min-width:561px){.gateframe{justify-self:start}}
+  /* iPad held upright: the camera sits beside the clock (top right), the weather runs full width under both */
+  @media (max-width:900px) and (min-width:700px){
+    html:not(.guest) header .clockcell{grid-row:1;grid-column:1}
+    html:not(.guest) header .gateframe{grid-row:1;grid-column:2;justify-self:end;align-self:start}
+    html:not(.guest) header .gate{width:min(46vw,380px)!important}
+    html:not(.guest) header .wx{grid-row:2}
+  }
   @media (max-width:700px){
     .grp{padding:12px;border-radius:16px}
     .np{gap:12px}.np img,.np .art{width:56px;height:56px}
@@ -1399,7 +1406,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 6:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v12-30 6:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
