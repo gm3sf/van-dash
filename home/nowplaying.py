@@ -1884,7 +1884,7 @@ def all_speakers():
     out = {}
     for e in ha("states") or []:
         eid = e.get("entity_id", "")
-        if not eid.startswith("media_player.") or e.get("state") != "playing":
+        if not eid.startswith("media_player.") or e.get("state") not in ("playing", "paused"):   # paused keeps its song, so play brings it right back
             continue
         a = e.get("attributes", {})
         g = a.get("group_members") or [eid]
@@ -1940,12 +1940,14 @@ last_xm, xm_list, xm_for = 0, [], None
 log("started")
 tuneshine_clear()
 ts_on, ts_song, ts_ck, ha_last = False, None, None, None
+paused_at = {}
 while True:
     try:
         e = ha("states/" + SPEAKER)
         a = e.get("attributes", {})
         if e.get("state") == "playing":
             not_playing = 0
+            paused_at.clear()
             title = a.get("media_channel") or a.get("media_title") or ""
             m = re.match(CH_RE, title)
             if m:  # SiriusXM
@@ -1995,6 +1997,8 @@ while True:
             if not pic and ts_on and not have_lookup:
                 tuneshine_clear()
                 ts_on, ts_song, ts_ck = False, None, None
+        elif e.get("state") == "paused" and shown and time.time() - paused_at.setdefault("t", time.time()) < 600:
+            pass   # paused: keep the song up (up to 10 min) so pressing play shows it again right away
         else:
             not_playing += 1
             if shown and not_playing >= 2:
