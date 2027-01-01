@@ -1985,14 +1985,147 @@ def rc_parse(cap):
     return {"name": name, "ingredients": ing, "steps": steps}
 
 
+# Recipe only on screen in the video (or photo): download it, grab a frame every second or so, and read the text with macOS's own
+# text reader (Vision), through a small Swift helper built once on the hub. Needs Apple's command line tools (swiftc).
+RC_SWIFT = r"""
+import Foundation
+import AVFoundation
+import Vision
+import AppKit
+let args = CommandLine.arguments
+if args.count < 2 { exit(1) }
+let url = URL(fileURLWithPath: args[1])
+let most = args.count > 2 ? (Double(args[2]) ?? 90) : 90
+func ocr(_ img: CGImage) -> [String] {
+    let req = VNRecognizeTextRequest()
+    req.recognitionLevel = .accurate
+    req.usesLanguageCorrection = true
+    try? VNImageRequestHandler(cgImage: img, options: [:]).perform([req])
+    let obs = (req.results ?? []).sorted { $0.boundingBox.minY > $1.boundingBox.minY }
+    return obs.compactMap { $0.topCandidates(1).first?.string }
+}
+let ext = url.pathExtension.lowercased()
+if ["jpg", "jpeg", "png", "webp", "heic"].contains(ext) {
+    if let ns = NSImage(contentsOf: url), let cg = ns.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+        print(ocr(cg).joined(separator: "\n"))
+    }
+    exit(0)
+}
+let asset = AVURLAsset(url: url)
+let gen = AVAssetImageGenerator(asset: asset)
+gen.appliesPreferredTrackTransform = true
+gen.requestedTimeToleranceBefore = CMTime(seconds: 0.3, preferredTimescale: 600)
+gen.requestedTimeToleranceAfter = CMTime(seconds: 0.3, preferredTimescale: 600)
+let dur = CMTimeGetSeconds(asset.duration)
+let step = max(1.0, dur / most)
+var t = 0.5
+while t < dur {
+    if let cg = try? gen.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) {
+        print("---")
+        print(ocr(cg).joined(separator: "\n"))
+    }
+    t += step
+}
+"""
+RC_DIR = os.path.join(HOME, "rc_tmp")
+
+
+def rc_ocr_bin():
+    b = os.path.join(HOME, "rc_ocr")
+    src = os.path.join(HOME, "rc_ocr.swift")
+    if os.path.exists(b) and os.path.exists(src) and open(src).read() == RC_SWIFT:
+        return b
+    open(src, "w").write(RC_SWIFT)
+    import subprocess
+    r = subprocess.run(["swiftc", "-O", src, "-o", b], capture_output=True, text=True, timeout=600)
+    if r.returncode != 0 or not os.path.exists(b):
+        raise Exception("couldn't build the text reader (needs Apple's command line tools): " + (r.stderr or "")[-200:])
+    log("recipe: text reader built")
+    return b
+
+
+def rc_media(url):
+    """Download the post's video (or its photo) to a temp file. Instagram's embed page first, then yt-dlp if it's installed."""
+    import subprocess, shutil, sys
+    os.makedirs(RC_DIR, exist_ok=True)
+    for f in os.listdir(RC_DIR):
+        try:
+            os.remove(os.path.join(RC_DIR, f))
+        except Exception:
+            pass
+    m = re.search(r"instagram\.com/(?:[\w.]+/)?(?:p|reel|reels|tv)/([\w-]+)", url)
+    img = ""
+    if m:
+        try:
+            page, _ = rc_get("https://www.instagram.com/p/%s/embed/captioned/" % m.group(1))
+            v = re.search(r'\\?"video_url\\?"\s*:\s*\\?"(.*?)\\?"', page) or re.search(r'<video[^>]+src="([^"]+)"', page)
+            if v:
+                vu = v.group(1).replace("\\\\/", "/").replace("\\/", "/").replace("\\u0026", "&").replace("&amp;", "&")
+                if vu.startswith("http"):
+                    f = os.path.join(RC_DIR, "v.mp4")
+                    r = urllib.request.Request(vu, headers=RC_UA)
+                    with urllib.request.urlopen(r, timeout=60) as resp, open(f, "wb") as out:
+                        out.write(resp.read())
+                    if os.path.getsize(f) > 10000:
+                        return f
+            im = re.search(r'<img class="EmbeddedMediaImage"[^>]+src="([^"]+)"', page)
+            img = htmlmod.unescape(im.group(1)) if im else ""
+        except Exception as x:
+            log("recipe video (embed):", x)
+    ytdlp = shutil.which("yt-dlp")
+    cmd = [ytdlp] if ytdlp else [sys.executable, "-m", "yt_dlp"]
+    try:
+        r = subprocess.run(cmd + ["-q", "--no-warnings", "-f", "mp4/best", "-o", os.path.join(RC_DIR, "y.%(ext)s"), url],
+                           capture_output=True, text=True, timeout=180)
+        got = [os.path.join(RC_DIR, f) for f in os.listdir(RC_DIR) if f.startswith("y.")]
+        if got:
+            return got[0]
+        if r.stderr:
+            log("recipe video (yt-dlp):", r.stderr.strip()[-200:])
+    except Exception as x:
+        log("recipe video (yt-dlp):", x)
+    if img:   # a photo post: read the picture instead
+        f = os.path.join(RC_DIR, "p.jpg")
+        with urllib.request.urlopen(urllib.request.Request(img, headers=RC_UA), timeout=30) as resp, open(f, "wb") as out:
+            out.write(resp.read())
+        return f
+    raise Exception("couldn't download the video (Instagram may have blocked it)")
+
+
+def rc_screen_text(url):
+    import subprocess
+    f = rc_media(url)
+    r = subprocess.run([rc_ocr_bin(), f, "90"], capture_output=True, text=True, timeout=600)
+    seen, out = set(), []
+    for l in r.stdout.split("\n"):   # the same words sit on screen for many frames: keep each line once, in order
+        l = l.strip()
+        k = re.sub(r"[^a-z0-9]", "", l.lower())
+        if l == "---" or len(k) < 3 or k in seen:
+            continue
+        seen.add(k)
+        out.append(l)
+    return "\n".join(out)
+
+
 def rc_grab(url):
     cap, who, img, ld = rc_caption(url)
     r = ld or rc_parse(cap)
+    screen = ""
+    if not ld and not (r["ingredients"] and r["steps"]):   # not all in the caption: read the words shown in the video / photo too
+        try:
+            screen = rc_screen_text(url)
+            r2 = rc_parse((cap + "\n" if cap else "") + screen)
+            if len(r2["ingredients"]) + len(r2["steps"]) > len(r["ingredients"]) + len(r["steps"]):
+                r2["name"] = r["name"] or r2["name"]
+                r = r2
+        except Exception as x:
+            log("recipe screen text:", x)
+            screen = "(" + str(x)[:200] + ")"
     site = next((n for k, n in (("instagram.", "Instagram"), ("tiktok.", "TikTok"), ("facebook.", "Facebook"), ("fb.watch", "Facebook"),
                                  ("youtube.", "YouTube"), ("youtu.be", "YouTube"), ("pinterest.", "Pinterest")) if k in url.lower()), "")
     if site:   # "(Instagram)" in every title, so a search in Paprika finds everything that came from there
         r["name"] = "%s (%s)" % (r.get("name") or "Recipe", site)
-    r.update({"source": who, "url": url, "site": site, "image": r.get("image") or img, "caption": cap, "found": bool(r["ingredients"] or r["steps"])})
+    r.update({"screen": screen, "source": who, "url": url, "site": site, "image": r.get("image") or img, "caption": cap, "found": bool(r["ingredients"] or r["steps"])})
     return r
 
 
@@ -2010,12 +2143,14 @@ def rc_page(q):
                 body += "<h2>Ingredients</h2><ul>%s</ul>" % "".join("<li>%s</li>" % e(i) for i in r["ingredients"]) if r["ingredients"] else ""
                 body += "<h2>Steps</h2><ol>%s</ol>" % "".join("<li>%s</li>" % e(i) for i in r["steps"]) if r["steps"] else ""
             else:
-                body += "<h1>No recipe in the caption</h1><p>The recipe may only be spoken in the video.</p>"
+                body += "<h1>No recipe found</h1><p>Not in the caption or on screen; it may only be spoken in the video.</p>"
             if r["caption"]:
                 body += "<details><summary>Full caption</summary><pre>%s</pre></details>" % e(r["caption"])
+            if r.get("screen"):
+                body += "<details><summary>Text read from the video</summary><pre>%s</pre></details>" % e(r["screen"])
         except Exception as x:
             body += "<h1>Couldn't read it</h1><p>%s</p>" % e(str(x)[:200])
-    form = "<form><input name=u placeholder='Paste the post link' value='%s'><button>Get recipe</button></form>" % e(u)
+    form = "<form onsubmit=\"this.querySelector('button').textContent='Reading… (up to a minute)'\"><input name=u placeholder='Paste the post link' value='%s'><button>Get recipe</button></form>" % e(u)
     css = ("body{font:17px -apple-system,system-ui,sans-serif;max-width:640px;margin:0 auto;padding:18px;color:#222}form{display:flex;gap:8px}"
            "input{flex:1;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px}button{font-size:16px;padding:10px 14px;border:0;border-radius:10px;background:#222;color:#fff}"
            "h1{font-size:24px;margin:22px 0 2px}.src{color:#777;margin:0 0 12px}img{width:100%;border-radius:12px}h2{font-size:18px;margin:20px 0 6px}li{margin:5px 0}"
