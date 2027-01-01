@@ -2159,23 +2159,23 @@ def pap_save(r):
     body = (("--%s\r\nContent-Disposition: form-data; name=\"data\"; filename=\"data\"\r\nContent-Type: application/octet-stream\r\n\r\n" % bnd).encode()
             + gzip.compress(json.dumps(rec).encode()) + ("\r\n--%s--\r\n" % bnd).encode())
     ua = "Paprika Recipe Manager 3/3.8.4 (Macintosh)"
-    for attempt in range(2):
+    hdr = None
+    try:   # the newer sign-in (a token) if the account has it, else the older email/password one that reading already uses
         if not pap_tok["t"]:
             pap_login()
-        try:
-            req = urllib.request.Request(PAP_API + "v2/sync/recipe/%s/" % uid, data=body, method="POST",
-                                         headers={"Authorization": "Bearer " + pap_tok["t"], "User-Agent": ua, "Content-Type": "multipart/form-data; boundary=" + bnd})
-            res = pap_read(req) or {}
-            if res.get("error"):
-                raise Exception(str(res["error"])[:200])
-            break
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403) and attempt == 0:
-                pap_tok["t"] = None
-                continue
-            raise
+    except Exception as x:
+        log("paprika login:", x)
+    if pap_tok["t"]:
+        base, hdr = PAP_API + "v2/sync/", {"Authorization": "Bearer " + pap_tok["t"], "User-Agent": ua}
+    else:
+        auth = base64.b64encode((S["PAPRIKA_EMAIL"] + ":" + S["PAPRIKA_PASSWORD"]).encode()).decode()
+        base, hdr = PAP_API + "v1/sync/", {"Authorization": "Basic " + auth, "User-Agent": ua}
+    req = urllib.request.Request(base + "recipe/%s/" % uid, data=body, method="POST", headers=dict(hdr, **{"Content-Type": "multipart/form-data; boundary=" + bnd}))
+    res = pap_read(req) or {}
+    if isinstance(res, dict) and res.get("error"):
+        raise Exception(str(res["error"])[:200])
     try:   # ask the phone/iPad apps to pull it now
-        pap_read(urllib.request.Request(PAP_API + "v2/sync/notify/", data=b"", method="POST", headers={"Authorization": "Bearer " + pap_tok["t"], "User-Agent": ua}))
+        pap_read(urllib.request.Request(base + "notify/", data=b"", method="POST", headers=hdr))
     except Exception as x:
         log("paprika notify:", x)
     PAP["recipes"][uid] = dict(rec)
