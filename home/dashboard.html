@@ -314,7 +314,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
 .tvsec{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.tvblk{padding-top:4px}
 .foldh{display:flex;align-items:center;gap:9px;cursor:pointer;-webkit-user-select:none;user-select:none}.foldh>span{flex:none}.tvsec .foldh small{margin-left:10px}.tvsec .foldh .fchev{margin-left:auto}.tvsec .mnow{align-items:center}.tvsec .mnow .tvrm{flex:none;margin-left:auto}
 .foldh small{margin-left:auto;font-size:11px;letter-spacing:.5px;text-transform:none;font-weight:400;color:var(--soft);max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.foldh .fchev{font-style:normal;font-size:16px;margin-left:auto;transition:transform .2s;transform:rotate(90deg);color:var(--wood)}.foldh small+.fchev{margin-left:10px}.foldh.shut .fchev{transform:none}
+.foldh .fchev{font-style:normal;font-size:16px;margin-left:auto;transition:transform .2s;transform:rotate(90deg);color:var(--wood)}.foldh small+.fchev{margin-left:10px}.foldh.shut .fchev{transform:none}.nwsub .foldh .nwcsun+.fchev{margin-left:10px}.nwsub .foldh.shut{margin-bottom:0}
 button.ph0.foldh{display:flex;width:100%;border-left:0;border-right:0;border-bottom:0;background:none;font:inherit;font-size:13px;font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:var(--wood);text-align:left}
 .tvhd{min-height:0}
 .tvhd{display:flex;align-items:center;gap:8px;font-size:14px}.tvhd small{margin-left:auto;color:var(--soft);font-size:12px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1384,8 +1384,8 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
     <div class="ltrow" onclick="event.stopPropagation();openDetail('lights')"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg><span>Lights</span><small><b id="lBig">0</b> on · All off ›</small><div id="lRows" hidden></div></div>
   </section>
   <section class="sub lsub nwsub" onclick="openDetail('news')">
-    <h2><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="1.6"/><path d="M6 7.4h12" stroke-width="2.6"/><rect x="6" y="10.3" width="5" height="4.4" rx=".4"/><path d="M13.3 10.8H18M13.3 14.2H18M6 17.6h12"/></svg>News<button class="nwcsun" id="nwSun" title="Only good news" onclick="event.stopPropagation();nwGoodToggle()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button></h2>
-    <div id="nwCard"><div class="muted" style="margin:4px 0">Waiting for headlines…</div></div>
+    <h2 class="foldh" data-fold="news" onclick="event.stopPropagation();fold('news')"><svg class="hi" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="1.6"/><path d="M6 7.4h12" stroke-width="2.6"/><rect x="6" y="10.3" width="5" height="4.4" rx=".4"/><path d="M13.3 10.8H18M13.3 14.2H18M6 17.6h12"/></svg><span>News</span><button class="nwcsun" id="nwSun" title="Only good news" onclick="event.stopPropagation();nwGoodToggle()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button><i class="fchev">›</i></h2>
+    <div id="fb-news"><div id="nwCard"><div class="muted" style="margin:4px 0">Waiting for headlines…</div></div></div>
   </section>
   </div>
   <section class="tile ptile" id="pTile" onclick="openDetail('pool')">
@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 12:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 1:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4645,7 +4645,7 @@ function wxMiniPaint(){const m=$('wxMini');if(!m)return;const ic=$('nowIcon'),t=
   m.innerHTML=`<svg class="wxmi" viewBox="${(ic&&ic.getAttribute('viewBox'))||'0 0 24 24'}">${ic?ic.innerHTML:''}</svg><b>${esc(t?t.textContent:'')}</b><span>${esc(cond)}</span>${soon?`<em>${esc(soon.textContent)}</em>`:''}<span class="wxml">Jackson, California</span><i class="fchev">›</i>`}
 setInterval(wxMiniPaint,5000);setTimeout(wxMiniPaint,1500);
 function wxFold(open){const h=document.documentElement;if(open===undefined)open=h.classList.contains('wxshut');h.classList.toggle('wxshut',!open);try{localStorage.setItem('fold_wx',open?'1':'0')}catch(e){}}
-function foldInit(){try{wxFold(localStorage.getItem('fold_wx')!=='0')}catch(e){}['music','tv','up'].forEach(k=>{let v=null;try{v=localStorage.getItem('fold_'+k)}catch(e){}fold(k,v!=='0')})}
+function foldInit(){try{wxFold(localStorage.getItem('fold_wx')!=='0')}catch(e){}['music','tv','up','news'].forEach(k=>{let v=null;try{v=localStorage.getItem('fold_'+k)}catch(e){}fold(k,v!=='0')})}
 document.addEventListener('DOMContentLoaded',foldInit);setTimeout(foldInit,0);
 function toggleScores(on){const b=$('scBody'),bar=document.querySelector('.scbar');if(!b)return;if(on===undefined)on=b.hidden;b.hidden=!on;bar.classList.toggle('open',on);try{localStorage.setItem('scoresOpen',on?'1':'0')}catch(e){}}
 try{toggleScores(localStorage.getItem('scoresOpen')==='1')}catch(e){toggleScores(false)}
