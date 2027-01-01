@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v12-30 11:30p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 12:35p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1790,7 +1790,8 @@ async function loadRain(){try{
     const fr=past.slice(-4),scans=(await Promise.all(fr.map(f=>radarScan(j.host+f.path,7)/* 7 is the closest zoom RainViewer serves (since Jan 2026) */.then(s=>s&&{...s,t:f.time*1000})))).filter(Boolean),L=scans[scans.length-1];
     if(L){RAIN.near=L.near;RAIN.radar=L.near>80;RAIN.radarNear=L.dist!=null&&L.dist<20;RAIN.at=Date.now();RAIN.eta=null;RAIN.away=false;
       const pts=scans.filter(s=>s.dist!=null);
-      if(L.dist!=null&&L.dist>0.6&&pts.length>=2){const a=pts[0],b=pts[pts.length-1],h=(b.t-a.t)/3600000,v=h>0?(a.dist-b.dist)/h:0;   // km per hour toward us
+      RAIN.dist=L.dist;const mono=pts.every((q,i)=>!i||q.dist<pts[i-1].dist-0.3);   // rain must get closer in every picture, not just jiggle at the edge of a gap
+      if(L.dist!=null&&L.dist>3&&pts.length>=3&&mono){const a=pts[0],b=pts[pts.length-1],h=(b.t-a.t)/3600000,v=h>0?(a.dist-b.dist)/h:0;   // km per hour toward us
         if(v>2){const eta=(L.dist/v)*60+(Date.now()-L.t)/-60000;RAIN.eta=Math.max(0,Math.round(eta/5)*5)}else if(v<-2)RAIN.away=true}}}catch(e){}
   try{renderWeather()}catch(e){}}
 // one radar picture, as the 3×3 tiles around the house: strongest echo right over the house, and the distance (km) to the nearest rain within ~20 km
@@ -1816,14 +1817,15 @@ function rainNow(){const m=RAIN.min;let wet=null,soon=null,stop=null;const WET=0
   const raining=fresh?((near>80&&(wet||pp>=40))||(near>30&&wet)):!!wet;/* radar AND the models must agree */   // radar unreadable: the model alone decides
   let sn=null;if(!raining){if(fresh&&RAIN.eta!=null&&RAIN.eta<=60)sn=Math.max(5,RAIN.eta);   // radar: rain moving toward the house
     else if(soon&&(!fresh||(near<=30&&RAIN.radarNear&&!RAIN.away)))sn=soon}                          // else the forecast, if rain is nearby and not moving away
-  return {raining,stop:raining&&stop?stop:null,soon:sn}}
+  const around=!raining&&sn==null&&fresh&&RAIN.dist!=null&&RAIN.dist<=3;   // rain all around but not over the house: no countdown
+  return {raining,stop:raining&&stop?stop:null,soon:sn,around}}
 const ICTXT={sun:'Sunny',night:'Clear',partly:'Partly cloudy',cloud:'Cloudy',fog:'Foggy',rain:'Rain',snow:'Snow',storm:'Thunderstorms'};
 // what the top of the page shows: the consensus temperature, and its sky unless the rain check above says it's raining
 function nowWx(){const c=OM&&OM.current;if(!c||c.temperature_2m==null)return null;const r=rainNow();
   let ic=wmo(c.weather_code,c.is_day,c.cloud_cover);if(/rain|storm|snow/.test(ic)&&!r.raining)ic=wmo(3,c.is_day,c.cloud_cover);
   if(r.raining&&!/rain|storm|snow/.test(ic))ic='rain';
   const tx=ICTXT[ic]||'Cloudy';
-  return {t:c.temperature_2m,ic,tx,soon:r.soon?'Rain in ~'+r.soon+' min':r.stop?'Stopping in ~'+r.stop+' min':'',hum:c.relative_humidity_2m}}
+  return {t:c.temperature_2m,ic,tx,soon:r.soon?'Rain in ~'+r.soon+' min':r.stop?'Stopping in ~'+r.stop+' min':r.around?'Rain nearby':'',hum:c.relative_humidity_2m}}
 const soonLine=nw=>nw&&nw.soon?`<span class="rsoon">${nw.soon}</span>`:'';
 async function loadOM(){
   try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
