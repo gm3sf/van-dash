@@ -2141,23 +2141,37 @@ def rc_grab(url):
 def pap_save(r):
     """Add one recipe to Paprika (new uid each time) and tell the apps to sync. Returns (uid, already_there)."""
     import hashlib, uuid
-    for u, have in PAP["recipes"].items():   # already saved from this post? don't make a second copy
-        if r.get("url") and have.get("source_url") == r["url"] and not have.get("in_trash"):
-            return u, True
-    uid = str(uuid.uuid4()).upper()
+    key = lambda x: re.sub(r"[?#].*$", "", x or "").rstrip("/").lower()
+    img = b""
+    if r.get("image"):   # Paprika won't fetch a picture from a link, so send the picture itself
+        try:
+            img = urllib.request.urlopen(urllib.request.Request(r["image"], headers=RC_UA), timeout=30).read()
+        except Exception as x:
+            log("recipe photo:", x)
+    uid, created = None, time.strftime("%Y-%m-%d %H:%M:%S")
+    for u, have in PAP["recipes"].items():   # already saved from this post? don't make a second copy (add its photo if it had none)
+        if r.get("url") and key(have.get("source_url")) == key(r["url"]) and not have.get("in_trash"):
+            if have.get("has_photo") or not img:
+                return u, True
+            uid, created = u, have.get("created") or created
+    uid = uid or str(uuid.uuid4()).upper()
     steps = r.get("steps") or []
     rec = {"uid": uid, "name": r.get("name") or "Recipe", "ingredients": "\n".join(r.get("ingredients") or []),
            "directions": "\n\n".join("%d. %s" % (i + 1, t) for i, t in enumerate(steps)) if len(steps) > 1 else "\n".join(steps),
            "description": "", "notes": ("From @%s on %s" % (r["source"], r.get("site") or "the web")) if r.get("source") else "",
            "nutritional_info": "", "servings": r.get("servings") or "", "difficulty": "", "prep_time": "", "cook_time": "", "total_time": "",
-           "source": (r.get("site") or r.get("source") or ""), "source_url": r.get("url") or "", "image_url": r.get("image") or "",
+           "source": (r.get("site") or r.get("source") or ""), "source_url": re.sub(r"[?#].*$", "", r.get("url") or ""), "image_url": r.get("image") or "",
            "photo": None, "photo_hash": None, "photo_large": None, "photo_url": None, "scale": None, "categories": [], "rating": 0,
            "in_trash": False, "is_pinned": False, "on_favorites": False, "on_grocery_list": False,
-           "created": time.strftime("%Y-%m-%d %H:%M:%S")}
+           "created": created}
+    if img:
+        rec["photo"], rec["photo_hash"] = uid + ".jpg", hashlib.sha256(img).hexdigest()
     rec["hash"] = hashlib.sha256(json.dumps(rec, sort_keys=True).encode()).hexdigest()
     bnd = "----gusrecipe" + uuid.uuid4().hex
     body = (("--%s\r\nContent-Disposition: form-data; name=\"data\"; filename=\"data\"\r\nContent-Type: application/octet-stream\r\n\r\n" % bnd).encode()
-            + gzip.compress(json.dumps(rec).encode()) + ("\r\n--%s--\r\n" % bnd).encode())
+            + gzip.compress(json.dumps(rec).encode()) + b"\r\n"
+            + ((("--%s\r\nContent-Disposition: form-data; name=\"photo_upload\"; filename=\"%s.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n" % (bnd, uid)).encode() + img + b"\r\n") if img else b"")
+            + ("--%s--\r\n" % bnd).encode())
     ua = "Paprika Recipe Manager 3/3.8.4 (Macintosh)"
     hdr = None
     try:   # the newer sign-in (a token) if the account has it, else the older email/password one that reading already uses
@@ -2178,7 +2192,13 @@ def pap_save(r):
         pap_read(urllib.request.Request(base + "notify/", data=b"", method="POST", headers=hdr))
     except Exception as x:
         log("paprika notify:", x)
-    PAP["recipes"][uid] = dict(rec)
+    if img:   # the dashboard shows it right away, without waiting for Paprika
+        try:
+            os.makedirs(os.path.join(PAP_DIR, "photos"), exist_ok=True)
+            open(os.path.join(PAP_DIR, "photos", uid + ".jpg"), "wb").write(img)
+        except Exception as x:
+            log("recipe photo save:", x)
+    PAP["recipes"][uid] = dict(rec, has_photo=bool(img), hash=None)   # hash None: the next sync reads Paprika's own copy
     log("paprika: saved", rec["name"])
     return uid, False
 
