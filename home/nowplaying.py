@@ -1836,6 +1836,14 @@ class PapHandler(BaseHTTPRequestHandler):
                 return self.send(200, json.dumps({k: v for k, v in a.items() if k != "got"}).encode())
             except Exception as x:
                 return self.send(200, json.dumps({"url": u, "err": str(x)[:200], "blocks": [], "full": False}).encode())
+        if p == "/recipe":   # the recipe grabber (page with a link box; ?u=<post link>; &fmt=json for the phone shortcut)
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if (q.get("fmt") or [""])[0] == "json":
+                try:
+                    return self.send(200, json.dumps(rc_grab((q.get("u") or [""])[0])).encode())
+                except Exception as x:
+                    return self.send(200, json.dumps({"err": str(x)[:200]}).encode())
+            return self.send(200, rc_page(q), "text/html; charset=utf-8")
         if p == "/paprika/home":
             return self.send(200, json.dumps({"recipes": PAP["list"], "meals": PAP["meals"], "groceries": PAP["groceries"], "at": PAP["at"], "err": PAP["err"]}).encode())
         m = re.match(r"/paprika/recipe/([\w-]+)$", p)
@@ -1850,6 +1858,169 @@ class PapHandler(BaseHTTPRequestHandler):
             if os.path.exists(f):
                 return self.send(200, open(f, "rb").read(), "image/jpeg")
         self.send(404, b"{}")
+
+
+# ---------- recipe grabber: paste or share a post's link (Instagram, TikTok, a recipe site) and get the recipe out of it ----------
+# http://<hub>:8788/recipe  (over Tailscale: http://macbook-pro:8788/recipe). Free: reads the caption / the page's recipe data, no AI.
+import html as htmlmod
+
+RC_UA = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+         "Accept-Language": "en-US,en;q=0.9"}
+
+
+def rc_get(url, ua=None):
+    r = urllib.request.Request(url, headers=ua or RC_UA)
+    with urllib.request.urlopen(r, timeout=20) as resp:
+        return resp.read().decode("utf-8", "replace"), resp.geturl()
+
+
+def rc_text(h):
+    h = re.sub(r"(?i)<br\s*/?>", "\n", h)
+    h = re.sub(r"(?s)<[^>]+>", "", h)
+    return htmlmod.unescape(h).strip()
+
+
+def rc_meta(page, name):
+    m = re.search(r'<meta[^>]+(?:property|name)="%s"[^>]+content="([^"]*)"' % re.escape(name), page) or \
+        re.search(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="%s"' % re.escape(name), page)
+    return htmlmod.unescape(m.group(1)) if m else ""
+
+
+def rc_ldjson(page):   # recipe sites publish the recipe itself as schema.org data
+    for blob in re.findall(r'(?s)<script[^>]+application/ld\+json[^>]*>(.*?)</script>', page):
+        try:
+            d = json.loads(blob.strip())
+        except Exception:
+            continue
+        todo = d if isinstance(d, list) else [d]
+        while todo:
+            x = todo.pop(0)
+            if isinstance(x, dict):
+                if "@graph" in x:
+                    todo += x["@graph"]
+                t = x.get("@type")
+                if t == "Recipe" or (isinstance(t, list) and "Recipe" in t):
+                    steps = []
+                    for st in x.get("recipeInstructions") or []:
+                        if isinstance(st, str):
+                            steps.append(rc_text(st))
+                        elif isinstance(st, dict):
+                            if st.get("itemListElement"):
+                                steps += [rc_text(i.get("text", "")) for i in st["itemListElement"] if isinstance(i, dict)]
+                            else:
+                                steps.append(rc_text(st.get("text", "")))
+                    img = x.get("image")
+                    if isinstance(img, list):
+                        img = img[0] if img else ""
+                    if isinstance(img, dict):
+                        img = img.get("url", "")
+                    return {"name": rc_text(x.get("name", "")), "ingredients": [rc_text(i) for i in x.get("recipeIngredient") or []],
+                            "steps": [t for t in steps if t], "servings": str(x.get("recipeYield") or "").strip("[]'\""), "image": img or ""}
+    return None
+
+
+def rc_caption(url):
+    """The post's words: Instagram's embed page, else the page's share text. Returns (caption, author, image, recipe-from-page)."""
+    m = re.search(r"instagram\.com/(?:[\w.]+/)?(?:p|reel|reels|tv)/([\w-]+)", url)
+    if m:
+        code = m.group(1)
+        try:
+            page, _ = rc_get("https://www.instagram.com/p/%s/embed/captioned/" % code)
+            c = re.search(r'(?s)<div class="Caption">(.*?)<div class="CaptionComments"', page) or re.search(r'(?s)<div class="Caption">(.*?)</div>', page)
+            if c:
+                cap = c.group(1)
+                who = re.search(r'(?s)<a class="CaptionUsername"[^>]*>(.*?)</a>', cap)
+                cap = re.sub(r'(?s)<a class="CaptionUsername".*?</a>', "", cap)
+                img = re.search(r'<img class="EmbeddedMediaImage"[^>]+src="([^"]+)"', page)
+                return rc_text(cap), rc_text(who.group(1)) if who else "", htmlmod.unescape(img.group(1)) if img else "", None
+        except Exception as x:
+            log("recipe embed:", x)
+    page = ""
+    for ua in (RC_UA, {"User-Agent": "facebookexternalhit/1.1"}):
+        try:
+            page, _ = rc_get(url, ua)
+        except Exception as x:
+            log("recipe page:", x)
+            continue
+        ld = rc_ldjson(page)
+        if ld and ld["ingredients"]:
+            return "", rc_meta(page, "og:site_name"), ld["image"] or rc_meta(page, "og:image"), ld
+        d = rc_meta(page, "og:description") or rc_meta(page, "description")
+        if d:
+            q = re.search(r':\s*["\u201c](.*)["\u201d]\s*\.?$', d, re.S)   # Instagram: '12 likes - user on May 1: "caption"'
+            who = re.search(r"-\s*([\w.]+)\s+on\s", d)
+            return (q.group(1) if q else d), (who.group(1) if who else rc_meta(page, "og:site_name")), rc_meta(page, "og:image"), None
+    raise Exception("couldn't read that post (it may be private, or the site blocked it)")
+
+
+RC_ING = re.compile(r"(?i)^\s*(?:[-\u2022*\u25aa\u25cf\u2013\u2714\u2705\u27a1\ufe0f]+\s*)?(?:\d|[\u00bc-\u00be\u2150-\u215e]|a\s+(?:pinch|dash|handful)|pinch|dash|salt|pepper|to taste)")
+RC_UNIT = re.compile(r"(?i)\b(cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|grams?|g|kg|ml|l|cloves?|cans?|sticks?|pinch|slices?|large|medium|small|bunch)\b")
+RC_STEP = re.compile(r"(?i)^\s*(?:step\s*\d+|\d+\s*[.)\-:]|\d\ufe0f\u20e3)\s*")
+
+
+def rc_parse(cap):
+    lines = [l.strip() for l in cap.replace("\r", "").split("\n")]
+    lines = [l for l in lines if l and not re.fullmatch(r"(#\S+\s*)+", l)]
+    name = ""
+    for l in lines:
+        t = re.sub(r"[^\w\s'&,-]", "", l).strip()
+        if len(t) > 3:
+            name = t[:80]
+            break
+    ing, steps, mode = [], [], None
+    for l in lines:
+        low = re.sub(r"[^a-z ]", "", l.lower()).strip()
+        if re.match(r"^(ingredients?|what you need|you need|for the \w+|shopping list)\b", low) and len(low) < 40:
+            mode = "i"; continue
+        if re.match(r"^(instructions?|directions?|method|steps?|how to( make( it)?)?|preparation|to make)\b", low) and len(low) < 40:
+            mode = "s"; continue
+        clean = re.sub(r"^\s*[-\u2022*\u25aa\u25cf\u2013\u2714\u2705\u27a1\ufe0f]+\s*", "", l)
+        if mode == "i" and not RC_STEP.match(l):
+            ing.append(clean)
+        elif mode == "s" or RC_STEP.match(l):
+            if len(clean) > 3:
+                steps.append(RC_STEP.sub("", clean))
+        elif RC_ING.match(l) and (RC_UNIT.search(l) or len(l) < 45):
+            ing.append(clean)
+    return {"name": name, "ingredients": ing, "steps": steps}
+
+
+def rc_grab(url):
+    cap, who, img, ld = rc_caption(url)
+    r = ld or rc_parse(cap)
+    site = next((n for k, n in (("instagram.", "Instagram"), ("tiktok.", "TikTok"), ("facebook.", "Facebook"), ("fb.watch", "Facebook"),
+                                 ("youtube.", "YouTube"), ("youtu.be", "YouTube"), ("pinterest.", "Pinterest")) if k in url.lower()), "")
+    if site:   # "(Instagram)" in every title, so a search in Paprika finds everything that came from there
+        r["name"] = "%s (%s)" % (r.get("name") or "Recipe", site)
+    r.update({"source": who, "url": url, "site": site, "image": r.get("image") or img, "caption": cap, "found": bool(r["ingredients"] or r["steps"])})
+    return r
+
+
+def rc_page(q):
+    u = (q.get("u") or [""])[0].strip()
+    e = lambda t: htmlmod.escape(t or "")
+    body = ""
+    if u:
+        try:
+            r = rc_grab(u)
+            if r["found"]:
+                body += "<h1>%s</h1><p class=src>%s</p>" % (e(r["name"] or "Recipe"), e(r["source"]))
+                if r["image"]:
+                    body += "<img src='%s'>" % e(r["image"])
+                body += "<h2>Ingredients</h2><ul>%s</ul>" % "".join("<li>%s</li>" % e(i) for i in r["ingredients"]) if r["ingredients"] else ""
+                body += "<h2>Steps</h2><ol>%s</ol>" % "".join("<li>%s</li>" % e(i) for i in r["steps"]) if r["steps"] else ""
+            else:
+                body += "<h1>No recipe in the caption</h1><p>The recipe may only be spoken in the video.</p>"
+            if r["caption"]:
+                body += "<details><summary>Full caption</summary><pre>%s</pre></details>" % e(r["caption"])
+        except Exception as x:
+            body += "<h1>Couldn't read it</h1><p>%s</p>" % e(str(x)[:200])
+    form = "<form><input name=u placeholder='Paste the post link' value='%s'><button>Get recipe</button></form>" % e(u)
+    css = ("body{font:17px -apple-system,system-ui,sans-serif;max-width:640px;margin:0 auto;padding:18px;color:#222}form{display:flex;gap:8px}"
+           "input{flex:1;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px}button{font-size:16px;padding:10px 14px;border:0;border-radius:10px;background:#222;color:#fff}"
+           "h1{font-size:24px;margin:22px 0 2px}.src{color:#777;margin:0 0 12px}img{width:100%;border-radius:12px}h2{font-size:18px;margin:20px 0 6px}li{margin:5px 0}"
+           "pre{white-space:pre-wrap;font:14px -apple-system,sans-serif;color:#555}summary{margin-top:20px;color:#777}")
+    return ("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Get recipe</title><style>%s</style>%s%s" % (css, form, body)).encode()
 
 
 def paprika_worker():
