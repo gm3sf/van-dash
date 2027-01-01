@@ -1799,13 +1799,16 @@ class PapHandler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def send(self, code, body, ctype="application/json"):
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Cache-Control", "no-store" if ctype == "application/json" else "max-age=86400")
-        self.end_headers()
-        self.wfile.write(body)
+    def send(self, code, body, ctype="application/json", cache=None):
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", cache or ("no-store" if ctype == "application/json" else "max-age=86400"))
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass   # the phone stopped waiting
 
     def do_GET(self):
         p = urllib.parse.urlparse(self.path).path.rstrip("/")
@@ -1843,7 +1846,7 @@ class PapHandler(BaseHTTPRequestHandler):
                     return self.send(200, json.dumps(rc_grab((q.get("u") or [""])[0])).encode())
                 except Exception as x:
                     return self.send(200, json.dumps({"err": str(x)[:200]}).encode())
-            return self.send(200, rc_page(q), "text/html; charset=utf-8")
+            return self.send(200, rc_page(q), "text/html; charset=utf-8", "no-store")
         if p == "/paprika/home":
             return self.send(200, json.dumps({"recipes": PAP["list"], "meals": PAP["meals"], "groceries": PAP["groceries"], "at": PAP["at"], "err": PAP["err"]}).encode())
         m = re.match(r"/paprika/recipe/([\w-]+)$", p)
@@ -1986,62 +1989,53 @@ def rc_parse(cap):
 
 
 # Recipe only on screen in the video (or photo): download it, grab a frame every second or so, and read the text with macOS's own
-# text reader (Vision), through a small Swift helper built once on the hub. Needs Apple's command line tools (swiftc).
-RC_SWIFT = r"""
-import Foundation
-import AVFoundation
-import Vision
-import AppKit
-let args = CommandLine.arguments
-if args.count < 2 { exit(1) }
-let url = URL(fileURLWithPath: args[1])
-let most = args.count > 2 ? (Double(args[2]) ?? 90) : 90
-func ocr(_ img: CGImage) -> [String] {
-    let req = VNRecognizeTextRequest()
-    req.recognitionLevel = .accurate
-    req.usesLanguageCorrection = true
-    try? VNImageRequestHandler(cgImage: img, options: [:]).perform([req])
-    let obs = (req.results ?? []).sorted { $0.boundingBox.minY > $1.boundingBox.minY }
-    return obs.compactMap { $0.topCandidates(1).first?.string }
-}
-let ext = url.pathExtension.lowercased()
-if ["jpg", "jpeg", "png", "webp", "heic"].contains(ext) {
-    if let ns = NSImage(contentsOf: url), let cg = ns.cgImage(forProposedRect: nil, context: nil, hints: nil) {
-        print(ocr(cg).joined(separator: "\n"))
-    }
-    exit(0)
-}
-let asset = AVURLAsset(url: url)
-let gen = AVAssetImageGenerator(asset: asset)
-gen.appliesPreferredTrackTransform = true
-gen.requestedTimeToleranceBefore = CMTime(seconds: 0.3, preferredTimescale: 600)
-gen.requestedTimeToleranceAfter = CMTime(seconds: 0.3, preferredTimescale: 600)
-let dur = CMTimeGetSeconds(asset.duration)
-let step = max(1.0, dur / most)
-var t = 0.5
-while t < dur {
-    if let cg = try? gen.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) {
+# text reader (Vision). Runs as a small separate Python script through pyobjc (pip3 install --user pyobjc-framework-Vision
+# pyobjc-framework-AVFoundation), so nothing has to be compiled on the hub.
+RC_OCR_PY = r"""
+import sys
+import Vision, Quartz, AVFoundation, CoreMedia
+from Foundation import NSURL
+path, most = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 90.0
+def ocr(cg):
+    req = Vision.VNRecognizeTextRequest.alloc().init()
+    req.setRecognitionLevel_(0)
+    req.setUsesLanguageCorrection_(True)
+    h = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg, None)
+    h.performRequests_error_([req], None)
+    res = sorted(req.results() or [], key=lambda o: -o.boundingBox().origin.y)
+    out = []
+    for o in res:
+        c = o.topCandidates_(1)
+        if c:
+            out.append(c[0].string())
+    return out
+url = NSURL.fileURLWithPath_(path)
+if path.lower().rsplit(".", 1)[-1] in ("jpg", "jpeg", "png", "webp", "heic"):
+    src = Quartz.CGImageSourceCreateWithURL(url, None)
+    cg = Quartz.CGImageSourceCreateImageAtIndex(src, 0, None) if src else None
+    if cg:
+        print("\n".join(ocr(cg)))
+    sys.exit(0)
+asset = AVFoundation.AVURLAsset.URLAssetWithURL_options_(url, None)
+gen = AVFoundation.AVAssetImageGenerator.assetImageGeneratorWithAsset_(asset)
+gen.setAppliesPreferredTrackTransform_(True)
+tol = CoreMedia.CMTimeMakeWithSeconds(0.3, 600)
+gen.setRequestedTimeToleranceBefore_(tol)
+gen.setRequestedTimeToleranceAfter_(tol)
+dur = CoreMedia.CMTimeGetSeconds(asset.duration())
+step = max(1.0, dur / most)
+t = 0.5
+while t < dur:
+    r = gen.copyCGImageAtTime_actualTime_error_(CoreMedia.CMTimeMakeWithSeconds(t, 600), None, None)
+    cg = r[0] if isinstance(r, tuple) else r
+    if cg:
         print("---")
-        print(ocr(cg).joined(separator: "\n"))
-    }
+        print("\n".join(ocr(cg)))
+    sys.stdout.flush()
     t += step
-}
 """
+RC_LOCK = threading.Lock()   # one video at a time (a double tap on Get recipe used to start two)
 RC_DIR = os.path.join(HOME, "rc_tmp")
-
-
-def rc_ocr_bin():
-    b = os.path.join(HOME, "rc_ocr")
-    src = os.path.join(HOME, "rc_ocr.swift")
-    if os.path.exists(b) and os.path.exists(src) and open(src).read() == RC_SWIFT:
-        return b
-    open(src, "w").write(RC_SWIFT)
-    import subprocess
-    r = subprocess.run(["swiftc", "-O", src, "-o", b], capture_output=True, text=True, timeout=600)
-    if r.returncode != 0 or not os.path.exists(b):
-        raise Exception("couldn't build the text reader (needs Apple's command line tools): " + (r.stderr or "")[-200:])
-    log("recipe: text reader built")
-    return b
 
 
 def rc_media(url):
@@ -2094,8 +2088,18 @@ def rc_media(url):
 
 def rc_screen_text(url):
     import subprocess
+    import sys
     f = rc_media(url)
-    r = subprocess.run([rc_ocr_bin(), f, "90"], capture_output=True, text=True, timeout=600)
+    log("recipe: reading the words in", os.path.basename(f), "(%d KB)" % (os.path.getsize(f) // 1024))
+    helper = os.path.join(HOME, "rc_ocr.py")
+    if not os.path.exists(helper) or open(helper).read() != RC_OCR_PY:
+        open(helper, "w").write(RC_OCR_PY)
+    r = subprocess.run([sys.executable, helper, f, "90"], capture_output=True, text=True, timeout=600)
+    if r.returncode != 0 and not r.stdout.strip():
+        err = (r.stderr or "").strip().split("\n")[-1]
+        if "No module named" in err:
+            raise Exception("the text reader isn't installed yet (pyobjc)")
+        raise Exception("text reader: " + err[-200:])
     seen, out = set(), []
     for l in r.stdout.split("\n"):   # the same words sit on screen for many frames: keep each line once, in order
         l = l.strip()
@@ -2113,7 +2117,8 @@ def rc_grab(url):
     screen = ""
     if not ld and not (r["ingredients"] and r["steps"]):   # not all in the caption: read the words shown in the video / photo too
         try:
-            screen = rc_screen_text(url)
+            with RC_LOCK:
+                screen = rc_screen_text(url)
             r2 = rc_parse((cap + "\n" if cap else "") + screen)
             if len(r2["ingredients"]) + len(r2["steps"]) > len(r["ingredients"]) + len(r["steps"]):
                 r2["name"] = r["name"] or r2["name"]
