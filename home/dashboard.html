@@ -1424,7 +1424,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 1:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 3:40p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -3218,7 +3218,7 @@ function nwCard(){const el=$('nwCard');if(!el)return;const sn=$('nwSun');if(sn)s
   if(!top.length)return;const k=top.slice(0,4).map(x=>x.url).join('|')+'|'+Math.floor(Date.now()/60000);if(el._k===k)return;el._k=k;
   el.innerHTML=top.slice(0,4).map(x=>`<button class="nwh" onclick="event.stopPropagation();NEWS_TAB='${ck}';NEWS_SEL['${ck}']=${esc(JSON.stringify(x.url))};NW_ART_TOP=true;openDetail('news')"><b>${esc(x.t)}</b><small>${esc(x.src)} · ${nwAgo(x.at)}</small></button>`).join('')}
 // tap a story photo: it opens large over the article; ✕ or a tap outside closes it
-function nwZoom(img){const c=img.closest('figure').querySelector('figcaption'),o=document.createElement('div');o.className='nwzoom';
+function nwZoom(img){const f=img.closest('figure'),c=f&&f.querySelector('figcaption'),o=document.createElement('div');o.className='nwzoom';o.style.zIndex=1000;
   o.innerHTML=`<div class="nwzbox"><img src="${esc(img.currentSrc||img.src)}" alt="">${c?`<p>${esc(c.textContent)}</p>`:''}</div><button class="nwx" aria-label="Close photo"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>`;
   o.onclick=e=>{if(e.target===o||e.target.closest('.nwx'))o.remove()};document.body.appendChild(o)}
 function renderNewsPage(b){const d=S['sensor.news_digest'],a=d?d.attributes:{},sec=a.sections||{};
@@ -6555,7 +6555,7 @@ function recipeView(b,uid){const u=papUrl(),r=RC[uid];document.querySelector('#k
   const ing=(r.ingredients||'').split(/\n/).map(x=>x.trim()).filter(Boolean),dir=(r.directions||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),dk=done[uid]=done[uid]||{i:{},s:-1};const rx=dk.x||1;
   const srv=r.servings&&rx!==1&&/^\s*\d+(\.\d+)?\s*$/.test(r.servings)?qTxt(parseFloat(r.servings)*rx)+' ('+esc(r.servings)+')':r.servings;const facts=[['Serves',srv],['Prep',r.prep_time],['Cook',r.cook_time],['Total',r.total_time]].filter(x=>x[1]).map(x=>`<span><small>${x[0]}</small>${esc(x[1])}</span>`).join('');
   b.innerHTML=tabs()+`<div class="rvtop"><button class="rvback" onclick="kcRv('')"><b>‹</b>Recipes</button></div>
-    <div class="rvhead">${r.has_photo?`<img src="${u}photo/${uid}.jpg" alt="">`:''}<div><h3>${esc(r.name||'')}</h3>${srcLine(r)}<div class="rvfacts">${facts}</div>${r.cats&&r.cats.length?`<div class="muted" style="font-size:12px;margin-top:6px">${esc(r.cats.join(' · '))}</div>`:''}</div></div>
+    <div class="rvhead">${r.has_photo?`<img src="${u}photo/${uid}.jpg" alt="Recipe photo" style="cursor:zoom-in" onclick="event.stopPropagation();nwZoom(this)">`:''}<div><h3>${esc(r.name||'')}</h3>${srcLine(r)}<div class="rvfacts">${facts}</div>${r.cats&&r.cats.length?`<div class="muted" style="font-size:12px;margin-top:6px">${esc(r.cats.join(' · '))}</div>`:''}</div></div>
     <div class="rvscale"><span class="kcl" style="margin:0">Make</span>${xRow(rx,v=>"kcRx('"+uid+"',"+v+")")}</div><div class="rvcols"><div><div class="kcl">Ingredients</div>${ing.map((x,i)=>/:$/.test(x)||(x===x.toUpperCase()&&/[A-Z]/.test(x)&&x.length<40)?`<div class="rvsub">${esc(x.replace(/:$/,''))}</div>`:`<button class="rving${dk.i[i]?' got':''}" onclick="kcIngTap('${uid}',${i})">${scaleLine(x,rx)}</button>`).join('')}</div>
       <div><div class="kcl">Directions</div>${dir.map((x,i)=>`<div class="rvstep${dk.s===i?' cur':''}" onclick="kcStep('${uid}',${i},event)"><b>${i+1}</b><p>${timeLinks(x)}</p></div>`).join('')}
       ${r.notes?`<div class="kcl">Notes</div><p class="rvnote">${esc(r.notes).replace(/\n/g,'<br>')}</p>`:''}</div></div>`}
