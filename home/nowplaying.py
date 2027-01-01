@@ -1400,7 +1400,7 @@ threading.Thread(target=den_audio_worker, daemon=True).start()
 # ---------- Paprika (Stephanie's recipes, meal plan and grocery list), read-only ----------
 # Paprika has no official API; this uses the same sync service the app uses. Her login lives in secrets.env
 # (PAPRIKA_EMAIL / PAPRIKA_PASSWORD). The hub keeps a copy of the recipes (photos too) and serves it to the dashboard
-# on port 8788; sensor.paprika tells the dashboard where. Nothing is ever written back to Paprika.
+# on port 8788; sensor.paprika tells the dashboard where. The only thing ever written to Paprika is a new recipe from the recipe grabber (Save to Paprika).
 import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -1843,7 +1843,10 @@ class PapHandler(BaseHTTPRequestHandler):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             if (q.get("fmt") or [""])[0] == "json":
                 try:
-                    return self.send(200, json.dumps(rc_grab((q.get("u") or [""])[0])).encode())
+                    r = rc_grab((q.get("u") or [""])[0])
+                    if (q.get("save") or [""])[0] == "1" and r["found"]:
+                        r["paprika_uid"], r["already"] = pap_save(r)
+                    return self.send(200, json.dumps(r).encode())
                 except Exception as x:
                     return self.send(200, json.dumps({"err": str(x)[:200]}).encode())
             return self.send(200, rc_page(q), "text/html; charset=utf-8", "no-store")
@@ -2034,6 +2037,7 @@ while t < dur:
     sys.stdout.flush()
     t += step
 """
+RC_SCREEN = False   # reading the words in the video: off (Jan 1 test got only patchy subtitles); caption recipes only
 RC_LOCK = threading.Lock()   # one video at a time (a double tap on Get recipe used to start two)
 RC_DIR = os.path.join(HOME, "rc_tmp")
 
@@ -2115,7 +2119,7 @@ def rc_grab(url):
     cap, who, img, ld = rc_caption(url)
     r = ld or rc_parse(cap)
     screen = ""
-    if not ld and not (r["ingredients"] and r["steps"]):   # not all in the caption: read the words shown in the video / photo too
+    if RC_SCREEN and not ld and not (r["ingredients"] and r["steps"]):   # not all in the caption: read the words shown in the video / photo too
         try:
             with RC_LOCK:
                 screen = rc_screen_text(url)
@@ -2134,6 +2138,51 @@ def rc_grab(url):
     return r
 
 
+def pap_save(r):
+    """Add one recipe to Paprika (new uid each time) and tell the apps to sync. Returns (uid, already_there)."""
+    import hashlib, uuid
+    for u, have in PAP["recipes"].items():   # already saved from this post? don't make a second copy
+        if r.get("url") and have.get("source_url") == r["url"] and not have.get("in_trash"):
+            return u, True
+    uid = str(uuid.uuid4()).upper()
+    steps = r.get("steps") or []
+    rec = {"uid": uid, "name": r.get("name") or "Recipe", "ingredients": "\n".join(r.get("ingredients") or []),
+           "directions": "\n\n".join("%d. %s" % (i + 1, t) for i, t in enumerate(steps)) if len(steps) > 1 else "\n".join(steps),
+           "description": "", "notes": ("From @%s on %s" % (r["source"], r.get("site") or "the web")) if r.get("source") else "",
+           "nutritional_info": "", "servings": r.get("servings") or "", "difficulty": "", "prep_time": "", "cook_time": "", "total_time": "",
+           "source": (r.get("site") or r.get("source") or ""), "source_url": r.get("url") or "", "image_url": r.get("image") or "",
+           "photo": None, "photo_hash": None, "photo_large": None, "photo_url": None, "scale": None, "categories": [], "rating": 0,
+           "in_trash": False, "is_pinned": False, "on_favorites": False, "on_grocery_list": False,
+           "created": time.strftime("%Y-%m-%d %H:%M:%S")}
+    rec["hash"] = hashlib.sha256(json.dumps(rec, sort_keys=True).encode()).hexdigest()
+    bnd = "----gusrecipe" + uuid.uuid4().hex
+    body = (("--%s\r\nContent-Disposition: form-data; name=\"data\"; filename=\"data\"\r\nContent-Type: application/octet-stream\r\n\r\n" % bnd).encode()
+            + gzip.compress(json.dumps(rec).encode()) + ("\r\n--%s--\r\n" % bnd).encode())
+    ua = "Paprika Recipe Manager 3/3.8.4 (Macintosh)"
+    for attempt in range(2):
+        if not pap_tok["t"]:
+            pap_login()
+        try:
+            req = urllib.request.Request(PAP_API + "v2/sync/recipe/%s/" % uid, data=body, method="POST",
+                                         headers={"Authorization": "Bearer " + pap_tok["t"], "User-Agent": ua, "Content-Type": "multipart/form-data; boundary=" + bnd})
+            res = pap_read(req) or {}
+            if res.get("error"):
+                raise Exception(str(res["error"])[:200])
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403) and attempt == 0:
+                pap_tok["t"] = None
+                continue
+            raise
+    try:   # ask the phone/iPad apps to pull it now
+        pap_read(urllib.request.Request(PAP_API + "v2/sync/notify/", data=b"", method="POST", headers={"Authorization": "Bearer " + pap_tok["t"], "User-Agent": ua}))
+    except Exception as x:
+        log("paprika notify:", x)
+    PAP["recipes"][uid] = dict(rec)
+    log("paprika: saved", rec["name"])
+    return uid, False
+
+
 def rc_page(q):
     u = (q.get("u") or [""])[0].strip()
     e = lambda t: htmlmod.escape(t or "")
@@ -2142,6 +2191,14 @@ def rc_page(q):
         try:
             r = rc_grab(u)
             if r["found"]:
+                if (q.get("save") or [""])[0] == "1":
+                    try:
+                        _, had = pap_save(r)
+                        body += "<p class=ok>%s</p>" % ("Already in Paprika." if had else "Saved to Paprika \u2713")
+                    except Exception as x:
+                        body += "<p class=err>Couldn't save to Paprika: %s</p>" % e(str(x)[:200])
+                else:
+                    body += "<a class=save href='/recipe?save=1&u=%s'>Save to Paprika</a>" % e(urllib.parse.quote(u, safe=""))
                 body += "<h1>%s</h1><p class=src>%s</p>" % (e(r["name"] or "Recipe"), e(r["source"]))
                 if r["image"]:
                     body += "<img src='%s'>" % e(r["image"])
@@ -2155,11 +2212,13 @@ def rc_page(q):
                 body += "<details><summary>Text read from the video</summary><pre>%s</pre></details>" % e(r["screen"])
         except Exception as x:
             body += "<h1>Couldn't read it</h1><p>%s</p>" % e(str(x)[:200])
-    form = "<form onsubmit=\"this.querySelector('button').textContent='Reading… (up to a minute)'\"><input name=u placeholder='Paste the post link' value='%s'><button>Get recipe</button></form>" % e(u)
+    form = "<form onsubmit=\"this.querySelector('button').textContent='Reading…'\"><input name=u placeholder='Paste the post link' value='%s'><button>Get recipe</button></form>" % e(u)
     css = ("body{font:17px -apple-system,system-ui,sans-serif;max-width:640px;margin:0 auto;padding:18px;color:#222}form{display:flex;gap:8px}"
            "input{flex:1;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px}button{font-size:16px;padding:10px 14px;border:0;border-radius:10px;background:#222;color:#fff}"
            "h1{font-size:24px;margin:22px 0 2px}.src{color:#777;margin:0 0 12px}img{width:100%;border-radius:12px}h2{font-size:18px;margin:20px 0 6px}li{margin:5px 0}"
-           "pre{white-space:pre-wrap;font:14px -apple-system,sans-serif;color:#555}summary{margin-top:20px;color:#777}")
+           "pre{white-space:pre-wrap;font:14px -apple-system,sans-serif;color:#555}summary{margin-top:20px;color:#777}"
+           ".save{display:block;text-align:center;margin:18px 0 0;padding:13px;border-radius:12px;background:#d9482b;color:#fff;font-weight:600;text-decoration:none}"
+           ".ok{margin:18px 0 0;padding:13px;border-radius:12px;background:#e6f4ea;color:#1e6b34;font-weight:600;text-align:center}.err{margin:18px 0 0;color:#b3261e}")
     return ("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Get recipe</title><style>%s</style>%s%s" % (css, form, body)).encode()
 
 
