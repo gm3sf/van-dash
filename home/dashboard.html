@@ -1419,7 +1419,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 12:35p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 12:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4861,17 +4861,19 @@ async function boardsFill(){const n=Date.now();if(n-(boardsFill.at||0)<120000)re
 // teams whose logo is the same colour as their main colour: use their second colour behind the logo (add more as they turn up)
 const MTL_CLASH={'Indiana Hoosiers':'EEEDEB','Texas Tech Red Raiders':'7D8084'};
 const MTL_HALO={'New York Giants':1};
-function mtlBg(x){return MTL_CLASH[x.full]||x.c}
+// a team colour that's nearly black or deep navy disappears on the dark page (and is a dark block on the light one): use its second colour instead
+const hexLum=h=>{h=String(h||'');if(!/^[0-9a-f]{6}$/i.test(h))return 0;const f=i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(0)+.7152*f(2)+.0722*f(4)};
+function mtlBg(x){if(MTL_CLASH[x.full])return MTL_CLASH[x.full];return hexLum(x.c)<.04&&hexLum(x.c2)>.12?x.c2:x.c}
 // automatic contrast: look at the logo's own pixels; if most of it is close to the colour behind it (Giants blue on Giants blue),
 // put the team's second colour behind it instead — or light/dark grey, whichever lets the logo stand out most. Remembered per logo.
-let MTLK={};try{MTLK=JSON.parse(localStorage.getItem('mtlBgFix')||'{}')}catch(e){}
-function mtlChk(img,i){const half=img.parentNode&&img.parentNode.querySelectorAll('i')[i];if(!half)return;const src=img.currentSrc||img.src,set=h=>{img.classList.add('halo')};
+let MTLK={};try{MTLK=JSON.parse(localStorage.getItem('mtlBgFix2')||'{}')}catch(e){}
+function mtlChk(img,i){const half=img.parentNode&&img.parentNode.querySelectorAll('i')[i];if(!half)return;const src=img.currentSrc||img.src,set=h=>{half.style.background='#'+h};
   if(MTLK[src]!==undefined){if(MTLK[src])set(MTLK[src]);return}
   const p=new Image();p.crossOrigin='anonymous';p.onload=()=>{try{const N=40,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');g.drawImage(p,0,0,N,N);const d=g.getImageData(0,0,N,N).data,px=[];
       for(let k=0;k<d.length;k+=4)if(d[k+3]>160)px.push([d[k],d[k+1],d[k+2]]);if(px.length<20){MTLK[src]='';return}
       const rgb=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)],near=h=>{const c=rgb(h);let n=0;px.forEach(q=>{if(Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2])<80)n++});return n/px.length};
-      const bg=img.dataset.bg||'444444';let best='';if(near(bg)>.4){const c2=img.dataset.c2;if(/^[0-9a-f]{6}$/i.test(c2||'')&&near(c2)<.2)best=c2;else{let bn=near(bg);['EEEDEB','2B2F36'].forEach(h=>{const v=near(h);if(v<bn-.05){bn=v;best=h}})}}   // the team's second colour if the logo stands out on it, else light or dark grey
-      MTLK[src]=best;try{localStorage.setItem('mtlBgFix',JSON.stringify(MTLK))}catch(e){}if(best)set(best)}catch(e){MTLK[src]=''}};
+      const bg=img.dataset.bg||'444444';let best='';if(near(bg)>.4){const c2=img.dataset.c2,c1=img.dataset.c1;if(/^[0-9a-f]{6}$/i.test(c2||'')&&c2!==bg&&near(c2)<.2)best=c2;else if(/^[0-9a-f]{6}$/i.test(c1||'')&&c1!==bg&&hexLum(c1)>=.04&&near(c1)<.2)best=c1;else{let bn=near(bg);['EEEDEB','8A8F98'].forEach(h=>{const v=near(h);if(v<bn-.05){bn=v;best=h}})}}   // the team's second colour if the logo stands out on it, else light or dark grey
+      MTLK[src]=best;try{localStorage.setItem('mtlBgFix2',JSON.stringify(MTLK))}catch(e){}if(best)set(best)}catch(e){MTLK[src]=''}};
   p.onerror=()=>{};p.src=src}
 function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').trim();if(MTC[title])return MTC[title];if(!TEAMDB){loadTeamDB();boardsFill();return null}
   // keep only the pieces that look like 'Team at Team' (drops dates, 'Live', channel names...) and trim extra words around them
@@ -4887,7 +4889,7 @@ function matchTile(title){if(!title)return null;title=title.replace(/\s+/g,' ').
     return a&&b?[a,b]:(a||b)&&!matchTile.strict?[a||NONE,b||NONE]:null});
   if(games.some(g=>g&&(g[0]===NONE||g[1]===NONE))&&Date.now()-(boardsFill.at||0)>120000)boardsFill();
   if(!games.length||games.some(g=>!g)){if(/\s(?:•|·|vs\.?|at|@)\s/i.test(title)){boardsFill();if(Date.now()-(matchTile.retried||0)>300000){matchTile.retried=Date.now();loadTeamDB(true)}}return null}
-  const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i>${a.logo?`<img class="m1${MTL_HALO[a.full]?' halo':''}" src="${esc(a.logo)}" alt="" data-bg="${mtlBg(a)}" data-c2="${esc(a.c2||'')}" onload="mtlChk(this,0)" onerror="this.remove()">`:''}${b.logo?`<img class="m2${MTL_HALO[b.full]?' halo':''}" src="${esc(b.logo)}" alt="" data-bg="${mtlBg(b)}" data-c2="${esc(b.c2||'')}" onload="mtlChk(this,1)" onerror="this.remove()">`:''}</div>`;
+  const one=([a,b])=>`<div class="mtl"><i style="background:#${mtlBg(a)};clip-path:polygon(0 0,100% 0,0 100%)"></i><i style="background:#${mtlBg(b)};clip-path:polygon(100% 0,100% 100%,0 100%)"></i>${a.logo?`<img class="m1${MTL_HALO[a.full]?' halo':''}" src="${esc(a.logo)}" alt="" data-bg="${mtlBg(a)}" data-c2="${esc(a.c2||'')}" data-c1="${esc(a.c||'')}" onload="mtlChk(this,0)" onerror="this.remove()">`:''}${b.logo?`<img class="m2${MTL_HALO[b.full]?' halo':''}" src="${esc(b.logo)}" alt="" data-bg="${mtlBg(b)}" data-c2="${esc(b.c2||'')}" data-c1="${esc(b.c||'')}" onload="mtlChk(this,1)" onerror="this.remove()">`:''}</div>`;
   const r={name:names.join(' · '),k:'m:'+games.map(g=>g[0].ab+g[1].ab).join(','),html:`<div class="mtiles n${games.length}">${games.map(one).join('')}</div>`};
   if(!games.some(g=>g[0]===NONE||g[1]===NONE))MTC[title]=r;const ks=Object.keys(MTC);if(ks.length>40)delete MTC[ks[0]];try{localStorage.setItem('mtc8',JSON.stringify(MTC))}catch(e){}return r}
 setTimeout(()=>{try{loadTeamDB()}catch(e){}},1500);
