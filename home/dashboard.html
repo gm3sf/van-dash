@@ -1431,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 11:10p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 11:15p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5788,7 +5788,7 @@ setInterval(liveTick,15000);
 <div class="full" id="ovFull">
   <div class="ovtop">
     <div class="ovtools"><button class="ovbtn done" onclick="ovClose()">‹ Done</button><div class="ovtl" style="margin-left:10px"><svg viewBox="0 0 24 24"><path d="M2 13l20-6-6 7 1 6-3-4-4 2 1-4z"/></svg>Overhead</div></div>
-    <div class="ovtools"><button class="ovbtn frb" onclick="frOpen()" aria-label="Find a flight"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="ovlong">Find a flight</span></button><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home<span class="ovlong"> view</span></button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military<span class="ovlong"> only</span></button></div>
+    <div class="ovtools"><button class="ovbtn frb" onclick="frOpen()" aria-label="Find a flight"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="ovlong">Find a flight</span></button><button class="ovbtn" onclick="goOpen()" aria-label="Go to a place"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="ovlong">Go to</span></button><button class="ovbtn" onclick="ovCenter()" title="Center the map on the house">⌂ Home<span class="ovlong"> view</span></button><button class="ovbtn" id="ovFolBtn" onclick="ovFollow()">◎ Follow</button><button class="ovbtn" id="ovMilBtn" onclick="ovMilOnly()">★ Military<span class="ovlong"> only</span></button></div>
   </div>
   <div class="ovbody">
     <div id="ovMap"><div class="ovlive" id="ovLive"><i></i>LOADING</div><div class="ovleg" id="ovLeg"></div></div>
@@ -6008,6 +6008,17 @@ window.frOpen=()=>{let el=document.getElementById('frS');if(el)el.remove();frMsg
   // flights that landed more than 3 hours ago drop off by themselves
   frTracked().filter(f=>f.time_real_arrival&&Date.now()/1000-f.time_real_arrival>3*3600).forEach(f=>frSet(/^text\..*remove_from_track$/,f.tracked_query||f.flight_number||f.callsign).catch(()=>{}))};
 window.frClose=()=>{const e=document.getElementById('frS');if(e)e.remove()};
+// Go to: type a city or airport ("Miami", "JFK"), pick it, and the map jumps there; the hub then loads that window's planes.
+// Place names come from OpenStreetMap's free search.
+window.goOpen=()=>{let el=document.getElementById('goS');if(el)el.remove();el=document.createElement('div');el.id='goS';el.className='sheet';el.style.zIndex=45;el.onclick=e=>{if(e.target===el)goClose()};
+  el.innerHTML=`<div class="win frw"><div class="hd"><b>Go to</b></div><form class="frf" onsubmit="event.preventDefault();goFind()"><input id="goI" placeholder="A city or airport, e.g. Miami or JFK" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="btn on" type="submit">Find</button></form><div id="goList"></div><div style="padding:8px 20px 16px;text-align:right"><button class="btn" onclick="goClose()">Done</button></div></div>`;
+  document.body.appendChild(el);el.querySelector('#goI').focus()};
+window.goClose=()=>{const e=document.getElementById('goS');if(e)e.remove()};
+let GOR=[];
+window.goFind=async()=>{const q=(document.getElementById('goI')||{}).value||'',L=document.getElementById('goList');if(!q.trim()||!L)return;L.innerHTML='<div class="muted" style="padding:10px 20px">Looking…</div>';
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:/^[a-z]{3}$/i.test(q.trim())?q.trim()+' airport':q.trim(),format:'json',limit:6,'accept-language':'en'}));GOR=r.ok?await r.json():[]}catch(e){GOR=[]}
+  L.innerHTML=GOR.length?GOR.map((g,i)=>`<button class="frow" style="padding:10px 20px" onclick="goPick(${i})"><span class="fnm">${esc(g.display_name.split(',').slice(0,3).join(','))}</span></button>`).join(''):'<div class="muted" style="padding:10px 20px">Nothing found. Try another spelling.</div>'};
+window.goPick=i=>{const g=GOR[i];if(!g||!map)return;goClose();sel=null;ovFollow(false);map.jumpTo({center:[+g.lon,+g.lat],zoom:Math.max(map.getMinZoom(),8.6)});ovMinZoom();ovView(true);drawSide()};
 window.frGo=async()=>{const i=document.getElementById('frI'),q=frNorm(i.value);if(q.length<3||frBusy)return;i.blur();frQ=q;if(frFind(q)){frMsg='';frPaint();return}frBusy=true;frMsg='Looking up '+q+'…';frPaint();
   try{await frSet(/^text\..*add_to_track$/,q);for(let k=0;k<16&&!frFind(q);k++)await new Promise(z=>setTimeout(z,500));frMsg=frFind(q)?'':'Couldn’t find '+q+'. Check the number, or it may not be flying today.'}
   catch(e){frMsg=e.message==='addon'?'The Flightradar24 add-on isn’t answering in Home Assistant right now.':'That lookup didn’t go through. Try again in a minute.'}frBusy=false;frPaint()};
