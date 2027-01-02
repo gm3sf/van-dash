@@ -1267,6 +1267,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 
 /* a tab with a long list (Recipes, Swaps, Temps): the list fills the rest of the window and scrolls, instead of stopping at a fixed height */
 #kcSheet .kcwin .bd:has(>.rlist){display:flex;flex-direction:column;overflow-y:hidden!important}#kcSheet .kcwin .bd:has(>.rlist)>*{flex:none}#kcSheet .kcwin .bd>.rlist{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto}
+.sparth{margin:16px 8px 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}.sparow{display:flex;align-items:center;gap:6px}.sparb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:none;background:none;padding:8px;border-radius:12px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}.sparb small{display:block;font-size:12px;color:var(--soft);margin-top:2px}.spart{flex:none;border:1px solid var(--hair);background:none;color:var(--ink);border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;margin-right:6px}
 </style>
 </head>
 <body>
@@ -1427,7 +1428,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 3:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 4:20p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2740,6 +2741,18 @@ function spWhoMenu(chip,i){const f=favList[i];if(!f)return;const row=chip.closes
   row.after(bar)}
 function spWhoPick(i,p){const f=favList[i];if(!f)return;const was=whoOf(f.t);spWhoSet(f.t,p);renderFav();if(p!==was)flash('Moved to '+p+'’s playlists',2200)}
 function closeFav(){xmF=null;const el=$('fsheet');if(el)el.remove()}
+// Artists each person follows on Spotify (the hub reads them): tap one for all their songs shuffled, or "Top 10" for their most played.
+let SPA={};
+const hubBase=()=>{const e=S['sensor.paprika'];return String(e&&e.attributes&&e.attributes.url||'').replace(/paprika\/?$/,'')};
+function spArtPaint(){const el=$('spArt');if(!el)return;const d=SPA[favWho];if(!d){el.innerHTML='';return}
+  const hd='<div class="sparth">Artists</div>',note=t=>`<div class="muted" style="padding:6px 8px 10px;font-size:13px;line-height:1.5">${t}</div>`;
+  if(!d.artists||!d.artists.length){el.innerHTML=hd+(d.err?note(d.linked===false?`Artists ${esc(favWho)} follows on Spotify can show here. To set it up, open <b>127.0.0.1:8788/spotify/login?who=${esc(favWho)}</b> in Safari on the hub Mac.`:'Couldn’t load the artists right now.'):note(`No artists yet. Follow an artist in the Spotify app${favWho==='Gus'?'':' on '+esc(favWho)+'’s account'} and it shows up here.`));return}
+  el.innerHTML=hd+d.artists.map(a=>`<div class="sparow"><button class="sparb" onclick="spArtPlay('${a.id}','all','${esc(a.name).replace(/'/g,'&#39;')}')"><span class="fth" style="border-radius:50%;${a.img?`background-image:url('${esc(a.img)}')`:''}"></span><span class="fnm">${esc(a.name)}<small>All songs, shuffled</small></span></button><button class="spart" onclick="spArtPlay('${a.id}','top','${esc(a.name).replace(/'/g,'&#39;')}')">Top 10</button></div>`).join('')}
+function spArtLoad(){const w=favWho,h=hubBase();if(!h)return;if(SPA[w]&&Date.now()-SPA[w].at<600000)return;
+  fetch(h+'spotify/artists?who='+encodeURIComponent(w)).then(r=>r.json()).then(j=>{j.at=Date.now();SPA[w]=j;if(favWho===w)spArtPaint()}).catch(()=>{})}
+function spArtPlay(id,mode,name){const h=hubBase();if(!h)return;
+  fetch(h+'spotify/play?'+new URLSearchParams({who:favWho,artist:id,mode,player:lead(myRoom)})).catch(()=>{});
+  flash(mode==='top'?name+' · top 10':name+' · all songs');closeFav()}
 function renderFav(){const el=$('fsheet');if(!el)return;
   el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===favTab));
   el.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===favWho));
@@ -2753,6 +2766,7 @@ function renderFav(){const el=$('fsheet');if(!el)return;
       <span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span class="fnm">${esc(favTab==='sirius'?chName(f.t):f.t)}</span>${favTab==='spotify'?`<span class="fwho" role="button" aria-label="Whose playlist" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();spWhoMenu(this,${favList.indexOf(f)})"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.3-3.6 4-5.2 7-5.2s5.7 1.6 7 5.2"/></svg></span>`:''}</button>`}).join('')
       +(L.length>1||favTab==='spotify'?`<div class="muted" style="padding:10px 8px 2px;font-size:12px;opacity:.7">${L.length>1?`Press and hold a ${favTab==='sirius'?'channel':'playlist'}, then drag it to move it.`:''}${favTab==='spotify'?` Tap the person icon to move a playlist to ${PEOPLE.filter(p=>p!==favWho).join(' or ')}.`:''}</div>`:'')
     :`<div class="muted" style="padding:14px;line-height:1.5">${favTab==='sirius'?'No SiriusXM stations in your Sonos favorites yet.':`No playlists for ${favWho} yet. In the Sonos app, open ${favWho==='Gus'?'your':favWho+'’s'} Spotify playlist and add it to My Sonos. It shows up under Gus here; tap the person icon next to it to move it${favWho==='Gus'?'':' to '+favWho}.`}</div>`);
+  if(favTab==='spotify'){$('favRows').insertAdjacentHTML('beforeend','<div id="spArt"></div>');spArtPaint();spArtLoad()}
   favDragSetup()}
 /* ---- SiriusXM channel finder: pick a music type (or type a word), see each channel's number, name and description.
    The list comes from the hub (sensor.sxm_stations, refreshed daily). A tap plays any channel; the star saves it to Sonos favorites. ---- */

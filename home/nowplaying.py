@@ -1850,6 +1850,53 @@ class PapHandler(BaseHTTPRequestHandler):
                 except Exception as x:
                     return self.send(200, json.dumps({"err": str(x)[:200]}).encode())
             return self.send(200, rc_page(q), "text/html; charset=utf-8", "no-store")
+        if p.startswith("/spotify/"):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).items()}
+            who = q.get("who", "")
+            if p == "/spotify/login":   # open this on the hub Mac itself, once per person
+                if who not in ("Gus", "Stephanie", "Georgie"):
+                    return self.send(400, sp_page("Add ?who=Gus (or Stephanie, or Georgie) to the address."), "text/html; charset=utf-8")
+                import hashlib, secrets
+                ver = secrets.token_urlsafe(64)
+                st = secrets.token_urlsafe(12)
+                SP_PENDING[st] = (who, ver)
+                ch = base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).decode().rstrip("=")
+                url = "https://accounts.spotify.com/authorize?" + urllib.parse.urlencode({"response_type": "code", "client_id": SP_CID, "scope": "user-follow-read",
+                      "redirect_uri": SP_RED, "code_challenge_method": "S256", "code_challenge": ch, "state": st, "show_dialog": "true"})
+                self.send_response(302)
+                self.send_header("Location", url)
+                self.end_headers()
+                return
+            if p == "/spotify/cb":
+                got = SP_PENDING.pop(q.get("state", ""), None)
+                if not got or not q.get("code"):
+                    return self.send(400, sp_page("That didn't work (%s). Try the link again." % htmlmod.escape(q.get("error", "expired"))), "text/html; charset=utf-8")
+                try:
+                    j = sp_token_req({"grant_type": "authorization_code", "code": q["code"], "redirect_uri": SP_RED, "code_verifier": got[1]})
+                    t = sp_tokens()
+                    t[got[0]] = j["refresh_token"]
+                    json.dump(t, open(SP_FILE, "w"))
+                    SP_ACCESS.pop(got[0], None)
+                    SP_ART.pop(got[0], None)
+                    log("spotify: linked", got[0])
+                    return self.send(200, sp_page("<b>%s's Spotify is linked \u2713</b><p>The artists %s follows now show on the dashboard.</p>" % (got[0], got[0])), "text/html; charset=utf-8", "no-store")
+                except Exception as x:
+                    return self.send(200, sp_page("Couldn't link: %s" % htmlmod.escape(str(x)[:200])), "text/html; charset=utf-8", "no-store")
+            if p == "/spotify/artists":
+                try:
+                    return self.send(200, json.dumps({"who": who, "artists": sp_artists(who)}).encode())
+                except Exception as x:
+                    return self.send(200, json.dumps({"who": who, "artists": [], "err": str(x)[:200], "linked": who in sp_tokens()}).encode())
+            if p == "/spotify/play":
+                if not re.fullmatch(r"media_player\.[\w]+", q.get("player", "")) or not re.fullmatch(r"\w+", q.get("artist", "")):
+                    return self.send(400, b'{"err":"bad request"}')
+                def go():
+                    try:
+                        sp_play(who, q["artist"], q.get("mode", "all"), q["player"])
+                    except Exception as x:
+                        log("spotify play:", x)
+                threading.Thread(target=go, daemon=True).start()
+                return self.send(200, b'{"ok":true}')
         if p == "/paprika/home":
             return self.send(200, json.dumps({"recipes": PAP["list"], "meals": PAP["meals"], "groceries": PAP["groceries"], "at": PAP["at"], "err": PAP["err"]}).encode())
         m = re.match(r"/paprika/recipe/([\w-]+)$", p)
@@ -2240,6 +2287,104 @@ def rc_page(q):
            ".save{display:block;text-align:center;margin:18px 0 0;padding:13px;border-radius:12px;background:#d9482b;color:#fff;font-weight:600;text-decoration:none}"
            ".ok{margin:18px 0 0;padding:13px;border-radius:12px;background:#e6f4ea;color:#1e6b34;font-weight:600;text-align:center}.err{margin:18px 0 0;color:#b3261e}")
     return ("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Get recipe</title><style>%s</style>%s%s" % (css, form, body)).encode()
+
+
+# ---------- Spotify artists for the dashboard's Spotify list: the artists each person follows, and "play all their songs" ----------
+# Uses the Macan Dash's Spotify app (same client id). Each person links once, on the hub Mac itself, at
+# http://127.0.0.1:8788/spotify/login?who=Gus (that exact address must be listed under Redirect URIs in the Spotify developer app).
+# Refresh tokens are kept in ~/nowplaying/spotify_tokens.json (never in the repo).
+SP_CID = "322720d14efb4c4992d38812daeca636"
+SP_RED = "http://127.0.0.1:8788/spotify/cb"
+SP_FILE = os.path.join(HOME, "spotify_tokens.json")
+SP_PENDING, SP_ACCESS, SP_ART = {}, {}, {}
+
+
+def sp_tokens():
+    try:
+        return json.load(open(SP_FILE))
+    except Exception:
+        return {}
+
+
+def sp_token_req(params):
+    body = urllib.parse.urlencode(dict(params, client_id=SP_CID)).encode()
+    r = urllib.request.Request("https://accounts.spotify.com/api/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(r, timeout=20) as resp:
+        return json.loads(resp.read())
+
+
+def sp_access(who):
+    a = SP_ACCESS.get(who)
+    if a and a[1] > time.time() + 60:
+        return a[0]
+    t = sp_tokens()
+    if not t.get(who):
+        raise Exception("not linked")
+    j = sp_token_req({"grant_type": "refresh_token", "refresh_token": t[who]})
+    if j.get("refresh_token") and j["refresh_token"] != t[who]:   # Spotify hands out a new one now and then: keep it
+        t[who] = j["refresh_token"]
+        json.dump(t, open(SP_FILE, "w"))
+    SP_ACCESS[who] = (j["access_token"], time.time() + int(j.get("expires_in", 3600)))
+    return j["access_token"]
+
+
+def sp_api(who, path):
+    r = urllib.request.Request("https://api.spotify.com/v1" + path, headers={"Authorization": "Bearer " + sp_access(who)})
+    with urllib.request.urlopen(r, timeout=20) as resp:
+        return json.loads(resp.read())
+
+
+def sp_artists(who):
+    c = SP_ART.get(who)
+    if c and time.time() - c[0] < 600:
+        return c[1]
+    out, path = [], "/me/following?type=artist&limit=50"
+    for _ in range(10):
+        j = sp_api(who, path).get("artists", {})
+        for a in j.get("items", []):
+            img = sorted(a.get("images") or [], key=lambda i: abs((i.get("width") or 0) - 160))
+            out.append({"id": a["id"], "name": a.get("name", ""), "img": img[0]["url"] if img else ""})
+        if not j.get("next"):
+            break
+        path = j["next"].replace("https://api.spotify.com/v1", "")
+    out.sort(key=lambda a: re.sub(r"^the\s+", "", a["name"].lower()))
+    SP_ART[who] = (time.time(), out)
+    return out
+
+
+def sp_play(who, artist, mode, player):
+    """Queue the artist on the Sonos speaker: every album and single shuffled ('all'), or their top 10 ('top')."""
+    if mode == "top":
+        tr = sp_api(who, "/artists/%s/top-tracks?market=US" % artist).get("tracks", [])
+        links = ["https://open.spotify.com/track/" + t["id"] for t in tr]
+    else:
+        seen, links, path = set(), [], "/artists/%s/albums?include_groups=album,single&market=US&limit=50" % artist
+        for _ in range(6):
+            j = sp_api(who, path)
+            for al in j.get("items", []):
+                k = re.sub(r"\s*[\(\[-].*(remaster|deluxe|edition|version|anniversary|live|expanded|bonus).*$", "", al.get("name", ""), flags=re.I).strip().lower()
+                if k in seen:   # the same record again (remaster, deluxe...): keep the first
+                    continue
+                seen.add(k)
+                links.append("https://open.spotify.com/album/" + al["id"])
+            if not j.get("next"):
+                break
+            path = j["next"].replace("https://api.spotify.com/v1", "")
+    if not links:
+        raise Exception("no songs found")
+    for i, u in enumerate(links):
+        ha("services/media_player/play_media", {"entity_id": player, "media_content_id": u, "media_content_type": "music",
+                                                "enqueue": "replace" if i == 0 else "add"})
+    ha("services/media_player/shuffle_set", {"entity_id": player, "shuffle": mode != "top"})
+    if mode != "top":
+        time.sleep(1.5)
+        ha("services/media_player/media_next_track", {"entity_id": player})   # start on a random song, not the first album's first track
+    log("spotify: queued", len(links), "albums" if mode != "top" else "tracks", "for", who, "on", player)
+
+
+def sp_page(msg):
+    return ("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Spotify</title>"
+            "<body style='font:18px -apple-system,sans-serif;max-width:560px;margin:40px auto;padding:0 18px'>%s</body>" % msg).encode()
 
 
 def paprika_worker():
