@@ -1431,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 11:20p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-2 1:05a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1696,15 +1696,16 @@ function reconnectNow(){clearTimeout(retry);try{if(ws){ws.onclose=null;ws.close(
 // heartbeat: a dead connection (e.g. after the hub slept) is noticed within a minute and reopened
 setInterval(()=>{if(!ws||ws.readyState!==1)return;if(pongWait){reconnectNow();return}pongWait=true;try{send({type:'ping'})}catch(e){reconnectNow()}},30000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!ws||ws.readyState!==1){reconnectNow();return}
-  pongWait=true;try{send({type:'ping'})}catch(e){reconnectNow();return}setTimeout(()=>{if(pongWait)reconnectNow()},4000)});
+  pongWait=true;try{send({type:'ping'})}catch(e){reconnectNow();return}setTimeout(()=>{if(pongWait)reconnectNow()},15000)});   // generous: away from home the first load can take a while
 addEventListener('online',()=>reconnectNow());
 function connect(){
   if(!token()){$('login').style.display='flex';return}
   setConn('Connecting…');pongWait=false;weatherSub=null;
   ws = new WebSocket((location.protocol==='https:'?'wss://':'ws://')+HA_HOST+'/api/websocket');
   ws.onmessage = e => {
+    pongWait=false;   // any message at all proves the link is alive (a big download on a slow link can hold up the pong)
     const m = JSON.parse(e.data);
-    if(m.type==='pong'){pongWait=false;return}
+    if(m.type==='pong')return;
     if(m.type==='result'&&waiters[m.id]){waiters[m.id](m);delete waiters[m.id];return}
     if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:token()}));
     else if(m.type==='auth_invalid'){try{localStorage.removeItem('ha_token')}catch(x){}setConn('Token rejected',1);$('login').style.display='flex'}
