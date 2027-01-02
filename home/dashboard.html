@@ -1428,7 +1428,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 10:00p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 10:05p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2743,10 +2743,10 @@ function spWhoPick(i,p){const f=favList[i];if(!f)return;const was=whoOf(f.t);spW
 function closeFav(){xmF=null;const el=$('fsheet');if(el)el.remove()}
 // Artist playlists: any Spotify favorite with "(Artist)" in its name ("Sun City (Artist)", or "Sun City – Forever (Artist)" for one album)
 // goes in the Artists tab, grouped by artist: "All tracks" first, then albums.
-const isArtPl=t=>/\(\s*artist\s*\)/i.test(t||'');
+const isArtPl=t=>/\(\s*artist\s*\)|\bartist collection\s*$/i.test(t||'');   // also Spotify's own name for a made playlist: "Sun City Artist Collection"
 function artRows(now){
   const G={};favList.forEach((f,i)=>{if(isRadio(f.t,f.cls)||!isArtPl(f.t))return;
-    const base=f.t.replace(/\s*\(\s*artist\s*\)\s*/i,' ').trim(),m=base.match(/^(.*?)\s+[–—-]\s+(.+)$/),art=(m?m[1]:base).trim(),sub=m?m[2].trim():'';
+    const base=f.t.replace(/\s*\(\s*artist\s*\)\s*/i,' ').replace(/\s*\bartist collection\s*$/i,'').trim(),m=base.match(/^(.*?)\s+[–—-]\s+(.+)$/),art=(m?m[1]:base).trim(),sub=m?m[2].trim():'';
     const k=art.toLowerCase();(G[k]=G[k]||{art,items:[]}).items.push({f,i,sub})});
   const arts=Object.values(G).sort((a,b)=>a.art.replace(/^the\s+/i,'').localeCompare(b.art.replace(/^the\s+/i,'')));
   const row=(it,label,small)=>{const th=it.f.th&&artURL(it.f.th);return `<button class="frow ${now&&now.indexOf(it.f.t)===0?'on':''}" onclick="playPick(${it.i})"><span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span class="fnm">${esc(label)}${small?`<small style="display:block;font-size:12px;opacity:.6;margin-top:2px">${esc(small)}</small>`:''}</span></button>`};
