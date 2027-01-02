@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Kitchen Sonos -> Tidbyt / Tuneshine "now playing", plus the real SiriusXM song for every speaker. Runs on the hub Mac.
 # Kept in GitHub (gm3sf/van-dash, home/nowplaying.py). Passwords and keys are NOT in here: they stay in secrets.env on the hub.
-import base64, calendar, concurrent.futures, html, json, os, re, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, calendar, math, concurrent.futures, html, json, os, re, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 HOME = os.path.expanduser("~/nowplaying")
@@ -1329,6 +1329,84 @@ def plane_routes(acs):
         log("routes error:", x)
 
 
+# ---------- Flightradar24's live data (the same free feed its Home Assistant add-on reads): the true from/to of each flight ----------
+# Around the house it only adds routes to the planes above. While the dashboard's big map is open, the dashboard tells the hub
+# what's in its window (/planes/view) and the planes shown are just the ones inside that window, wherever it is (capped ~250 mi across).
+FR_FEED = "https://data-cloud.flightradar24.com/zones/fcgi/feed.js?bounds={n:.3f},{s:.3f},{w:.3f},{e:.3f}&faa=1&satellite=1&mlat=1&flarm=1&adsb=1&gnd=0&air=1&vehicles=0&estimated=0&maxage=900&gliders=0&stats=0"
+FR_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15", "Accept": "application/json"}
+FR_AP = {}            # IATA -> (name, lat, lon), from Flightradar24's airport list (loaded once a day)
+FR_AP_AT = [0]
+PLANE_VIEW = {"b": None, "t": 0}   # the map window the dashboard last reported
+
+
+def fr_airports():
+    if FR_AP and time.time() - FR_AP_AT[0] < 86400:
+        return FR_AP
+    if time.time() - FR_AP_AT[0] < 600:
+        return FR_AP
+    FR_AP_AT[0] = time.time()
+    try:
+        r = urllib.request.Request("https://www.flightradar24.com/_json/airports.php", headers=FR_UA)
+        rows = json.loads(urllib.request.urlopen(r, timeout=20).read()).get("rows", [])
+        for a in rows:
+            if a.get("iata"):
+                nm = re.sub(r"\s+(International|Intl|Regional|Municipal|County)?\s*Airport.*$", "", a.get("name", ""), flags=re.I).strip() or a.get("name", "")
+                FR_AP[a["iata"]] = (nm, float(a.get("lat") or 0), float(a.get("lon") or 0))
+    except Exception as x:
+        log("fr24 airports:", x)
+    return FR_AP
+
+
+def fr_route(o, d):
+    ap = fr_airports()
+    if not o or not d or o not in ap or d not in ap:
+        return None
+    return {"codes": [o, d], "names": [ap[o][0], ap[d][0]], "lat": [ap[o][1], ap[d][1]], "lon": [ap[o][2], ap[d][2]], "fr": 1}
+
+
+def fr_feed(n, s, w, e):
+    """Planes in a box from Flightradar24, shaped like the ADS-B feeds' (hex, flight, lat, lon, alt_baro, gs...) plus 'rt'."""
+    r = urllib.request.Request(FR_FEED.format(n=n, s=s, w=w, e=e), headers=FR_UA)
+    j = json.loads(urllib.request.urlopen(r, timeout=15).read())
+    out = []
+    for k, v in j.items():
+        if not isinstance(v, list) or len(v) < 17:
+            continue
+        b = {"hex": str(v[0] or "").lower() or k, "lat": v[1], "lon": v[2], "track": v[3], "alt_baro": v[4] or 0, "gs": v[5], "t": v[8], "r": v[9],
+             "baro_rate": v[15], "flight": (v[16] or v[13] or "").strip(), "fr_id": k}
+        if v[6]:
+            b["squawk"] = v[6]
+        rt = fr_route(v[11], v[12])
+        if rt:
+            b["rt"] = rt
+        out.append({x: y for x, y in b.items() if y not in (None, "")})
+    return out
+
+
+def fr_box(lat, lon, mi):
+    dl = mi / 69.0
+    dn = mi / (69.0 * max(0.2, math.cos(math.radians(lat))))
+    return lat + dl, lat - dl, lon - dn, lon + dn
+
+
+fr_routes_at = [0]
+fr_rest = [0]
+
+
+def fr_add_routes(acs):
+    """Around the house: give each ADS-B plane Flightradar24's route (every 45 s)."""
+    if time.time() - fr_routes_at[0] < 45 or time.time() < fr_rest[0]:
+        return
+    fr_routes_at[0] = time.time()
+    try:
+        got = {p["flight"]: p["rt"] for p in fr_feed(*fr_box(HOUSE[0], HOUSE[1], FEED_NM * 1.15)) if p.get("rt") and p.get("flight")}
+        for cs, rt in got.items():
+            routes[cs] = rt
+    except Exception as x:
+        fr_rest[0] = time.time() + 300
+        log("fr24 feed:", x)
+
+
 def fetch_planes():
     global feed_i
     for k in range(len(FEEDS)):
@@ -1354,22 +1432,36 @@ feed_i = 0
 def planes_worker():
     keys = ("hex", "flight", "r", "t", "desc", "ownOp", "year", "lat", "lon", "alt_baro", "alt_geom", "gs", "track", "baro_rate", "geom_rate", "squawk", "category", "dbFlags", "seen_pos")
     while True:
-        acs, src = fetch_planes()
+        view = PLANE_VIEW["b"] if time.time() - PLANE_VIEW["t"] < 40 else None
+        acs, src = None, None
+        if view:   # the big map is open: only the planes inside its window
+            try:
+                acs, src = fr_feed(*view), "fr24-view"
+            except Exception as x:
+                log("fr24 view:", x)
+        if acs is None:
+            acs, src = fetch_planes()
         if acs is not None:
             acs = [a for a in acs if a.get("lat") is not None and a.get("lon") is not None]
-            plane_routes(acs)
+            if src != "fr24-view":
+                fr_add_routes(acs)
+                plane_routes(acs)
             out = []
             for a in acs:
                 b = {k: a[k] for k in keys if a.get(k) not in (None, "")}
-                rt = routes.get((a.get("flight") or "").strip())
+                rt = a.get("rt") or routes.get((a.get("flight") or "").strip())
                 if rt:
                     b["rt"] = rt
                 out.append(b)
             try:
-                ha("states/sensor.overhead_aircraft", {"state": str(len(out)), "attributes": {"ac": out, "at": int(time.time()), "src": src, "friendly_name": "Overhead aircraft"}})
+                ha("states/sensor.overhead_aircraft", {"state": str(len(out)), "attributes": {"ac": out, "at": int(time.time()), "src": src, "view": view, "friendly_name": "Overhead aircraft"}})
             except Exception as x:
                 log("planes -> HA error:", x)
-        time.sleep(PLANES_EVERY)
+        for _ in range(PLANES_EVERY * 2):   # wake early when the map window moves
+            time.sleep(0.5)
+            if PLANE_VIEW.get("new"):
+                PLANE_VIEW["new"] = False
+                break
 
 
 threading.Thread(target=planes_worker, daemon=True).start()
@@ -1850,6 +1942,22 @@ class PapHandler(BaseHTTPRequestHandler):
                 except Exception as x:
                     return self.send(200, json.dumps({"err": str(x)[:200]}).encode())
             return self.send(200, rc_page(q), "text/html; charset=utf-8", "no-store")
+        if p == "/planes/view":   # ?n=&s=&w=&e= the dashboard map's window (capped ~250 mi across); ?off=1 back to the house
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).items()}
+            if q.get("off"):
+                PLANE_VIEW.update(b=None, t=0, new=True)
+                return self.send(200, b'{"ok":true}')
+            try:
+                n, s_, w, e = (float(q[k]) for k in ("n", "s", "w", "e"))
+            except Exception:
+                return self.send(400, b'{"err":"bad box"}')
+            lat, lon = (n + s_) / 2, (w + e) / 2
+            half = min(max((n - s_) * 69 / 2, (e - w) * 69 * math.cos(math.radians(lat)) / 2), 125)   # never more than ~250 mi across
+            box = tuple(round(x, 3) for x in fr_box(lat, lon, max(5, half)))
+            if box != PLANE_VIEW["b"]:
+                PLANE_VIEW["new"] = True
+            PLANE_VIEW.update(b=box, t=time.time())
+            return self.send(200, json.dumps({"ok": True, "box": box}).encode())
         if p.startswith("/spotify/"):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).items()}
             who = q.get("who", "")

@@ -1431,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 10:50p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 11:10p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5924,7 +5924,7 @@ async function feed(){const urls=[`https://api.adsb.lol/v2/point/${HOME.lat}/${H
 // planes come from the hub (sensor.overhead_aircraft, refreshed every 10 s); straight from the feed only as a backup
 function hubPlanes(){const e=(typeof S!=='undefined')&&S['sensor.overhead_aircraft'];const at=e&&e.attributes&&e.attributes.at;
   if(!at||Date.now()/1000-at>100)return null;(e.attributes.ac||[]).forEach(a=>{if(a.rt&&a.flight)routes[a.flight.trim()]=a.rt});return (e.attributes.ac||[]).map(a=>Object.assign({},a))}
-async function tick(){if(busy)return;busy=true;syncHome();try{
+async function tick(){if(busy)return;busy=true;syncHome();ovView(false);try{
   const raw=hubPlanes()||await feed();if(!raw){ovLive(true);return}
   const now=Date.now();lastOK=now;
   const list=raw.filter(a=>a.lat!=null&&a.lon!=null&&a.hex).map(a=>{a.mil=!!((a.dbFlags||0)&1)||/^(RCH|REACH|CNV|PAT|SAM|EVAC|TOPCAT|NAVY|ARMY|USAF)/.test(callsign(a));a.d=dist(HOME.lat,HOME.lon,a.lat,a.lon);a.b=brg(HOME.lat,HOME.lon,a.lat,a.lon);return a})
@@ -5965,7 +5965,7 @@ function frRoute(a){if(typeof S==='undefined')return null;if(Date.now()-frAt>400
     const num=x=>x==null||x===''?NaN:+x,rt={codes,names:g('city').map((x,i)=>x||g('name')[i]||''),lat:g('latitude').map(num),lon:g('longitude').map(num),f,at:frAt},hx=String(f.aircraft_icao_24bit||'').toLowerCase(),cs=String(f.callsign||'').trim();
     if(hx)frSeen[hx+'|'+cs]=rt;if(cs)frSeen['|'+cs]=rt})})}
   const c=callsign(a);const rt=c&&(frSeen[String(a.hex).toLowerCase()+'|'+c]||frSeen['|'+c]);return rt&&Date.now()-rt.at<30*60000?rt:null}   // a flight number flies other routes on other days
-function route(a){const c=callsign(a);return frRoute(a)||fitLeg(routes[c],a)||fitLeg(routes2[c],a)}
+function route(a){const c=callsign(a);return frRoute(a)||(routes[c]&&routes[c].fr?routes[c]:null)||fitLeg(routes[c],a)||fitLeg(routes2[c],a)}   // Flightradar24's own route (fr) is live: no fit check
 // no route known: from its height, climb or descent and heading, say which nearby airport it's landing at or just left
 // ("Arriving Sacramento (SMF)"). Only one end, never guessed beyond that.
 const LOC_AP=[['SMF','Sacramento',38.6954,-121.5908,1],['SCK','Stockton',37.8942,-121.2386,1],['RNO','Reno',39.4991,-119.7681,1],['OAK','Oakland',37.7126,-122.2197,1],['SFO','San Francisco',37.6213,-122.379,1],['SJC','San Jose',37.3639,-121.9289,1],
@@ -6163,12 +6163,21 @@ async function mountMap(){syncHome();const el=document.getElementById('ovMap');i
       map.addSource('proj',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       map.addLayer({id:'proj',type:'line',source:'proj',paint:{'line-color':ovSatOn?'#ffffff':'#6b4a30','line-opacity':ovSatOn?.7:.5,'line-width':1.3,'line-dasharray':[4,4]}});
       drawMap()});
-    let mvT=0;map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{drawMap();if(!sel)drawSide()},150)});
+    let mvT=0;map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{drawMap();if(!sel)drawSide();ovView(true)},150)});
+    map.on('resize',ovMinZoom);
     map.on('dragstart',()=>{if(follow)ovFollow(false)});
     map.on('click',e=>{const t=e.originalEvent&&e.originalEvent.target;if(t&&t.closest&&t.closest('.ovpl'))return;if(aptHit(e))return;if(sel){lastSel=sel;sel=null;cleared=true;ovFollow(false);drawMap();drawSide()}})
   }catch(e){el.insertAdjacentHTML('beforeend','<div class="ovempty" style="padding:20px">The map couldn\'t load. Check the connection and try again.</div>')}}
 function plEl(a){const d=document.createElement('div');d.className='ovpl';d.innerHTML=`<svg viewBox="-14 -14 28 28"><path/><path class="st"/><g transform="translate(0 -2)"><g class="rot"><path d="M-11.5-.7h23v1.4h-23zM-.7-11.5h1.4v23h-1.4z"/></g></g></svg><span class="ovtag"></span>`;
   d.onclick=e=>{e.stopPropagation();if(sel===a.hex){ovPopOpen(a.hex)}else{sel=a.hex;drawMap();drawSide()}};return d}
+// while the big map is open the hub loads just the planes inside its window (Flightradar24, with their real from/to);
+// the map can't zoom out past ~250 miles across, so a window never holds too many. Closing the map goes back to the house.
+let ovViewAt=0,ovViewKey='';
+function ovView(force){if(!full||!map||!map.getBounds)return;const h=(typeof hubBase==='function')&&hubBase();if(!h)return;const b=map.getBounds(),q={n:b.getNorth().toFixed(3),s:b.getSouth().toFixed(3),w:b.getWest().toFixed(3),e:b.getEast().toFixed(3)},k=JSON.stringify(q);
+  if(!force&&k===ovViewKey&&Date.now()-ovViewAt<12000)return;ovViewKey=k;ovViewAt=Date.now();fetch(h+'planes/view?'+new URLSearchParams(q)).catch(()=>{})}
+function ovViewOff(){ovViewKey='';const h=(typeof hubBase==='function')&&hubBase();if(h)fetch(h+'planes/view?off=1').catch(()=>{})}
+function ovMinZoom(){if(!map||!map.getContainer)return;const W=Math.max(map.getContainer().clientWidth,map.getContainer().clientHeight)||800,c=map.getCenter(),mpp=402000/W;   // 250 mi across
+  map.setMinZoom(Math.max(0,Math.log2(156543.03*Math.cos(c.lat*Math.PI/180)/mpp)))}
 function vis(){if(!full||!map||!map.getBounds)return ac;const b=map.getBounds(),pad=.05;return all.filter(a=>a.lon>=b.getWest()-pad&&a.lon<=b.getEast()+pad&&a.lat>=b.getSouth()-pad&&a.lat<=b.getNorth()+pad)}
 function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))return;const gl=window.maplibregl,V=vis(),show=milOnly?V.filter(isMil):V,keep=new Set(),busyMap=show.length>40||(map.getZoom&&map.getZoom()<8);
   if(!sel&&!cleared){const p=pick();if(p)sel=p.hex}
@@ -6259,8 +6268,8 @@ window.ovDismiss=hex=>{const a0=all.find(x=>x.hex===hex),k0=a0&&kind(a0);dismiss
 window.ovMilOnly=()=>{milOnly=!milOnly;document.getElementById('ovMilBtn').classList.toggle('on',milOnly);sel=null;drawMap();drawSide();drawCard()};
 window.ovOpen=()=>{full=true;cleared=false;document.documentElement.classList.toggle('ovdk',ovDark());const p=pick();sel=p?p.hex:null;document.getElementById('ovFull').style.display='flex';mountMap().then(()=>{drawMap();drawSide();
     // open centred on the plane the card was showing (the house when there isn't one)
-    const go=()=>{const a=sel&&all.find(x=>x.hex===sel);map.jumpTo({center:a?[a.lon,a.lat]:[HOME.lon,HOME.lat],zoom:8.6})};if(!map)return;go();requestAnimationFrame(go)});drawSide();restart()};
-window.ovClose=()=>{full=false;setTimeout(()=>{try{window.barGuard&&barGuard()}catch(e){}},300);frUnmark();frClose();ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
+    const go=()=>{const a=sel&&all.find(x=>x.hex===sel);map.jumpTo({center:a?[a.lon,a.lat]:[HOME.lon,HOME.lat],zoom:8.6})};if(!map)return;go();requestAnimationFrame(()=>{go();ovMinZoom();ovView(true)})});drawSide();restart()};
+window.ovClose=()=>{full=false;ovViewOff();setTimeout(()=>{try{window.barGuard&&barGuard()}catch(e){}},300);frUnmark();frClose();ovFollow(false);document.getElementById('ovFull').style.display='none';ovPopClose();restart()};
 // swipe right to go back
 (()=>{let x0=null,y0=0,t0=0;const el=document.getElementById('ovFull');
   el.addEventListener('touchstart',e=>{if(e.target.closest('#ovMap'))return x0=null;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
