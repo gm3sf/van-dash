@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--ver:v1-2 1:55a-->
+<!--ver:v1-2 1:40a2-->
 <html>
 <head>
 <meta charset="utf-8">
@@ -1457,7 +1457,7 @@ window.gAltFrame=function(k){var f=document.getElementById('gateAlt'),u='http://
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-2 1:55a</span></div>
+  <div class="fl"><span id="ver" hidden>v1-2 1:40a2</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -4556,13 +4556,6 @@ let hidAt=0;const freshLoad=()=>location.replace(location.pathname+'?'+(GUEST?'g
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>30*60000)freshLoad();else setTimeout(autoFresh,1500)});
 addEventListener('pageshow',e=>{if(e.persisted)setTimeout(autoFresh,1500)});
 
-(function(){if(!/iPhone/.test(navigator.userAgent)||/[?&]guest/.test(location.search))return;const T={},b=document.createElement('div');
-  b.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 4px);z-index:99999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.4 -apple-system,sans-serif;padding:6px 10px;border-radius:8px;pointer-events:none';
-  document.body.appendChild(b);const sec=ms=>(ms/1000).toFixed(1)+'s';
-  const paint=()=>{const n=performance.getEntriesByType('navigation')[0]||{};b.textContent='Page '+sec(n.responseStart||0)+' first byte, '+sec(n.responseEnd||0)+' loaded · Camera '+(T.cam?sec(T.cam):'…')+' · Home Assistant '+(T.ha?sec(T.ha):'…')+(T.st?' · data '+sec(T.st):'')};
-  const v=$('gateVid'),f=$('gateAlt');v.addEventListener('timeupdate',function h(){if(v.currentTime>0&&!T.cam){T.cam=performance.now();paint()}});f.addEventListener('load',()=>{if(!T.cam){T.cam=performance.now();paint()}});
-  const iv=setInterval(()=>{if(!T.ha&&document.documentElement.classList.contains('connok'))T.ha=performance.now();if(!T.st&&Object.keys(S).length>50)T.st=performance.now();paint()},200);
-  setTimeout(()=>{clearInterval(iv);b.remove()},90000)})();
 connect();
 function pinHead(){const h=document.querySelector('header'),b=document.body;if(!h)return;
   if(document.documentElement.classList.contains('guest')||innerWidth<700||getComputedStyle(h).display==='none'){   // a full page (Weather, Scores…) hides the top row: keep the normal top margin
