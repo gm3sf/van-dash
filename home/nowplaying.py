@@ -2330,8 +2330,18 @@ def sp_access(who):
 
 def sp_api(who, path):
     r = urllib.request.Request("https://api.spotify.com/v1" + path, headers={"Authorization": "Bearer " + sp_access(who)})
-    with urllib.request.urlopen(r, timeout=20) as resp:
-        return json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(r, timeout=20) as resp:
+            return json.loads(resp.read())
+    except urllib.error.HTTPError as e:   # say which request and what Spotify said
+        raise Exception("Spotify %s %s: %s" % (e.code, path.split("?")[0], e.read()[:200].decode("utf-8", "replace")))
+
+
+def sp_ha(service, data):
+    try:
+        return ha("services/media_player/" + service, data)
+    except urllib.error.HTTPError as e:
+        raise Exception("Home Assistant %s %s: %s" % (e.code, service, e.read()[:200].decode("utf-8", "replace")))
 
 
 def sp_artists(who):
@@ -2355,11 +2365,17 @@ def sp_artists(who):
 def sp_play(who, artist, mode, player):
     """Queue the artist on the Sonos speaker: every album and single shuffled ('all'), or their top 10 ('top')."""
     if mode == "top":
-        tr = sp_api(who, "/artists/%s/top-tracks?market=US" % artist).get("tracks", [])
-        links = ["https://open.spotify.com/track/" + t["id"] for t in tr]
+        try:
+            tr = sp_api(who, "/artists/%s/top-tracks?market=US" % artist).get("tracks", [])
+        except Exception as x:
+            log("spotify top tracks:", x)
+            name = sp_api(who, "/artists/%s" % artist).get("name", "")
+            tr = [t for t in sp_api(who, "/search?" + urllib.parse.urlencode({"q": 'artist:"%s"' % name, "type": "track", "market": "US", "limit": 10})).get("tracks", {}).get("items", [])
+                  if any(a.get("id") == artist for a in t.get("artists", []))]
+        links = ["https://open.spotify.com/track/" + t["id"] for t in tr[:10]]
     else:
-        seen, links, path = set(), [], "/artists/%s/albums?include_groups=album,single&market=US&limit=50" % artist
-        for _ in range(6):
+        seen, links, path = set(), [], "/artists/%s/albums?include_groups=album,single&market=US&limit=10" % artist
+        for _ in range(20):
             j = sp_api(who, path)
             for al in j.get("items", []):
                 k = re.sub(r"\s*[\(\[-].*(remaster|deluxe|edition|version|anniversary|live|expanded|bonus).*$", "", al.get("name", ""), flags=re.I).strip().lower()
@@ -2373,12 +2389,12 @@ def sp_play(who, artist, mode, player):
     if not links:
         raise Exception("no songs found")
     for i, u in enumerate(links):
-        ha("services/media_player/play_media", {"entity_id": player, "media_content_id": u, "media_content_type": "music",
+        sp_ha("play_media", {"entity_id": player, "media_content_id": u, "media_content_type": "music",
                                                 "enqueue": "replace" if i == 0 else "add"})
-    ha("services/media_player/shuffle_set", {"entity_id": player, "shuffle": mode != "top"})
+    sp_ha("shuffle_set", {"entity_id": player, "shuffle": mode != "top"})
     if mode != "top":
         time.sleep(1.5)
-        ha("services/media_player/media_next_track", {"entity_id": player})   # start on a random song, not the first album's first track
+        sp_ha("media_next_track", {"entity_id": player})   # start on a random song, not the first album's first track
     log("spotify: queued", len(links), "albums" if mode != "top" else "tracks", "for", who, "on", player)
 
 
