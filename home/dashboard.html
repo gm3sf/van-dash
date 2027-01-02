@@ -289,7 +289,7 @@ body.pstyle .rmap canvas{filter:grayscale(.6) brightness(.75) contrast(1.1)}
   .gateframe{padding:6px;border:1px solid var(--line);background:var(--panel);border-radius:14px}
   html:not(.guest) .gateframe{padding:0;border:none;background:none}html:not(.guest) .gate{border-radius:14px}
   .gate{width:clamp(214px,calc(22vw + 14px),294px);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden;border-radius:9px;-webkit-mask-image:-webkit-radial-gradient(white,black)}
-  .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+  .gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}.gate #gateAlt{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111;pointer-events:none}.gate #gateAlt[hidden]{display:none}
   /* tap the gate video: the same live video grows below the top bar (no new stream, no wait) */
   .gate.big{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:16/9;border-radius:12px;box-shadow:none}.gbbody{padding:4px 16px 16px}.gbbody .gbigbar button:last-child{display:none}.sheet .win.gbw{max-width:calc(100vw - 20px);max-height:none}
   .gate.big video{object-fit:contain;background:#000}
@@ -1319,7 +1319,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 
   <div class="gateframe">
     <div class="gate">
-      <video id="gateVid" muted autoplay playsinline></video>
+      <video id="gateVid" muted autoplay playsinline></video><iframe id="gateAlt" hidden title="Camera"></iframe>
       <i id="gateDot"></i>
       <div class="tap" onclick="gateBig()"></div>
       <div class="gbigbar"><button class="camcap" onclick="event.stopPropagation();openCams(gateCam)">Full screen</button><button class="camcap" onclick="event.stopPropagation();gateBig(false)">✕ Close</button></div>
@@ -1431,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-2 1:05a</span></div>
+  <div class="fl"><span id="ver" hidden>v1-2 1:15a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1547,7 +1547,10 @@ function gateBig(on){const g=document.querySelector('.gate.big')||document.query
   else{const ph=$('gbHold'),el=$('gbsheet');g.classList.remove('big');if(ph){ph.parentElement.insertBefore(g,ph);ph.remove()}if(el)el.remove();setTimeout(()=>{try{gFit()}catch(e){}},0)}
   const v=$('gateVid');if(v&&v.src)v.play().catch(()=>{})}
 addEventListener('resize',()=>{if($('gbsheet')){gateBig(false);gateBig(true)}});
-function loadGate(){play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
+// if the usual picture keeps freezing (as it can away from home), switch to the camera server's own live player for the rest of the visit
+let gateAltOn=false;
+function gateAlt(on){gateAltOn=on;const f=$('gateAlt'),v=$('gateVid');if(!f)return;f.hidden=!on;if(on){v.pause();v.removeAttribute('src');v.load();f.src=`${GO2RTC}/stream.html?src=${encodeURIComponent(gateCam)}`}else f.removeAttribute('src')}
+function loadGate(){if(gateAltOn){gateAlt(true);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam;return}play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
 function camMenu(btn){if(GUEST)return;const old=$('cmenu');if(old){old.remove();return}
   const m=document.createElement('div');m.id='cmenu';m.className='menu';
   const col=(n,h)=>`<div class="mcol" style="grid-template-rows:repeat(${Math.ceil(n/2)},auto)">${h}</div>`;
@@ -1567,11 +1570,11 @@ setInterval(loadGate, GATE_REFRESH_MIN*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadGate()});
 $('gateVid').addEventListener('error',()=>setTimeout(loadGate,5000));
 // Freeze watchdog: if the picture hasn't moved for 20 seconds, reload it
-let lastT=-1, stalled=0;
-setInterval(()=>{const v=$('gateVid');
-  if(v.currentTime===lastT){stalled+=5;$('gateDot').style.background=stalled>=10?'#d9534f':'#4cd964';
-    if(stalled>=20){stalled=0;loadGate()}}
-  else{stalled=0;$('gateDot').style.background='#4cd964'}
+let lastT=-1, stalled=0, gFails=0, gGood=0;
+setInterval(()=>{const v=$('gateVid');if(gateAltOn){$('gateDot').style.background='#4cd964';return}
+  if(v.currentTime===lastT){stalled+=5;gGood=0;$('gateDot').style.background=stalled>=10?'#d9534f':'#4cd964';
+    if(stalled>=20){stalled=0;gFails++;if(gFails>=2)gateAlt(true);else loadGate()}}   // two freezes in a row: use the steadier player
+  else{stalled=0;if(++gGood>=6)gFails=0;$('gateDot').style.background='#4cd964'}
   lastT=v.currentTime},5000);
 
 let camSet=[],camIO=null;
