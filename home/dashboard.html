@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!--ver:v1-2 1:45a-->
 <html>
 <head>
 <meta charset="utf-8">
@@ -1319,7 +1320,32 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 
   <div class="gateframe">
     <div class="gate">
-      <video id="gateVid" muted autoplay playsinline></video><iframe id="gateAlt" hidden title="Camera"></iframe><script>(function(){try{if(!/iPhone/.test(navigator.userAgent)||/[?&]guest/.test(location.search))return;var k=localStorage.getItem('gateCam')||'gate',f=document.getElementById('gateAlt');f.hidden=false;f.src='http://192.168.68.124:1984/stream.html?src='+encodeURIComponent(k)+'&mode=mse&media=video'}catch(e){}})()</script>
+      <video id="gateVid" muted autoplay playsinline></video><iframe id="gateAlt" hidden title="Camera"></iframe><script>
+// live picture straight from the camera server into this video box: video only (no sound, so it never takes over the phone's audio)
+window.gMse=function(v,src,fail){try{if(v._ws){v._ws.onclose=null;v._ws.close()}}catch(e){}
+  var MS=window.ManagedMediaSource||window.MediaSource;if(!MS){if(fail)fail();return}
+  var ms=new MS(),ws,sb,q=[],opened=false;v.muted=true;v._k=src;
+  if(window.ManagedMediaSource){v.disableRemotePlayback=true;v.removeAttribute('src');v.srcObject=ms}else{v.srcObject=null;v.src=URL.createObjectURL(ms)}
+  ms.addEventListener('sourceopen',function(){
+    ws=new WebSocket('ws://192.168.68.124:1984/api/ws?src='+encodeURIComponent(src));ws.binaryType='arraybuffer';v._ws=ws;
+    ws.onopen=function(){opened=true;var c=['avc1.640029','avc1.64002A','avc1.640033','hvc1.1.6.L153.B0'].filter(function(x){try{return MS.isTypeSupported('video/mp4; codecs="'+x+'"')}catch(e){return false}});ws.send(JSON.stringify({type:'mse',value:c.join(',')}))};
+    ws.onmessage=function(e){
+      if(typeof e.data==='string'){var m;try{m=JSON.parse(e.data)}catch(x){return}
+        if(m.type==='mse'&&!sb){sb=ms.addSourceBuffer(m.value);sb.mode='segments';sb.addEventListener('updateend',function(){
+          if(q.length){try{sb.appendBuffer(q.shift())}catch(x){}return}
+          try{var b=sb.buffered;if(b.length){var end=b.end(b.length-1),st=b.start(0);if(end-st>10){sb.remove(st,end-4);return}if(v.currentTime<end-2||v.currentTime>end)v.currentTime=Math.max(st,end-0.3)}}catch(x){}
+          if(v.paused)v.play().catch(function(){})})}
+        return}
+      if(!sb)return;if(sb.updating||q.length){if(q.length<60)q.push(e.data)}else{try{sb.appendBuffer(e.data)}catch(x){}}};
+    ws.onclose=function(){if(!opened&&fail)fail()};
+  },{once:true});
+  v.play().catch(function(){})};
+window.gMseStop=function(v){try{if(v._ws){v._ws.onclose=null;v._ws.close()}}catch(e){}v._ws=null;v._k=null;try{v.srcObject=null}catch(e){}};
+window.gAltFrame=function(k){var f=document.getElementById('gateAlt'),u='http://192.168.68.124:1984/stream.html?src='+encodeURIComponent(k)+'&mode=mse&media=video';f.hidden=false;if(f.src!==u)f.src=u};
+// the phone starts the camera right here, before the rest of the page loads
+(function(){try{if(!/iPhone/.test(navigator.userAgent)||/[?&]guest/.test(location.search))return;var k=localStorage.getItem('gateCam')||'gate';
+  gMse(document.getElementById('gateVid'),k,function(){window.gMseBad=true;gAltFrame(k)})}catch(e){}})();
+</script>
       <i id="gateDot"></i>
       <div class="tap" onclick="gateBig()"></div>
       <div class="gbigbar"><button class="camcap" onclick="event.stopPropagation();openCams(gateCam)">Full screen</button><button class="camcap" onclick="event.stopPropagation();gateBig(false)">✕ Close</button></div>
@@ -1431,7 +1457,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-2 1:30a</span></div>
+  <div class="fl"><span id="ver" hidden>v1-2 1:45a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1534,7 +1560,7 @@ tick();(function onMin(){setTimeout(()=>{tick();onMin()},60050-Date.now()%60000)
 /* ---------- gate feed with self-healing ---------- */
 // Safari's own player (HLS) so the picture fills the frame and freezes can be detected
 const camURL = src => `${GO2RTC}/api/stream.m3u8?src=${encodeURIComponent(src)}&mp4`;
-function play(v,src){v.removeAttribute('src');v.load();v.src=camURL(src);v.play().catch(()=>{})}
+function play(v,src){if(v.srcObject)v.srcObject=null;v.removeAttribute('src');v.load();v.src=camURL(src);v.play().catch(()=>{})}
 let gateCam='gate';try{gateCam=localStorage.getItem('gateCam')||'gate'}catch(e){}
 // enlarge the live gate video in place (same <video>, so it keeps playing) below the top bar; tap again to shrink
 function gateBig(on){const g=document.querySelector('.gate.big')||document.querySelector('header .gate')||document.querySelector('.gate');if(!g)return;if(on===undefined){const tp=g.querySelector('.tap');if(tp&&Date.now()-(tp._sw||0)<600)return;if(g.classList.contains('big'))return;on=true}
@@ -1549,7 +1575,14 @@ function gateBig(on){const g=document.querySelector('.gate.big')||document.query
 addEventListener('resize',()=>{if($('gbsheet')){gateBig(false);gateBig(true)}});
 // if the usual picture keeps freezing (as it can away from home), switch to the camera server's own live player for the rest of the visit
 let gateAltOn=/iPhone/.test(navigator.userAgent)&&!/[?&]guest/.test(location.search);   // the phone always uses it: it opens straight away, home or away
-function gateAlt(on){gateAltOn=on;const f=$('gateAlt'),v=$('gateVid');if(!f)return;f.hidden=!on;if(on){if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}const u=`${GO2RTC}/stream.html?src=${encodeURIComponent(gateCam)}&mode=mse&media=video`;if(f.src!==u)f.src=u}else f.removeAttribute('src')}
+function gateAlt(on){gateAltOn=on;const f=$('gateAlt'),v=$('gateVid');if(!f)return;
+  if(!on){f.hidden=true;f.removeAttribute('src');if(window.gMseStop)gMseStop(v);return}
+  const k=gateCam;
+  if(window.gMseBad||!window.gMse){if(window.gMseStop)gMseStop(v);if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}gAltFrame(k);return}
+  f.hidden=true;f.removeAttribute('src');
+  if(v._k===k&&v._ws&&v._ws.readyState<2)return;   // already showing this camera
+  if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}
+  gMse(v,k,()=>{window.gMseBad=true;gateAlt(true)})}
 function loadGate(){if(gateAltOn){gateAlt(true);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam;return}play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
 function camMenu(btn){if(GUEST)return;const old=$('cmenu');if(old){old.remove();return}
   const m=document.createElement('div');m.id='cmenu';m.className='menu';
@@ -1571,9 +1604,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadGate()
 $('gateVid').addEventListener('error',()=>setTimeout(loadGate,5000));
 // Freeze watchdog: if the picture hasn't moved for 20 seconds, reload it
 let lastT=-1, stalled=0, gFails=0, gGood=0;
-setInterval(()=>{const v=$('gateVid');if(gateAltOn){$('gateDot').style.background='#4cd964';return}
+setInterval(()=>{const v=$('gateVid');if(gateAltOn&&window.gMseBad){$('gateDot').style.background='#4cd964';return}
   if(v.currentTime===lastT){stalled+=5;gGood=0;$('gateDot').style.background=stalled>=10?'#d9534f':'#4cd964';
-    if(stalled>=20){stalled=0;gFails++;if(gFails>=2)gateAlt(true);else loadGate()}}   // two freezes in a row: use the steadier player
+    if(stalled>=20){stalled=0;if(gateAltOn){v._k=null;gateAlt(true)}else{gFails++;if(gFails>=2)gateAlt(true);else loadGate()}}}   // two freezes in a row: use the steadier player
   else{stalled=0;if(++gGood>=6)gFails=0;$('gateDot').style.background='#4cd964'}
   lastT=v.currentTime},5000);
 
@@ -4503,9 +4536,14 @@ async function updateDash(){
 
 // Keep every phone/iPad on the newest version without reinstalling: when the page opens or comes back to the front,
 // compare its version label with Home Assistant's copy (and GitHub's). Newer on GitHub -> update HA, then reload; newer on HA -> reload.
+// this page's own version stamp (the comment at the very top), and a fetch of just the first bytes of another copy
+function myVer(){for(const n of document.childNodes)if(n.nodeType===8){const m=/^ver:(.*)$/.exec(n.nodeValue.trim());if(m)return m[1]}return ''}
+async function verTop(u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);const r=await fetch(u,{cache:'no-store',signal:c.signal,headers:{Range:'bytes=0-255'}});clearTimeout(t);if(!r.ok)return '';
+  if(r.status===206)return await r.text();const rd=r.body&&r.body.getReader&&r.body.getReader();if(!rd)return (await r.text()).slice(0,256);   // server ignored the range: read the start and stop
+  const x=await rd.read();try{rd.cancel()}catch(e){}return new TextDecoder().decode(x.value||new Uint8Array()).slice(0,256)}catch(e){return ''}}
 async function autoFresh(){try{
-  const mine=(document.getElementById('ver')||{}).textContent||'',pick=t=>{const m=/<span id="ver" hidden>([^<]*)<\/span>/.exec(t||'');return m?m[1]:''};
-  const get=async u=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);const r=await fetch(u,{cache:'no-store',signal:c.signal});clearTimeout(t);return r.ok?await r.text():''}catch(e){return ''}};
+  const mine=myVer(),pick=t=>{const m=/<!--ver:([^>]*?)-->/.exec(t||'');return m?m[1]:''};
+  const get=verTop;
   const [ha,gh]=await Promise.all([get(location.pathname+'?t='+Date.now()),get('https://raw.githubusercontent.com/gm3sf/van-dash/main/home/dashboard.html?t='+Date.now())]);
   const haV=pick(ha),ghV=pick(gh),ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}};
   if(ghV&&haV&&ghV!==haV&&ws&&ws.readyState===1&&ss('afU')!==ghV){ss('afU',ghV);updateDash();return}
@@ -4513,9 +4551,10 @@ async function autoFresh(){try{
 }catch(e){}}
 setTimeout(autoFresh,4000);
 // every time the app is opened (brought back to the screen), load the page fresh
+// (only after a long time away: a quick look from the phone just checks the version, which costs a few hundred bytes)
 let hidAt=0;const freshLoad=()=>location.replace(location.pathname+'?'+(GUEST?'guest&':'')+'v='+Date.now());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>2000)freshLoad();else setTimeout(autoFresh,1500)});
-addEventListener('pageshow',e=>{if(e.persisted)freshLoad()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>30*60000)freshLoad();else setTimeout(autoFresh,1500)});
+addEventListener('pageshow',e=>{if(e.persisted)setTimeout(autoFresh,1500)});
 
 connect();
 function pinHead(){const h=document.querySelector('header'),b=document.body;if(!h)return;
@@ -4530,8 +4569,8 @@ pinHead();setTimeout(pinHead,800);
 /* the iPad keeps an old copy of this page and opens it from the home-screen icon:
    check the copy on the hub, and if it's newer, reload it (keeps the guest view) */
 async function freshCheck(){try{if(sessionStorage.getItem('freshAt')&&Date.now()-sessionStorage.getItem('freshAt')<20000)return;
-  const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');
-  const m=t.match(/id="ver"[^>]*>([^<]+)</),mine=$('ver')&&$('ver').textContent;
+  const t=await verTop(location.pathname+'?nc='+Date.now());
+  const m=t.match(/<!--ver:([^>]*?)-->/),mine=myVer();
   if(m&&mine&&m[1]!==mine){sessionStorage.setItem('freshAt',Date.now());location.replace(location.pathname+'?'+(/[?&]guest\b/.test(location.search)?'guest&':'')+'v='+Date.now())}}catch(e){}}
 setTimeout(freshCheck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshCheck()});
 
