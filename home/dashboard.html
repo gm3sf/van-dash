@@ -1319,7 +1319,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 
   <div class="gateframe">
     <div class="gate">
-      <video id="gateVid" muted autoplay playsinline></video><iframe id="gateAlt" hidden title="Camera"></iframe>
+      <video id="gateVid" muted autoplay playsinline></video><iframe id="gateAlt" hidden title="Camera"></iframe><script>(function(){try{if(!/iPhone/.test(navigator.userAgent)||/[?&]guest/.test(location.search))return;var k=localStorage.getItem('gateCam')||'gate',f=document.getElementById('gateAlt');f.hidden=false;f.src='http://192.168.68.124:1984/stream.html?src='+encodeURIComponent(k)}catch(e){}})()</script>
       <i id="gateDot"></i>
       <div class="tap" onclick="gateBig()"></div>
       <div class="gbigbar"><button class="camcap" onclick="event.stopPropagation();openCams(gateCam)">Full screen</button><button class="camcap" onclick="event.stopPropagation();gateBig(false)">✕ Close</button></div>
@@ -1431,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-2 1:15a</span></div>
+  <div class="fl"><span id="ver" hidden>v1-2 1:20a</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -1548,8 +1548,8 @@ function gateBig(on){const g=document.querySelector('.gate.big')||document.query
   const v=$('gateVid');if(v&&v.src)v.play().catch(()=>{})}
 addEventListener('resize',()=>{if($('gbsheet')){gateBig(false);gateBig(true)}});
 // if the usual picture keeps freezing (as it can away from home), switch to the camera server's own live player for the rest of the visit
-let gateAltOn=false;
-function gateAlt(on){gateAltOn=on;const f=$('gateAlt'),v=$('gateVid');if(!f)return;f.hidden=!on;if(on){v.pause();v.removeAttribute('src');v.load();f.src=`${GO2RTC}/stream.html?src=${encodeURIComponent(gateCam)}`}else f.removeAttribute('src')}
+let gateAltOn=/iPhone/.test(navigator.userAgent)&&!/[?&]guest/.test(location.search);   // the phone always uses it: it opens straight away, home or away
+function gateAlt(on){gateAltOn=on;const f=$('gateAlt'),v=$('gateVid');if(!f)return;f.hidden=!on;if(on){if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}const u=`${GO2RTC}/stream.html?src=${encodeURIComponent(gateCam)}`;if(f.src!==u)f.src=u}else f.removeAttribute('src')}
 function loadGate(){if(gateAltOn){gateAlt(true);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam;return}play($('gateVid'),gateCam);const c=CAMERAS.find(x=>x[0]===gateCam);if($('gateLbl'))$('gateLbl').textContent=c?c[1]:gateCam}
 function camMenu(btn){if(GUEST)return;const old=$('cmenu');if(old){old.remove();return}
   const m=document.createElement('div');m.id='cmenu';m.className='menu';
