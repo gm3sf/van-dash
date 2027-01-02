@@ -1268,6 +1268,8 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 /* a tab with a long list (Recipes, Swaps, Temps): the list fills the rest of the window and scrolls, instead of stopping at a fixed height */
 #kcSheet .kcwin .bd:has(>.rlist){display:flex;flex-direction:column;overflow-y:hidden!important}#kcSheet .kcwin .bd:has(>.rlist)>*{flex:none}#kcSheet .kcwin .bd>.rlist{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto}
 .arth{margin:14px 8px 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.artnew{display:flex;gap:8px;padding:6px 8px 8px}.artnew input{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--hair);border-radius:12px;background:none;color:var(--ink)}.artnew .btn{flex:none}
+.mmode button.mdown{left:50%;right:auto;margin:0 0 0 -26px}
 </style>
 </head>
 <body>
@@ -1428,7 +1430,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 10:05p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 10:45p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2750,10 +2752,25 @@ function artRows(now){
     const k=art.toLowerCase();(G[k]=G[k]||{art,items:[]}).items.push({f,i,sub})});
   const arts=Object.values(G).sort((a,b)=>a.art.replace(/^the\s+/i,'').localeCompare(b.art.replace(/^the\s+/i,'')));
   const row=(it,label,small)=>{const th=it.f.th&&artURL(it.f.th);return `<button class="frow ${now&&now.indexOf(it.f.t)===0?'on':''}" onclick="playPick(${it.i})"><span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span class="fnm">${esc(label)}${small?`<small style="display:block;font-size:12px;opacity:.6;margin-top:2px">${esc(small)}</small>`:''}</span></button>`};
-  $('favRows').innerHTML=arts.length?arts.map(g=>{g.items.sort((a,b)=>(a.sub?1:0)-(b.sub?1:0)||a.sub.localeCompare(b.sub));
+  const mk=`<div class="artnew"><input id="artNm" placeholder="Artist name, e.g. Hermanos Gutiérrez" onkeydown="if(event.key==='Enter')artMake()"><button class="btn" onclick="artMake()">Make playlist</button></div><div class="muted" id="artMsg" style="padding:0 8px 6px;font-size:13px;line-height:1.45">${esc(ARTMSG)}</div>`;
+  $('favRows').innerHTML=mk+(arts.length?arts.map(g=>{g.items.sort((a,b)=>(a.sub?1:0)-(b.sub?1:0)||a.sub.localeCompare(b.sub));
       if(g.items.length===1)return row(g.items[0],g.art,g.items[0].sub||'All tracks');
       return `<div class="arth">${esc(g.art)}</div>`+g.items.map(it=>row(it,it.sub||'All tracks','')).join('')}).join('')
-    :`<div class="muted" style="padding:14px;line-height:1.5">Artist playlists show up here. Name a Spotify playlist with the artist and <b>(Artist)</b>, like “Sun City (Artist)”, then add it to My Sonos in the Sonos app.</div>`}
+    :`<div class="muted" style="padding:14px;line-height:1.5">Artist playlists show up here. Type an artist above, or name a Spotify playlist with the artist and <b>(Artist)</b>, like “Sun City (Artist)”, then add it to My Sonos in the Sonos app.</div>`)}
+// the hub builds "<Artist> (Artist)" in Gus's Spotify with every song; it still has to be added to My Sonos once to show here
+let ARTMSG='';
+const hubBase=()=>{const e=S['sensor.paprika'];return String(e&&e.attributes&&e.attributes.url||'').replace(/paprika\/?$/,'')};
+function artMake(){const n=($('artNm')||{}).value||'',h=hubBase();if(!n.trim()||!h)return;
+  const say=t=>{ARTMSG=t;const m=$('artMsg');if(m)m.textContent=t};say('Making the playlist… (can take a minute)');
+  fetch(h+'spotify/make?'+new URLSearchParams({who:'Gus',name:n.trim()})).then(r=>r.json()).then(j=>say(j.err?'Couldn’t make it: '+j.err:`Made “${j.name}” with ${j.count} songs in your Spotify. To play it here, add it to My Sonos in the Sonos app.`)).catch(()=>say('Couldn’t reach the hub.'))}
+// thumbs-down while a song from an artist playlist plays: the hub takes it off that playlist, then we skip to the next song
+const ARTQ={};
+const spTrack=a=>{const m=String(a&&a.media_content_id||'').match(/spotify(?:%3a|:)track(?:%3a|:)([A-Za-z0-9]{22})/i);return m?m[1]:''};
+function artCheck(L){const t=spTrack(L.attributes),h=hubBase();if(!t||!h||t in ARTQ)return;ARTQ[t]=null;
+  fetch(h+'spotify/where?track='+t).then(r=>r.json()).then(j=>{ARTQ[t]=(j.in||[]).length?j.in:false;renderMusicTile()}).catch(()=>{delete ARTQ[t]})}
+function artDrop(){const L=S[lead(myRoom)],t=L&&spTrack(L.attributes),h=hubBase();if(!t||!h)return;ARTQ[t]=false;renderMusicTile();
+  fetch(h+'spotify/drop?track='+t).then(r=>r.json()).then(j=>flash(j.removed&&j.removed.length?'Taken off '+j.removed.join(', '):'Couldn’t remove it'+(j.err?': '+j.err:''),2600)).catch(()=>flash('Couldn’t reach the hub',2200));
+  mCmd('media_next_track')}
 function renderFav(){const el=$('fsheet');if(!el)return;
   el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===favTab));
   el.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===favWho));
@@ -3031,9 +3048,9 @@ const isLive=L=>{const a=L.attributes;return /sonosapi-(stream|radio|hls(?!-stat
 function modeNow(L){const a=L.attributes,w=modeWant[L.entity_id]||{};
   for(const k of ['shuffle','repeat'])if(w[k]!==undefined&&(a[k]===w[k]||Date.now()-w.t>6000))delete w[k];
   return {shuffle:w.shuffle!==undefined?w.shuffle:a.shuffle===true,repeat:w.repeat!==undefined?w.repeat:a.repeat||'off'}}
-function renderMode(L){const m=modeNow(L),el=$('mMode');el.classList.toggle('na',!ok(L)||isLive(L)||!/playing|paused|buffering/.test(L.state));
+function renderMode(L){artCheck(L);const m=modeNow(L),el=$('mMode'),tq=ARTQ[spTrack(L.attributes)];el.classList.toggle('na',!ok(L)||isLive(L)||!/playing|paused|buffering/.test(L.state));
   const h=`<button class="${m.shuffle?'on':''}" title="Shuffle" aria-label="Shuffle" aria-pressed="${m.shuffle}" onclick="modeTap('shuffle')"><svg viewBox="0 0 24 24"><path d="M3 7h3.2c2 0 3.3.9 4.4 2.6l2.8 4.8c1.1 1.7 2.4 2.6 4.4 2.600H21M3 17h3.200c1.6 0 2.8-.6 3.8-1.700M14 8.700c1-1.1 2.2-1.7 3.8-1.700H21M18.5 4.5 21 7l-2.5 2.500M18.5 14.5 21 17l-2.5 2.5"/></svg></button>`
-   +`<button class="${m.repeat!=='off'?'on':''}" title="Repeat" aria-label="Repeat ${m.repeat}" onclick="modeTap('repeat')"><svg viewBox="0 0 24 24"><path d="M4 12V10a3.5 3.5 0 0 1 3.5-3.500H20M17.5 4 20 6.5 17.5 9M20 12v2a3.5 3.5 0 0 1-3.5 3.500H4M6.5 20 4 17.5 6.5 15"/>${m.repeat==='one'?'<path d="M11 10.700l1.4-.9v4.6" stroke-width="1.5"/>':''}</svg></button>`;
+   +`<button class="${m.repeat!=='off'?'on':''}" title="Repeat" aria-label="Repeat ${m.repeat}" onclick="modeTap('repeat')"><svg viewBox="0 0 24 24"><path d="M4 12V10a3.5 3.5 0 0 1 3.5-3.500H20M17.5 4 20 6.5 17.5 9M20 12v2a3.5 3.5 0 0 1-3.5 3.500H4M6.5 20 4 17.5 6.5 15"/>${m.repeat==='one'?'<path d="M11 10.700l1.4-.9v4.6" stroke-width="1.5"/>':''}</svg></button>`+(tq?`<button class="mdown" title="Take this song off the playlist" aria-label="Take this song off ${esc(tq[0])}" onclick="artDrop()"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3Z M17 2h2.7A2.3 2.3 0 0 1 22 4v7a2.3 2.3 0 0 1-2.3 2H17"/></svg></button>`:'');
   if(el._h!==h||!el.firstChild){el.innerHTML=h;el._h=h}}
 /* queue: what's playing and what's coming up (Sonos queue, read through Home Assistant). With shuffle on, Sonos jumps around inside
    the list and nobody outside it can see the real next song, so the list marks what has played (seen here) and calls the rest "coming up". */

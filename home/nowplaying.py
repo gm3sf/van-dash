@@ -1861,7 +1861,7 @@ class PapHandler(BaseHTTPRequestHandler):
                 st = secrets.token_urlsafe(12)
                 SP_PENDING[st] = (who, ver)
                 ch = base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).decode().rstrip("=")
-                url = "https://accounts.spotify.com/authorize?" + urllib.parse.urlencode({"response_type": "code", "client_id": SP_CID, "scope": "user-follow-read",
+                url = "https://accounts.spotify.com/authorize?" + urllib.parse.urlencode({"response_type": "code", "client_id": SP_CID, "scope": "user-follow-read playlist-read-private playlist-modify-private playlist-modify-public",
                       "redirect_uri": SP_RED, "code_challenge_method": "S256", "code_challenge": ch, "state": st, "show_dialog": "true"})
                 self.send_response(302)
                 self.send_header("Location", url)
@@ -1887,6 +1887,23 @@ class PapHandler(BaseHTTPRequestHandler):
                     return self.send(200, json.dumps({"who": who, "artists": sp_artists(who)}).encode())
                 except Exception as x:
                     return self.send(200, json.dumps({"who": who, "artists": [], "err": str(x)[:200], "linked": who in sp_tokens()}).encode())
+            if p == "/spotify/make":   # ?who=Gus&name=Hermanos Gutierrez
+                try:
+                    return self.send(200, json.dumps(sp_make_artist(who or "Gus", q.get("name", "").strip())).encode())
+                except Exception as x:
+                    return self.send(200, json.dumps({"err": str(x)[:300]}).encode())
+            if p == "/spotify/where":   # ?track=<id>: is this song in someone's artist playlist (so the dashboard shows the thumbs-down)
+                try:
+                    return self.send(200, json.dumps({"in": [pl["name"] for _, pl in sp_where(q.get("track", ""))]}).encode())
+                except Exception as x:
+                    return self.send(200, json.dumps({"in": [], "err": str(x)[:200]}).encode())
+            if p == "/spotify/drop":
+                if not re.fullmatch(r"[A-Za-z0-9]{22}", q.get("track", "")):
+                    return self.send(400, b'{"err":"bad track"}')
+                try:
+                    return self.send(200, json.dumps({"removed": sp_drop(q["track"])}).encode())
+                except Exception as x:
+                    return self.send(200, json.dumps({"removed": [], "err": str(x)[:300]}).encode())
             if p == "/spotify/play":
                 if not re.fullmatch(r"media_player\.[\w]+", q.get("player", "")) or not re.fullmatch(r"\w+", q.get("artist", "")):
                     return self.send(400, b'{"err":"bad request"}')
@@ -2328,11 +2345,15 @@ def sp_access(who):
     return j["access_token"]
 
 
-def sp_api(who, path):
-    r = urllib.request.Request("https://api.spotify.com/v1" + path, headers={"Authorization": "Bearer " + sp_access(who)})
+def sp_api(who, path, data=None, method=None):
+    hdr = {"Authorization": "Bearer " + sp_access(who)}
+    if data is not None:
+        hdr["Content-Type"] = "application/json"
+    r = urllib.request.Request("https://api.spotify.com/v1" + path, data=json.dumps(data).encode() if data is not None else None, headers=hdr, method=method)
     try:
         with urllib.request.urlopen(r, timeout=20) as resp:
-            return json.loads(resp.read())
+            t = resp.read()
+            return json.loads(t) if t.strip() else {}
     except urllib.error.HTTPError as e:   # say which request and what Spotify said
         raise Exception("Spotify %s %s: %s" % (e.code, path.split("?")[0], e.read()[:200].decode("utf-8", "replace")))
 
@@ -2396,6 +2417,105 @@ def sp_play(who, artist, mode, player):
         time.sleep(1.5)
         sp_ha("media_next_track", {"entity_id": player})   # start on a random song, not the first album's first track
     log("spotify: queued", len(links), "albums" if mode != "top" else "tracks", "for", who, "on", player)
+
+
+# ---------- artist playlists made by the hub ("Hermanos Gutiérrez (Artist)": every song), and thumbs-down removal while playing ----------
+SP_ARTPL = {}   # who -> (time, [{"id","name","uris":set}]) : that person's own "(Artist)" playlists and their songs
+
+
+def sp_paged(who, path, key=None):
+    out = []
+    for _ in range(60):
+        j = sp_api(who, path)
+        j = j.get(key, j) if key else j
+        out += j.get("items", [])
+        if not j.get("next"):
+            break
+        path = j["next"].replace("https://api.spotify.com/v1", "")
+    return out
+
+
+def sp_both(who, paths, data=None, method=None):   # Spotify renamed some playlist addresses in 2026: try the new one, then the old
+    err = None
+    for p in paths:
+        try:
+            return sp_api(who, p, data, method)
+        except Exception as x:
+            err = x
+    raise err
+
+
+def sp_make_artist(who, name):
+    """A private playlist '<Artist> (Artist)' in that person's Spotify with every song from the artist's albums and singles."""
+    found = sp_api(who, "/search?" + urllib.parse.urlencode({"q": name, "type": "artist", "limit": 10})).get("artists", {}).get("items", [])
+    if not found:
+        raise Exception("no artist called " + name)
+    plain = lambda t: re.sub(r"[^a-z0-9]", "", htmlmod.unescape(t).lower().replace("é", "e").replace("á", "a").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ñ", "n"))
+    art = next((a for a in found if plain(a["name"]) == plain(name)), found[0])
+    albums = sp_paged(who, "/artists/%s/albums?include_groups=album,single&market=US&limit=10" % art["id"])
+    albums.sort(key=lambda a: a.get("release_date", ""))   # oldest first, so a later remaster or live copy is the one skipped
+    seen, uris = set(), []
+    for al in albums:
+        for t in sp_paged(who, "/albums/%s/tracks?market=US&limit=50" % al["id"]):
+            if not any(x.get("id") == art["id"] for x in t.get("artists", [])):
+                continue
+            k = re.sub(r"\s*[\(\[-].*(remaster|live|version|edit|mix|demo|acoustic|session).*$", "", t.get("name", ""), flags=re.I).strip().lower()
+            if k in seen:
+                continue
+            seen.add(k)
+            uris.append(t["uri"])
+    if not uris:
+        raise Exception("no songs found for " + art["name"])
+    title = "%s (Artist)" % art["name"]
+    me = sp_api(who, "/me")
+    pl = sp_both(who, ["/me/playlists", "/users/%s/playlists" % me["id"]], {"name": title, "public": False, "description": "Every song by %s. Made by the home hub." % art["name"]}, "POST")
+    for i in range(0, len(uris), 100):
+        sp_both(who, ["/playlists/%s/items" % pl["id"], "/playlists/%s/tracks" % pl["id"]], {"uris": uris[i:i + 100]}, "POST")
+    SP_ARTPL.pop(who, None)
+    log("spotify: made", title, "with", len(uris), "songs")
+    return {"name": title, "count": len(uris), "url": pl.get("external_urls", {}).get("spotify", "")}
+
+
+def sp_artist_pls(who):
+    c = SP_ARTPL.get(who)
+    if c and time.time() - c[0] < 900:
+        return c[1]
+    me = sp_api(who, "/me")["id"]
+    out = []
+    for pl in sp_paged(who, "/me/playlists?limit=50"):
+        if not pl or (pl.get("owner") or {}).get("id") != me:
+            continue
+        if not re.search(r"\(\s*artist\s*\)|\bartist collection\s*$", pl.get("name", ""), re.I):
+            continue
+        try:
+            items = sp_paged(who, "/playlists/%s/items?limit=50" % pl["id"])
+        except Exception:
+            items = sp_paged(who, "/playlists/%s/tracks?limit=100&fields=items(track(uri)),next" % pl["id"])
+        out.append({"id": pl["id"], "name": pl["name"], "uris": {(i.get("track") or i.get("item") or {}).get("uri") for i in items}})
+    SP_ARTPL[who] = (time.time(), out)
+    return out
+
+
+def sp_where(track):
+    """Which linked person's artist playlists hold this song: [(who, playlist)]."""
+    uri = "spotify:track:" + track
+    hits = []
+    for who in sp_tokens():
+        try:
+            hits += [(who, pl) for pl in sp_artist_pls(who) if uri in pl["uris"]]
+        except Exception as x:
+            log("spotify where:", who, x)
+    return hits
+
+
+def sp_drop(track):
+    uri, out = "spotify:track:" + track, []
+    for who, pl in sp_where(track):
+        sp_both(who, ["/playlists/%s/items" % pl["id"], "/playlists/%s/tracks" % pl["id"]], {"tracks": [{"uri": uri}], "items": [{"uri": uri}]}, "DELETE")
+        pl["uris"].discard(uri)
+        out.append(pl["name"])
+        log("spotify: removed", track, "from", pl["name"])
+    return out
 
 
 def sp_page(msg):
