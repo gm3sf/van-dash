@@ -1270,6 +1270,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 .arth{margin:14px 8px 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
 .artnew{display:flex;gap:8px;padding:6px 8px 8px}.artnew input{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--hair);border-radius:12px;background:none;color:var(--ink)}.artnew .btn{flex:none}
 .mmode button.mdown{left:50%;right:auto;margin:0 0 0 -26px}
+.artsug{padding:0 8px}.artsug:empty{display:none}.artsug button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:6px 4px;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;border-bottom:1px solid var(--hair)}
 </style>
 </head>
 <body>
@@ -1430,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 10:45p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 10:32p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -2752,7 +2753,7 @@ function artRows(now){
     const k=art.toLowerCase();(G[k]=G[k]||{art,items:[]}).items.push({f,i,sub})});
   const arts=Object.values(G).sort((a,b)=>a.art.replace(/^the\s+/i,'').localeCompare(b.art.replace(/^the\s+/i,'')));
   const row=(it,label,small)=>{const th=it.f.th&&artURL(it.f.th);return `<button class="frow ${now&&now.indexOf(it.f.t)===0?'on':''}" onclick="playPick(${it.i})"><span class="fth" style="${th?`background-image:url('${th}')`:''}"></span><span class="fnm">${esc(label)}${small?`<small style="display:block;font-size:12px;opacity:.6;margin-top:2px">${esc(small)}</small>`:''}</span></button>`};
-  const mk=`<div class="artnew"><input id="artNm" placeholder="Artist name, e.g. Hermanos Gutiérrez" onkeydown="if(event.key==='Enter')artMake()"><button class="btn" onclick="artMake()">Make playlist</button></div><div class="muted" id="artMsg" style="padding:0 8px 6px;font-size:13px;line-height:1.45">${esc(ARTMSG)}</div>`;
+  const mk=`<div class="artnew"><input id="artNm" placeholder="Artist name, e.g. Hermanos Gutiérrez" autocomplete="off" autocorrect="off" oninput="artSuggest(this.value)" onkeydown="if(event.key==='Enter')artMake()"><button class="btn" onclick="artMake()">Make playlist</button></div><div id="artSug" class="artsug"></div><div class="muted" id="artMsg" style="padding:0 8px 6px;font-size:13px;line-height:1.45">${esc(ARTMSG)}</div>`;
   $('favRows').innerHTML=mk+(arts.length?arts.map(g=>{g.items.sort((a,b)=>(a.sub?1:0)-(b.sub?1:0)||a.sub.localeCompare(b.sub));
       if(g.items.length===1)return row(g.items[0],g.art,g.items[0].sub||'All tracks');
       return `<div class="arth">${esc(g.art)}</div>`+g.items.map(it=>row(it,it.sub||'All tracks','')).join('')}).join('')
@@ -2760,9 +2761,15 @@ function artRows(now){
 // the hub builds "<Artist> (Artist)" in Gus's Spotify with every song; it still has to be added to My Sonos once to show here
 let ARTMSG='';
 const hubBase=()=>{const e=S['sensor.paprika'];return String(e&&e.attributes&&e.attributes.url||'').replace(/paprika\/?$/,'')};
-function artMake(){const n=($('artNm')||{}).value||'',h=hubBase();if(!n.trim()||!h)return;
+function artMake(){const n=($('artNm')||{}).value||'',h=hubBase();if(!n.trim()||!h)return;clearTimeout(artSugT);if($('artSug'))$('artSug').innerHTML='';
   const say=t=>{ARTMSG=t;const m=$('artMsg');if(m)m.textContent=t};say('Making the playlist… (can take a minute)');
   fetch(h+'spotify/make?'+new URLSearchParams({who:'Gus',name:n.trim()})).then(r=>r.json()).then(j=>say(j.err?'Couldn’t make it: '+j.err:`Made “${j.name}” with ${j.count} songs in your Spotify. To play it here, add it to My Sonos in the Sonos app.`)).catch(()=>say('Couldn’t reach the hub.'))}
+// names from Spotify as you type; tapping one fills it in and makes the playlist
+let artSugT=0;
+function artSuggest(v){clearTimeout(artSugT);const el=$('artSug'),h=hubBase();if(!el)return;if(v.trim().length<2||!h){el.innerHTML='';return}
+  artSugT=setTimeout(()=>fetch(h+'spotify/suggest?'+new URLSearchParams({who:'Gus',q:v.trim()})).then(r=>r.json()).then(j=>{const inp=$('artNm');if(!inp||inp.value.trim()!==j.q)return;
+    el.innerHTML=(j.artists||[]).map(a=>`<button onclick="artPick(this)" data-n="${esc(a.name)}"><span class="fth" style="width:34px;height:34px;border-radius:50%;${a.img?`background-image:url('${esc(a.img)}')`:''}"></span>${esc(a.name)}</button>`).join('')}).catch(()=>{}),250)}
+function artPick(b){const inp=$('artNm');if(inp)inp.value=b.dataset.n;$('artSug').innerHTML='';artMake()}
 // thumbs-down while a song from an artist playlist plays: the hub takes it off that playlist, then we skip to the next song
 const ARTQ={};
 const spTrack=a=>{const m=String(a&&a.media_content_id||'').match(/spotify(?:%3a|:)track(?:%3a|:)([A-Za-z0-9]{22})/i);return m?m[1]:''};

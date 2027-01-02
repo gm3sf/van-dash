@@ -1887,6 +1887,13 @@ class PapHandler(BaseHTTPRequestHandler):
                     return self.send(200, json.dumps({"who": who, "artists": sp_artists(who)}).encode())
                 except Exception as x:
                     return self.send(200, json.dumps({"who": who, "artists": [], "err": str(x)[:200], "linked": who in sp_tokens()}).encode())
+            if p == "/spotify/suggest":   # ?q=herm : artist names while typing
+                try:
+                    a = sp_api(who or "Gus", "/search?" + urllib.parse.urlencode({"q": q.get("q", ""), "type": "artist", "limit": 6})).get("artists", {}).get("items", [])
+                    pic = lambda x: (sorted(x.get("images") or [], key=lambda i: abs((i.get("width") or 0) - 64)) or [{}])[0].get("url", "")
+                    return self.send(200, json.dumps({"q": q.get("q", ""), "artists": [{"name": x["name"], "img": pic(x)} for x in a]}).encode())
+                except Exception as x:
+                    return self.send(200, json.dumps({"artists": [], "err": str(x)[:200]}).encode())
             if p == "/spotify/make":   # ?who=Gus&name=Hermanos Gutierrez
                 try:
                     return self.send(200, json.dumps(sp_make_artist(who or "Gus", q.get("name", "").strip())).encode())
