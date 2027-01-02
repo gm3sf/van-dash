@@ -1431,7 +1431,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webki
 </section>
 
 <footer>
-  <div class="fl"><span id="ver" hidden>v1-1 10:32p</span></div>
+  <div class="fl"><span id="ver" hidden>v1-1 10:50p</span></div>
   <div class="themes"><button onclick="location.href=location.pathname+'?guest&v='+Date.now()">Guest view</button><button onclick="guestSheet()">Guest notes</button></div>
 </footer>
 
@@ -5966,6 +5966,18 @@ function frRoute(a){if(typeof S==='undefined')return null;if(Date.now()-frAt>400
     if(hx)frSeen[hx+'|'+cs]=rt;if(cs)frSeen['|'+cs]=rt})})}
   const c=callsign(a);const rt=c&&(frSeen[String(a.hex).toLowerCase()+'|'+c]||frSeen['|'+c]);return rt&&Date.now()-rt.at<30*60000?rt:null}   // a flight number flies other routes on other days
 function route(a){const c=callsign(a);return frRoute(a)||fitLeg(routes[c],a)||fitLeg(routes2[c],a)}
+// no route known: from its height, climb or descent and heading, say which nearby airport it's landing at or just left
+// ("Arriving Sacramento (SMF)"). Only one end, never guessed beyond that.
+const LOC_AP=[['SMF','Sacramento',38.6954,-121.5908,1],['SCK','Stockton',37.8942,-121.2386,1],['RNO','Reno',39.4991,-119.7681,1],['OAK','Oakland',37.7126,-122.2197,1],['SFO','San Francisco',37.6213,-122.379,1],['SJC','San Jose',37.3639,-121.9289,1],
+  ['MHR','Mather',38.5539,-121.2975,0],['SAC','Sacramento Executive',38.5125,-121.4934,0],['MCC','McClellan',38.6676,-121.4007,0],['TVL','South Lake Tahoe',38.8939,-119.9953,0],['TRK','Truckee',39.32,-120.1396,0]];
+function locEnd(a){if(a.mil)return null;const alt=altFt(a),vr=a.baro_rate||a.geom_rate||0,airline=/^[A-Z]{3}\d/.test(callsign(a));if(!alt||alt>16000)return null;let best=null;
+  for(const[c,n,la,lo,big]of LOC_AP){if(airline&&!big)continue;const d=dist(a.lat,a.lon,la,lo);if(d>60)continue;
+    if(vr<-300||(alt<6000&&vr<200)){const off=a.track!=null?Math.abs((brg(a.lat,a.lon,la,lo)-a.track+540)%360-180):0;   // landing: heading toward it (any heading when low and close, on the approach pattern)
+      if(off<60||(d<25&&alt<6000&&off<130)){const sc=d+off/3;if(!best||sc<best.sc)best={w:'arr',c,n,la,lo,sc}}}
+    else if(vr>300&&d<45){const off=a.track!=null?Math.abs((brg(la,lo,a.lat,a.lon)-a.track+540)%360-180):0;   // just left: climbing, flying away from it
+      if(off<60&&alt<d*1200+4000){const sc=d+off/3;if(!best||sc<best.sc)best={w:'dep',c,n,la,lo,sc}}}}
+  return best}
+const locTxt=l=>(l.w==='arr'?'Arriving ':'Departed ')+l.n+' ('+l.c+')';
 // ---- Flightradar24 times: shown in each airport's own time, like the iPhone's flight preview ----
 function frT(f,w,t){const z=w==='dep'?'origin':'destination',off=+f['airport_'+z+'_timezone_offset']||0,ab=f['airport_'+z+'_timezone_abbr']||'';if(!t)return '';const L=x=>new Date((x+off)*1000),d=L(t),n=L(Date.now()/1000),o={timeZone:'UTC'};
   return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',...o})+(ab&&/^[A-Z]+$/.test(ab)?' '+ab:'')+(d.toISOString().slice(0,10)!==n.toISOString().slice(0,10)?' · '+d.toLocaleDateString('en-US',{weekday:'short',...o}):'')}
@@ -6061,7 +6073,7 @@ function drawCard(){const el=document.getElementById('ovCard');if(!el)return;doc
   const a=pick(),n=ac.length;
   if(!a){el.innerHTML=`<div class="ovc">${dial(null)}<div style="min-width:0"><div class="ovf" style="font-size:20px">Clear skies</div><div class="ovm">No planes within ${CIV_MI} mi right now.</div></div></div>`+ovChips(null);return}
   const r=route(a),low=ac.slice().sort((x,y)=>altFt(x)-altFt(y))[0];
-  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf" style="color:${isSpec(a)?KIND[kind(a)].d:''}">${esc(label(a))}</div><div class="ovr${!a.mil&&r?' ovcity':''}">${a.mil?esc(typeName(a)):r?esc(cities(r)):esc(operator(a)||typeName(a))}</div>
+  let h=`<div class="ovc">${dial(a)}<div style="min-width:0"><div class="ovf" style="color:${isSpec(a)?KIND[kind(a)].d:''}">${esc(label(a))}</div><div class="ovr${!a.mil&&(r||locEnd(a))?' ovcity':''}">${a.mil?esc(typeName(a)):r?esc(cities(r)):locEnd(a)?esc(locTxt(locEnd(a))):esc(operator(a)||typeName(a))}</div>
     <div class="ovm">${esc([a.mil?operator(a).split(' · ')[0]:shortType(a),altFt(a)?n0(altFt(a))+' ft':'',a.d.toFixed(a.d<10?1:0)+' mi '+cmp(a.b)].filter(Boolean).join(' · '))}</div></div></div>`;
   if(isSpec(a)){const c=cpa(a),K=KIND[kind(a)];h+=`<div class="ovmil" style="background:${K.c}1f;border-color:${K.c}59"><svg width="18" height="18" viewBox="-10 -10 20 20"><path d="${a.mil?STAR:'M0-8a8 8 0 1 0 .01 0z'}" fill="${K.c}"/></svg><div style="flex:1;min-width:0"><b style="color:${K.d}">${K.n.toUpperCase()}</b><span>${c&&!c.away&&c.d<15?'Heading toward the house':'Within '+Math.ceil(a.d)+' mi'}${ac.filter(isMil).length>1?' · '+ac.filter(isMil).length+' military nearby':''}</span></div><button class="ovx" title="Clear" onclick="event.stopPropagation();ovDismiss('${a.hex}')">✕</button></div>`}
   else h+=ovChips(a);
@@ -6165,7 +6177,7 @@ function drawMap(){if(!map||!map.isStyleLoaded()||!map.getSource('trails'))retur
     el.classList.toggle('sel',s);el.classList.toggle('nolab',busyMap&&!s&&!a.mil);el.classList.toggle('milp',a.mil);el.style.zIndex=s?5:a.mil?3:1;
     const K=KIND[kind(a)],svg=el.querySelector('svg'),ps=svg.querySelectorAll(':scope>path'),hl=isHeli(a);el.classList.toggle('heli',hl);svg.querySelector('.rot').setAttribute('fill',s?K.d:K.c);svg.style.transform=`rotate(${a.track||0}deg)`;el.dataset.k=kind(a);el.classList.toggle('spec',!!K.x);el.classList.toggle('emg',isEmg(a));svg.style.filter=K.x?`drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px ${K.c})`:'';ps[0].setAttribute('d',sym(a));ps[0].setAttribute('fill',s?K.d:K.c);const tg=el.querySelector('.ovtag');tg.style.background=s?K.d:'';tg.style.color=s?'#fff':K.d;
     ps[1].setAttribute('d',a.mil?STAR:'');ps[1].setAttribute('fill','#f6f3ee');ps[1].setAttribute('transform','scale(.28)');
-    el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>${!a.mil&&route(a)?`<small>${esc(cities(route(a)))}</small>`:''}`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
+    el.querySelector('.ovtag').innerHTML=s?`${esc(label(a))}<small>${altFt(a)?n0(altFt(a))+' ft · ':''}${mph(a)!=null?Math.round(mph(a))+' mph':''}</small>${!a.mil&&route(a)?`<small>${esc(cities(route(a)))}</small>`:locEnd(a)?`<small>${esc(locTxt(locEnd(a)))}</small>`:''}`:`${a.mil?'★ ':''}${esc(label(a))} · ${altFt(a)?n0(altFt(a)):'—'}`});
   Object.keys(mk).forEach(h=>{if(!keep.has(h)){mk[h].remove();delete mk[h]}});
   map.getSource('trails').setData({type:'FeatureCollection',features:show.filter(a=>(trails[a.hex]||[]).length>1).map(a=>({type:'Feature',properties:{sel:a.hex===sel,mil:a.mil,k:kind(a)},geometry:{type:'LineString',coordinates:trails[a.hex].map(p=>[p[0],p[1]])}}))});
   const s=show.find(a=>a.hex===sel);map.getSource('proj').setData({type:'FeatureCollection',features:s&&s.gs&&s.track!=null?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[s.lon,s.lat],dest(s.lat,s.lon,s.track,mph(s)*3/60)]}}]:[]});
@@ -6184,6 +6196,8 @@ function drawSide(){const el=document.getElementById('ovSide');if(!el)return;
     prog=`<div class="ovroute"><div><b>${esc(r.codes[0])}</b><small>${esc(city(r,0))}</small></div><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg><div style="text-align:right"><b>${esc(r.codes[r.codes.length-1])}</b><small style="margin-left:auto">${esc(city(r,r.codes.length-1))}</small></div></div>
       ${isNaN(t+done)?'':`<div class="ovprog"><span style="width:${(f*100).toFixed(0)}%"></span></div><div class="ovm" style="display:flex;justify-content:space-between"><span>${Math.round(done)} mi flown</span><span>${Math.round(dist(a.lat,a.lon,r.lat[r.lat.length-1],r.lon[r.lon.length-1]))} mi to go</span></div>`}`}
   if(r&&r.f)prog+=frTimes(r.f);
+  const le=!r&&locEnd(a);if(le){const k=`<div${le.w==='arr'?' style="text-align:right"':''}><b>${esc(le.c)}</b><small${le.w==='arr'?' style="margin-left:auto"':''}>${esc(le.n)}</small></div>`,q='<div style="opacity:.45"><b>—</b><small>Route unknown</small></div>';
+    prog=`<div class="ovroute">${le.w==='arr'?q:k}<svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" opacity=".5"><path d="M2 8h24M20 3l6 5-6 5"/></svg>${le.w==='arr'?k:q}</div><div class="ovm">${le.w==='arr'?'Landing at '+esc(le.n)+', '+Math.round(dist(a.lat,a.lon,le.la,le.lo))+' mi to go':'Just left '+esc(le.n)+', '+Math.round(dist(a.lat,a.lon,le.la,le.lo))+' mi out'} · worked out from its descent and heading</div>`}
   el.innerHTML=`<button class="ovback" onclick="ovSel(null)">‹ Back to all aircraft</button><div class="ovhead"><div class="ovhl"><div class="ovair">${a.mil?'★ ':''}${esc(op||'Aircraft')}</div><div class="ovfl${a.mil?' mil':''}">${esc(label(a))}</div>
     <div class="ovtyp" onclick="ovPopOpen('${a.hex}')"><u>${esc(typeName(a))}</u>${a.r&&a.r!==label(a)?' · '+esc(a.r):''}</div></div><button class="ovabout" onclick="ovPopOpen('${a.hex}')">About this aircraft</button></div>${prog}
     <div class="ovstats"><div class="ovst"><div>ALTITUDE</div><b>${alt?n0(alt):'—'}<small>ft</small></b></div><div class="ovst"><div>SPEED</div><b>${sp!=null?Math.round(sp):'—'}<small>mph</small></b></div>
